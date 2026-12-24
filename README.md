@@ -1,5 +1,7 @@
 # 5" FPV drone – custom build (6S, analog, GPS, compass)
 
+![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, radio, video, troubleshooting and roadmap.
 
 **Status (2026-12-24):** ready to fly. Runs a beginner setup, always in Angle mode.
@@ -64,3 +66,7 @@ Solder bridges on the FC: VTX voltage set to **12V**, camera voltage set to **5V
 - Mount props only for flying; do all tests and configuration with props off.
 - Plug in the **battery first**, then USB. The FC reboots after every save.
 - Fly only in subcategory A3: far from people, with a spotter (see [regulations](docs/08-regulations.md)).
+
+## License
+
+[MIT](LICENSE). Use the docs, configs and scripts for your own builds. Fly at your own risk.
