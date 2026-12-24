@@ -1,0 +1,46 @@
+# Video and ground station
+
+The quad transmits analog video on 5.8 GHz. A Skydroid 5.8G OTG receiver acts as a USB webcam (UVC) on phones, tablets and PCs.
+
+## Signal chain
+
+```
+Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify Pro32 --(5.8 GHz)--> Skydroid --(USB)--> phone / PC
+```
+
+## Setting up the VTX
+
+- Power **25 mW** (EU limit). Without SmartAudio, set it with the button on the VTX; the LED blinks the level (button menu per the TBS manual).
+- Channel: e.g. Raceband 4 = 5769 MHz. The last measurement showed the VTX on 5865 MHz.
+- Never power the VTX without an antenna.
+
+## Finding the channel on the Skydroid
+
+Power the quad with a battery, then press the search button on the Skydroid. It locks onto the strongest signal.
+
+## Phone or tablet
+
+Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FPViewer or USB Camera.
+
+## PC (Windows)
+
+| Option | How |
+|---|---|
+| Windows Camera app | switch cameras until the Skydroid image appears |
+| OBS Studio | source "Video Capture Device" → Skydroid |
+| VLC | Media → Open Capture Device |
+| ffmpeg (lowest latency) | see below |
+
+```
+ffmpeg -list_devices true -f dshow -i dummy
+ffplay -f dshow -fflags nobuffer -flags low_delay -i video="Skydroid"
+```
+
+## OpenCV
+
+[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and is the starting point for object detection.
+
+```
+pip install opencv-python
+python tools/fpv_view.py --device 1
+```

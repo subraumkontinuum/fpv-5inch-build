@@ -1,0 +1,12 @@
+# Changelog
+
+| Date | Change |
+|---|---|
+| 2026-12-24 | Compass (SDA/SCL) connected; docs and wiring diagram updated |
+| 2026-12-24 | SmartAudio dropped; VTX set by button |
+| 2026-12-24 | Throttle mid 0.37 (hover point from blackbox), throttle expo 0.5 |
+| 2026-12-24 | Beginner setup: Angle always on, Horizon removed, throttle 50 %, angle 30°, center 40, Airmode off, DShot beacon on |
+| 2026-12-24 | First flights; camera and OSD working; GND issue fixed |
+| 2026-12-23 | Arm test without props, motor direction fixed (props-out), OSD set up |
+| 2026-12-22 | Betaflight base setup: ports, modes, failsafe/GPS Rescue, VTX table |
+| 2026-11-29 | Hardware soldered: motors, ESC, FC, receiver, GPS, VTX, camera |

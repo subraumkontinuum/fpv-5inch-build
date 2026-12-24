@@ -1,0 +1,9 @@
+# Raw blackbox logs and decoded output
+*.BBL
+*.bbl
+*.csv
+*.event
+*.gpx
+# Snapshots from fpv_view.py
+frame_*.png
+__pycache__/
