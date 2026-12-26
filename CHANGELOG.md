@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Weight section restructured: parts, small parts, balance against the scale |
 | 2026-12-26 | Weight breakdown of every part with sources; note on the MCK V2 prop pitch |
 | 2026-12-26 | Measured weight 676 g in parts list, flight math and calculator |
 | 2026-12-26 | Flight math page and `tools/flight_calc.py`; corrected flight-time and current figures (log started at storage charge) |
