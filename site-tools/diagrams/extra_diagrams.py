@@ -143,8 +143,8 @@ def pocket():
 
 
 # ---------------------------------------------------------------- 4. Frame top view
-def frame(quad='Argus 5in', gps='GPS', out='frame-top-view-argus'):
-    W, H = 640, 600
+def frame(quad='Argus 5in', gps='GPS', out='frame-top-view-argus', prop='prop'):
+    W, H = 640, 690
     o = [t(320, 26, f'{quad} on the Manta 5 SE V2 DC (deadcat), top view: motor order and props', 15, INK, 600)]
     cx, cy = 320, 300
     mot = [('M4', 'front left', 'CCW', 140, 205), ('M2', 'front right', 'CW', 500, 205),
@@ -175,12 +175,18 @@ def frame(quad='Argus 5in', gps='GPS', out='frame-top-view-argus'):
             o.append(f'<path d="M {x-r} {y} A {r} {r} 0 0 1 {x} {y-r}" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>')
         else:
             o.append(f'<path d="M {x+r} {y} A {r} {r} 0 0 0 {x} {y-r}" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>')
-        ly = y - 82 if y < cy else y + 82
+        ly = y - 92 if y < cy else y + 80
         o.append(t(x, ly, f'{n} · {pos_} · {d}', 12, INK, 600))
+        lab = (f'{prop} with "R"' if cw_ else f'{prop} without "R"') if prop else ('CW prop' if cw_ else 'CCW prop')
+        o.append(t(x, ly + 17, lab, 11, '#993C1D'))
     o.insert(0, '<defs><marker id="r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="#993C1D"/></marker></defs>')
     o.append(f'<path d="M {cx} 70 L {cx} 48" stroke="{INK}" stroke-width="2" marker-end="url(#a)"/>')
     o.append(t(cx + 10, 62, 'front', 12, INK, 600, 'start'))
-    o.append(t(320, 580, 'Props-out (Betaflight "motor direction is reversed" on). Deadcat: front arms swept back, props out of the camera view.', 11))
+    o.append(t(320, 588, 'Props-out (Betaflight "motor direction is reversed" on). Deadcat: front arms swept back, props out of the camera view.', 11))
+    o.append(f'<rect x="40" y="606" width="560" height="68" rx="8" fill="#FAEEDA" stroke="#854F0B"/>')
+    o.append(t(320, 624, 'Blow test: pen through the hub, label up, blow from above', 12, '#633806', 600))
+    o.append(t(320, 642, 'the prop spins in its working direction: it must match the arrow of its motor', 11, '#854F0B'))
+    o.append(t(320, 660, 'In flight the props push the air down (thrust up). Thick, rounded blade edge leads, thin edge trails.', 11, '#854F0B'))
     svg(out, W, H, '', o)
 
 
@@ -261,5 +267,5 @@ def hangar():
 
 
 if __name__ == '__main__':
-    osd(); pocket(); frame('Velox 5in', None, 'frame-top-view-velox'); frame('Argus 5in', 'GPS (GoPro mount)', 'frame-top-view-argus'); argus_overview(); video(); hangar()
+    osd(); pocket(); frame('Velox 5in', None, 'frame-top-view-velox', '51466'); frame('Argus 5in', 'GPS (GoPro mount)', 'frame-top-view-argus', None); argus_overview(); video(); hangar()
     print('svg written')
