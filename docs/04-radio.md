@@ -2,6 +2,8 @@
 
 The Pocket controls the quad via ExpressLRS 2.4 GHz. Radio and receiver both run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
+One model per quad with an identical switch layout, binding across models and taming from the radio: [Radio model profiles](11-radio-profiles.md).
+
 ## Switches
 
 | Switch | Channel | Position → function |
