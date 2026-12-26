@@ -36,19 +36,18 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 
 ## Build
 
-The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
+The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS, the same way as the Velox.
 
 | Step | What |
 |---|---|
-| 1 | Unbox, photograph, save the factory configuration (`diff all`, `serial`, `resource`; step 2 below) as a reference |
-| 2 | **Take it apart:** props, top plate and GoPro mount, GPS, VTX and antenna, camera, receiver, stack, motors. Photograph every connection before unplugging or desoldering it |
-| 3 | **Frame:** check the arms and plates, threadlocker on the motor screws |
+| 1 | **Parts check:** lay out all parts, compare with the [specs table](#specs-and-comparison), photograph them for this repo |
+| 2 | **FC on USB first:** read target and version, save `diff all`, `serial`, `resource` as the stock baseline (setup step 2 below) |
+| 3 | **Frame:** assemble arms and plates, threadlocker on the frame screws ([screw list](01-tools-and-materials.md#frame-hardware-kit)) |
 | 4 | **Motors and stack:** mount the motors, solder the motor wires to the ESC, XT60 lead with capacitor, then the FC on its harness |
 | 5 | **Peripherals:** receiver (CRSF), GPS (and compass, if fitted), VTX control (**IRC Tramp**), camera and VTX power at the right BEC voltage; fill in the wiring table below |
-| 6 | **Smoke stopper** on the first power-up, then Betaflight from the factory diff: ports, modes, VTX table, motor direction |
+| 6 | **Smoke stopper** on the first power-up, then Betaflight: ports, modes, VTX table, motor direction |
 | 7 | Setup steps 3–10 below: same radio, switches and five stages as the Velox |
 | 8 | Document the build here: photos, wiring table, final `diff all` |
-
 
 ## Legal status
 
@@ -95,25 +94,25 @@ Fill in the port map from the quad (step 2):
 
 Props **off** for every step until the first hover.
 
-### 1. Unbox and photograph
+### 1. Check and photograph the parts
 
-- [ ] Photos of the quad, the FC pads and the VTX label, for this repo (`hardware/velox-5in/images/argus-5in/`).
+- [ ] Photos of the parts, the FC pads and the VTX label, for this repo (`hardware/velox-5in/images/argus-5in/`).
 - [ ] Check the motor direction markings; mount the HQProp R29 (5.1 × 2.9 × 3) props only at the very end, matching the markings.
 
-### 2. Save the factory configuration first
+### 2. Read the FC before soldering
 
 1. USB-C to the PC, battery on (VTX and GPS need battery power), Betaflight App.
 2. Note board target and Betaflight version from the top bar.
-3. CLI: `diff all` → save as [`config/argus-5in/factory-diff.txt`](../config/argus-5in/).
+3. CLI: `diff all` → save as [`config/argus-5in/stock-diff.txt`](../config/argus-5in/).
 4. CLI: `serial` and `resource` → save next to it. This gives the real UART map for the table above.
 5. Ports tab: screenshot.
 6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama (not even in the German manual) or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the table above.
 
-Never change anything before this backup exists.
+Never change anything before this baseline exists.
 
 ### 3. Receiver: same radio as the Velox
 
-1. ExpressLRS **LBT** on the receiver (receivers from ready-built quads often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
+1. ExpressLRS **LBT** on the receiver (receivers often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
 2. Bind: battery in and out three times until the LED blinks, then ELRS Lua → Bind on the Pocket ([radio setup, step 4](10-radio.md#step-4-expresslrs-and-binding)).
 3. Receiver tab: channel map **AETR1234**, sticks centre ≈ 1500.
 4. **Only one quad powered at a time** (Model Match is off).
@@ -128,7 +127,7 @@ Never change anything before this backup exists.
 | BEEPER | AUX3 (SC) | down |
 | GPS RESCUE | AUX4 (SD) | down |
 
-Delete factory modes on other channels (e.g. LEDLOW, PREARM) so nothing surprising sits on a switch.
+Delete any preset modes on other channels (e.g. LEDLOW, PREARM) so nothing surprising sits on a switch.
 
 ### 5. VTX and antenna
 
@@ -143,7 +142,7 @@ Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt
 
 ### 7. Failsafe and GPS Rescue
 
-- Failsafe stage 2: **GPS Rescue** (factory default on the review unit).
+- Failsafe stage 2: **GPS Rescue** (set by the base configuration).
 - Outside: wait for a fix (the review needed about 2.5 minutes), check the home arrow.
 - Hover throttle for the rescue from the first hover log.
 - Test like on the Velox: armed without props, radio off → GPS Rescue / failsafe in the OSD.

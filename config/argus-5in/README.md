@@ -1,9 +1,9 @@
-# Manta5 SE V2 DC configuration
+# Argus 5in configuration
 
-Files for the second quad. Setup guide: [docs/09-argus-5in.md](../../docs/09-argus-5in.md).
+Files for the Argus 5in. Setup guide: [docs/09-argus-5in.md](../../docs/09-argus-5in.md).
 
 | File | Content | Status |
 |---|---|---|
-| `factory-diff.txt` | `diff all` as delivered, before any change | to add on arrival |
-| `factory-serial-resource.txt` | output of `serial` and `resource` (port map) | to add on arrival |
+| `stock-diff.txt` | `diff all` of the FC as shipped, before any change | to add when the parts arrive |
+| `stock-serial-resource.txt` | output of `serial` and `resource` (port map) | to add when the parts arrive |
 | `diff-tamed.txt` | `diff all` after setup and first hover | to add |
