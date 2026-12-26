@@ -1,6 +1,6 @@
 # Argus 5in: parts, kit build, wiring and setup
 
-The **Argus 5in** is built from the parts of an Axisflying Manta5 SE V2 DC (delivered as a ready-built BNF with GPS) and assembled by hand as a kit. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
+The **Argus 5in** is self-built as a kit from the parts of an Axisflying Manta5 SE V2 DC with GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) This page covers the parts, the kit build, the wiring and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
 ## Specs and comparison
 
@@ -51,11 +51,10 @@ The Argus is **built by hand as a kit**: the delivered quad is taken apart compl
 | 7 | Setup steps 3–10 below: same radio, switches and five stages as the Velox |
 | 8 | Document the build here: photos, wiring table, final `diff all` |
 
-**Legal status:** built as a kit, the Argus is listed as **privately built** and flown in A3, like the Velox. As delivered it stays out of the open category (see below). How a BNF rebuilt as a kit is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
 ## Legal status
 
-The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
+Built as a kit, the Argus counts as **privately built** and flies in **A3**, like the Velox ([regulations](02-regulations.md)). The Manta5 SE V2 DC it is built from has no class mark; sold fully assembled, its manual places it outside the open category. How a kit build from such parts is classified is not officially defined, so have it confirmed by the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
 ## Check the hardware first
 
@@ -116,7 +115,7 @@ Never change anything before this backup exists.
 
 ### 3. Receiver: same radio as the Velox
 
-1. ExpressLRS **LBT** on the receiver (BNF receivers often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
+1. ExpressLRS **LBT** on the receiver (receivers from ready-built quads often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
 2. Bind: battery in and out three times until the LED blinks, then ELRS Lua → Bind on the Pocket ([radio setup, step 4](10-radio.md#step-4-expresslrs-and-binding)).
 3. Receiver tab: channel map **AETR1234**, sticks centre ≈ 1500.
 4. **Only one quad powered at a time** (Model Match is off).

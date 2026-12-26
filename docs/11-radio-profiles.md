@@ -9,7 +9,7 @@ This page is the concept. The click-by-click setup is in [Radio setup (Pocket)](
 | Model | Quad | Notes |
 |---|---|---|
 | `Velox 5in` | self-built (Manta 5 SE V2 DC frame, Velox F7 SE) | analog, laptop/Skydroid feed; stages 1–5 from 50 % throttle |
-| `Argus 5in` | Axisflying Manta5 SE V2 DC, 6S ELRS GPS (BNF) | same switches, own timer; stages 1–5 from 55 % throttle |
+| `Argus 5in` | self-built from Manta5 SE V2 DC parts, 6S ELRS GPS | same switches, own timer; stages 1–5 from 55 % throttle |
 | `Sim` | Liftoff / Uncrashed via USB joystick | same switches and rates as the real quads |
 
 The model files will be stored in [`config/edgetx/`](../config/edgetx/) once exported from the radio.

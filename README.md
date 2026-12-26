@@ -48,7 +48,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
 2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly.
-3. **Building from a BNF's parts:** follow the [Argus 5in](docs/09-argus-5in.md): save the factory config, take it apart, build it again as a kit.
+3. **Building from a parts kit:** follow the [Argus 5in](docs/09-argus-5in.md#kit-build): parts, kit build, wiring, Betaflight.
 4. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/10-radio.md#step-7-five-taming-stages).
 5. Before every flight: [preflight checklist](docs/15-preflight-checklist.md); in the field: the printable [cheat sheet](docs/16-field-cheat-sheet.md).
 6. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).

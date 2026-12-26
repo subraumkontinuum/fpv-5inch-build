@@ -11,7 +11,7 @@ Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed
 | Flight controller T-Motor Velox F7 SE | [product page with specs and pinout](https://uav-en.tmotor.com/2024/ZZ_0313/1179.html) | T-Motor |
 | ESC T-Motor Velox V70A 8S 4in1 | [specs (stack page)](https://pyrodrone.com/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) | Pyrodrone (dealer) |
 | Motors T-Motor F60 Pro IV 1950 KV | [specs](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) | GetFPV (dealer) |
-| Frame Axisflying Manta 5 SE V2 DC | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama (BNF manual of the same frame) |
+| Frame Axisflying Manta 5 SE V2 DC | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama (manual of the same frame) |
 | VTX TBS Unify Pro32 DP | [manual (PDF)](https://team-blacksheep.com/media/files/tbs-unify-pro32-manual.pdf) | Team BlackSheep |
 | VTX control protocol | [SmartAudio specification (PDF)](https://www.team-blacksheep.com/media/files/tbs_smartaudio_rev09.pdf) | Team BlackSheep |
 | GPS HGLRC M100-5883 | [instruction manual (wiring, Betaflight, INAV)](https://manuals.plus/ae/1005006160735318) | manuals.plus copy |
@@ -27,11 +27,11 @@ Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed
 | ExpressLRS (radio link) | [expresslrs.org](https://www.expresslrs.org) | ExpressLRS |
 | Skydroid 5.8G OTG receiver | – (to add) | |
 
-## Manta5 SE V2 DC (BNF)
+## Argus 5in (self-built, Manta5 SE V2 DC parts)
 
 | Part | Manual / datasheet | Source |
 |---|---|---|
-| Complete quad (BNF) | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama |
+| Manta5 SE V2 DC parts and setup | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama |
 | Review with component details | [Oscar Liang: Manta 5 SE V2](https://oscarliang.com/axisflying-manta-5-se-v2/) | review |
 
 ## Software
