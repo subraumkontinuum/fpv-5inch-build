@@ -67,6 +67,9 @@ nav:
       - Firmware update 2026.12: 12-firmware-update.md
       - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
       - Roadmap: 14-roadmap.md
+  - 5 · Deep dive:
+      - Why these parts: 19-why-these-parts.md
+      - Signal flow: 20-signal-flow.md
   - Reference:
       - Manuals and datasheets: 15-manuals.md
       - Lessons learned: 16-lessons-learned.md

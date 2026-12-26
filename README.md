@@ -105,6 +105,8 @@ flowchart LR
 | [16 Lessons learned](docs/16-lessons-learned.md) | every mistake and fix in one page |
 | [17 Tools and materials](docs/17-tools-and-materials.md) | what you need on the bench |
 | [18 Glossary](docs/18-glossary.md) | FPV terms explained for beginners |
+| [19 Why these parts](docs/19-why-these-parts.md) | deep dive: KV, voltage, prop, ESC and battery choices with the numbers |
+| [20 Signal flow](docs/20-signal-flow.md) | deep dive: from stick to motor and camera to screen, with timings |
 
 ### Tools
 

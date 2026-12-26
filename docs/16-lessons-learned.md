@@ -30,6 +30,7 @@ Everything that went wrong or surprised us during the build and the first flight
 | **Airmode makes it hop on landing** | The quad bounced instead of settling | Airmode off until Acro is learned |
 | **Set `thr_mid` to the real hover point** | The switch from hover to descent felt odd | Read the hover stick from a blackbox log (`tools/bbl_summary.py`) and set `thr_mid` to it (37 here) |
 | **Land at 3.5 V per cell** | The first session flew a pack down to 2.9 V per cell | Flight timer on the radio (3:30) and a voltage alarm |
+| **Don't trust an uncalibrated current sensor** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell | Calibrate `ibata_scale`; until then judge by voltage |
 | **Fly the blackbox** | One log showed hover point, Acro phases and current peaks better than any feeling | Log every session and look at it |
 
 ## Process

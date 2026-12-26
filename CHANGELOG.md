@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Deep dive: Why these parts, Signal flow; current sensor calibration added to roadmap |
 | 2026-12-26 | Lessons learned, tools and materials, glossary; blackbox before/after chart in Taming the beast |
 | 2026-12-26 | Reference: links to the manuals of all parts and the second quad |
 | 2026-12-26 | Repo restructured as a flow: docs renumbered in build order (build → first flights → radio and tuning → next steps), flow diagram, grouped contents, prev/next links on every doc |

@@ -30,6 +30,8 @@ None of these block flying. The first three matter most.
 - [ ] Print a receiver mount for the Quest head strap
 - [ ] Radio: two models (Velox 5in, Manta5 DC) with five stages each, button stepping locked while armed ([concept](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
 
+
+- [ ] Calibrate the current sensor (`ibata_scale`) for the V70A: charge a pack, compare charged mAh with the OSD counter, adjust; see [Why these parts](19-why-these-parts.md)
 ---
 
 <sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](15-manuals.md) →</sub>
