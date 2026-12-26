@@ -2,6 +2,8 @@
 
 All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic is in [hardware/velox-5in/wiring-diagram.html](../hardware/velox-5in/wiring-diagram.html).
 
+![Velox wiring schematic](images/velox-wiring-schematic.png)
+
 ## UART assignment
 
 | UART | Device | Pads |

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus 5in – wiring diagram</title>
+<meta name="claude:search" content="EPLAN-style wiring diagram for a 5-inch FPV drone with device tags, terminal names and IEC wire colours. Includes a title block, a schematic of flight controller, receiver, GPS, video transmitter, camera, ESC and battery, and a connection list with status. Technical datasheet, circuit diagram, wiring plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mute:light-dark(#5a6278,#9aa3bd);--line:light-dark(#0b0f1a,#c9d0e6);--zone:light-dark(#eef2ff,#141a30);--cob:#1240e0;--warn:light-dark(#b45309,#f5a524);--plan:light-dark(#6d28d9,#b49cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.strip{background:var(--cob);color:#fff;padding:18px 0}
+.strip h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05}
+.strip p{margin:6px 0 0;opacity:.9}
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);margin:16px 0;font-size:14px}
+.tb div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tb span{display:block;font-size:12px;color:var(--mute)}
+</style>
+<header class="strip"><div class="w">
+<h1>Wiring diagram Argus 5in</h1>
+<p>Planned wiring before the build · Flight controller Argus ECO F722 (target SPEDIXF722) · confirm pads with <code>resource</code></p>
+</div></header>
+<div class="w">
+<div class="tb">
+<div><span>Project</span>Argus 5in, 5" 6S</div>
+<div><span>Drawing</span>Wiring diagram + connection list</div>
+<div><span>Frame</span>AxisFlying Manta 5 SE V2</div>
+<div><span>Date</span>2026-12-26 (plan)</div>
+<div><span>Sheet</span>1 / 2 schematic · 2 / 2 list</div>
+</div>
+</div>
+
+<style>
+.sh{padding:8px 0 24px}
+.sh h2{font-size:22px;margin:8px 0 4px}
+.sh p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.plan{background:var(--zone);border:1px solid var(--line);padding:8px}
+.plan svg{display:block;width:100%;min-width:980px;height:auto;font-family:Inter,sans-serif}
+.plan svg text{fill:var(--ink)}
+.plan .bx{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.plan .w1{stroke:var(--line);stroke-width:1.4;fill:none}
+.plan .wp{stroke:var(--plan);stroke-width:1.4;stroke-dasharray:6 4;fill:none}
+.plan .wq{stroke:var(--warn);stroke-width:1.8;fill:none}
+.plan .tp{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.plan .bmk{font:600 15px "Space Grotesk",sans-serif}
+.plan .nm{font-size:12px;fill:var(--mute)}
+.plan .pin{font-size:12px}
+.plan .lbl{font-size:11px;fill:var(--mute)}
+.plan .lq{font-size:11px;fill:var(--warn)}
+.plan .lp{font-size:11px;fill:var(--plan)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px}
+.lg i{display:inline-block;width:26px;height:0;border-top:2px solid var(--line);vertical-align:middle;margin-right:6px}
+</style>
+<section class="w sh">
+<h2>Sheet 1: schematic</h2>
+<p>Devices with tags (-A, -G, -M, -X, -C), terminals at the edges, wires with IEC colour codes. On a phone, swipe sideways.</p>
+<div class="plan scroll">
+<svg viewBox="0 0 1200 800" role="img" aria-label="Wiring diagram of the Argus 5in">
+<rect class="bx" x="480" y="50" width="240" height="490"/>
+<text class="bmk" x="600" y="76" text-anchor="middle">-A2 Flight controller</text>
+<text class="nm" x="600" y="94" text-anchor="middle">Axisflying Argus ECO F722</text>
+<text class="nm" x="600" y="250" text-anchor="middle">UART2 = CRSF</text>
+<text class="nm" x="600" y="268" text-anchor="middle">UART3 = GPS</text>
+<text class="nm" x="600" y="286" text-anchor="middle">UART4 = IRC Tramp</text>
+<text class="nm" x="600" y="304" text-anchor="middle">I2C = compass (if fitted)</text>
+<text class="nm" x="600" y="322" text-anchor="middle">UART1 = MSP · UART6 free</text>
+<text class="nm" x="600" y="372" text-anchor="middle">BEC 12V 2A: VTX</text>
+<text class="nm" x="600" y="390" text-anchor="middle">BEC 5V 3A: RX, GPS, CAM</text>
+
+<rect class="bx" x="170" y="80" width="150" height="160"/>
+<text class="bmk" x="245" y="104" text-anchor="middle">-A3 Receiver</text>
+<text class="nm" x="245" y="122" text-anchor="middle">RadioMaster RP3</text>
+<rect class="bx" x="170" y="280" width="150" height="250"/>
+<text class="bmk" x="245" y="304" text-anchor="middle">-A4 GPS</text>
+<text class="nm" x="245" y="322" text-anchor="middle">under the GoPro mount</text>
+<rect x="180" y="450" width="130" height="70" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/>
+<text class="lbl" x="245" y="512" text-anchor="middle">-B1 compass (if fitted)</text>
+
+<rect class="bx" x="880" y="80" width="170" height="160"/>
+<text class="bmk" x="965" y="104" text-anchor="middle">-A5 Video transmitter</text>
+<text class="nm" x="965" y="122" text-anchor="middle">Axisflying Smurfs V2</text>
+<rect class="bx" x="880" y="400" width="170" height="130"/>
+<text class="bmk" x="965" y="424" text-anchor="middle">-A6 Camera</text>
+<text class="nm" x="965" y="442" text-anchor="middle">analog 1200 TVL</text>
+
+<g id="lw"></g>
+
+<rect class="bx" x="480" y="610" width="240" height="90"/>
+<text class="bmk" x="600" y="636" text-anchor="middle">-A1 ESC 4in1</text>
+<text class="nm" x="600" y="654" text-anchor="middle">Argus ECO 60A 6S · DShot600 bidir</text>
+<text class="nm" x="600" y="672" text-anchor="middle">Props-out</text>
+<line class="w1" x1="560" y1="540" x2="560" y2="610"/>
+<line class="w1" x1="640" y1="540" x2="640" y2="610"/>
+<text class="lbl" x="652" y="570">-W1 8-pin harness</text>
+<text class="lbl" x="652" y="586">VBAT · GND · CUR · M1–M4</text>
+
+<rect class="bx" x="170" y="620" width="150" height="70"/>
+<text class="bmk" x="245" y="646" text-anchor="middle">-G1 Battery</text>
+<text class="nm" x="245" y="664" text-anchor="middle">LiPo 6S 1300–1800 mAh</text>
+<line class="w1" x1="320" y1="640" x2="480" y2="640"/>
+<line class="w1" x1="320" y1="670" x2="480" y2="670"/>
+<rect class="tp" x="380" y="630" width="40" height="50"/>
+<text class="pin" x="400" y="660" text-anchor="middle">-X1</text>
+<text class="lbl" x="400" y="700" text-anchor="middle">XT60</text>
+<text class="lbl" x="345" y="634">RD +</text><text class="lbl" x="345" y="664">BK −</text>
+<line class="w1" x1="455" y1="640" x2="455" y2="650"/><line class="w1" x1="443" y1="650" x2="467" y2="650"/><line class="w1" x1="443" y1="659" x2="467" y2="659"/><line class="w1" x1="455" y1="659" x2="455" y2="670"/>
+<text class="lbl" x="440" y="722">-C1 capacitor</text>
+
+<g id="mt"></g>
+</svg>
+</div>
+<div class="lg">
+<span><i></i>soldered, verified</span>
+<span><i style="border-color:var(--warn)"></i>soldered, assignment unverified</span>
+<span><i style="border-top-style:dashed;border-color:var(--plan)"></i>planned</span>
+<span>Colour code: WH white · GN green · RD red · BK black · ? = read from the part</span>
+</div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid light-dark(#d5dbee,#262e4a);vertical-align:top}
+th{font:600 13px "Space Grotesk",sans-serif;color:var(--mute)}
+.st{font-size:12px;padding:1px 7px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:light-dark(#166534,#6ee7a0)}.q{color:var(--warn)}.pl{color:var(--plan)}.fr{color:var(--mute)}
+.nt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.nt div{background:var(--zone);padding:12px 14px;font-size:14px}
+.nt b{display:block;font:600 15px "Space Grotesk",sans-serif;margin-bottom:4px}
+</style>
+<section class="w sh">
+<h2>Sheet 2: connection list</h2>
+<p>From device:terminal to device:terminal, with wire colour, function and status.</p>
+<table class="stack"><thead><tr><th>No.</th><th>From</th><th>To</th><th>Wire</th><th>Function</th><th>Status</th></tr></thead><tbody id="vl"></tbody></table>
+<div class="nt">
+<div><b>Plan, not yet soldered</b>Pad names come from the Betaflight target SPEDIXF722 (UART2 = Serial RX default). Check the silkscreen and run <code>resource</code> before soldering, then change the status to soldered.</div>
+<div><b>-A5 IRC Tramp</b>Smurfs V2 pins DC · G · R · V (marked on the housing). R goes to a free UART TX (T4). Antenna on before power. Load the Smurfs V2 VTX table.</div>
+<div><b>-B1 Compass</b>Only if the GPS has one: SDA → SDA, SCL → SCL, not crossed. <code>status</code> shows whether a magnetometer is detected.</div>
+</div>
+</section>
+
+<script>
+{
+const W=[
+ [1,'-A3:TX','-A2:R2','WH','CRSF receive','pl',150],
+ [2,'-A3:RX','-A2:T2','GN','CRSF telemetry','pl',172],
+ [3,'-A3:5V','-A2:5V','RD','5V supply','pl',194],
+ [4,'-A3:GND','-A2:G','BK','Ground','pl',216],
+ [5,'-A4:TX','-A2:R3','?','GPS data','pl',350],
+ [6,'-A4:RX','-A2:T3','?','GPS config','pl',372],
+ [7,'-A4:VCC','-A2:5V','?','5V supply','pl',394],
+ [8,'-A4:GND','-A2:G','?','Ground','pl',416],
+ [9,'-A4:SDA','-A2:SDA','?','I2C data compass','pl',470],
+ [10,'-A4:SCL','-A2:SCL','?','I2C clock compass','pl',492],
+ [11,'-A5:DC','-A2:12V','?','12V supply (7–36 V)','pl',150],
+ [12,'-A5:G','-A2:G','?','Ground','pl',172],
+ [13,'-A5:R','-A2:T4','?','IRC Tramp control','pl',194],
+ [14,'-A5:V','-A2:VTX','?','Video with OSD','pl',216],
+ [15,'-A6:VCC','-A2:5V','?','5V supply','pl',470],
+ [16,'-A6:GND','-A2:G','?','Ground','pl',492],
+ [17,'-A6:VIDEO','-A2:CAM','?','Camera image','pl',514],
+ [18,'-G1:+','-A1:VBAT','RD','Battery via -X1 XT60','pl',null],
+ [19,'-G1:−','-A1:GND','BK','Battery via -X1 XT60','pl',null],
+ [20,'-A1','-A2','-W1','8-pin harness','pl',null],
+ [21,'-A1:M1…M4','-M1…-M4','3 wires each','Motors AE2505 1750KV','pl',null]
+];
+const S={ok:['ok','soldered'],q:['q','check'],pl:['pl','planned'],fr:['fr','free']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('vl').innerHTML=W.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td><span class="st ${S[r[5]][0]}">${S[r[5]][1]}</span></td></tr>`).join('');
+const pin=s=>s.split(':')[1]||s;
+let g='';
+const term=(x,y,t,anchor)=>`<rect class="tp" x="${x-5}" y="${y-5}" width="10" height="10"/><text class="pin" x="${anchor==='end'?x-10:x+10}" y="${y+4}" text-anchor="${anchor}">${esc(t)}</text>`;
+for(const r of W){
+ if(r[6]==null)continue;
+ const left=r[1].startsWith('-A3')||r[1].startsWith('-A4');
+ const y=r[6],cls=r[5]==='ok'?'w1':r[5]==='q'?'wq':r[5]==='pl'?'wp':'w1';
+ const lc=r[5]==='q'?'lq':r[5]==='pl'?'lp':'lbl';
+ const dev=pin(r[1]).replace(' ?','');
+ if(left){
+  g+=term(320,y,dev,'end')+term(480,y,pin(r[2]),'start');
+  g+=`<line class="${cls}" x1="325" y1="${y}" x2="475" y2="${y}"/><text class="${lc}" x="400" y="${y-5}" text-anchor="middle">${r[3]}</text>`;
+ }else if(r[2]==='free'){
+  g+=term(880,y,dev,'start');
+  g+=`<line class="w1" x1="840" y1="${y}" x2="875" y2="${y}"/><line class="w1" x1="840" y1="${y-6}" x2="840" y2="${y+6}"/><text class="lbl" x="832" y="${y+4}" text-anchor="end">${r[3]} insulated</text>`;
+ }else{
+  g+=term(880,y,dev,'start')+term(720,y,pin(r[2]),'end');
+  g+=`<line class="${cls}" x1="725" y1="${y}" x2="875" y2="${y}"/><text class="${lc}" x="800" y="${y-5}" text-anchor="middle">${r[3]}${r[5]==='q'?' check':''}</text>`;
+ }
+}
+document.getElementById('lw').innerHTML=g;
+let m='';
+[['-M1','rear right',' CCW'],['-M2','front right',' CW'],['-M3','rear left',' CW'],['-M4','front left',' CCW']].forEach((a,i)=>{
+ const x=800+i*95;
+ m+=`<circle cx="${x+30}" cy="660" r="26" class="bx"/><text class="pin" x="${x+30}" y="664" text-anchor="middle">M</text><text class="bmk" x="${x+30}" y="712" text-anchor="middle" style="font-size:13px">${a[0]}</text><text class="lbl" x="${x+30}" y="728" text-anchor="middle">${a[1]}</text><text class="lbl" x="${x+30}" y="742" text-anchor="middle">${a[2]}</text>`;
+});
+m+=`<line class="w1" x1="720" y1="620" x2="1115" y2="620"/><text class="lbl" x="760" y="612" text-anchor="middle">3× per motor</text>`+[830,925,1020,1115].map(x=>`<line class="w1" x1="${x}" y1="620" x2="${x}" y2="634"/>`).join('');
+document.getElementById('mt').innerHTML=m;
+}
+</script>
+</body>
+</html>

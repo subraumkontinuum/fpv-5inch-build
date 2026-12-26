@@ -70,6 +70,10 @@ So the first job is to find out what **these** parts are (step 2 below). Everyth
 
 All peripherals connect directly to the Argus ECO F722, like on the Velox. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The plan below comes from the Betaflight target of the FC (**SPEDIXF722**, the firmware name Axisflying gives for the Argus ECO F722) and the Smurfs V2 manual. Pad names on the silkscreen can differ: check them on the board and confirm with `resource` (setup step 2) before soldering.
 
+![Argus wiring schematic (planned)](images/argus-wiring-schematic.png)
+
+*Planned schematic (dashed = not yet soldered, ? = wire colour from the part). Interactive version with connection list: [hardware/argus-5in/wiring-diagram.html](../hardware/argus-5in/wiring-diagram.html) (open in a browser).*
+
 ```
 6S battery ─XT60─┬─ capacitor
                  ▼
@@ -175,7 +179,7 @@ Props **off** for every step until the first hover.
 
 ### 1. Check and photograph the parts
 
-- [ ] Photos of the parts, the FC pads and the VTX label, for this repo (`hardware/velox-5in/images/argus-5in/`).
+- [ ] Photos of the parts, the FC pads and the VTX label, for this repo (`hardware/argus-5in/images/`).
 - [ ] Check the motor direction markings; mount the HQProp R29 (5.1 × 2.9 × 3) props only at the very end, matching the markings.
 
 ### 2. Read the FC before soldering

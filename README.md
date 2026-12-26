@@ -30,9 +30,13 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 *Velox system overview: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [signal flow](docs/18-signal-flow.md).*
 
-![Velox wiring schematic](docs/images/wiring-schematic.png)
+![Velox wiring schematic](docs/images/velox-wiring-schematic.png)
 
 *Velox schematic with connection list: [hardware/velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) (open in a browser).*
+
+![Argus wiring schematic (planned)](docs/images/argus-wiring-schematic.png)
+
+*Argus schematic, planned before the build (dashed): [hardware/argus-5in/wiring-diagram.html](hardware/argus-5in/wiring-diagram.html). Pads are confirmed with `resource` when the parts arrive.*
 
 ## Journey
 
@@ -79,6 +83,7 @@ config/
   argus-5in/          planned ports, stock and final diff (after the build)
   edgetx/             Pocket models and radio settings
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
+hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
 tools/                bbl_summary.py, flight_calc.py, fpv_view.py
 site-tools/           website build hook, plot and diagram scripts
 ```
