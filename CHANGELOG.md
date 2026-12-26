@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Quest 2: video and audio come through without noticeable delay |
 | 2026-12-26 | Meta Quest 2: Skydroid feed tested and working with the HDMI Link app |
 | 2026-12-26 | Field cheat sheet: switches, stages, voltages, emergency on one printable page |
 | 2026-12-26 | Polish pass: deep dive renumbered 15–17, reference 18–21; consistent taming stages (radio), `thr_mid = 19` for radio scaling, UART table, current-sensor figures, roadmap by priority, README with weight and performance |
