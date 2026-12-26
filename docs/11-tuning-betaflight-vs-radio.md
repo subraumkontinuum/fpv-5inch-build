@@ -294,3 +294,7 @@ Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_li
 
 - **Never change the throttle stage while hovering.** The same stick position suddenly means more or less power and the quad climbs or drops. Change it on the ground or in calm forward flight.
 - After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.
+
+---
+
+<sub>← [Radio model profiles (EdgeTX)](10-radio-profiles.md) · [Overview](../README.md#how-this-repo-is-organised) · [Firmware update to Betaflight 2026.12](12-firmware-update.md) →</sub>

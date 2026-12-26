@@ -14,5 +14,7 @@ def on_pre_build(config):
 
 
 def on_page_markdown(markdown, page, config, files):
+    # prev/next footer is for GitHub readers; the site has its own
+    markdown = re.sub(r"\n---\n\n<sub>.*?</sub>\s*$", "\n", markdown, flags=re.S)
     # ../config/x, ../tools/x, ../hardware/x, ../LICENSE -> GitHub
     return re.sub(r"\]\(\.\./([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", markdown)

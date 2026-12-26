@@ -2,7 +2,7 @@
 
 Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
 
-The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. Why, the exact values and how to raise them step by step: [Taming the beast](10-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
+The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. Why, the exact values and how to raise them step by step: [Taming the beast](07-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
 
 ## Ports
 
@@ -38,7 +38,7 @@ The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Ai
 2. Check on the Setup tab that "MAG" is detected.
 3. **Calibrate:** Setup → "Calibrate magnetometer", then rotate the quad in every direction for 30 seconds (away from metal and battery leads).
 4. **Check alignment:** point the quad north; the heading on the Setup tab should read about 0°. Otherwise adjust the magnetometer alignment.
-5. On Betaflight 4.5.1 the compass only adds a heading. It becomes useful with Position Hold in newer firmware (see the [roadmap](09-roadmap.md)).
+5. On Betaflight 4.5.1 the compass only adds a heading. It becomes useful with Position Hold in newer firmware (see the [roadmap](14-roadmap.md)).
 
 A badly calibrated compass can disturb GPS Rescue. If in doubt, leave it off.
 
@@ -110,3 +110,7 @@ No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep 
 - The FC reboots after every save. If only the red LED is lit afterwards, unplug everything and wait.
 - Over Bluetooth, only change single values in the GUI. **Never save when fields are empty or show 0.**
 - CLI, backups, blackbox download and flashing over USB only.
+
+---
+
+<sub>← [Wiring](02-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket](04-radio.md) →</sub>

@@ -48,3 +48,7 @@ python tools/fpv_view.py --device 1
 ## Meta Quest as goggles
 
 The Skydroid receiver also works with the app nExt Camera (tested on an Android phone). Plan for using a Meta Quest 2 as mixed-reality FPV goggles: [13-mixed-reality-quest.md](13-mixed-reality-quest.md).
+
+---
+
+<sub>← [RadioMaster Pocket](04-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](06-preflight-checklist.md) →</sub>

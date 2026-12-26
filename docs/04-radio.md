@@ -2,7 +2,7 @@
 
 The Pocket controls the quad via ExpressLRS 2.4 GHz. Radio and receiver both run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-One model per quad with an identical switch layout, binding across models and taming from the radio: [Radio model profiles](11-radio-profiles.md).
+One model per quad with an identical switch layout, binding across models and taming from the radio: [Radio model profiles](10-radio-profiles.md).
 
 ## Switches
 
@@ -43,3 +43,7 @@ Set expo and rates in Betaflight only, not on the radio as well.
 3. In the simulator, select the radio as controller, calibrate, assign axes (throttle, yaw, pitch, roll) and invert if needed.
 4. Bind arm to SA.
 5. Practise Angle first, later Acro with the same rates as in Betaflight (Actual, center 40, max 670).
+
+---
+
+<sub>← [Betaflight configuration](03-betaflight.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](05-video.md) →</sub>

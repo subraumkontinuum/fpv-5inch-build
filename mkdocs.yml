@@ -36,7 +36,11 @@ markdown_extensions:
   - admonition
   - attr_list
   - toc: {permalink: true}
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tasklist: {custom_checkbox: true}
   - pymdownx.arithmatex: {generic: true}
 
@@ -45,21 +49,21 @@ hooks:
 
 nav:
   - Home: index.md
-  - Build:
+  - 1 · Build:
       - Parts: 01-parts.md
       - Wiring: 02-wiring.md
       - Betaflight: 03-betaflight.md
       - Radio: 04-radio.md
       - Video: 05-video.md
-  - Flying:
-      - Preflight checklist: 06-checklist.md
-      - Taming the beast: 10-taming-the-beast.md
-      - Troubleshooting: 07-troubleshooting.md
-      - Regulations: 08-regulations.md
-  - Radio and tuning:
-      - Radio model profiles: 11-radio-profiles.md
-      - Betaflight vs radio: 12-tuning-betaflight-vs-radio.md
-  - Next steps:
-      - Firmware update 2026.12: 14-firmware-update.md
+  - 2 · First flights:
+      - Preflight checklist: 06-preflight-checklist.md
+      - Taming the beast: 07-taming-the-beast.md
+      - Troubleshooting: 08-troubleshooting.md
+      - Regulations: 09-regulations.md
+  - 3 · Radio and tuning:
+      - Radio profiles: 10-radio-profiles.md
+      - Betaflight or radio: 11-tuning-betaflight-vs-radio.md
+  - 4 · Next steps:
+      - Firmware update 2026.12: 12-firmware-update.md
       - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
-      - Roadmap: 09-roadmap.md
+      - Roadmap: 14-roadmap.md

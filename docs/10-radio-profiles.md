@@ -35,7 +35,7 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
+The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 
@@ -45,3 +45,7 @@ The taming stages are managed **on the radio**: each quad's model has **five sta
 2. Copy the `MODELS` folder (and `RADIO/radio.yml`) to the PC: that is the full backup.
 3. To restore or add a model: copy the `.yml` files back into `MODELS`, unplug, select the model on the radio.
 4. After any change: props off, check all channels on the Betaflight **Receiver** tab before flying.
+
+---
+
+<sub>← [Regulations (Germany/EU)](09-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md) →</sub>

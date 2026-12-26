@@ -4,7 +4,7 @@
 
 Complete build log of a 5" freestyle/racing quad, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
 
-**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/12-tuning-betaflight-vs-radio.md)). A second quad (Axisflying Manta5 SE V2 DC) joins the fleet on the same radio, and the Skydroid feed is planned as mixed-reality FPV in a Meta Quest 2.
+**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/07-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/11-tuning-betaflight-vs-radio.md)). A second quad (Axisflying Manta5 SE V2 DC) joins the fleet on the same radio, and the Skydroid feed is planned as mixed-reality FPV in a Meta Quest 2.
 
 | | |
 |---|---|
@@ -37,35 +37,72 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 
 1. Check the [parts list](docs/01-parts.md) and the [wiring](docs/02-wiring.md) against your own parts; pad names differ between flight controllers.
 2. Do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly: it is for this exact board and wiring. Use it as a reference for single settings.
-3. Start tamed: [Taming the beast](docs/10-taming-the-beast.md) has the beginner values and the plan to raise them.
-4. Before the first flight: [preflight checklist](docs/06-checklist.md) and [regulations](docs/08-regulations.md).
+3. Start tamed: [Taming the beast](docs/07-taming-the-beast.md) has the beginner values and the plan to raise them.
+4. Before the first flight: [preflight checklist](docs/06-preflight-checklist.md) and [regulations](docs/09-regulations.md).
 5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` for a blackbox summary or `python tools/fpv_view.py` for the analog feed on a PC.
 
-## Contents
+## How this repo is organised
 
-| Topic | File |
+The docs follow the order of the build: build it, fly it safely, manage it from the radio, then grow it.
+
+```mermaid
+flowchart LR
+    subgraph B[1 · Build]
+        P[Parts] --> W[Wiring] --> BF[Betaflight] --> R[Radio] --> V[Video]
+    end
+    subgraph F[2 · First flights]
+        C[Preflight checklist] --> T[Taming the beast] --> TS[Troubleshooting]
+        RG[Regulations]
+    end
+    subgraph M[3 · Radio and tuning]
+        RP[Radio profiles<br/>2 quads] --> TU[5 stages<br/>on the radio]
+    end
+    subgraph N[4 · Next steps]
+        FW[Firmware 2026.12<br/>Position Hold] --> MR[Mixed reality<br/>Meta Quest] --> RM[Roadmap]
+    end
+    B --> F --> M --> N
+```
+
+### 1 · Build
+
+| Doc | What is in it |
 |---|---|
-| Parts list | [docs/01-parts.md](docs/01-parts.md) |
-| Wiring and solder bridges | [docs/02-wiring.md](docs/02-wiring.md) |
-| Betaflight configuration | [docs/03-betaflight.md](docs/03-betaflight.md) |
-| RadioMaster Pocket | [docs/04-radio.md](docs/04-radio.md) |
-| Video and ground station | [docs/05-video.md](docs/05-video.md) |
-| Preflight checklist | [docs/06-checklist.md](docs/06-checklist.md) |
-| Troubleshooting and log findings | [docs/07-troubleshooting.md](docs/07-troubleshooting.md) |
-| Regulations (Germany/EU) | [docs/08-regulations.md](docs/08-regulations.md) |
-| Roadmap and open items | [docs/09-roadmap.md](docs/09-roadmap.md) |
-| **Taming the beast: beginner settings** | [docs/10-taming-the-beast.md](docs/10-taming-the-beast.md) |
-| Radio model profiles (one radio, several quads) | [docs/11-radio-profiles.md](docs/11-radio-profiles.md) |
-| Tuning: in Betaflight or on the radio? | [docs/12-tuning-betaflight-vs-radio.md](docs/12-tuning-betaflight-vs-radio.md) |
-| Mixed-reality FPV with a Meta Quest (plan) | [docs/13-mixed-reality-quest.md](docs/13-mixed-reality-quest.md) |
-| Firmware update to Betaflight 2026.12 (guide) | [docs/14-firmware-update.md](docs/14-firmware-update.md) |
-| CLI backup (4.5.1) | [config/betaflight-4.5.1-diff.txt](config/betaflight-4.5.1-diff.txt) |
-| CLI setup for 2026.12 | [config/betaflight-2026.12-setup.txt](config/betaflight-2026.12-setup.txt) |
-| Radio model files (EdgeTX) | [config/edgetx/](config/edgetx/) |
-| Wiring diagram (open in a browser) | [hardware/wiring-diagram.html](hardware/wiring-diagram.html) |
-| Pad photos | [hardware/images/](hardware/images/) |
-| Blackbox log summary | [tools/bbl_summary.py](tools/bbl_summary.py) |
-| FPV feed on a PC with OpenCV | [tools/fpv_view.py](tools/fpv_view.py) |
+| [01 Parts](docs/01-parts.md) | every part with specs and where it was bought |
+| [02 Wiring](docs/02-wiring.md) | pads, wire colours, solder bridges; [schematic](hardware/wiring-diagram.html), [pad photos](hardware/images/) |
+| [03 Betaflight](docs/03-betaflight.md) | ports, modes, failsafe, GPS Rescue, OSD; [CLI backup](config/betaflight-4.5.1-diff.txt) |
+| [04 Radio](docs/04-radio.md) | RadioMaster Pocket, switches, ELRS, simulator |
+| [05 Video](docs/05-video.md) | VTX, camera, Skydroid ground station, phone/PC |
+
+### 2 · First flights
+
+| Doc | What is in it |
+|---|---|
+| [06 Preflight checklist](docs/06-preflight-checklist.md) | before every session |
+| [07 Taming the beast](docs/07-taming-the-beast.md) | the wild first start and the beginner settings |
+| [08 Troubleshooting](docs/08-troubleshooting.md) | problems, causes, fixes, blackbox findings |
+| [09 Regulations](docs/09-regulations.md) | Germany/EU: A3, registration, insurance, 25 mW |
+
+### 3 · Radio and tuning
+
+| Doc | What is in it |
+|---|---|
+| [10 Radio profiles](docs/10-radio-profiles.md) | one Pocket, two quads, shared switches, binding; [EdgeTX models](config/edgetx/) |
+| [11 Tuning: Betaflight or radio](docs/11-tuning-betaflight-vs-radio.md) | decision, three ways, five stages per quad |
+
+### 4 · Next steps
+
+| Doc | What is in it |
+|---|---|
+| [12 Firmware update 2026.12](docs/12-firmware-update.md) | Altitude/Position Hold; [setup file](config/betaflight-2026.12-setup.txt) |
+| [13 Mixed reality (Meta Quest)](docs/13-mixed-reality-quest.md) | the Skydroid feed in a Quest 2 |
+| [14 Roadmap](docs/14-roadmap.md) | open items |
+
+### Tools
+
+| Tool | Use |
+|---|---|
+| [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
+| [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 
 ## Wiring at a glance
 
@@ -104,7 +141,7 @@ Questions about the build or errors in the docs: open an [issue](https://github.
 
 - Mount props only for flying; do all tests and configuration with props off.
 - Plug in the **battery first**, then USB. The FC reboots after every save.
-- Fly only in subcategory A3: far from people, with a spotter (see [regulations](docs/08-regulations.md)).
+- Fly only in subcategory A3: far from people, with a spotter (see [regulations](docs/09-regulations.md)).
 
 ## License
 

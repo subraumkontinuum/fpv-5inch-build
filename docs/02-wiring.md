@@ -82,3 +82,7 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 - SCL/SDA sit right next to the **BOOT button**. Keep solder and wires off the button, or the FC boots into the bootloader (red LED only).
 - Solder ground connections cleanly. A loose GND was most likely the cause of the early USB dropouts.
 - Do not remove the Bluetooth module. It uses UART6 and allows configuration from a phone.
+
+---
+
+<sub>← [Parts list](01-parts.md) · [Overview](../README.md#how-this-repo-is-organised) · [Betaflight configuration](03-betaflight.md) →</sub>

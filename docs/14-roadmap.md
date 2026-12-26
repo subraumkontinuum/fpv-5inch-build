@@ -18,14 +18,18 @@ None of these block flying. The first three matter most.
 
 ## Later
 
-- [ ] Firmware update to Betaflight 2026.12 with Altitude Hold and Position Hold: [full guide](14-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt)
+- [ ] Firmware update to Betaflight 2026.12 with Altitude Hold and Position Hold: [full guide](12-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt)
 - [ ] More power step by step: angle 30 → 40°, throttle 50 → 60 %
 - [ ] Practise Acro in the simulator, then turn Airmode back on
 - [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice and the AR game
 - [x] Object detection on the video feed on a laptop: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
-- [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](12-tuning-betaflight-vs-radio.md))
+- [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](11-tuning-betaflight-vs-radio.md))
 - [ ] Export `MODELS/*.yml` into `config/edgetx/`
 - [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model
 - [ ] Mixed-reality FPV with the Meta Quest 2: test HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
 - [ ] Print a receiver mount for the Quest head strap
-- [ ] Radio: two models (Velox 5in, Manta5 DC) with five stages each, button stepping locked while armed ([concept](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
+- [ ] Radio: two models (Velox 5in, Manta5 DC) with five stages each, button stepping locked while armed ([concept](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
+
+---
+
+<sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>

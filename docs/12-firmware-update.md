@@ -87,7 +87,7 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 | middle | **ALTHOLD** | 1300–2100 |
 | down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
 
-If taming is managed on the radio (see [12-tuning-betaflight-vs-radio.md](12-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
+If taming is managed on the radio (see [11-tuning-betaflight-vs-radio.md](11-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
 
 **Good to know**
 
@@ -122,3 +122,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 | Many `###ERROR###` lines | Compare with the release notes, adjust the setup file |
 | Flies worse on the new firmware | Back to 4.5: flash **4.5.5**, paste the old `diff all` |
 | Position Hold runs away | SB up, recalibrate the compass, check its orientation |
+
+---
+
+<sub>← [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) →</sub>

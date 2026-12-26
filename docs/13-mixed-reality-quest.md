@@ -117,7 +117,7 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 
 ## Safety and rules
 
-- Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [08-regulations.md](08-regulations.md)).
+- Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [09-regulations.md](09-regulations.md)).
 - Fly the tamed setup (Tame stage / dial left) for the first sessions in the headset.
 - Know how to take the headset off quickly and where the disarm switch is, blind.
 - Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
@@ -129,3 +129,7 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 - **Recording:** Quest screen recording captures the FPV window together with the surroundings.
 - **Quest 3:** colour passthrough would make the mixed-reality mode much more useful.
 - **Audience view:** cast the Quest to a phone or TV so others can watch.
+
+---
+
+<sub>← [Firmware update to Betaflight 2026.12](12-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Roadmap and open items](14-roadmap.md) →</sub>

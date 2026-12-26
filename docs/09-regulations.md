@@ -21,3 +21,7 @@ The quad is privately built, over 250 g and has no class mark. It may therefore 
 - [drohnen.de: EU drone law (German)](https://www.drohnen.de/20336/drohnen-gesetze-eu/)
 
 Not legal advice. Check the current rules with the LBA and on dipul before flying.
+
+---
+
+<sub>← [Troubleshooting and findings](08-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](10-radio-profiles.md) →</sub>

@@ -27,7 +27,7 @@ Four flights, all short, none controlled. Verdict from the blackbox: a monster t
 | `thr_expo` | 0 | **50** | Finer throttle around hover, less jumping up and down |
 | Airmode | on | **off** | No bouncing on landing; motors idle when the throttle is down |
 
-Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [07-troubleshooting.md](07-troubleshooting.md).
+Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [08-troubleshooting.md](08-troubleshooting.md).
 
 ## Copy-paste CLI (Betaflight 4.5)
 
@@ -56,7 +56,7 @@ save
 
 `thr_mid` is specific to this quad. For another build, read the hover stick from a blackbox log ([tools/bbl_summary.py](../tools/bbl_summary.py) prints `hover_stick`) and set `thr_mid` to that percentage.
 
-> **Update 2026-12-26:** the taming stages are moving to the radio (EdgeTX flight modes, see [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md)). The values below are the Betaflight way and stay valid as reference.
+> **Update 2026-12-26:** the taming stages are moving to the radio (EdgeTX flight modes, see [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md)). The values below are the Betaflight way and stay valid as reference.
 
 ## Letting the beast out again, step by step
 
@@ -91,3 +91,7 @@ save
 - **Know your disarm switch blind.** It is the only real emergency stop.
 - **Land at 3.5 V per cell.** The first session went down to 2.9 V, which damages the pack.
 - **Fly the blackbox.** One log showed the hover point, the Acro phases and the current peaks better than any feeling.
+
+---
+
+<sub>← [Preflight checklist](06-preflight-checklist.md) · [Overview](../README.md#how-this-repo-is-organised) · [Troubleshooting and findings](08-troubleshooting.md) →</sub>

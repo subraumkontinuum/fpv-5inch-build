@@ -32,3 +32,7 @@
 - [ ] Unplug the battery
 - [ ] Touch the motors: warm is fine, hot means a problem
 - [ ] Storage-charge batteries if you are not flying again soon
+
+---
+
+<sub>← [Video and ground station](05-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Taming the beast: beginner settings](07-taming-the-beast.md) →</sub>
