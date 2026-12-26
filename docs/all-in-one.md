@@ -2705,7 +2705,7 @@ None of these block flying. Ordered by priority.
 - [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](18-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
 - [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](24-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
-- [ ] Check prop version (MCK V2 = 3.6" pitch); weigh the battery alone
+- [ ] Weigh the battery alone
 - [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
 
 ### 7 · Software tools (ideas)
