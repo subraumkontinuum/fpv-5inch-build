@@ -11,6 +11,8 @@ None of these block flying. Ordered by priority.
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](18-noise-and-filters.md))
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](08-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
+- [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
+- [ ] RP3 antennas at 90° to each other, away from the carbon frame
 - [ ] Paste OSD layout v2 ([`config/osd-layout.txt`](../config/osd-layout.txt)), tick the post-flight statistics
 - [ ] Fresh backup over USB: `diff all` → replace `config/betaflight-4.5.1-diff.txt`
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
@@ -36,6 +38,8 @@ None of these block flying. Ordered by priority.
 - [ ] Raise the stages one by one, `angle_limit` alongside ([plan](07-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
 - [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
+- [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
+- [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](18-noise-and-filters.md))
 
 ## 6 · Extras
 
@@ -44,6 +48,18 @@ None of these block flying. Ordered by priority.
 - [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](13-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
 - [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](17-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
+- [ ] Check prop version (MCK V2 = 3.6" pitch); weigh the battery alone
+- [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
+
+## 7 · Software tools (ideas)
+
+- [ ] EdgeTX model generator: both models with five stages from a small config file, instead of clicking
+- [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
+- [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
+- [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)
+- [ ] Latency meter: millisecond counter on the PC, filmed by the quad camera, read back from the Skydroid
+- [ ] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack
+- [ ] Object detection with GPS position per detection
 
 ## Done
 

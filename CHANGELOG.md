@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Roadmap: simulator in the Quest, antenna and weight tweaks, software tool ideas |
 | 2026-12-26 | OSD layout v2 with altitude, speed, throttle (stage indicator), alarms and margins: `config/osd-layout.txt` |
 | 2026-12-26 | Quest page: object detection in parallel with a second receiver on the laptop |
 | 2026-12-26 | Quest page: sharing the picture with spectators (casting, second analog receiver) |
