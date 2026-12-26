@@ -8,7 +8,7 @@ Shared radio, switches and stages: [radio profiles](11-radio-profiles.md). Data 
 
 | | Manta5 SE V2 DC | Velox 5in (self-built) |
 |---|---|---|
-| Frame | deadcat (DC), 226 mm, 6 mm carbon arms | Manta 5 SE V2 X |
+| Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** (Manta 5 SE V2 DC) |
 | Motors | Axisflying AE2505, **1750 KV** | T-Motor F60 Pro IV 2207.5, 1950 KV |
 | ESC | Argus ECO 60 A, 32-bit | Velox V70A |
 | Flight controller | Argus ECO F722 | Velox F7 SE |
@@ -23,6 +23,8 @@ Shared radio, switches and stages: [radio profiles](11-radio-profiles.md). Data 
 | Weight without battery | **448 g** (a review unit weighed 471 g) | ≈ 446 g |
 | Battery | 6S, 1050–1550 mAh recommended (XT60) | 6S 1300 mAh |
 | Flight time (manufacturer) | 5–10 min | ≈ 9 min hover / 4 min freestyle (calculated) |
+
+Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts and screws are spares for each other.
 
 **The short version before the first flight** (details in the steps below):
 

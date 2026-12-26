@@ -6,7 +6,7 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 
 | Part | Model | Qty | Function |
 |---|---|---|---|
-| Frame | AxisFlying Manta 5 SE V2 (X) | 1 | 5" frame |
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Manta5 DC |
 | Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module |
 | ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot |
 | Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) |
@@ -46,7 +46,7 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 | Part | Model | Qty | Weight | Share | Source |
 |---|---|---|---|---|---|
 | Battery | CNHL Black 1300 mAh 6S | 1 | 230 g | 34 % | [CNHL / FPV24](https://fpv24.com/en/cnhl/cnhl-lipo-akku-1300mah-222v-100c-6s-xt60-plug) |
-| Frame | Manta 5 SE V2 X, incl. printed parts | 1 | 155 g | 23 % | [GetFPV](https://www.getfpv.com/discontinued/axisflying-manta-5-se-v2-frame-kit-squashed-x.html) |
+| Frame | Manta 5 SE V2 DC, incl. printed parts | 1 | ≈ 155 g | 23 % | value of the X kit ([GetFPV](https://www.getfpv.com/discontinued/axisflying-manta-5-se-v2-frame-kit-squashed-x.html)); the DC kit weight is not published |
 | Motors | T-Motor F60 Pro IV 1950 KV, incl. wires | 4 × 33.3 g | 133 g | 20 % | [GetFPV](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) |
 | Props | Gemfan Hurricane 51466 | 4 × 4.1 g | 17 g | 2 % | [GetFPV](https://www.getfpv.com/gemfan-hurricane-51466-propeller-set-of-4.html) |
 | ESC | T-Motor Velox V70A 4in1 | 1 | 12 g | 2 % | [Pyrodrone](https://pyrodrone.com/collections/new-products/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) |

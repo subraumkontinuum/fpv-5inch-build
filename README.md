@@ -9,7 +9,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | | **Velox 5in** | **Manta5 SE V2 DC** |
 |---|---|---|
 | Origin | **self-built** from parts | **BNF**, ready-built, set up to match |
-| Frame | AxisFlying Manta 5 SE V2 X | Manta 5 SE V2 DC (deadcat) |
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog |
@@ -19,6 +19,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
 | Status | **flying**, stage 1 | arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-manta5-dc.md) |
+
+![Velox 5in from above: deadcat frame, camera at the top, VTX antenna at the rear](docs/images/velox-top.jpg)
+
+*The Velox 5in from above. Deadcat layout: the front props sit beside and behind the camera, so they stay out of the picture.*
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 
