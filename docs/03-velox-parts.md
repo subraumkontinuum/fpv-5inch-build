@@ -6,7 +6,7 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 
 | Part | Model | Qty | Function |
 |---|---|---|---|
-| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Manta5 DC |
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Argus 5in |
 | Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module |
 | ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot |
 | Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) |
@@ -86,7 +86,7 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 - **The battery is a third of the quad.** It is the biggest lever on agility and flight time.
 - **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
 - **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
-- **Manta5 DC for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-manta5-dc.md#specs-and-comparison)).
+- **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-5in.md#specs-and-comparison)).
 
 ---
 

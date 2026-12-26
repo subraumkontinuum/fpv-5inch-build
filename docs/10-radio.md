@@ -17,7 +17,7 @@ Background and decisions: [Radio profiles](11-radio-profiles.md) (one radio, two
 | 5 | Check in Betaflight | Receiver and Modes tabs |
 | 6 | Telemetry, alarms, callouts | MDL → Telemetry, Logical switches, Special functions |
 | 7 | Five taming stages | MDL → Global variables, Flight modes, Mixer |
-| 8 | Copy the model for the Manta and the simulator | MDL → Model select |
+| 8 | Copy the model for the Argus and the simulator | MDL → Model select |
 | 9 | Final checks and backup | channel monitor, USB storage |
 
 ## Switches (target layout, every model)
@@ -171,7 +171,7 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 **7d · Flight modes** (MDL → Flight modes), GV1 / GV2 values per mode:
 
-| Flight mode | Active when | Velox: GV1 / GV2 | Manta: GV1 / GV2 |
+| Flight mode | Active when | Velox: GV1 / GV2 | Argus: GV1 / GV2 |
 |---|---|---|---|
 | FM0 "Stage 1" | default | 50 / 60 | 55 / 60 |
 | FM1 "Stage 2" | L12 | 60 / 70 | 65 / 70 |
@@ -205,11 +205,11 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 3. Arm (SA down) and press the trim: the stage must **not** change.
 4. Betaflight Receiver tab: stick down ≈ 1000 µs in every stage.
 
-## Step 8: Manta and simulator models
+## Step 8: Argus and simulator models
 
-1. **MDL → Model select → Copy** `Velox 5in`, rename to `Manta5 DC`.
-2. Change GV1 in FM0–FM3 to the Manta column (55 / 65 / 75 / 90).
-3. Same CLI as 7a on the Manta, but `thr_mid` from its own first blackbox log.
+1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
+2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
+3. Same CLI as 7a on the Argus, but `thr_mid` from its own first blackbox log.
 4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.
@@ -231,4 +231,4 @@ Before the first flight with the stages: hover in **stage 1**, it must feel like
 
 ---
 
-<sub>← [Manta5 SE V2 DC (BNF)](09-manta5-dc.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](11-radio-profiles.md) →</sub>
+<sub>← [Argus 5in (Manta5 SE V2 DC, BNF)](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](11-radio-profiles.md) →</sub>

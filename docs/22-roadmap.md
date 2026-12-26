@@ -25,9 +25,9 @@ None of these block flying. Ordered by priority.
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](10-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
-## 3 · Manta5 DC
+## 3 · Argus 5in
 
-- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](09-manta5-dc.md))
+- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](09-argus-5in.md))
 
 ## 4 · Firmware and new modes
 

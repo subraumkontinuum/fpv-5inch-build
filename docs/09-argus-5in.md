@@ -1,6 +1,6 @@
-# Manta5 SE V2 DC (BNF)
+# Argus 5in (Manta5 SE V2 DC, BNF)
 
-The Axisflying Manta5 SE V2 DC is a ready-built (BNF) 5" with GPS. It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
+The **Argus 5in** is an Axisflying Manta5 SE V2 DC, a ready-built (BNF) 5" with GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
 ## Specs and comparison
 
@@ -33,7 +33,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-manta-and-simulator-models)).
+4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Legal status: not A3 out of the box
@@ -83,14 +83,14 @@ Props **off** for every step until the first hover.
 
 ### 1. Unbox and photograph
 
-- [ ] Photos of the quad, the FC pads and the VTX label, for this repo (`hardware/images/manta5-dc/`).
+- [ ] Photos of the quad, the FC pads and the VTX label, for this repo (`hardware/images/argus-5in/`).
 - [ ] Check the motor direction markings; mount the HQProp R29 (5.1 × 2.9 × 3) props only at the very end, matching the markings.
 
 ### 2. Save the factory configuration first
 
 1. USB-C to the PC, battery on (VTX and GPS need battery power), Betaflight App.
 2. Note board target and Betaflight version from the top bar.
-3. CLI: `diff all` → save as [`config/manta5-dc/factory-diff.txt`](../config/manta5-dc/).
+3. CLI: `diff all` → save as [`config/argus-5in/factory-diff.txt`](../config/argus-5in/).
 4. CLI: `serial` and `resource` → save next to it. This gives the real UART map for the table above.
 5. Ports tab: screenshot.
 6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama (not even in the German manual) or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the table above.
@@ -137,7 +137,7 @@ save
 ```
 
 - Airmode **off** (Configuration tab).
-- `thr_mid` comes from its own hover log (step 10); the Manta's radio stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-manta-and-simulator-models)).
+- `thr_mid` comes from its own hover log (step 10); the Argus's radio stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 
 ### 7. Failsafe and GPS Rescue
 
@@ -158,10 +158,10 @@ save
 
 ### 10. First hover
 
-1. Props on, matching the motor markings. Pocket model `Manta5 DC`, **stage 1**.
+1. Props on, matching the motor markings. Pocket model `Argus 5in`, **stage 1**.
 2. Hover 1 minute at 1 m, land, download the blackbox.
 3. Set `thr_mid` to the hover point (`tools/bbl_summary.py`, `hover_stick`).
-4. `diff all` again → `config/manta5-dc/diff-tamed.txt`.
+4. `diff all` again → `config/argus-5in/diff-tamed.txt`.
 
 ## Known points from the review
 

@@ -1,6 +1,6 @@
 # Signal flow
 
-How a stick movement becomes motor speed, and how the picture gets back to your eyes. Values come from the Velox's blackbox header and configuration; the Manta works the same way with its own parts.
+How a stick movement becomes motor speed, and how the picture gets back to your eyes. Values come from the Velox's blackbox header and configuration; the Argus works the same way with its own parts.
 
 ## Overview
 

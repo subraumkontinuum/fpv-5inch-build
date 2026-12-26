@@ -1,5 +1,5 @@
 site_name: 5" FPV hangar
-site_description: Two 5" 6S FPV quads - a self-built Velox and a Manta5 DC BNF - with shared radio, taming stages, analog video, Meta Quest and deep dives
+site_description: Two 5" 6S FPV quads - a self-built Velox and a Argus 5in BNF - with shared radio, taming stages, analog video, Meta Quest and deep dives
 site_url: https://subraumkontinuum.github.io/fpv-5inch-build/
 repo_url: https://github.com/subraumkontinuum/fpv-5inch-build
 repo_name: subraumkontinuum/fpv-5inch-build
@@ -59,8 +59,8 @@ nav:
       - Taming the beast: 06-velox-taming-the-beast.md
       - Troubleshooting: 07-velox-troubleshooting.md
       - Lessons learned: 08-velox-lessons-learned.md
-  - 2 · Manta5 DC (BNF):
-      - Specs, wiring and setup: 09-manta5-dc.md
+  - 2 · Argus 5in (BNF):
+      - Specs, wiring and setup: 09-argus-5in.md
   - 3 · Shared radio and video:
       - Radio setup (Pocket): 10-radio.md
       - Radio profiles: 11-radio-profiles.md

@@ -7,14 +7,14 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Aircraft | Type | Control | Video | Status | Docs |
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (stage 1) | this repo |
-| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry; **not open category**, fly via a model flying club (Art. 16) | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](09-manta5-dc.md) |
+| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry; **not open category**, fly via a model flying club (Art. 16) | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](09-argus-5in.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ## Controllers
 
 | Controller | For | Note |
 |---|---|---|
-| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Manta, PC/Quest simulators | [setup guide](10-radio.md) |
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, PC/Quest simulators | [setup guide](10-radio.md) |
 | DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
 | DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
 
@@ -31,7 +31,7 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Item | Note |
 |---|---|
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
-| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Manta |
+| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus |
 | ISDT 608PD charger | 6S balance charging, storage mode |
 | Vifly ShortSaver (smoke stopper) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
@@ -39,7 +39,7 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 ## What works with what
 
-| | Velox / Manta (analog, ELRS) | DJI Mini 3 Pro (DJI O3) |
+| | Velox / Argus (analog, ELRS) | DJI Mini 3 Pro (DJI O3) |
 |---|---|---|
 | RadioMaster Pocket | ✅ | ❌ |
 | DJI RC | ❌ | ✅ |

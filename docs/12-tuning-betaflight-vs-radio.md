@@ -9,7 +9,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 | What | Where | Why |
 |---|---|---|
 | Taming stages (throttle scale, stick weight) | **Radio**: 5 stages per model (flight modes + GVs), stepped with buttons, locked while armed | one place for all quads, editable without connecting a quad |
-| Stage per quad (e.g. Manta starts at 55 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
+| Stage per quad (e.g. Argus starts at 55 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
 | `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors (19 for the Velox once the radio scales throttle) |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
 | Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
@@ -84,7 +84,7 @@ rateprofile 0
 save
 ```
 
-For the Manta (1750 KV), set `thr_mid` from its own blackbox hover point (expected 40–45).
+For the Argus (1750 KV), set `thr_mid` from its own blackbox hover point (expected 40–45).
 
 ### 2. Free channel on the radio
 
@@ -183,7 +183,7 @@ Setup:
 5. **MDL → Special Functions**: on each flight mode, play its name, so the radio announces the stage.
 6. The current flight mode name shows on the radio's main screen.
 
-Each quad's model gets its own GV values (e.g. the Manta 1750 KV starts at 55 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
+Each quad's model gets its own GV values (e.g. the Argus 1750 KV starts at 55 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
 
 ### 5. Five stages per model, stepped with a button
 
@@ -191,7 +191,7 @@ The plan for the two quads: **one radio model per quad, five stages in each**, f
 
 **Stage values**
 
-| Stage | Velox 5in (1950 KV): throttle / stick | Manta5 DC (1750 KV): throttle / stick | Feel |
+| Stage | Velox 5in (1950 KV): throttle / stick | Argus 5in (1750 KV): throttle / stick | Feel |
 |---|---|---|---|
 | 1 | 50 % / 60 % | 55 % / 60 % | current beginner setup |
 | 2 | 60 % / 70 % | 65 % / 70 % | a bit livelier |
@@ -199,7 +199,7 @@ The plan for the two quads: **one radio model per quad, five stages in each**, f
 | 4 | 85 % / 90 % | 90 % / 90 % | almost full |
 | 5 | 100 % / 100 % | 100 % / 100 % | full power |
 
-The Manta gets 5 % more throttle per stage (lower KV), so both quads feel about the same at the same stage.
+The Argus gets 5 % more throttle per stage (lower KV), so both quads feel about the same at the same stage.
 
 **How it is built in EdgeTX** (per model)
 

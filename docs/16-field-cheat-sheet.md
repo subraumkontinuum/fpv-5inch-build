@@ -13,7 +13,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 
 ## Stages (radio, change only while disarmed)
 
-| Stage | Velox: throttle / stick | Manta: throttle / stick | `angle_limit` |
+| Stage | Velox: throttle / stick | Argus: throttle / stick | `angle_limit` |
 |---|---|---|---|
 | 1 | 50 % / 60 % | 55 % / 60 % | 30° |
 | 2 | 60 % / 70 % | 65 % / 70 % | 40° |
