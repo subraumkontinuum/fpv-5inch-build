@@ -36,7 +36,7 @@ None of these block flying. Ordered by priority.
 
 ## 6 · Extras
 
-- [ ] Mixed-reality FPV with the Meta Quest 2: HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
+- [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](13-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
 - [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](17-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
@@ -45,6 +45,7 @@ None of these block flying. Ordered by priority.
 
 - [x] Build, wiring, Betaflight setup (2026-12-22)
 - [x] First flights and taming (2026-12-24)
+- [x] Skydroid feed in the Meta Quest 2 with the HDMI Link app (2026-12-26)
 - [x] Object detection on the video feed: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
 - [x] Radio concept for two quads, deep-dive docs, weight and flight math (2026-12-26)
 

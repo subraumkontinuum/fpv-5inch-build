@@ -2,7 +2,7 @@
 
 Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydroid 5.8 GHz UVC receiver plugs into the headset, the FPV feed floats as a virtual screen, and passthrough shows the real surroundings around it.
 
-**Status (2026-12-26):** the receiver works with the app *nExt Camera* on an Android phone. Not yet tested on the Quest.
+**Status (2026-12-26):** ✅ **works.** The Skydroid receiver plugged straight into the Quest 2 shows the FPV feed in the official **Meta Quest HDMI Link** app, without developer mode or sideloading. Option B (nExt Camera) is no longer needed; it also works on an Android phone. Next: latency, range and the first hover in the headset (phases 2–4).
 
 ## Goal
 
@@ -33,7 +33,13 @@ Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydr
 
 Order of tests: A first (no setup effort), then B, then C as an experiment.
 
-### Option A: Meta Quest HDMI Link, step by step
+| Option | Result |
+|---|---|
+| A: Meta Quest HDMI Link | ✅ works with the Skydroid on the Quest 2 (2026-12-26) |
+| B: nExt Camera | ✅ on an Android phone; not needed on the Quest |
+| C: Browser | not tested |
+
+### Option A: Meta Quest HDMI Link, step by step (tested, works)
 
 1. Quest on, charged above 50 %, latest system update installed.
 2. In the headset: **Store** → search **"Meta Quest HDMI Link"** → install (free).
@@ -63,7 +69,7 @@ Order of tests: A first (no setup effort), then B, then C as an experiment.
 
 ## Test plan, step by step
 
-### Phase 1: bench (at home)
+### Phase 1: bench (at home) ✅ picture works, 10-minute run still to do
 
 1. Props off. Quad on a battery, VTX on 25 mW, channel R4.
 2. Skydroid in the Quest, app open (option A or B).

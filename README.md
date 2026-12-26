@@ -4,7 +4,7 @@
 
 Complete build log of a 5" freestyle/racing quad, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
 
-**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now flies a tamed beginner setup, always in Angle mode ([Taming the beast](docs/07-taming-the-beast.md)). Next: taming stages on the radio for two quads, the firmware update with Position Hold, and FPV in a Meta Quest 2.
+**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now flies a tamed beginner setup, always in Angle mode ([Taming the beast](docs/07-taming-the-beast.md)). Next: taming stages on the radio for two quads, the firmware update with Position Hold, and the first flights with the Meta Quest 2 as goggles (the Skydroid feed already runs in the headset).
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 | Radio link | ExpressLRS 2.4 GHz (LBT): RadioMaster Pocket + RP3 |
 | GPS | HGLRC M100-5883 with compass (I2C) |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog 5.8 GHz |
-| Ground station | Skydroid 5.8G OTG (UVC) for phone, PC and Meta Quest |
+| Ground station | Skydroid 5.8G OTG (UVC) for phone, PC and Meta Quest 2 (HDMI Link app, tested) |
 | Firmware | Betaflight 4.5.1 (update to 2026.12 prepared) |
 | Weight | **676 g** with battery, measured ([breakdown](docs/01-parts.md#weight)) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h top speed, ≈ 9 min hover / 4 min freestyle ([flight math](docs/17-flight-math.md)) |
@@ -32,7 +32,7 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 | 2026-12-22 | Everything wired, Betaflight set up (modes, failsafe, GPS Rescue, VTX) |
 | 2026-12-24 | First flight: far too wild. Tamed with beginner settings, calm hover the same day. Published as this repo |
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
-| 2026-12-26 | Radio concept for two quads, Meta Quest plan, deep-dive docs, weighed and calculated |
+| 2026-12-26 | Radio concept for two quads, deep-dive docs, weighed and calculated. FPV feed running in the Meta Quest 2 |
 
 ## Use this for your own build
 
