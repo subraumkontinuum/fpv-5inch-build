@@ -28,3 +28,6 @@ None of these block flying. The first three matter most.
 - [ ] Practise Acro in the simulator, then turn Airmode back on
 - [ ] Maybe a tiny whoop with an AIO camera for indoor practice
 - [ ] OpenCV object detection on the video feed on a laptop
+- [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](12-tuning-betaflight-vs-radio.md))
+- [ ] Export `MODELS/*.yml` into `config/edgetx/`
+- [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model

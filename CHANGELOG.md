@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Decision: taming stages managed on the radio (way B); summary, Companion workflow and migration steps documented |
 | 2026-12-26 | Docs: way B with EdgeTX flight modes and global variables (several profiles per model) |
 | 2026-12-26 | Docs: way C, one stepless dial (slow first, faster bit by bit) with learning plan |
 | 2026-12-26 | Docs: both tuning ways in full (Betaflight rate profiles, chosen; EdgeTX mixes as alternative) |

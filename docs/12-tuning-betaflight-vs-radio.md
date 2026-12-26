@@ -1,22 +1,52 @@
 # Tuning: in Betaflight or on the radio?
 
-There are several ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight, or shape the stick signals on the radio with EdgeTX. All are described in full below.
+There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
 
-**Decision: way A (Betaflight) as the base, way C (one stepless dial) for learning.** Each quad carries its own tuning in Betaflight. With a pot on the radio, way C lets the quad start slow and be turned faster bit by bit. Way B is documented as a pure radio alternative.
+## Summary and decision
 
-| | A: Betaflight | B: Radio (EdgeTX) |
+**Decision: way B, managed on the radio.** Profiles live in EdgeTX as flight modes with global variables, one radio model per quad, edited comfortably on the PC with EdgeTX Companion or directly on the radio in the field. The **base tuning stays on each quad** in Betaflight. Ways A and C remain documented as alternatives.
+
+| What | Where | Why |
 |---|---|---|
-| Where the values live | on the flight controller, per quad | in the radio model, per model |
-| Different quads (Velox 1950 KV, Manta 1750 KV) | each tuned for its own motors | one radio model per quad needed anyway |
-| Backup | `diff all` contains everything | `MODELS/*.yml` on the SD card |
-| Blackbox shows the limit | yes | no, only the reduced stick input |
-| Stepless with a pot | rates yes, throttle no (see way C) | throttle and rates |
-| Simulator gets the same feel | rates must be copied into the sim | sim model can use the same mixes |
-| Risk of double limiting | none if the radio stays linear | Betaflight limits must be switched off |
+| Taming stages (throttle scale, stick weight) | **Radio**: flight modes + GVs, one 3-position switch | one place for all quads, editable without connecting a quad |
+| Stage per quad (e.g. Manta starts at 60 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
+| `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors |
+| `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
+| Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
+| Betaflight throttle limit | **OFF** | otherwise the limits multiply |
+| Timers, callouts, alarms | **Radio** | radio functions |
 
-**Never limit the same thing twice.** If the radio scales throttle and Betaflight limits it too, the two multiply (50 % × 50 % = 25 %) and nobody knows what is active. Way C splits the work cleanly: radio = throttle, Betaflight = rates.
+| | A: Betaflight | B: Radio (EdgeTX) | C: one stepless dial |
+|---|---|---|---|
+| Where the stages live | flight controller, per quad | radio model, per quad | radio (throttle) + Betaflight (rates) |
+| Edit comfortably | Betaflight app, quad connected | **EdgeTX Companion on the PC, or on the radio** | both |
+| Steps | 3 stages | 3 (up to 9) flight modes | stepless |
+| Backup | `diff all` | `MODELS/*.yml` | both |
+| Blackbox shows the stage | yes | no, only the reduced stick input | partly (rates) |
+| Someone else's radio | quad stays tamed | **quad flies untamed** | throttle untamed |
+| Needs a pot | no | no | yes |
 
-## Way A: Betaflight rate profiles (chosen)
+**Never limit the same thing twice.** If the radio scales throttle and Betaflight limits it too, the two multiply (50 % × 50 % = 25 %) and nobody knows what is active.
+
+### Editing on the PC: EdgeTX Companion
+
+1. Install **EdgeTX Companion** (free, Windows/macOS/Linux) in the version matching the radio's EdgeTX.
+2. Radio on, USB in, choose **USB Storage (SD)**.
+3. Companion: **Read Models and Settings from Radio**. Save a copy as backup first.
+4. Edit the model: Flight Modes, Global Variables, Inputs, Mixes, Special Functions, Timers. Companion's simulator shows the channel outputs live; check that throttle stick down gives −100 in every flight mode.
+5. **Write Models and Settings to Radio**, unplug, select the model.
+6. Props off: check the Betaflight Receiver tab before flying.
+
+In the field, GV values can also be changed directly on the radio: MDL → Global Variables.
+
+### Moving from the current setup (Betaflight limits) to way B
+
+1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `save`. Keep `thr_mid`, `thr_expo`, `angle_limit`.
+2. Radio: set up way B, steps 2–4 (throttle mix, inputs, flight modes and GVs). Start in FM0 "Tame" (50 % / 60 %).
+3. Channel monitor and Receiver tab check, props off.
+4. First hover in FM0: it should feel like the current beginner setup.
+
+## Way A: Betaflight rate profiles
 
 Throttle limit, `thr_mid`, `thr_expo` and rates are stored per **rate profile**. Three profiles become three taming stages; a switch on the radio picks one.
 
@@ -81,7 +111,7 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 - `angle_limit` (30°) belongs to the **PID profile** and does not change with the stage.
 - Throttle cannot be set steplessly from a pot in Betaflight; only the three stages.
 
-## Way B: shaping on the radio (EdgeTX)
+## Way B: shaping on the radio (EdgeTX, chosen)
 
 The radio sends a reduced signal; Betaflight runs with full limits.
 

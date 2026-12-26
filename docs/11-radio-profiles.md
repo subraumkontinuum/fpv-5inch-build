@@ -35,7 +35,7 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The tuning itself stays in Betaflight; the radio selects a stage with a switch (three rate profiles: 50 / 65 / 80 % throttle), or, with a pot, one stepless dial starts the quad slow and makes it faster bit by bit (way C). Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
+The taming stages are managed **on the radio**: each quad's model has three flight modes (Tame / Medium / Full) with global variables for throttle scale and stick weight, selected by one 3-position switch and edited in EdgeTX Companion. The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 

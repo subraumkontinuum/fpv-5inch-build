@@ -4,7 +4,7 @@
 
 Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, radio, video, troubleshooting and roadmap.
 
-**Status (2026-12-25):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**.
+**Status (2026-12-25):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/12-tuning-betaflight-vs-radio.md)).
 
 | | |
 |---|---|

@@ -56,6 +56,8 @@ save
 
 `thr_mid` is specific to this quad. For another build, read the hover stick from a blackbox log ([tools/bbl_summary.py](../tools/bbl_summary.py) prints `hover_stick`) and set `thr_mid` to that percentage.
 
+> **Update 2026-12-26:** the taming stages are moving to the radio (EdgeTX flight modes, see [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md)). The values below are the Betaflight way and stay valid as reference.
+
 ## Letting the beast out again, step by step
 
 Raise one stage at a time, and only after a few relaxed packs at the current one.
