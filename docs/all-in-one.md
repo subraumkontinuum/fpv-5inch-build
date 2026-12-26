@@ -470,6 +470,17 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Voltage scale | 110 |
 | Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
 
+### Blackbox: record, download, evaluate
+
+Same on both quads (Velox 128 MB flash, Argus 16 MB). Log rate 1/4 (2 kHz), set by the [base configuration](../config/shared/base-both-quads.txt).
+
+1. **Before the session:** battery on, USB, Blackbox tab → **Erase flash**. Then the flash holds only the new flights.
+2. **Fly.** Each arm–disarm becomes its own log inside the file.
+3. **Download:** battery on, USB, Blackbox tab → **Activate Mass Storage Device**. The FC shows up as a USB drive; copy the `.BBL` file(s) to the PC, then eject the drive (the FC reboots). Fallback if the drive does not appear: **Save flash to file** (slower).
+4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header).
+5. **Look at it:** open the file in the [Betaflight Blackbox Explorer](https://blackbox.betaflight.com/) (in the browser), or send it for evaluation together with start voltage, landing voltage and the mAh the charger put back.
+6. **Erase flash** again once the file is safe on the PC.
+
 ### OSD
 
 Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt).
@@ -1002,7 +1013,7 @@ Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt
 
 ![OSD layout v2 preview](images/osd-preview.png)
 
-- Blackbox: only 16 MB. Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
+- Blackbox: record, download and evaluate like on the Velox ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)). Only 16 MB: Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](11-argus-betaflight.md)</sub>
@@ -2624,7 +2635,7 @@ None of these block flying. Ordered by priority.
 
 ### 1 · Now: safety and calibration
 
-- [ ] **3-minute hover test (Velox):** fully charged pack (note the start voltage), clear the blackbox flash first, stage 1 in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, then evaluate the log: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
+- [ ] **3-minute hover test (Velox):** fully charged pack (note the start voltage), erase the blackbox flash first ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), stage 1 in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
 - [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))

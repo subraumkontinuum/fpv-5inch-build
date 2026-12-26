@@ -68,7 +68,7 @@ Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt
 
 ![OSD layout v2 preview](images/osd-preview.png)
 
-- Blackbox: only 16 MB. Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
+- Blackbox: record, download and evaluate like on the Velox ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)). Only 16 MB: Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
 
 ---
 

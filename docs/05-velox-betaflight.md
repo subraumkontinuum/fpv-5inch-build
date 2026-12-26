@@ -93,6 +93,17 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Voltage scale | 110 |
 | Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
 
+## Blackbox: record, download, evaluate
+
+Same on both quads (Velox 128 MB flash, Argus 16 MB). Log rate 1/4 (2 kHz), set by the [base configuration](../config/shared/base-both-quads.txt).
+
+1. **Before the session:** battery on, USB, Blackbox tab → **Erase flash**. Then the flash holds only the new flights.
+2. **Fly.** Each arm–disarm becomes its own log inside the file.
+3. **Download:** battery on, USB, Blackbox tab → **Activate Mass Storage Device**. The FC shows up as a USB drive; copy the `.BBL` file(s) to the PC, then eject the drive (the FC reboots). Fallback if the drive does not appear: **Save flash to file** (slower).
+4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header).
+5. **Look at it:** open the file in the [Betaflight Blackbox Explorer](https://blackbox.betaflight.com/) (in the browser), or send it for evaluation together with start voltage, landing voltage and the mAh the charger put back.
+6. **Erase flash** again once the file is safe on the PC.
+
 ## OSD
 
 Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt).
