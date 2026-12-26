@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | EdgeTX models installed on the Pocket; taming dial S1 works in the simulator |
 | 2026-12-26 | EdgeTX models checked against the Pocket's own files (EdgeTX 2.10.0); telemetry sensors and battery/link alarms included |
 | 2026-12-26 | Radio doc: quick setup hardly touching the radio (ready-made models + binding phrase) |
 | 2026-12-26 | Taming dial works in flight (freeze optional); ready-made EdgeTX models for Velox, Argus and Sim in `config/edgetx/MODELS/` (`site-tools/edgetx_models.py`) |
