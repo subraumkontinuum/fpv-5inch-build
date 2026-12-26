@@ -45,4 +45,4 @@ Short explanations of the FPV terms used in these docs.
 
 ---
 
-<sub>← [Tools and materials](21-tools-and-materials.md) · [Overview](../README.md#how-this-repo-is-organised) · [Field cheat sheet](23-field-cheat-sheet.md) →</sub>
+<sub>← [Manuals and datasheets](22-manuals.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>

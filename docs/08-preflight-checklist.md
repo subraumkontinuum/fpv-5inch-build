@@ -1,6 +1,6 @@
 # Preflight checklist
 
-Short version for the field, with switches, stages and emergency actions on one printable page: [field cheat sheet](23-field-cheat-sheet.md).
+Short version for the field, with switches, stages and emergency actions on one printable page: [field cheat sheet](09-field-cheat-sheet.md).
 
 ## At home
 
@@ -37,4 +37,4 @@ Short version for the field, with switches, stages and emergency actions on one 
 
 ---
 
-<sub>← [Video and ground station](05-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Taming the beast: beginner settings](07-taming-the-beast.md) →</sub>
+<sub>← [Video and ground station](07-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Field cheat sheet](09-field-cheat-sheet.md) →</sub>

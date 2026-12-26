@@ -51,7 +51,7 @@ Prop thrust grows with the **square** of the speed. So full throttle compared wi
 >
 > max thrust per motor ≈ 169 g × 11 ≈ **1.9 kg**
 
-That is at the upper end of datasheet values for 2207 motors on 6S, so the loaded full-throttle speed is probably a bit below 33,000 rpm and the real ratio nearer 9–10 : 1. Note that the ratio does not depend on the weight: the hover speed was measured with the real weight. An 11 : 1 quad accelerates at roughly 10 g straight up. That is the "untamable monster" from the [first start](07-taming-the-beast.md).
+That is at the upper end of datasheet values for 2207 motors on 6S, so the loaded full-throttle speed is probably a bit below 33,000 rpm and the real ratio nearer 9–10 : 1. Note that the ratio does not depend on the weight: the hover speed was measured with the real weight. An 11 : 1 quad accelerates at roughly 10 g straight up. That is the "untamable monster" from the [first start](10-taming-the-beast.md).
 
 | Thrust-to-weight | Feel |
 |---|---|
@@ -71,7 +71,7 @@ Real quads reach about 60–70 % of that because of drag and prop slip:
 
 > **Check your prop version.** The original Hurricane 51466 has 4.66" pitch. The **MCK V2** edition is sold with **3.6" pitch**. With 3.6" the pitch speed is ≈ 180 km/h and the top speed ≈ 120 km/h; the current draw is lower and the flight time a bit longer.
 
-With the [taming stages](11-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+With the [taming stages](14-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
 
 | Stage | Throttle | Top speed (rough) |
 |---|---|---|
@@ -121,7 +121,7 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 |---|---|
 | ELRS 2.4 GHz, 250 Hz, 100 mW | several kilometres line of sight; never the limit for line-of-sight flying |
 | Analog video, 25 mW | a few hundred metres with good antennas; this is the real limit |
-| Legal (A3) | visual line of sight, max 120 m height ([regulations](09-regulations.md)) |
+| Legal (A3) | visual line of sight, max 120 m height ([regulations](02-regulations.md)) |
 
 ## Summary
 
@@ -137,4 +137,4 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 ---
 
-<sub>← [Signal flow](16-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](18-noise-and-filters.md) →</sub>
+<sub>← [Signal flow](18-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](20-noise-and-filters.md) →</sub>

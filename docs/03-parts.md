@@ -90,4 +90,4 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
 ---
 
-<sub>[Overview](../README.md#how-this-repo-is-organised) · [Wiring](02-wiring.md) →</sub>
+<sub>← [Regulations (Germany/EU)](02-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Wiring](04-wiring.md) →</sub>

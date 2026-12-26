@@ -1,8 +1,8 @@
 # Taming the beast: beginner settings
 
-The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](17-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
+The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](19-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
 
-> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
+> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](14-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
 
 ## The first start: an untamable monster
 
@@ -33,7 +33,7 @@ Four flights, all short, none controlled. Verdict from the blackbox: a monster t
 
 *Blackbox, 30 s each: the first start (orange) spikes to 60 % motor output and over 60 A (current reading uncalibrated), sagging the pack to 3.4 V per cell; the tamed quad (blue) hovers steadily at about 18 % motor output.*
 
-Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [08-troubleshooting.md](08-troubleshooting.md).
+Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [11-troubleshooting.md](11-troubleshooting.md).
 
 ## Copy-paste CLI (Betaflight 4.5)
 
@@ -64,7 +64,7 @@ save
 
 ## Letting the beast out again, step by step
 
-Raise one stage at a time, and only after a few relaxed packs at the current one. The stages are stepped on the radio ([table and setup](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); raise `angle_limit` in Betaflight alongside:
+Raise one stage at a time, and only after a few relaxed packs at the current one. The stages are stepped on the radio ([table and setup](14-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); raise `angle_limit` in Betaflight alongside:
 
 | Stage | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ Raise one stage at a time, and only after a few relaxed packs at the current one
 | 4 | 85 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
 | 5 | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
 
-`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](11-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b)).
+`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](14-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b)).
 
 ## Lessons
 
@@ -86,4 +86,4 @@ Raise one stage at a time, and only after a few relaxed packs at the current one
 
 ---
 
-<sub>← [Preflight checklist](06-preflight-checklist.md) · [Overview](../README.md#how-this-repo-is-organised) · [Troubleshooting and findings](08-troubleshooting.md) →</sub>
+<sub>← [Field cheat sheet](09-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Troubleshooting and findings](11-troubleshooting.md) →</sub>

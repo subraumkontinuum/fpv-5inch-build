@@ -24,4 +24,4 @@ Not legal advice. Check the current rules with the LBA and on dipul before flyin
 
 ---
 
-<sub>← [Troubleshooting and findings](08-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](10-radio-profiles.md) →</sub>
+<sub>← [Tools and materials](01-tools-and-materials.md) · [Overview](../README.md#how-this-repo-is-organised) · [Parts list](03-parts.md) →</sub>

@@ -49,32 +49,34 @@ hooks:
 
 nav:
   - Home: index.md
+  - 0 · Before you start:
+      - Tools and materials: 01-tools-and-materials.md
+      - Regulations: 02-regulations.md
   - 1 · Build:
-      - Parts: 01-parts.md
-      - Wiring: 02-wiring.md
-      - Betaflight: 03-betaflight.md
-      - Radio setup (Pocket): 04-radio.md
-      - Video: 05-video.md
+      - Parts: 03-parts.md
+      - Wiring: 04-wiring.md
+      - Betaflight: 05-betaflight.md
+      - Radio setup (Pocket): 06-radio.md
+      - Video: 07-video.md
   - 2 · First flights:
-      - Preflight checklist: 06-preflight-checklist.md
-      - Taming the beast: 07-taming-the-beast.md
-      - Troubleshooting: 08-troubleshooting.md
-      - Regulations: 09-regulations.md
+      - Preflight checklist: 08-preflight-checklist.md
+      - Field cheat sheet: 09-field-cheat-sheet.md
+      - Taming the beast: 10-taming-the-beast.md
+      - Troubleshooting: 11-troubleshooting.md
+      - Lessons learned: 12-lessons-learned.md
   - 3 · Radio and tuning:
-      - Radio profiles: 10-radio-profiles.md
-      - Betaflight or radio: 11-tuning-betaflight-vs-radio.md
-  - 4 · Next steps:
-      - Firmware update 2026.12: 12-firmware-update.md
-      - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
-      - Roadmap: 14-roadmap.md
+      - Radio profiles: 13-radio-profiles.md
+      - Betaflight or radio: 14-tuning-betaflight-vs-radio.md
+  - 4 · Extending:
+      - Firmware update 2026.12: 15-firmware-update.md
+      - Mixed reality (Meta Quest): 16-mixed-reality-quest.md
   - 5 · Deep dive:
-      - Why these parts: 15-why-these-parts.md
-      - Signal flow: 16-signal-flow.md
-      - Flight math: 17-flight-math.md
-      - Noise and filters: 18-noise-and-filters.md
+      - Why these parts: 17-why-these-parts.md
+      - Signal flow: 18-signal-flow.md
+      - Flight math: 19-flight-math.md
+      - Noise and filters: 20-noise-and-filters.md
+  - 6 · Outlook:
+      - Roadmap: 21-roadmap.md
   - Reference:
-      - Manuals and datasheets: 19-manuals.md
-      - Lessons learned: 20-lessons-learned.md
-      - Tools and materials: 21-tools-and-materials.md
-      - Glossary: 22-glossary.md
-      - Field cheat sheet: 23-field-cheat-sheet.md
+      - Manuals and datasheets: 22-manuals.md
+      - Glossary: 23-glossary.md

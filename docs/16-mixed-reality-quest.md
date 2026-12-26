@@ -123,7 +123,7 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 
 ## Safety and rules
 
-- Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [09-regulations.md](09-regulations.md)).
+- Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [02-regulations.md](02-regulations.md)).
 - Fly stage 1 for the first sessions in the headset.
 - Know how to take the headset off quickly and where the disarm switch is, blind.
 - Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
@@ -152,7 +152,7 @@ Analog video is an open broadcast: any number of receivers on **R4 (5769 MHz)** 
 
 | Option | Use |
 |---|---|
-| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](05-video.md) |
+| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](07-video.md) |
 | Analog monitor or goggles with a 5.8 GHz receiver | stand-alone, no phone needed |
 
 For the **spotter** this is the better choice: they see the live FPV picture and still keep the quad in sight.
@@ -182,4 +182,4 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ---
 
-<sub>← [Firmware update to Betaflight 2026.12](12-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Roadmap and open items](14-roadmap.md) →</sub>
+<sub>← [Firmware update to Betaflight 2026.12](15-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](17-why-these-parts.md) →</sub>

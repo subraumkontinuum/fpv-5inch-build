@@ -2,7 +2,7 @@
 
 The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the five taming stages. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-Background and decisions: [Radio profiles](10-radio-profiles.md) (one radio, two quads) and [Tuning: Betaflight or radio](11-tuning-betaflight-vs-radio.md) (why the stages live on the radio).
+Background and decisions: [Radio profiles](13-radio-profiles.md) (one radio, two quads) and [Tuning: Betaflight or radio](14-tuning-betaflight-vs-radio.md) (why the stages live on the radio).
 
 **Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
 
@@ -89,7 +89,7 @@ Rates and expo stay in **Betaflight**. The radio only adds the taming stages.
 | Packet rate | **250 Hz** |
 | Telem ratio | Std |
 | Switch mode | Hybrid (wide also works) |
-| Model Match | **off** (see [radio profiles](10-radio-profiles.md)) |
+| Model Match | **off** (see [radio profiles](13-radio-profiles.md)) |
 | TX power | **Dynamic**, max **100 mW** |
 
 **Bind** (once per receiver, valid for every model):
@@ -133,7 +133,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 ## Step 7: Five taming stages
 
-The full concept and the reasoning are in [Tuning, way B step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
+The full concept and the reasoning are in [Tuning, way B step 5](14-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
 
 **7a · Betaflight first** (CLI, once per quad):
 
@@ -227,8 +227,8 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
 
-Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](23-field-cheat-sheet.md).
+Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](09-field-cheat-sheet.md).
 
 ---
 
-<sub>← [Betaflight configuration](03-betaflight.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](05-video.md) →</sub>
+<sub>← [Betaflight configuration](05-betaflight.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](07-video.md) →</sub>
