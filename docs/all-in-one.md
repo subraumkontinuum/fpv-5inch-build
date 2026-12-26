@@ -1154,7 +1154,19 @@ Each quad gets its own model, but all models share the **same switch layout** an
 
 The dial works **also in flight** and announces its value on every 5 % change and when arming.
 
-**Shortcut:** ready-made models for the Velox, the Argus and the simulator are in [`config/edgetx/`](../config/edgetx/README.md): copy them onto the SD card and check them with step 7h. The steps below explain every setting and are the way to build or fix them by hand.
+### Quick setup: hardly touching the radio
+
+The easiest way: the ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a binding phrase. On the radio itself only two things are pressed.
+
+1. **Pocket on, USB-C to the PC, choose "USB Storage (SD)".** The only choice on the radio.
+2. **On the PC:** back up the `MODELS/` folder, copy `model10.yml` (Velox), `model11.yml` (Argus) and `model12.yml` (Sim) into it, eject the drive, unplug.
+3. **On the radio, once:** MDL → model list → `Velox 5in`.
+4. **Bind without menus, with a binding phrase:** flash the Pocket's internal module and both RP3 receivers with the ExpressLRS Configurator, all with the **same binding phrase** (e.g. `subraum-fpv`), **LBT** and the same major version. Radio and quad then connect by themselves on power-up: no bind button, no Lua script, for both quads.
+5. **Check without the radio menu:** quad on USB, Betaflight Receiver tab, props off. Move sticks, switches and the dial S1: throttle down ≈ 1000 µs in every dial position.
+
+Everything else (switches, dial, callouts, timer) is already in the files. Only the battery and link alarms come later (step 6): their sensor numbers exist only after "Discover new sensors", so send the model file the Pocket saved afterwards and the alarms can be added as a file too.
+
+The steps below explain every setting and are the way to build or fix the models by hand.
 
 ### Overview
 
@@ -1249,7 +1261,7 @@ Rates and expo stay in **Betaflight**. The radio only adds the taming dial.
 **Bind** (once per receiver, valid for every model):
 
 1. Quad on a battery, props off.
-2. Either set the **binding phrase** in the radio's ELRS settings and on the receiver's WiFi page, or plug the quad battery in and out three times so the RP3 LED double-blinks (bind mode), then **ELRS Lua → Bind**.
+2. Either use the **binding phrase** (easiest, see [quick setup](#quick-setup-hardly-touching-the-radio)): same phrase in the radio module and on the receiver, set with the ExpressLRS Configurator or the receiver's WiFi page, or plug the quad battery in and out three times so the RP3 LED double-blinks (bind mode), then **ELRS Lua → Bind**.
 3. The RP3 LED turns solid: bound.
 
 ### Step 5: Check in Betaflight

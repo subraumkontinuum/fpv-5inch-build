@@ -18,6 +18,6 @@ Taming dial S1: throttle scale GV1 and stick travel GV2 (60 → 100 %), **live i
 2. Copy `model10.yml`, `model11.yml`, `model12.yml` into `MODELS/` on the SD card (pick other numbers if these files already exist), eject, unplug.
 3. MDL → model select: the three models appear. Select `Velox 5in`.
 4. **Check before binding, props off:** channel monitor: throttle stick down = **−100 in every dial position**, dial left with stick up = 0, dial right = +100; switches SA–SD move CH5–CH8.
-5. Bind and continue with [step 5](../../docs/15-radio.md#step-5-check-in-betaflight) and [step 6](../../docs/15-radio.md#step-6-telemetry-alarms-and-callouts).
+5. Bind: easiest with a **binding phrase** flashed into the Pocket and both receivers ([quick setup](../../docs/15-radio.md#quick-setup-hardly-touching-the-radio)). Then continue with [step 5](../../docs/15-radio.md#step-5-check-in-betaflight) and [step 6](../../docs/15-radio.md#step-6-telemetry-alarms-and-callouts).
 
 These files are written from the EdgeTX source format and not yet tested on a real Pocket; if the radio rejects or changes something, it shows a warning when loading. Then set the model up by hand from the guide and send the exported file back, so it can be fixed here.
