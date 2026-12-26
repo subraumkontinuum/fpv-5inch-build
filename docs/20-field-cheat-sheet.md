@@ -11,7 +11,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
-## Taming dial S1 (frozen while armed)
+## Taming dial S1 (also in flight)
 
 | Dial S1 | Velox: throttle / stick | Argus: throttle / stick | `angle_limit` |
 |---|---|---|---|
@@ -21,7 +21,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | three quarters | ≈ 88 % / 90 % | ≈ 89 % / 90 % | 60° |
 | fully right | 100 % / 100 % | 100 % / 100 % | – |
 
-Turn the dial only while disarmed; in flight it does nothing. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
+In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (right) or sinks (left) at the same stick. Never near the ground. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
 
 ## Battery (6S)
 

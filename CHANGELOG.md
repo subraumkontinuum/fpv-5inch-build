@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Taming dial works in flight (freeze optional); ready-made EdgeTX models for Velox, Argus and Sim in `config/edgetx/MODELS/` (`site-tools/edgetx_models.py`) |
 | 2026-12-26 | Taming dial S1 instead of five stages: stepless 50–100 % (Argus 55–100 %), frozen while armed, with callouts; tuning doc leads with way C; unlock file renamed `radio-taming-unlock.txt` |
 | 2026-12-26 | Shared base config very tame by default (50 % throttle, rates 4, `thr_mid` 37); new `radio-stages-unlock.txt` hands the taming to the radio |
 | 2026-12-26 | Price estimates in both parts lists: Velox ≈ 470 € with two packs, Argus ≈ 370 € without packs |

@@ -18,9 +18,9 @@ Each quad gets its own model, but all models share the **same switch layout** an
 
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
-The dial is **frozen while armed** and announces its value on every change and when arming.
+The dial works **also in flight** and announces its value on every 5 % change and when arming.
 
-Exported model files go to [`config/edgetx/`](../config/edgetx/).
+**Shortcut:** ready-made models for the Velox, the Argus and the simulator are in [`config/edgetx/`](../config/edgetx/README.md): copy them onto the SD card and check them with step 7h. The steps below explain every setting and are the way to build or fix them by hand.
 
 ## Overview
 
@@ -48,7 +48,7 @@ Exported model files go to [`config/edgetx/`](../config/edgetx/).
 | SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | later: middle = Alt Hold, down = Pos Hold |
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
-| dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); frozen while armed |
+| dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight |
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -153,7 +153,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 ## Step 7: The taming dial (S1)
 
-The dial on the Pocket (S1) sets throttle and stick travel stepless, from very tame (left) to full (right). It only counts while disarmed and announces its value. Concept and alternatives: [tuning, way C](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen).
+The dial on the Pocket (S1) sets throttle and stick travel stepless, from very tame (left) to full (right). It works in flight too and announces its value. Concept and alternatives: [tuning, way C](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen).
 
 ![Taming dial](images/taming-dial.png)
 
@@ -187,19 +187,20 @@ save
 
 | Switch | Function | Values | Purpose |
 |---|---|---|---|
-| L10 | AND | SA up (disarmed) | already from step 6: the dial only counts while disarmed |
 | L18 | \|Δ\| ≥ x | GV1, x = 5 | the dial moved by 5 % or more |
 
 **7e · Special functions:**
 
 | Trigger | Action | Value |
 |---|---|---|
-| L10 | Adjust GV1 | source **[I] Dial** |
-| L10 | Adjust GV2 | source **[I] DialS** |
+| ON | Adjust GV1 | source **[I] Dial** |
+| ON | Adjust GV2 | source **[I] DialS** |
 | L18 | Play value | GV1 ("65 percent") |
-| SA down (arm) | Play value | GV1, the frozen value |
+| SA down (arm) | Play value | GV1, the start value |
 
-When armed, L10 is off: GV1 and GV2 keep their value and the dial does nothing. After disarming they follow the dial again; listen to the callout before the next arm.
+**Turning the dial in flight:** at the same stick position the power changes, so the quad climbs (dial right) or sinks (dial left). Turn it slowly, about 5 % at a time, with height and space, and correct with the throttle stick. Never near the ground and never during landing. Listen to the callout before every arm.
+
+*Option, freeze while armed:* set the trigger of both Adjust functions to **L10** (SA up) instead of ON.
 
 **7f · Throttle mix** (MDL → Mixer, CH3), three lines:
 
@@ -215,7 +216,7 @@ When armed, L10 is off: GV1 and GV2 keep their value and the dial does nothing. 
 
 1. **MDL → Channel monitor**, throttle stick fully down: CH3 = **−100 in every dial position**. If not, the quad will not arm or has no idle; fix line 1–3 first.
 2. Throttle stick fully up: CH3 = 0 with the dial fully left (50 %), +100 fully right.
-3. Arm (SA down) and turn the dial: CH3 at full stick must **not** change, and the callout must stay silent.
+3. Turn the dial: CH3 at full stick follows it, and every 5 % the radio announces the value.
 4. Betaflight Receiver tab: stick down ≈ 1000 µs in every dial position.
 
 ## Step 8: Argus and simulator models

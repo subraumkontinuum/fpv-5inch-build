@@ -30,7 +30,7 @@ Setup on the radio: [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1)
 Same rules as the Velox ([taming the beast](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)):
 
 - A small turn of the dial per session at most; land and look at the blackbox before the next.
-- The dial only counts on the ground (frozen while armed); listen to the callout before every arm.
+- In flight turn the dial only slowly and with height; listen to the callout before every arm.
 - GPS Rescue tested before flying further than line-of-sight comfort ([preflight checklist](19-preflight-checklist.md)).
 - Acro and Airmode only after the simulator, and on the Velox first.
 

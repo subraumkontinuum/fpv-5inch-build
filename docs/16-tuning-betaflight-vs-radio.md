@@ -1,18 +1,18 @@
 # Tuning: in Betaflight or on the radio?
 
-> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. The base is **very tame by default** (50 % throttle, calm rates), so a quad is safe even before its radio setup exists. Once the taming dial works, [`radio-taming-unlock.txt`](../config/shared/radio-taming-unlock.txt) hands the taming to the radio. From then on **slower or faster is set with one dial on the Pocket (S1)**, stepless from 50 to 100 %, frozen in flight, with a spoken callout.
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. The base is **very tame by default** (50 % throttle, calm rates), so a quad is safe even before its radio setup exists. Once the taming dial works, [`radio-taming-unlock.txt`](../config/shared/radio-taming-unlock.txt) hands the taming to the radio. From then on **slower or faster is set with one dial on the Pocket (S1)**, stepless from 50 to 100 %, also in flight, with a spoken callout.
 
 There are three ways to tame (and later un-tame) the quads: limits on the flight controller (A), five fixed stages on the radio (B), or one stepless dial on the radio (C). C is the chosen way; A and B are documented at the end.
 
 ## Summary and decision
 
-**Decision: way C, the taming dial on the radio.** The S1 dial on the Pocket scales throttle and stick travel together, from very tame (dial left) to full power (dial right). The value is taken over only while the quad is disarmed; in flight it is frozen. Every change of 5 % is announced, and the value is announced again when arming. Each quad has its own radio model with its own range (the Argus starts a bit higher because of its 1750 KV motors). Betaflight carries the same base on both quads.
+**Decision: way C, the taming dial on the radio.** The S1 dial on the Pocket scales throttle and stick travel together, from very tame (dial left) to full power (dial right). It works **in flight too**, so the power can be raised bit by bit while flying. Every change of 5 % is announced, and the value is announced again when arming. Freezing it while armed is a one-line option. Each quad has its own radio model with its own range (the Argus starts a bit higher because of its 1750 KV motors). Betaflight carries the same base on both quads.
 
 ![Taming dial: throttle and stick travel per dial position](images/taming-dial.png)
 
 | What | Where | Why |
 |---|---|---|
-| Taming (throttle scale, stick travel) | **Radio**: dial S1 → GV1 / GV2, frozen while armed | stepless, one place for all quads, no quad needs to be connected |
+| Taming (throttle scale, stick travel) | **Radio**: dial S1 → GV1 / GV2, live in flight (freeze optional) | stepless, one place for all quads, no quad needs to be connected |
 | Range per quad (Velox from 50 %, Argus from 55 %) | **Radio**: the dial input of each quad's model | each model belongs to one quad |
 | `thr_mid`, `thr_expo` | **Betaflight**, same base | 19 once the radio scales throttle |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
@@ -24,7 +24,7 @@ There are three ways to tame (and later un-tame) the quads: limits on the flight
 |---|---|---|---|
 | Where the limits live | flight controller, per quad | radio model, per quad | radio model, per quad |
 | Edit comfortably | Betaflight app, quad connected | EdgeTX Companion or the radio | **turn the dial**, setup in Companion or on the radio |
-| Steps | 3 stages | 5 stages (trim buttons) | **stepless**, frozen while armed |
+| Steps | 3 stages | 5 stages (trim buttons) | **stepless**, also in flight |
 | Backup | `diff all` | `MODELS/*.yml` | `MODELS/*.yml` |
 | Blackbox shows the limit | yes | no, only the reduced stick input | no, only the reduced stick input |
 | Someone else's radio | quad stays tamed | quad flies untamed | quad flies untamed |
@@ -99,7 +99,7 @@ EdgeTX **MDL → Mixer**, throttle channel (CH3 with AETR order), three lines:
 | 2 | MAX | **GV1** (set by the dial, 50–100) | 0 | **Multiply** | × 0.5 … 1.0 |
 | 3 | MAX | −100 | 0 | Add | −100 … +100 |
 
-GV1 follows the dial S1 only while disarmed (step 4), so the throttle scale cannot change in flight.
+GV1 follows the dial S1 at all times (step 4), also in flight.
 
 **Check before every first flight with these mixes (props off):** EdgeTX channel monitor, throttle stick down: CH3 must read −100 in every dial position. Throttle stick up: CH3 follows the dial (left 0 = 50 %, right +100 = 100 %). Then in the Betaflight Receiver tab: stick down = about 1000.
 
@@ -107,22 +107,23 @@ GV1 follows the dial S1 only while disarmed (step 4), so the throttle scale cann
 
 **MDL → Inputs:** Ail and Ele get weight **GV2** (60–100, also set by the dial). Yaw stays at 100. In Angle mode the reduced stick travel also limits the tilt (60 % stick ≈ 60 % of `angle_limit`); in Acro it limits the rotation rate.
 
-### 4. Frozen while armed, announced on change
+### 4. Live in flight, announced on change
 
 | Element | Setting | Purpose |
 |---|---|---|
 | Input "Dial" | source S1, weight 25, offset 75 (Argus: 23 / 77) | dial left = 50 (Argus ≈ 55), right = 100 |
 | Input "DialS" | source S1, weight 20, offset 80 | dial left = 60, right = 100 |
-| L10 | SA up (disarmed) | the dial only counts while disarmed |
-| SF: L10 → Adjust GV1 | source [I] Dial | throttle scale follows the dial |
-| SF: L10 → Adjust GV2 | source [I] DialS | stick travel follows the dial |
+| SF: ON → Adjust GV1 | source [I] Dial | throttle scale follows the dial |
+| SF: ON → Adjust GV2 | source [I] DialS | stick travel follows the dial |
 | L18: \|Δ\| ≥ x | GV1, x = 5 | the dial moved by 5 % or more |
 | SF: L18 → Play value | GV1 | spoken value, e.g. "65 percent" |
-| SF: SA down → Play value | GV1 | announces the frozen value when arming |
+| SF: SA down → Play value | GV1 | announces the value when arming |
 
-When armed, L10 is off, the two Adjust functions stop and GV1 / GV2 keep their last value: turning the dial in flight changes nothing. After disarming, the GVs follow the dial again, so **listen to the callout before the next arm**: a dial bumped in the bag means a different start value.
+**Turning the dial in flight:** at the same stick position the power changes, so the quad climbs (dial right) or sinks (dial left). Turn it slowly, about 5 % at a time, with height and space, and correct with the throttle stick. Never near the ground and never during landing.
 
-**Option: live in flight.** Set the condition of both Adjust functions to **ON** instead of L10. Then the dial also works in flight; at the same stick position the quad climbs (dial right) or sinks (dial left). Only slowly, in steps of about 5 %, with height and space, never near the ground.
+Before every arm, listen to the callout: a dial bumped in the bag means a different start value.
+
+**Option: freeze while armed.** Set the trigger of both Adjust functions to **L10** (SA up = disarmed) instead of ON. Then the GVs keep their value in flight and follow the dial again after disarming; useful for the very first flights.
 
 The clicks are in [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1).
 
@@ -135,7 +136,7 @@ The clicks are in [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1).
 | when forward flight and turns feel relaxed | half |
 | later | three quarters, then right |
 
-Turn it **on the ground**, between packs; in flight it is frozen. Go back left at any time if it gets too lively. Mark the dial position with tape or a pen so it does not move by accident; the radio announces the value on every change and when arming.
+Raise it in small steps, in flight with height and space or on the ground between packs. Go back left at any time if it gets too lively. Mark the dial position with tape or a pen so it does not move by accident; the radio announces the value on every change and when arming.
 
 ### 6. Optional: rates from the same dial in Betaflight
 
@@ -306,5 +307,5 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 
 ## Safety, all ways
 
-- **The throttle limit never changes in flight.** The same stick position would suddenly mean more or less power. The dial is frozen while armed; with ways A and B change stages only on the ground.
+- **Change the throttle limit in flight only slowly and with height.** The same stick position suddenly means more or less power, so the quad climbs or sinks. With ways A and B change stages only on the ground.
 - After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.

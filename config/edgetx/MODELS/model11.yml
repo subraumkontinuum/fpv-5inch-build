@@ -1,0 +1,349 @@
+semver: 2.10.0
+header:
+  name: "Argus 5in"
+  bitmap: ""
+  labels: ""
+timers:
+  0:
+    start: 0
+    swtch: "SA2"
+    value: 0
+    mode: ON
+    countdownBeep: 0
+    minuteBeep: 1
+    persistent: 0
+    countdownStart: 0
+    showElapsed: 0
+    extraHaptic: 0
+    name: "Fly"
+noGlobalFunctions: 0
+thrTrim: 0
+trimInc: 0
+displayTrims: 0
+disableThrottleWarning: 0
+extendedLimits: 0
+extendedTrims: 0
+throttleReversed: 0
+potsWarnMode: WARN_OFF
+flightModeData:
+  0:
+    name: "Dial"
+    swtch: NONE
+    fadeIn: 0
+    fadeOut: 0
+    gvars:
+      0:
+        val: 50
+      1:
+        val: 60
+gvars:
+  0:
+    name: "Thr"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 1
+  1:
+    name: "Stk"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 1
+expoData:
+  - srcRaw: Ail
+    scale: 0
+    mode: 3
+    chn: 0
+    swtch: NONE
+    flightModes: 000000000
+    weight: GV2
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Ail"
+  - srcRaw: Ele
+    scale: 0
+    mode: 3
+    chn: 1
+    swtch: NONE
+    flightModes: 000000000
+    weight: GV2
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Ele"
+  - srcRaw: Thr
+    scale: 0
+    mode: 3
+    chn: 2
+    swtch: NONE
+    flightModes: 000000000
+    weight: 100
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Thr"
+  - srcRaw: Rud
+    scale: 0
+    mode: 3
+    chn: 3
+    swtch: NONE
+    flightModes: 000000000
+    weight: 100
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Rud"
+  - srcRaw: P1
+    scale: 0
+    mode: 3
+    chn: 4
+    swtch: NONE
+    flightModes: 000000000
+    weight: 23
+    offset: 77
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Dial"
+  - srcRaw: P1
+    scale: 0
+    mode: 3
+    chn: 5
+    swtch: NONE
+    flightModes: 000000000
+    weight: 20
+    offset: 80
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "DialS"
+mixData:
+  - destCh: 0
+    srcRaw: I0
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Ail"
+  - destCh: 1
+    srcRaw: I1
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Ele"
+  - destCh: 2
+    srcRaw: I2
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 100
+    name: "Thr"
+  - destCh: 2
+    srcRaw: MAX
+    weight: GV1
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: MUL
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Scale"
+  - destCh: 2
+    srcRaw: MAX
+    weight: -100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Low"
+  - destCh: 3
+    srcRaw: I3
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Rud"
+  - destCh: 4
+    srcRaw: SA
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Arm"
+  - destCh: 5
+    srcRaw: SB
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Angle"
+  - destCh: 6
+    srcRaw: SC
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Turtle"
+  - destCh: 7
+    srcRaw: SD
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Rescue"
+logicalSw:
+  9:
+    func: FUNC_AND
+    def: SA0,NONE
+    delay: 0
+    duration: 0
+    andsw: NONE
+  17:
+    func: FUNC_ADIFFEGREATER
+    def: gv(0),5
+    delay: 0
+    duration: 0
+    andsw: NONE
+customFn:
+  0:
+    swtch: ON
+    func: ADJUST_GVAR
+    def: 0,Src,I4,1
+  1:
+    swtch: ON
+    func: ADJUST_GVAR
+    def: 1,Src,I5,1
+  2:
+    swtch: L18
+    func: PLAY_VALUE
+    def: gv(0),1,1x
+  3:
+    swtch: SA2
+    func: PLAY_VALUE
+    def: gv(0),1,1x
+moduleData:
+  0:
+    type: TYPE_CROSSFIRE
+    channelsStart: 0
+    channelsCount: 16
+    failsafeMode: NOT_SET

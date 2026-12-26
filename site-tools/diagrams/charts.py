@@ -41,7 +41,7 @@ for a in ax:
     a.set_xticklabels(['fully left', '¼', 'middle', '¾', 'fully right'])
     a.set_xlabel('dial S1', color=SEC, fontsize=9)
     a.set_ylim(0, 112)
-fig.suptitle('Taming dial S1 on the radio: stepless, frozen while armed, announced on change', x=0.01, ha='left', color=TXT, fontsize=12)
+fig.suptitle('Taming dial S1 on the radio: stepless, also in flight, announced every 5 %', x=0.01, ha='left', color=TXT, fontsize=12)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(OUT + 'taming-dial.png', facecolor='white')
 plt.close()
