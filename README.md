@@ -8,7 +8,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 | | **Velox 5in** | **Argus 5in** |
 |---|---|---|
-| Origin | **self-built** from parts | **self-built** as a kit from the parts of an Axisflying Manta5 SE V2 DC |
+| Origin | **self-built** from parts | **self-built** from parts |
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
