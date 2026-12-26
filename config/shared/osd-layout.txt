@@ -1,4 +1,4 @@
-# OSD layout for the Velox 5in (Betaflight 4.5.x and 2026.12)
+# OSD layout for both quads, Velox 5in and Argus 5in (Betaflight 4.5.x and 2026.12)
 # Paste into the Betaflight CLI, then 'save'. Check the preview in the OSD tab afterwards.
 # Grid 30 x 13 characters, one character margin on all sides (HDMI Link in the Quest and some screens crop the edges).
 # Position value = 2048 (visible in OSD profile 1) + x + 32 * y

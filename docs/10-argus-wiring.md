@@ -1,31 +1,14 @@
 # Argus 5in: wiring
 
-All peripherals connect directly to the Argus ECO F722, like on the [Velox](04-velox-wiring.md). The full schematic with connection list is in [hardware/argus-5in/wiring-diagram.html](../hardware/argus-5in/wiring-diagram.html).
+All peripherals connect directly to the Argus ECO F722, like on the [Velox](04-velox-wiring.md). TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic with connection list is in [hardware/argus-5in/wiring-diagram.html](../hardware/argus-5in/wiring-diagram.html).
 
-![Argus system overview](images/argus-system-overview.png)
-
-TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The plan below comes from the Betaflight target of the FC (**SPEDIXF722**, the firmware name Axisflying gives for the Argus ECO F722) and the Smurfs V2 manual. Pad names on the silkscreen can differ: check them on the board and confirm with `resource` ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)) before soldering.
+The plan comes from the Betaflight target of the FC (**SPEDIXF722**, the firmware name Axisflying gives for the Argus ECO F722) and the Smurfs V2 manual. Pad names on the silkscreen can differ: check them on the board and confirm with `resource` ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)) before soldering.
 
 ![Argus wiring schematic (planned)](images/argus-wiring-schematic.png)
 
-*Planned schematic (dashed = not yet soldered, ? = wire colour from the part). Interactive version with connection list: [hardware/argus-5in/wiring-diagram.html](../hardware/argus-5in/wiring-diagram.html) (open in a browser).*
+*Planned: dashed = not yet soldered, ? = wire colour from the part.*
 
-```
-6S battery ─XT60─┬─ capacitor
-                 ▼
-     Argus ECO 60A 4in1 ESC ──► M1–M4: 4 × AE2505 1750 KV
-                 │ 8-pin harness (VBAT, GND, current, M1–M4)
-                 ▼
-     Argus ECO F722 (target SPEDIXF722, ICM-42688-P, DPS310, 16 MB)
-      ├─ UART2 ── RadioMaster RP3 (CRSF)            5V
-      ├─ UART3 ── GPS (UBLOX)                       5V
-      ├─ I2C ──── compass in the GPS (if fitted)
-      ├─ UART4 TX ─ Smurfs V2 "R" (IRC Tramp)
-      ├─ 12V ──── Smurfs V2 "DC" (7–36 V)
-      ├─ VTX video out ─ Smurfs V2 "V"
-      ├─ CAM video in ── 1200 TVL camera, power from 5V
-      └─ UART1 ── MSP spare (USB-UART / Bluetooth)
-```
+![Argus system overview](images/argus-system-overview.png)
 
 ## What the target tells us
 
@@ -100,7 +83,7 @@ Antenna on before power (MMCX, push straight until it clicks). Load the Smurfs V
 
 ## Power
 
-![Frame top view: motor order and prop direction](images/frame-top-view.png)
+![Frame top view: motor order and prop direction](images/frame-top-view-argus.png)
 
 | Connection | Implementation |
 |---|---|

@@ -143,9 +143,9 @@ def pocket():
 
 
 # ---------------------------------------------------------------- 4. Frame top view
-def frame():
+def frame(quad='Argus 5in', gps='GPS', out='frame-top-view-argus'):
     W, H = 640, 600
-    o = [t(320, 26, 'Manta 5 SE V2 DC (deadcat), top view: motor order and prop direction', 15, INK, 600)]
+    o = [t(320, 26, f'{quad} on the Manta 5 SE V2 DC (deadcat), top view: motor order and props', 15, INK, 600)]
     cx, cy = 320, 300
     mot = [('M4', 'front left', 'CCW', 140, 205), ('M2', 'front right', 'CW', 500, 205),
            ('M3', 'rear left', 'CW', 190, 455), ('M1', 'rear right', 'CCW', 450, 455)]
@@ -157,8 +157,9 @@ def frame():
     o.append(t(cx, cy + 10, 'FC + ESC', 11, '#534AB7'))
     o.append(f'<rect x="{cx-30}" y="{cy-140}" width="60" height="30" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>')
     o.append(t(cx, cy - 125, 'camera', 11, '#085041', 600))
-    o.append(f'<rect x="{cx-36}" y="{cy-102}" width="72" height="22" rx="4" fill="#FAEEDA" stroke="#854F0B"/>')
-    o.append(t(cx, cy - 91, 'GPS (Argus)', 10, '#633806', 600))
+    if gps:
+        o.append(f'<rect x="{cx-40}" y="{cy-102}" width="80" height="22" rx="4" fill="#FAEEDA" stroke="#854F0B"/>')
+        o.append(t(cx, cy - 91, gps, 10, '#633806', 600))
     o.append(f'<rect x="{cx-22}" y="{cy+82}" width="44" height="22" rx="4" fill="#FAECE7" stroke="#993C1D"/>')
     o.append(t(cx, cy + 93, 'XT60', 10, '#712B13', 600))
     o.append(f'<line x1="{cx}" y1="{cy+110}" x2="{cx}" y2="{cy+150}" stroke="#0F6E56" stroke-width="3"/>')
@@ -180,7 +181,7 @@ def frame():
     o.append(f'<path d="M {cx} 70 L {cx} 48" stroke="{INK}" stroke-width="2" marker-end="url(#a)"/>')
     o.append(t(cx + 10, 62, 'front', 12, INK, 600, 'start'))
     o.append(t(320, 580, 'Props-out (Betaflight "motor direction is reversed" on). Deadcat: front arms swept back, props out of the camera view.', 11))
-    svg('frame-top-view', W, H, '', o)
+    svg(out, W, H, '', o)
 
 
 # ---------------------------------------------------------------- 5. Argus system overview
@@ -260,5 +261,5 @@ def hangar():
 
 
 if __name__ == '__main__':
-    osd(); pocket(); frame(); argus_overview(); video(); hangar()
+    osd(); pocket(); frame('Velox 5in', None, 'frame-top-view-velox'); frame('Argus 5in', 'GPS (GoPro mount)', 'frame-top-view-argus'); argus_overview(); video(); hangar()
     print('svg written')

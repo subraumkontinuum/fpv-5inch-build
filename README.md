@@ -10,7 +10,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 |---|---|---|
 | Origin | **self-built** from parts | **self-built** from parts |
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
-| Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
+| Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + Argus ECO 60A |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog |
 | GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) |
@@ -26,21 +26,13 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 **Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
 
-![System overview: from battery and radio to the Meta Quest](docs/images/system-overview.png)
+| | Velox 5in | Argus 5in |
+|---|---|---|
+| System | ![Velox system overview](docs/images/system-overview.png) | ![Argus system overview](docs/images/argus-system-overview.png) |
+| Wiring | ![Velox wiring schematic](docs/images/velox-wiring-schematic.png) | ![Argus wiring schematic, planned](docs/images/argus-wiring-schematic.png) |
+| Schematic with connection list | [velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) | [argus-5in/wiring-diagram.html](hardware/argus-5in/wiring-diagram.html) (planned) |
 
-*Velox system overview: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [signal flow](docs/23-signal-flow.md).*
-
-![Argus system overview](docs/images/argus-system-overview.png)
-
-*Argus system overview: same radio, switches and ground station; different stack, VTX (IRC Tramp) and UART plan.*
-
-![Velox wiring schematic](docs/images/velox-wiring-schematic.png)
-
-*Velox schematic with connection list: [hardware/velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) (open in a browser).*
-
-![Argus wiring schematic (planned)](docs/images/argus-wiring-schematic.png)
-
-*Argus schematic, planned before the build (dashed): [hardware/argus-5in/wiring-diagram.html](hardware/argus-5in/wiring-diagram.html). Pads are confirmed with `resource` when the parts arrive.*
+*Control coral, video teal, sensors and data purple, power amber; dashed = telemetry and logs ([signal flow](docs/23-signal-flow.md)). More pictures: [OSD](docs/05-velox-betaflight.md#osd), [switches](docs/15-radio.md#switches-target-layout-every-model), [stages](docs/16-tuning-betaflight-vs-radio.md#summary-and-decision), [frame top view](docs/04-velox-wiring.md#power), [video chain](docs/17-video.md#signal-chain), [hangar](docs/29-hangar.md).*
 
 ## Journey
 
@@ -55,11 +47,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 ## Use this for your own quad
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
-2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/velox-5in/betaflight-4.5.1-diff.txt) blindly.
-3. **Building the Argus:** follow the Argus docs 09–14: [parts and build](docs/09-argus-parts.md#build), [wiring](docs/10-argus-wiring.md), [Betaflight](docs/11-argus-betaflight.md), [first flight](docs/12-argus-first-flight.md).
-4. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/15-radio.md#step-7-five-taming-stages).
-5. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
-6. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
+2. **Build:** both quads have the same six docs, parts → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox 03–08](docs/03-velox-parts.md) or [Argus 09–14](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
+3. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/15-radio.md#step-7-five-taming-stages).
+4. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
+5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
 
 ## How this repo is organised
 
@@ -99,30 +90,6 @@ site-tools/           website build hook, plot and diagram scripts
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
-
-## Velox wiring at a glance
-
-```
-                 +---------------------------+
- RP3   TX  WH -> | R3                     P  | <- RD  VIN    VTX Unify Pro32
-       RX  GN -> | T3                     G  | <- BK  GND
-       5V  RD -> | 5V                     VO | <- YE  VIDEO
-       GND BK -> | G                      G  | <- BK  GND
-                 |                        T2 | <- GN  (SmartAudio, to fix)
- GPS   TX  YE -> | R5    Velox F7 SE         |
-       RX  GN -> | T5                     CP | <- RD  VCC    Camera L2
-       VCC RD -> | 5V                     G  | <- BK  GND
-       GND BK -> | G                      VI | <- YE  VIDEO
-       SDA WH -> | SDA   (compass, I2C)      |
-       SCL VT -> | SCL                       |
-                 +------------+--------------+
-                              | 8-pin harness
-                 +------------+--------------+
- 6S battery -XT60->| Velox V70A 4in1 ESC     | -> M1..M4 (props-out)
-   + capacitor   +---------------------------+
-```
-
-Solder bridges on the FC: VTX voltage set to **12V**, camera voltage set to **5V**.
 
 ## Contributing
 

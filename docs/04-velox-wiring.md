@@ -4,6 +4,8 @@ All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the 
 
 ![Velox wiring schematic](images/velox-wiring-schematic.png)
 
+![Velox system overview](images/system-overview.png)
+
 ## UART assignment
 
 | UART | Device | Pads |
@@ -64,7 +66,7 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 
 ### Power
 
-![Frame top view: motor order and prop direction](images/frame-top-view.png)
+![Frame top view: motor order and prop direction](images/frame-top-view-velox.png)
 
 | Connection | Implementation |
 |---|---|
