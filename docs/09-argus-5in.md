@@ -31,7 +31,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket and paste the shared [base configuration](../config/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
+4. Bind to the Pocket and paste the shared [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Kit build
@@ -97,7 +97,7 @@ Props **off** for every step until the first hover.
 
 ### 1. Unbox and photograph
 
-- [ ] Photos of the quad, the FC pads and the VTX label, for this repo (`hardware/images/argus-5in/`).
+- [ ] Photos of the quad, the FC pads and the VTX label, for this repo (`hardware/velox-5in/images/argus-5in/`).
 - [ ] Check the motor direction markings; mount the HQProp R29 (5.1 × 2.9 × 3) props only at the very end, matching the markings.
 
 ### 2. Save the factory configuration first
@@ -139,7 +139,7 @@ Delete factory modes on other channels (e.g. LEDLOW, PREARM) so nothing surprisi
 
 ### 6. Base configuration (same as the Velox)
 
-Paste [`config/base-both-quads.txt`](../config/base-both-quads.txt) in the CLI, then [`config/osd-layout.txt`](../config/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD. Speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
+Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD. Speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
 
 ### 7. Failsafe and GPS Rescue
 
@@ -151,11 +151,11 @@ Paste [`config/base-both-quads.txt`](../config/base-both-quads.txt) in the CLI, 
 ### 8. Battery and current sensor
 
 - Warning 3.5 V per cell, minimum 3.3 V.
-- Current sensor: the review unit needed a different scale (400 → 250). Calibrate it the same way as the Velox: fly, recharge, compare ([flight math](20-flight-math.md#7-current-sensor-calibration)).
+- Current sensor: the review unit needed a different scale (400 → 250). Calibrate it the same way as the Velox: fly, recharge, compare ([flight math](19-flight-math.md#7-current-sensor-calibration)).
 
 ### 9. OSD and blackbox
 
-- OSD: the [layout v2](../config/osd-layout.txt) positions work on any analog FC; paste it and check the preview.
+- OSD: the [layout v2](../config/shared/osd-layout.txt) positions work on any analog FC; paste it and check the preview.
 - Blackbox: only 16 MB. Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
 
 ### 10. First hover
@@ -174,4 +174,4 @@ Paste [`config/base-both-quads.txt`](../config/base-both-quads.txt) in the CLI, 
 
 ---
 
-<sub>← [Velox 5in: lessons learned](08-velox-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket: complete setup](10-radio.md) →</sub>
+<sub>← [Velox 5in: lessons learned](08-velox-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio: one Pocket for both quads](10-radio.md) →</sub>

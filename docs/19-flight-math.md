@@ -71,7 +71,7 @@ Real quads reach about 60–70 % of that because of drag and prop slip:
 
 > **Check your prop version.** The original Hurricane 51466 has 4.66" pitch. The **MCK V2** edition is sold with **3.6" pitch**. With 3.6" the pitch speed is ≈ 180 km/h and the top speed ≈ 120 km/h; the current draw is lower and the flight time a bit longer.
 
-With the [taming stages](12-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+With the [taming stages](11-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
 
 | Stage | Throttle | Top speed (rough) |
 |---|---|---|
@@ -137,4 +137,4 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 ---
 
-<sub>← [Signal flow](19-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](21-noise-and-filters.md) →</sub>
+<sub>← [Signal flow](18-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](20-noise-and-filters.md) →</sub>

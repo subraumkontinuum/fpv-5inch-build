@@ -2,7 +2,7 @@
 
 Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
 
-The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](12-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
+The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](11-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/velox-5in/betaflight-4.5.1-diff.txt](../config/velox-5in/betaflight-4.5.1-diff.txt).
 
 ## Ports
 
@@ -38,7 +38,7 @@ The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Ai
 2. Check on the Setup tab that "MAG" is detected.
 3. **Calibrate:** Setup → "Calibrate magnetometer", then rotate the quad in every direction for 30 seconds (away from metal and battery leads).
 4. **Check alignment:** point the quad north; the heading on the Setup tab should read about 0°. Otherwise adjust the magnetometer alignment.
-5. On Betaflight 4.5.1 the compass only adds a heading. It becomes useful with Position Hold in newer firmware (see the [roadmap](22-roadmap.md)).
+5. On Betaflight 4.5.1 the compass only adds a heading. It becomes useful with Position Hold in newer firmware (see the [roadmap](21-roadmap.md)).
 
 A badly calibrated compass can disturb GPS Rescue. If in doubt, leave it off.
 
@@ -91,11 +91,11 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Capacity | 1300 mAh |
 | OSD capacity alarm | 1000 mAh |
 | Voltage scale | 110 |
-| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](20-flight-math.md#7-current-sensor-calibration)) |
+| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](19-flight-math.md#7-current-sensor-calibration)) |
 
 ## OSD
 
-Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/osd-layout.txt`](../config/osd-layout.txt).
+Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt).
 
 ```
 |                              |
@@ -123,7 +123,7 @@ Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/osd-layout.txt`]
 
 Changes from layout v1: RSSI dBm hidden (duplicates link quality); altitude, GPS speed and throttle added; one character margin on every side, because the HDMI Link window in the Quest and some screens crop the edges.
 
-**Alarms:** 3.5 V per cell warning, 3.3 V critical, link quality below 70, altitude above 100 m, distance above 300 m, armed time 4 min. The mAh value and the 1000 mAh alarm are meaningful only after the [current calibration](20-flight-math.md#7-current-sensor-calibration).
+**Alarms:** 3.5 V per cell warning, 3.3 V critical, link quality below 70, altitude above 100 m, distance above 300 m, armed time 4 min. The mAh value and the 1000 mAh alarm are meaningful only after the [current calibration](19-flight-math.md#7-current-sensor-calibration).
 
 **Post-flight statistics** (OSD tab → Statistics, tick): minimum battery, maximum current, used mAh, maximum speed, maximum altitude, maximum distance, armed time, minimum link quality.
 

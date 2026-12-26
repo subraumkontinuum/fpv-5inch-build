@@ -23,8 +23,8 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Device | Shows | Note |
 |---|---|---|
 | DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
-| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](14-mixed-reality-quest.md), tested |
-| Phone / laptop | analog FPV via Skydroid (UVC) | [video](13-video.md), object detection |
+| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](13-mixed-reality-quest.md), tested |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](12-video.md), object detection |
 
 ## Ground station, power, workshop
 
@@ -51,4 +51,4 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 ---
 
-<sub>← [Glossary](24-glossary.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>
+<sub>← [Glossary](23-glossary.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>

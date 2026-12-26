@@ -152,7 +152,7 @@ Analog video is an open broadcast: any number of receivers on **R4 (5769 MHz)** 
 
 | Option | Use |
 |---|---|
-| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](13-video.md) |
+| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](12-video.md) |
 | Analog monitor or goggles with a 5.8 GHz receiver | stand-alone, no phone needed |
 
 For the **spotter** this is the better choice: they see the live FPV picture and still keep the quad in sight.
@@ -182,4 +182,4 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ---
 
-<sub>← [Video and ground station](13-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](15-preflight-checklist.md) →</sub>
+<sub>← [Video and ground station](12-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](14-preflight-checklist.md) →</sub>

@@ -1,6 +1,6 @@
 # Velox 5in: wiring
 
-All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic is in [hardware/wiring-diagram.html](../hardware/wiring-diagram.html).
+All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic is in [hardware/velox-5in/wiring-diagram.html](../hardware/velox-5in/wiring-diagram.html).
 
 ## UART assignment
 
@@ -36,7 +36,7 @@ All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the 
 | White | SDA (compass) | SDA |
 | Purple | SCL (compass) | SCL |
 
-![Compass pads](../hardware/images/fc-compass-pads.jpg)
+![Compass pads](../hardware/velox-5in/images/fc-compass-pads.jpg)
 
 ### Video transmitter TBS Unify Pro32 DP
 
@@ -70,7 +70,7 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 
 ## Solder bridges
 
-![Camera and VTX pads](../hardware/images/fc-camera-pads.jpg)
+![Camera and VTX pads](../hardware/velox-5in/images/fc-camera-pads.jpg)
 
 | Bridge | Location | Setting |
 |---|---|---|

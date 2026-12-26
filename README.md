@@ -22,17 +22,17 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-5in.md#specs-and-comparison) · [kit build](docs/09-argus-5in.md#kit-build) · [wiring](docs/09-argus-5in.md#wiring) · [Betaflight](docs/09-argus-5in.md#betaflight-and-setup) |
 
 
-**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/base-both-quads.txt)) and [OSD layout](config/osd-layout.txt), so speed and feel are changed only on the radio; [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
+**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/12-video.md), [Quest](docs/13-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), so speed and feel are changed only on the radio; [checklist](docs/14-preflight-checklist.md) and [cheat sheet](docs/15-field-cheat-sheet.md). All gear: [hangar](docs/24-hangar.md).
 
 **Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
 
 ![System overview: from battery and radio to the Meta Quest](docs/images/system-overview.png)
 
-*Velox system overview: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [signal flow](docs/19-signal-flow.md).*
+*Velox system overview: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [signal flow](docs/18-signal-flow.md).*
 
 ![Velox wiring schematic](docs/images/wiring-schematic.png)
 
-*Velox schematic with connection list: [hardware/wiring-diagram.html](hardware/wiring-diagram.html) (open in a browser).*
+*Velox schematic with connection list: [hardware/velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) (open in a browser).*
 
 ## Journey
 
@@ -47,96 +47,48 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 ## Use this for your own quad
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
-2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly.
+2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/velox-5in/betaflight-4.5.1-diff.txt) blindly.
 3. **Building from a parts kit:** follow the [Argus 5in](docs/09-argus-5in.md#kit-build): parts, kit build, wiring, Betaflight.
 4. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/10-radio.md#step-7-five-taming-stages).
-5. Before every flight: [preflight checklist](docs/15-preflight-checklist.md); in the field: the printable [cheat sheet](docs/16-field-cheat-sheet.md).
+5. Before every flight: [preflight checklist](docs/14-preflight-checklist.md); in the field: the printable [cheat sheet](docs/15-field-cheat-sheet.md).
 6. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
 
 ## How this repo is organised
 
-```mermaid
-flowchart LR
-    P[0 · Before you start] --> V[1 · Velox 5in, self-built] & M[2 · Argus 5in, self-built]
-    V & M --> S[3 · Shared radio and video] --> F[4 · Flying] --> U[5 · Upgrades] --> D[6 · Deep dive] --> R[7 · Roadmap]
+The docs follow the project from the workbench to the air. Each part also has its own menu section on the [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/).
+
+| Part | Docs |
+|---|---|
+| **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
+| **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) |
+| **2 · Argus 5in** | [09 Parts, kit build, wiring, setup](docs/09-argus-5in.md) |
+| **3 · Shared radio and video** | [10 Radio (Pocket, both quads)](docs/10-radio.md) · [11 Stages (Betaflight or radio)](docs/11-tuning-betaflight-vs-radio.md) · [12 Video](docs/12-video.md) · [13 Meta Quest](docs/13-mixed-reality-quest.md) |
+| **4 · Flying** | [14 Preflight checklist](docs/14-preflight-checklist.md) · [15 Field cheat sheet](docs/15-field-cheat-sheet.md) |
+| **5 · Upgrades** | [16 Firmware 2026.12](docs/16-firmware-update.md) |
+| **6 · Deep dive** | [17 Why these parts](docs/17-why-these-parts.md) · [18 Signal flow](docs/18-signal-flow.md) · [19 Flight math](docs/19-flight-math.md) · [20 Noise and filters](docs/20-noise-and-filters.md) |
+| **7 · Outlook** | [21 Roadmap](docs/21-roadmap.md) |
+| **Reference** | [22 Manuals](docs/22-manuals.md) · [23 Glossary](docs/23-glossary.md) · [24 Hangar](docs/24-hangar.md) |
+
+### Repository layout
+
 ```
-
-### 0 · Before you start
-
-| Doc | What is in it |
-|---|---|
-| [01 Tools and materials](docs/01-tools-and-materials.md) | what you need on the bench |
-| [02 Regulations](docs/02-regulations.md) | Germany/EU: A3, registration, insurance, 25 mW |
-
-### 1 · Velox 5in (self-built)
-
-| Doc | What is in it |
-|---|---|
-| [03 Parts](docs/03-velox-parts.md) | every part, weight breakdown against the scale |
-| [04 Wiring](docs/04-velox-wiring.md) | pads, wire colours, solder bridges; [schematic](hardware/wiring-diagram.html), [pad photos](hardware/images/) |
-| [05 Betaflight](docs/05-velox-betaflight.md) | ports, modes, failsafe, GPS Rescue, OSD; [CLI backup](config/betaflight-4.5.1-diff.txt) |
-| [06 Taming the beast](docs/06-velox-taming-the-beast.md) | the wild first start, the beginner settings, blackbox before/after |
-| [07 Troubleshooting](docs/07-velox-troubleshooting.md) | problems, causes, fixes, blackbox findings, SmartAudio fix |
-| [08 Lessons learned](docs/08-velox-lessons-learned.md) | every mistake and fix in one page |
-
-### 2 · Argus 5in (self-built)
-
-| Doc | What is in it |
-|---|---|
-| [09 Specs, kit build and setup](docs/09-argus-5in.md) | specs and comparison, kit build step by step, wiring, setup to the shared radio and stages; [configs](config/argus-5in/) |
-
-### 3 · Shared radio and video
-
-| Doc | What is in it |
-|---|---|
-| [10 Radio setup (Pocket)](docs/10-radio.md) | RadioMaster Pocket from scratch: models, switches, ELRS, alarms, five stages, simulator |
-| [11 Radio profiles](docs/11-radio-profiles.md) | one Pocket, two quads, shared switches, binding; [EdgeTX models](config/edgetx/) |
-| [12 Tuning: Betaflight or radio](docs/12-tuning-betaflight-vs-radio.md) | decision, three ways, five stages per quad |
-| [13 Video and ground station](docs/13-video.md) | VTX, camera, Skydroid, phone/PC |
-| [14 Mixed reality (Meta Quest)](docs/14-mixed-reality-quest.md) | the feed in a Quest 2, spectators, object detection alongside |
-
-### 4 · Flying
-
-| Doc | What is in it |
-|---|---|
-| [15 Preflight checklist](docs/15-preflight-checklist.md) | before every session |
-| [16 Field cheat sheet](docs/16-field-cheat-sheet.md) | one printable page: switches, stages, voltages, emergency |
-
-### 5 · Upgrades
-
-| Doc | What is in it |
-|---|---|
-| [17 Firmware update 2026.12](docs/17-firmware-update.md) | Altitude/Position Hold; [setup file](config/betaflight-2026.12-setup.txt) |
-
-### 6 · Deep dive (measured on the Velox)
-
-| Doc | What is in it |
-|---|---|
-| [18 Why these parts](docs/18-why-these-parts.md) | KV, voltage, prop, ESC, battery and radio choices with the numbers |
-| [19 Signal flow](docs/19-signal-flow.md) | from stick to motor and camera to screen, with timings |
-| [20 Flight math](docs/20-flight-math.md) | thrust-to-weight, top speed, power, flight time; `tools/flight_calc.py` |
-| [21 Noise and filters](docs/21-noise-and-filters.md) | gyro noise spectrum from the blackbox, what the filters remove |
-
-### 7 · Outlook
-
-| Doc | What is in it |
-|---|---|
-| [22 Roadmap](docs/22-roadmap.md) | open items by priority, software tool ideas |
-
-### Reference
-
-| Doc | What is in it |
-|---|---|
-| [23 Manuals and datasheets](docs/23-manuals.md) | links to the manual of every part, both quads |
-| [24 Glossary](docs/24-glossary.md) | FPV terms explained for beginners |
-| [25 Hangar](docs/25-hangar.md) | every aircraft, controller, goggle and charger, and what works with what |
+docs/                 the guide (01–24), also the website
+config/
+  shared/             base-both-quads.txt (Betaflight, both quads), osd-layout.txt
+  velox-5in/          CLI backup 4.5.1, setup file for 2026.12
+  argus-5in/          factory and final diff (after the build)
+  edgetx/             Pocket models and radio settings
+hardware/velox-5in/   wiring diagram (HTML) and pad photos
+tools/                bbl_summary.py, flight_calc.py, fpv_view.py
+site-tools/           website build hook, plot and diagram scripts
+```
 
 ### Tools
 
 | Tool | Use |
 |---|---|
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
-| [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time |
+| [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/19-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 
 ## Velox wiring at a glance

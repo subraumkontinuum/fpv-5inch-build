@@ -1,6 +1,6 @@
 # Tuning: in Betaflight or on the radio?
 
-> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/base-both-quads.txt`](../config/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
 
 There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
 
@@ -50,71 +50,6 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 3. Channel monitor and Receiver tab check, props off.
 4. First hover in FM0: it should feel like the current beginner setup.
 5. Check `thr_mid` from the blackbox of that flight (`tools/bbl_summary.py`, `hover_stick`).
-
-## Way A: Betaflight rate profiles
-
-Throttle limit, `thr_mid`, `thr_expo` and rates are stored per **rate profile**. Three profiles become three taming stages; a switch on the radio picks one.
-
-### 1. Create the profiles (CLI)
-
-```
-rateprofile 0
-set throttle_limit_type = SCALE
-set throttle_limit_percent = 50
-set roll_rc_rate = 4
-set pitch_rc_rate = 4
-set thr_mid = 37
-set thr_expo = 50
-
-rateprofile 1
-set throttle_limit_type = SCALE
-set throttle_limit_percent = 65
-set roll_rc_rate = 5
-set pitch_rc_rate = 5
-set thr_mid = 37
-set thr_expo = 50
-
-rateprofile 2
-set throttle_limit_type = SCALE
-set throttle_limit_percent = 80
-set roll_rc_rate = 6
-set pitch_rc_rate = 6
-set thr_mid = 37
-set thr_expo = 50
-
-rateprofile 0
-save
-```
-
-For the Argus (1750 KV), set `thr_mid` from its own blackbox hover point (expected 40–45).
-
-### 2. Free channel on the radio
-
-1. EdgeTX: **MDL → Mixer**, a free channel, e.g. **CH9** (= AUX5 in Betaflight), source = a free 3-position switch, weight 100.
-2. Betaflight **Receiver** tab: AUX5 must show about 1000 / 1500 / 2000 in the three positions.
-
-### 3. Assign the stage switch
-
-Betaflight **Adjustments** tab, one row:
-
-| When channel | is in range | then apply | via channel |
-|---|---|---|---|
-| AUX5 | 900–2100 | Rate Profile Selection | AUX5 |
-
-Low = profile 1 (50 %), middle = profile 2 (65 %), high = profile 3 (80 %).
-
-### 4. Show it in the OSD
-
-Betaflight **OSD** tab: enable **Rate Profile**. The active stage is always visible in the goggles.
-
-### 5. Optional: stepless rates with a pot
-
-Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 900–2100, apply **Pitch & Roll RC Rate** via AUX6. The pot then sets the centre rate continuously, e.g. 40 to 70. This is safe in flight because it only changes steering, not power.
-
-### Limits of way A
-
-- `angle_limit` (30°) belongs to the **PID profile** and does not change with the stage.
-- Throttle cannot be set steplessly from a pot in Betaflight; only the three stages.
 
 ## Way B: shaping on the radio (EdgeTX, chosen)
 
@@ -232,7 +167,76 @@ The Argus gets 5 % more throttle per stage (lower KV), so both quads feel about 
 - Every quad needs its own tuned radio model; moving a receiver to another quad takes the radio settings along unintentionally.
 - Mistakes in the throttle mix can stop arming or idle. The channel monitor check is mandatory.
 
-## Way C: one stepless dial, slow first, then faster bit by bit
+## Alternatives considered
+
+Both were documented in full before the decision for way B and still work; they are kept here for reference.
+
+### Way A: Betaflight rate profiles
+
+Throttle limit, `thr_mid`, `thr_expo` and rates are stored per **rate profile**. Three profiles become three taming stages; a switch on the radio picks one.
+
+#### 1. Create the profiles (CLI)
+
+```
+rateprofile 0
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 50
+set roll_rc_rate = 4
+set pitch_rc_rate = 4
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 1
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 65
+set roll_rc_rate = 5
+set pitch_rc_rate = 5
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 2
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 80
+set roll_rc_rate = 6
+set pitch_rc_rate = 6
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 0
+save
+```
+
+For the Argus (1750 KV), set `thr_mid` from its own blackbox hover point (expected 40–45).
+
+#### 2. Free channel on the radio
+
+1. EdgeTX: **MDL → Mixer**, a free channel, e.g. **CH9** (= AUX5 in Betaflight), source = a free 3-position switch, weight 100.
+2. Betaflight **Receiver** tab: AUX5 must show about 1000 / 1500 / 2000 in the three positions.
+
+#### 3. Assign the stage switch
+
+Betaflight **Adjustments** tab, one row:
+
+| When channel | is in range | then apply | via channel |
+|---|---|---|---|
+| AUX5 | 900–2100 | Rate Profile Selection | AUX5 |
+
+Low = profile 1 (50 %), middle = profile 2 (65 %), high = profile 3 (80 %).
+
+#### 4. Show it in the OSD
+
+Betaflight **OSD** tab: enable **Rate Profile**. The active stage is always visible in the goggles.
+
+#### 5. Optional: stepless rates with a pot
+
+Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 900–2100, apply **Pitch & Roll RC Rate** via AUX6. The pot then sets the centre rate continuously, e.g. 40 to 70. This is safe in flight because it only changes steering, not power.
+
+#### Limits of way A
+
+- `angle_limit` (30°) belongs to the **PID profile** and does not change with the stage.
+- Throttle cannot be set steplessly from a pot in Betaflight; only the three stages.
+
+### Way C: one stepless dial, slow first, then faster bit by bit
 
 Two variants: rates via Betaflight (steps 1–3) or everything on the radio (step 5, matches the decision for way B). For learning: the quad starts **slow and calm**, and with every session the dial is turned a little further until it flies like a normal 5". One pot controls both power and steering. Needs a pot on the radio (check first: not every Pocket has one).
 
@@ -244,7 +248,7 @@ Two variants: rates via Betaflight (steps 1–3) or everything on the radio (ste
 
 How it works: the **radio** scales throttle (Betaflight's throttle limit is OFF, so nothing multiplies), and **Betaflight** reads the same pot on its own channel to set the rates.
 
-### 1. Betaflight
+#### 1. Betaflight
 
 ```
 rateprofile 0
@@ -257,13 +261,13 @@ save
 
 `angle_limit` stays at 30° in the PID profile; raise it by hand later (40°, 55°, 60°).
 
-### 2. Radio (EdgeTX)
+#### 2. Radio (EdgeTX)
 
 1. **Throttle channel (CH3)**: the three mixer lines from way B, step 2, with the pot as the source in line 2.
 2. **Pot to its own channel**: MDL → Mixer, **CH10** (= AUX6), source = the pot, weight 100.
 3. Channel monitor: throttle stick down = −100 in every pot position. Pot left = CH10 −100, pot right = +100.
 
-### 3. Rates from the same pot (Betaflight Adjustments tab)
+#### 3. Rates from the same pot (Betaflight Adjustments tab)
 
 | When channel | is in range | then apply | via channel |
 |---|---|---|---|
@@ -271,7 +275,7 @@ save
 
 Set the row's centre to 55 and its scale so that pot left gives 40 and pot right gives 70. Check on the PID Tuning tab (rates update live while turning the pot, quad connected, props off).
 
-### 4. Learning plan
+#### 4. Learning plan
 
 | Sessions | Dial position |
 |---|---|
@@ -282,7 +286,7 @@ Set the row's centre to 55 and its scale so that pot left gives 40 and pot right
 
 Turn **only on the ground**, between packs, never while hovering. Mark the dial position with tape or a pen so it does not move by accident; the OSD shows the throttle channel value if needed.
 
-### 5. Variant: the dial entirely on the radio (fits the decision for way B)
+#### 5. Variant: the dial entirely on the radio (fits the decision for way B)
 
 The same learning dial without any Betaflight adjustment: the pot scales throttle **and** stick travel on the radio. Betaflight keeps throttle limit OFF and normal rates (`roll_rc_rate`/`pitch_rc_rate` = 7).
 
@@ -303,4 +307,4 @@ Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_li
 
 ---
 
-<sub>← [Radio model profiles (EdgeTX)](11-radio-profiles.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](13-video.md) →</sub>
+<sub>← [Radio: one Pocket for both quads](10-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](12-video.md) →</sub>

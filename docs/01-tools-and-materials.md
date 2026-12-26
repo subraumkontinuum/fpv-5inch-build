@@ -105,7 +105,7 @@ The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** int
 |---|---|
 | Betaflight App (browser or desktop) | configuration, flashing, blackbox download |
 | USB-C data cable (not charge-only) | many "no connection" problems are the cable |
-| EdgeTX Companion | radio models on the PC ([radio profiles](11-radio-profiles.md)) |
+| EdgeTX Companion | radio models on the PC ([radio profiles](10-radio.md#one-radio-two-quads)) |
 | Python 3 with `tools/requirements.txt` | blackbox summary and video viewer |
 | Flight simulator (Liftoff, Uncrashed, Velocidrone) | practise with the same rates |
 

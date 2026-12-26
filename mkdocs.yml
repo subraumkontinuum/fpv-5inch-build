@@ -50,7 +50,7 @@ hooks:
 nav:
   - Home: index.md
   - 0 · Before you start:
-      - Tools and materials: 01-tools-and-materials.md
+      - Tools, materials, screws: 01-tools-and-materials.md
       - Regulations: 02-regulations.md
   - 1 · Velox 5in (self-built):
       - Parts: 03-velox-parts.md
@@ -60,26 +60,25 @@ nav:
       - Troubleshooting: 07-velox-troubleshooting.md
       - Lessons learned: 08-velox-lessons-learned.md
   - 2 · Argus 5in (self-built):
-      - Specs, kit build and setup: 09-argus-5in.md
+      - Parts, kit build, wiring, setup: 09-argus-5in.md
   - 3 · Shared radio and video:
-      - Radio setup (Pocket): 10-radio.md
-      - Radio profiles: 11-radio-profiles.md
-      - Betaflight or radio: 12-tuning-betaflight-vs-radio.md
-      - Video and ground station: 13-video.md
-      - Mixed reality (Meta Quest): 14-mixed-reality-quest.md
+      - Radio (Pocket, both quads): 10-radio.md
+      - Stages (Betaflight or radio): 11-tuning-betaflight-vs-radio.md
+      - Video and ground station: 12-video.md
+      - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
   - 4 · Flying:
-      - Preflight checklist: 15-preflight-checklist.md
-      - Field cheat sheet: 16-field-cheat-sheet.md
+      - Preflight checklist: 14-preflight-checklist.md
+      - Field cheat sheet: 15-field-cheat-sheet.md
   - 5 · Upgrades:
-      - Firmware update 2026.12: 17-firmware-update.md
+      - Firmware update 2026.12: 16-firmware-update.md
   - 6 · Deep dive:
-      - Why these parts: 18-why-these-parts.md
-      - Signal flow: 19-signal-flow.md
-      - Flight math: 20-flight-math.md
-      - Noise and filters: 21-noise-and-filters.md
+      - Why these parts: 17-why-these-parts.md
+      - Signal flow: 18-signal-flow.md
+      - Flight math: 19-flight-math.md
+      - Noise and filters: 20-noise-and-filters.md
   - 7 · Outlook:
-      - Roadmap: 22-roadmap.md
+      - Roadmap: 21-roadmap.md
   - Reference:
-      - Manuals and datasheets: 23-manuals.md
-      - Glossary: 24-glossary.md
-      - Hangar (all gear): 25-hangar.md
+      - Manuals and datasheets: 22-manuals.md
+      - Glossary: 23-glossary.md
+      - Hangar (all gear): 24-hangar.md

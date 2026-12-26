@@ -14,7 +14,7 @@ New in 2026.12 compared with 2025.12: a Kalman-filter position and altitude esti
 **Risks**
 
 - **Flashing:** the last attempt failed in DFU (Code 43). A stuck board can always be recovered with the BOOT button (see Recovery).
-- **No 1:1 restore:** the old `diff all` does not fit the new firmware. The configuration is rebuilt with [config/betaflight-2026.12-setup.txt](../config/betaflight-2026.12-setup.txt).
+- **No 1:1 restore:** the old `diff all` does not fit the new firmware. The configuration is rebuilt with [config/velox-5in/betaflight-2026.12-setup.txt](../config/velox-5in/betaflight-2026.12-setup.txt).
 - **New serial settings:** since 2026.12 each function has its own port setting (`rx_uart`, `gps_uart` …) instead of the old `serial` lines.
 
 Time: about 1 hour at the desk, then test flights on an open field.
@@ -51,7 +51,7 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 1. **Connect.** If the app offers defaults or presets: keep/cancel.
 2. **Check the orientation (important):** on the **Setup** tab tilt the quad by hand; the 3D model must follow exactly. 4.5.1 used gyro alignment `CW180`; since 2025.12 there is only board alignment. If the model moves the wrong way: **Configuration** tab → Board Alignment **Yaw = 180** → Save. **Never fly with a wrong orientation**, the quad flips at once.
 3. **Calibrate the accelerometer** on a level surface.
-4. **Paste** [betaflight-2026.12-setup.txt](../config/betaflight-2026.12-setup.txt) into the CLI, Enter. The board saves and reboots.
+4. **Paste** [betaflight-2026.12-setup.txt](../config/velox-5in/betaflight-2026.12-setup.txt) into the CLI, Enter. The board saves and reboots.
 5. **Check for `###ERROR###` lines**; those settings need a look, everything else was applied.
 6. **Check the ports** with `peripherals`:
 
@@ -87,7 +87,7 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 | middle | **ALTHOLD** | 1300–2100 |
 | down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
 
-If taming is managed on the radio (see [12-tuning-betaflight-vs-radio.md](12-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
+If taming is managed on the radio (see [11-tuning-betaflight-vs-radio.md](11-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
 
 **Good to know**
 
@@ -125,4 +125,4 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ---
 
-<sub>← [Field cheat sheet](16-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](18-why-these-parts.md) →</sub>
+<sub>← [Field cheat sheet](15-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](17-why-these-parts.md) →</sub>

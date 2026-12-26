@@ -1,10 +1,26 @@
-# RadioMaster Pocket: complete setup
+# Radio: one Pocket for both quads
 
 The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the five taming stages. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-Background and decisions: [Radio profiles](11-radio-profiles.md) (one radio, two quads) and [Tuning: Betaflight or radio](12-tuning-betaflight-vs-radio.md) (why the stages live on the radio).
+Why the stages live on the radio, and the alternatives: [Tuning: Betaflight or radio](11-tuning-betaflight-vs-radio.md).
 
 **Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
+
+## One radio, two quads
+
+Each quad gets its own model, but all models share the **same switch layout** and Betaflight carries the **same base configuration** on both ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)). Speed and feel are changed only with the five stages on the radio.
+
+| Model | Quad | Stages |
+|---|---|---|
+| `Velox 5in` | self-built, Velox F7 SE stack | 1–5 from 50 % throttle |
+| `Argus 5in` | self-built, Argus ECO stack | 1–5 from 55 % throttle |
+| `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
+
+**Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
+
+**Never change the stage while hovering**; the stage buttons are locked while armed anyway.
+
+Exported model files go to [`config/edgetx/`](../config/edgetx/).
 
 ## Overview
 
@@ -89,7 +105,7 @@ Rates and expo stay in **Betaflight**. The radio only adds the taming stages.
 | Packet rate | **250 Hz** |
 | Telem ratio | Std |
 | Switch mode | Hybrid (wide also works) |
-| Model Match | **off** (see [radio profiles](11-radio-profiles.md)) |
+| Model Match | **off** (see [radio profiles](10-radio.md#one-radio-two-quads)) |
 | TX power | **Dynamic**, max **100 mW** |
 
 **Bind** (once per receiver, valid for every model):
@@ -133,7 +149,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 ## Step 7: Five taming stages
 
-The full concept and the reasoning are in [Tuning, way B step 5](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
+The full concept and the reasoning are in [Tuning, way B step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
 
 **7a · Betaflight first** (CLI, once per quad):
 
@@ -209,7 +225,7 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
 2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
-3. Same Betaflight base on the Argus: paste [`config/base-both-quads.txt`](../config/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
+3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
 4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.
@@ -227,8 +243,8 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
 
-Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](16-field-cheat-sheet.md).
+Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](15-field-cheat-sheet.md).
 
 ---
 
-<sub>← [Argus 5in: parts, kit build, wiring and setup](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](11-radio-profiles.md) →</sub>
+<sub>← [Argus 5in: parts, kit build, wiring and setup](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md) →</sub>
