@@ -41,4 +41,4 @@ Everything that went wrong or surprised us during the build and the first flight
 
 ---
 
-<sub>← [Velox 5in: troubleshooting and findings](07-velox-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in (Manta5 SE V2 DC, kit build)](09-argus-5in.md) →</sub>
+<sub>← [Velox 5in: troubleshooting and findings](07-velox-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: parts, kit build, wiring and setup](09-argus-5in.md) →</sub>

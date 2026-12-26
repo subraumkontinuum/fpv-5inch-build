@@ -17,11 +17,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
-| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) after the kit build¹ |
+| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) |
 | Status | **flying**, stage 1 | parts arriving soon |
-| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-argus-5in.md) |
+| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-5in.md#specs-and-comparison) · [kit build](docs/09-argus-5in.md#kit-build) · [wiring](docs/09-argus-5in.md#wiring) · [Betaflight](docs/09-argus-5in.md#betaflight-and-setup) |
 
-¹ Not before the kit build: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#kit-build)).
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 
@@ -58,7 +57,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 ```mermaid
 flowchart LR
-    P[0 · Before you start] --> V[1 · Velox 5in, built from parts] & M[2 · Argus 5in, kit build]
+    P[0 · Before you start] --> V[1 · Velox 5in, self-built] & M[2 · Argus 5in, self-built]
     V & M --> S[3 · Shared radio and video] --> F[4 · Flying] --> U[5 · Upgrades] --> D[6 · Deep dive] --> R[7 · Roadmap]
 ```
 
@@ -80,7 +79,7 @@ flowchart LR
 | [07 Troubleshooting](docs/07-velox-troubleshooting.md) | problems, causes, fixes, blackbox findings, SmartAudio fix |
 | [08 Lessons learned](docs/08-velox-lessons-learned.md) | every mistake and fix in one page |
 
-### 2 · Argus 5in (Manta5 SE V2 DC, kit build)
+### 2 · Argus 5in (self-built)
 
 | Doc | What is in it |
 |---|---|

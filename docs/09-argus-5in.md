@@ -1,4 +1,4 @@
-# Argus 5in (Manta5 SE V2 DC, kit build)
+# Argus 5in: parts, kit build, wiring and setup
 
 The **Argus 5in** is built from the parts of an Axisflying Manta5 SE V2 DC (delivered as a ready-built BNF with GPS) and assembled by hand as a kit. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
@@ -36,10 +36,6 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
-## Legal status as delivered: not A3
-
-The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
-
 ## Kit build
 
 The Argus is **built by hand as a kit**: the delivered quad is taken apart completely and assembled again with its own parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
@@ -57,6 +53,10 @@ The Argus is **built by hand as a kit**: the delivered quad is taken apart compl
 
 **Legal status:** built as a kit, the Argus is listed as **privately built** and flown in A3, like the Velox. As delivered it stays out of the open category (see below). How a BNF rebuilt as a kit is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
+## Legal status
+
+The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
+
 ## Check the hardware first
 
 The parts vary between batches and sources:
@@ -71,7 +71,7 @@ The parts vary between batches and sources:
 
 So the first job is to find out what **this** unit has (step 2 below). Everything that depends on the board (UARTs, target, VTX protocol) is filled in from the quad itself, not from a datasheet.
 
-## Wiring (factory)
+## Wiring
 
 ```
 6S battery ─XT60 (rear mount)─► Argus ECO 60A 4in1 ESC ─► 4 × AE2505 1750 KV
@@ -94,7 +94,7 @@ Fill in the port map from the quad (step 2):
 | VTX control | | **IRC Tramp** (manual) | Peripherals: VTX (IRC Tramp) |
 | Spare / Bluetooth | | | |
 
-## Setup step by step
+## Betaflight and setup
 
 Props **off** for every step until the first hover.
 
