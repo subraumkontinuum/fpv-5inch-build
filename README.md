@@ -76,7 +76,7 @@ docs/                 the guide (01–24), also the website
 config/
   shared/             base-both-quads.txt (Betaflight, both quads), osd-layout.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
-  argus-5in/          stock and final diff (after the build)
+  argus-5in/          planned ports, stock and final diff (after the build)
   edgetx/             Pocket models and radio settings
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 tools/                bbl_summary.py, flight_calc.py, fpv_view.py

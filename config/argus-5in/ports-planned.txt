@@ -1,0 +1,22 @@
+# Argus 5in: planned port setup (Argus ECO F722, target SPEDIXF722)
+# Paste AFTER `resource` confirms the pads, BEFORE config/shared/base-both-quads.txt.
+# Serial ids: 0 = UART1, 1 = UART2, 2 = UART3, 3 = UART4, 5 = UART6
+# Function masks: 1 = MSP, 2 = GPS, 64 = Serial RX, 8192 = VTX IRC Tramp
+
+serial 0 1 115200 57600 0 115200
+serial 1 64 115200 57600 0 115200
+serial 2 2 115200 57600 0 115200
+serial 3 8192 115200 57600 0 115200
+
+# receiver
+set serialrx_provider = CRSF
+
+# GPS (baud preset; Galileo on)
+set gps_provider = UBLOX
+set gps_auto_baud = ON
+set gps_ublox_use_galileo = ON
+
+# compass in the GPS: uncomment once `status` shows a magnetometer
+# set mag_hardware = AUTO
+
+save
