@@ -40,6 +40,20 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 
 The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
 
+## Plan: rebuild as a self-build
+
+A spare, identical **T-Motor Velox F7 SE + V70A stack** is on the shelf. Rebuilding the Argus around it turns the BNF into a quad assembled and wired by hand, with the same electronics as the Velox:
+
+| Step | What |
+|---|---|
+| 1 | Fly and log the Argus as delivered first (baseline, factory `diff all`) |
+| 2 | Remove the factory FC/ESC stack; keep frame, motors, camera, VTX, receiver, GPS |
+| 3 | Mount the spare Velox F7 SE + V70A and wire it exactly like the [Velox](04-velox-wiring.md) (RX on UART3, GPS on UART5, VTX on UART2 with **IRC Tramp** instead of SmartAudio, camera on CP/VI) |
+| 4 | Betaflight: start from the Velox configuration, then motor direction, VTX table, `thr_mid` from a hover log |
+| 5 | Document the rebuild here (photos of the soldering, wiring table, diff) |
+
+**Legal status after the rebuild:** whether a bought BNF with a self-built stack counts as **privately built** (and may then fly in A3) is not defined anywhere we could find. Ask the LBA or a model flying association (DMFV, DAeC) and note the answer here; until then the status below applies. The name would follow the stack (a second Velox).
+
 ## Check the hardware first
 
 The parts vary between batches and sources:

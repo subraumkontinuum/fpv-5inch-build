@@ -17,8 +17,8 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
-| Legal (EU) | A3 (privately built, > 250 g) | no class mark, bought ready-built: **not open category**; model flying club (Art. 16) or specific category |
-| Status | **flying**, stage 1 | arriving soon |
+| Legal (EU) | A3 (privately built, > 250 g) | as delivered: no class mark, not open category; **planned rebuild with own Velox stack**, A3 status to be confirmed ([plan](docs/09-argus-5in.md#plan-rebuild-as-a-self-build)) |
+| Status | **flying**, stage 1 | arriving soon, then rebuild with the spare Velox stack |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-argus-5in.md) |
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).

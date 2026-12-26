@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Argus: plan to rebuild as a self-build with the spare Velox stack; legal status to be confirmed |
 | 2026-12-26 | Quads named after their stacks: Velox 5in and Argus 5in (Manta5 SE V2 DC BNF); doc and config folder renamed |
 | 2026-12-26 | Manta5 DC from the German manual: not for the open category (club with Art. 16 authorisation or specific category), VTX IRC Tramp, 5 UARTs, BEC and ESC data |
 | 2026-12-26 | Velox frame corrected to Manta 5 SE V2 DC (deadcat, same frame as the Manta5 DC) |
