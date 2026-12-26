@@ -18,11 +18,11 @@ None of these block flying. Ordered by priority.
 - [ ] Fresh backup over USB: `diff all` → replace `config/velox-5in/betaflight-4.5.1-diff.txt`
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
-## 2 · Radio: two quads, five stages
+## 2 · Radio: two quads, one taming dial
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
-- [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](15-radio.md))
-- [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the radio stages work, the [unlock](../config/shared/radio-stages-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
+- [ ] Set up the Pocket and both models with the taming dial S1, frozen while armed, with callouts ([step-by-step guide](15-radio.md#step-7-the-taming-dial-s1))
+- [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the taming dial works, the [unlock](../config/shared/radio-taming-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
@@ -39,7 +39,7 @@ None of these block flying. Ordered by priority.
 
 ## 5 · Flying skills
 
-- [ ] Raise the stages one by one, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
+- [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
 - [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
@@ -57,7 +57,7 @@ None of these block flying. Ordered by priority.
 
 ## 7 · Software tools (ideas)
 
-- [ ] EdgeTX model generator: both models with five stages from a small config file, instead of clicking
+- [ ] EdgeTX model generator: both models with the taming dial from a small config file, instead of clicking
 - [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
 - [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)

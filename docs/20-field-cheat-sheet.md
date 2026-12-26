@@ -11,17 +11,17 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
-## Stages (radio, change only while disarmed)
+## Taming dial S1 (frozen while armed)
 
-| Stage | Velox: throttle / stick | Argus: throttle / stick | `angle_limit` |
+| Dial S1 | Velox: throttle / stick | Argus: throttle / stick | `angle_limit` |
 |---|---|---|---|
-| 1 | 50 % / 60 % | 55 % / 60 % | 30° |
-| 2 | 60 % / 70 % | 65 % / 70 % | 40° |
-| 3 | 70 % / 80 % | 75 % / 80 % | 50° |
-| 4 | 85 % / 90 % | 90 % / 90 % | 60° |
-| 5 | 100 % / 100 % | 100 % / 100 % | – |
+| fully left | 50 % / 60 % | ≈ 55 % / 60 % | 30° |
+| a quarter | ≈ 62 % / 70 % | ≈ 66 % / 70 % | 40° |
+| middle | 75 % / 80 % | ≈ 77 % / 80 % | 50° |
+| three quarters | ≈ 88 % / 90 % | ≈ 89 % / 90 % | 60° |
+| fully right | 100 % / 100 % | 100 % / 100 % | – |
 
-Step with the **throttle trim ▲ / ▼**, only while disarmed. The radio announces the stage on power-up and on every change. The OSD throttle value shows the stage too: it tops out at the stage's throttle %. Raise one stage only after a few relaxed packs.
+Turn the dial only while disarmed; in flight it does nothing. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
 
 ## Battery (6S)
 
@@ -45,7 +45,7 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hove
 
 ## In the air
 
-- Arm with throttle fully down. Hover at stick ≈ 37 % (stage 1).
+- Arm with throttle fully down. Hover at stick ≈ 37 % (dial fully left).
 - Start at 0.5–1 m, then small moves.
 - Land: throttle down slowly, touch down, **disarm at once**.
 

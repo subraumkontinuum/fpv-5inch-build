@@ -48,7 +48,7 @@ Delete any preset modes on other channels (e.g. LEDLOW, PREARM) so nothing surpr
 
 ## 6. Base configuration (same as the Velox)
 
-Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD, and both start **very tame** (50 % throttle, calm rates). Once the radio stages work, paste [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt); from then on speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
+Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD, and both start **very tame** (50 % throttle, calm rates). Once the taming dial works, paste [`radio-taming-unlock.txt`](../config/shared/radio-taming-unlock.txt); from then on speed and feel are changed only on the radio: the Argus model's dial starts at about 55 % throttle ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its dial range on the radio, not Betaflight.
 
 ## 7. Failsafe and GPS Rescue
 

@@ -1,24 +1,24 @@
 # Radio: one Pocket for both quads
 
-The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the five taming stages. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
+The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-Why the stages live on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
+Why the taming lives on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
 
 **Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
 
 ## One radio, two quads
 
-Each quad gets its own model, but all models share the **same switch layout** and Betaflight carries the **same base configuration** on both ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)). Speed and feel are changed only with the five stages on the radio.
+Each quad gets its own model, but all models share the **same switch layout** and Betaflight carries the **same base configuration** on both ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)). Speed and feel are changed only with the taming dial S1 on the radio.
 
-| Model | Quad | Stages |
+| Model | Quad | Taming dial |
 |---|---|---|
-| `Velox 5in` | self-built, Velox F7 SE stack | 1–5 from 50 % throttle |
-| `Argus 5in` | self-built, Argus ECO stack | 1–5 from 55 % throttle |
+| `Velox 5in` | self-built, Velox F7 SE stack | 50 → 100 % throttle |
+| `Argus 5in` | self-built, Argus ECO stack | 55 → 100 % throttle |
 | `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
 
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
-**Never change the stage while hovering**; the stage buttons are locked while armed anyway.
+The dial is **frozen while armed** and announces its value on every change and when arming.
 
 Exported model files go to [`config/edgetx/`](../config/edgetx/).
 
@@ -32,7 +32,7 @@ Exported model files go to [`config/edgetx/`](../config/edgetx/).
 | 4 | ExpressLRS settings and binding | ELRS Lua |
 | 5 | Check in Betaflight | Receiver and Modes tabs |
 | 6 | Telemetry, alarms, callouts | MDL → Telemetry, Logical switches, Special functions |
-| 7 | Five taming stages | MDL → Global variables, Flight modes, Mixer |
+| 7 | Taming dial S1 | MDL → Inputs, Global variables, Logical switches, Special functions, Mixer |
 | 8 | Copy the model for the Argus and the simulator | MDL → Model select |
 | 9 | Final checks and backup | channel monitor, USB storage |
 
@@ -48,7 +48,7 @@ Exported model files go to [`config/edgetx/`](../config/edgetx/).
 | SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | later: middle = Alt Hold, down = Pos Hold |
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
-| throttle trim ▲/▼ | – | – | taming stage up / down (only while disarmed) |
+| dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); frozen while armed |
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -70,7 +70,7 @@ Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet,
 3. **Timer 1:** mode **THs** (runs while throttle is above zero), start **3:30**, countdown, voice announcements every minute. Persistent: off.
 4. **Throttle warning:** on (the radio refuses to start the model with throttle up).
 5. **Switch warning:** SA **up**, SC **up**; SB and SD not checked.
-6. **Trims:** the throttle trim becomes the stage button in step 7, so set the trims to **zero** and turn the throttle trim **off** (in the trim settings of the model or of each flight mode; the menu place depends on the EdgeTX version). Roll, pitch and yaw trims also stay at zero; Betaflight handles levelling.
+6. **Trims:** set the trims to **zero** and turn the throttle trim **off** (in the trim settings of the model or of each flight mode; the menu place depends on the EdgeTX version). Roll, pitch and yaw trims also stay at zero; Betaflight handles levelling.
 
 ## Step 3: Channels
 
@@ -83,7 +83,7 @@ Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet,
 | Thr | Thr | 100 | 0 |
 | Rud | Rud | 100 | 0 |
 
-Rates and expo stay in **Betaflight**. The radio only adds the taming stages.
+Rates and expo stay in **Betaflight**. The radio only adds the taming dial.
 
 **MDL → Mixer:**
 
@@ -138,7 +138,7 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 |---|---|---|---|
 | L01 | a<x | RxBt < 21.0 V, duration 2 s | quad battery low (3.5 V/cell) |
 | L02 | a<x | RQly < 70 | link getting weak |
-| L10 | AND | SA up (disarmed), second value empty | stage changes allowed |
+| L10 | AND | SA up (disarmed), second value empty | taming dial may change |
 
 **MDL → Special functions:**
 
@@ -151,11 +151,13 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 
 Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment and check the voice warning, then set it back to 21.0 V.
 
-## Step 7: Five taming stages
+## Step 7: The taming dial (S1)
 
-The full concept and the reasoning are in [Tuning, way B step 5](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
+The dial on the Pocket (S1) sets throttle and stick travel stepless, from very tame (left) to full (right). It only counts while disarmed and announces its value. Concept and alternatives: [tuning, way C](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen).
 
-**7a · Betaflight last:** the shared base is very tame on its own (50 % throttle, calm rates). Only when steps 7b–7g are done and the channel monitor check below passes, paste [`config/shared/radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) on each quad, so the limits do not multiply:
+![Taming dial](images/taming-dial.png)
+
+**7a · Betaflight last:** the shared base is very tame on its own (50 % throttle, calm rates). Only when steps 7b–7g are done and the check in 7h passes, paste [`config/shared/radio-taming-unlock.txt`](../config/shared/radio-taming-unlock.txt) on each quad, so the limits do not multiply:
 
 ```
 rateprofile 0
@@ -167,48 +169,37 @@ set thr_mid = 19
 save
 ```
 
-**7b · Global variables** (MDL → Global variables):
+**7b · Dial inputs** (MDL → Inputs, two new lines; S1 left = −100, right = +100):
+
+| Input | Source | Weight | Offset | Result |
+|---|---|---|---|---|
+| Dial | S1 | 25 (Argus 23) | 75 (Argus 77) | 50 … 100 (Argus ≈ 54 … 100) |
+| DialS | S1 | 20 | 80 | 60 … 100 |
+
+**7c · Global variables** (MDL → Global variables):
 
 | GV | Name | Range | Use |
 |---|---|---|---|
-| GV1 | Thr | 50–100 | throttle scale in % |
-| GV2 | Stk | 60–100 | stick travel roll/pitch in % |
-| GV3 | Stg | 1–5 | current stage; set it to **use the FM0 value in every flight mode** |
+| GV1 | Thr | 50–100 | throttle scale in %, set by the dial |
+| GV2 | Stk | 60–100 | stick travel roll/pitch in %, set by the dial |
 
-**7c · Logical switches** (one per stage, plus the step buttons):
+**7d · Logical switches:**
 
-| Switch | Function | Values |
-|---|---|---|
-| L11 | a=x | GV3 = 1 |
-| L12 | a=x | GV3 = 2 |
-| L13 | a=x | GV3 = 3 |
-| L14 | a=x | GV3 = 4 |
-| L15 | a=x | GV3 = 5 |
-| L16 | AND | throttle trim **up** AND L10 |
-| L17 | AND | throttle trim **down** AND L10 |
-
-The trim buttons appear in the switch list as the throttle trim up/down (the exact label depends on the EdgeTX version). Because of L10, they only work while disarmed.
-
-**7d · Flight modes** (MDL → Flight modes), GV1 / GV2 values per mode:
-
-| Flight mode | Active when | Velox: GV1 / GV2 | Argus: GV1 / GV2 |
+| Switch | Function | Values | Purpose |
 |---|---|---|---|
-| FM0 "Stage 1" | default | 50 / 60 | 55 / 60 |
-| FM1 "Stage 2" | L12 | 60 / 70 | 65 / 70 |
-| FM2 "Stage 3" | L13 | 70 / 80 | 75 / 80 |
-| FM3 "Stage 4" | L14 | 85 / 90 | 90 / 90 |
-| FM4 "Stage 5" | L15 | 100 / 100 | 100 / 100 |
-
-![Five taming stages](images/taming-stages.png)
+| L10 | AND | SA up (disarmed) | already from step 6: the dial only counts while disarmed |
+| L18 | \|Δ\| ≥ x | GV1, x = 5 | the dial moved by 5 % or more |
 
 **7e · Special functions:**
 
 | Trigger | Action | Value |
 |---|---|---|
-| L16 | Adjust GV3 | Increment **+1** |
-| L17 | Adjust GV3 | Increment **−1** |
-| L16 or L17 (one line each) | Play value | GV3 ("stage 3") |
-| ON (power-up), once | Play value | GV3 |
+| L10 | Adjust GV1 | source **[I] Dial** |
+| L10 | Adjust GV2 | source **[I] DialS** |
+| L18 | Play value | GV1 ("65 percent") |
+| SA down (arm) | Play value | GV1, the frozen value |
+
+When armed, L10 is off: GV1 and GV2 keep their value and the dial does nothing. After disarming they follow the dial again; listen to the callout before the next arm.
 
 **7f · Throttle mix** (MDL → Mixer, CH3), three lines:
 
@@ -222,34 +213,34 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 **7h · Check, props off:**
 
-1. **MDL → Channel monitor**, throttle stick fully down: CH3 = **−100 in every stage**. If not, the quad will not arm or has no idle; fix line 1–3 first.
-2. Throttle stick fully up: CH3 = +0 in stage 1 (50 %), +20 (60 %), +40 (70 %), +70 (85 %), +100 (100 %).
-3. Arm (SA down) and press the trim: the stage must **not** change.
-4. Betaflight Receiver tab: stick down ≈ 1000 µs in every stage.
+1. **MDL → Channel monitor**, throttle stick fully down: CH3 = **−100 in every dial position**. If not, the quad will not arm or has no idle; fix line 1–3 first.
+2. Throttle stick fully up: CH3 = 0 with the dial fully left (50 %), +100 fully right.
+3. Arm (SA down) and turn the dial: CH3 at full stick must **not** change, and the callout must stay silent.
+4. Betaflight Receiver tab: stick down ≈ 1000 µs in every dial position.
 
 ## Step 8: Argus and simulator models
 
 1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
-2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
-3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) (very tame), and the [unlock](../config/shared/radio-stages-unlock.txt) once its stages work. Differences in feel are handled with the stage values on the radio.
-4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
+2. Change the input **Dial** to weight 23, offset 77, so the Argus starts at about 55 %.
+3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) (very tame), and the [unlock](../config/shared/radio-taming-unlock.txt) once its dial works. Differences in feel are handled with the dial range on the radio.
+4. Copy again for `Sim`: Internal RF **off**, dial optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.
     3. In the simulator (Liftoff, Uncrashed, Velocidrone): select the radio, calibrate, assign axes, bind arm to SA.
-    4. Use the same rates as Betaflight (Actual, centre 70 at full stage, max 670).
+    4. Use the same rates as Betaflight (Actual, centre 70 with the dial fully right, max 670).
 
 **Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
 
 ## Step 9: Final checks and backup
 
-- [ ] Channel monitor: throttle down = −100 in all five stages, in every model
+- [ ] Channel monitor: throttle down = −100 in every dial position, in every model
 - [ ] Betaflight Receiver and Modes tabs checked on each quad
 - [ ] Failsafe test done (radio off → RXLOSS)
-- [ ] Voice: armed/disarmed, stage, battery and link alarms heard
+- [ ] Voice: armed/disarmed, dial value, battery and link alarms heard
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
 
-Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](20-field-cheat-sheet.md).
+Before the first flight with the dial: hover with the dial **fully left**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](20-field-cheat-sheet.md).
 
 ---
 

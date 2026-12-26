@@ -25,7 +25,7 @@ Short explanations of the FPV terms used in these docs.
 | **ESC** | electronic speed controller; drives the motors ("4in1" = four in one board) |
 | **Failsafe** | what the quad does when the radio link is lost (here: GPS Rescue) |
 | **FC** | flight controller; the board running Betaflight |
-| **Flight mode / GV (EdgeTX)** | radio-side profiles and global variables; used here for taming stages |
+| **GV / flight mode (EdgeTX)** | global variables and radio-side profiles; GV1/GV2 hold the taming dial's throttle scale and stick travel |
 | **GPS Rescue** | Betaflight function that flies the quad back to the start point |
 | **KV** | motor speed constant: RPM per volt without load; higher KV = more aggressive |
 | **LBT / FCC** | regulatory variants of ELRS firmware (EU / US); radio and receiver must match |

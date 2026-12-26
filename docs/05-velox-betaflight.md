@@ -73,7 +73,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Center sensitivity roll / pitch / yaw | 40 / 40 / 70 |
 | Max rate | 670 °/s |
 | Expo | 0 |
-| Throttle limit | scale, **50 %** (OFF once the radio stages are active) |
+| Throttle limit | scale, **50 %** (OFF once the radio's taming dial is active) |
 | Throttle mid | **0.37** (matched to hover point) |
 | Throttle expo | **0.5** |
 
@@ -129,7 +129,7 @@ Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layou
 | Where | Element | Why |
 |---|---|---|
 | top row | link quality, GPS satellites, cell voltage | "is everything still fine?" at one glance |
-| left | mAh, altitude, throttle | throttle doubles as **stage indicator**: with the radio scaling it tops out at 50 % in stage 1 |
+| left | mAh, altitude, throttle | throttle doubles as **dial indicator**: with the radio scaling it tops out at the dial's value (50 % fully left) |
 | right | home arrow and distance, speed, armed time | the way back and the clock |
 | bottom | flight mode, warnings | |
 | centre | crosshair only | free view |

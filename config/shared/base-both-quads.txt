@@ -1,7 +1,7 @@
 # Betaflight base configuration for BOTH quads (Velox 5in and Argus 5in)
-# VERY TAME by default: it flies safely on its own, even before the radio stages exist
+# VERY TAME by default: it flies safely on its own, even before the radio's taming dial exists
 # (the proven Velox beginner setup: Angle always on, 50 % throttle, 30° tilt, calm rates, Airmode off).
-# Once the five radio stages are set up and checked, paste radio-stages-unlock.txt; to go back, paste this file again.
+# Once the taming dial (S1) on the radio is set up and checked, paste radio-taming-unlock.txt; to go back, paste this file again.
 # Paste into the CLI AFTER the quad-specific hardware setup (ports, board alignment, motor direction, VTX, sensors).
 # Then paste config/shared/osd-layout.txt.
 

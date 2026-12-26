@@ -1,36 +1,36 @@
-# Argus 5in: first flight and stages
+# Argus 5in: first flight and taming dial
 
-The Velox started untamed and had to be [tamed after the first start](06-velox-taming-the-beast.md). The Argus starts **tamed from the first second**: same Betaflight base, Angle always on, stage 1 on the radio.
+The Velox started untamed and had to be [tamed after the first start](06-velox-taming-the-beast.md). The Argus starts **tamed from the first second**: same Betaflight base, Angle always on, taming dial fully left.
 
 ## First hover
 
-1. Props on, matching the motor markings. Pocket model `Argus 5in`, **stage 1**.
+1. Props on, matching the motor markings. Pocket model `Argus 5in`, **taming dial fully left** (callout ≈ 55 %).
 2. Hover 1 minute at 1 m, land, download the blackbox.
-3. Check the hover point (`tools/bbl_summary.py`, `hover_stick`); if it differs a lot from the Velox, shift the Argus stage values on the radio.
+3. Check the hover point (`tools/bbl_summary.py`, `hover_stick`); if it differs a lot from the Velox, shift the Argus dial range on the radio (input Dial, step 7b).
 4. `diff all` again → `config/argus-5in/diff-tamed.txt`.
 
 ## 3-minute hover test
 
-After the first short hover: fully charged pack, blackbox flash erased, stage 1, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
+After the first short hover: fully charged pack, blackbox flash erased, dial fully left, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
 
-## Stage plan
+## Dial plan
 
-| Stage | Argus throttle / stick | When to go up |
+| Dial S1 | Argus throttle / stick | When to turn further |
 |---|---|---|
-| 1 | 55 % / 60 % | hover, slow circles, clean landings |
-| 2 | 65 % / 70 % | a full pack in stage 1 without a scare |
-| 3 | 75 % / 80 % | figure eights, controlled climbs and descents |
-| 4 | 90 % / 90 % | steady line flying at speed |
-| 5 | 100 % / 100 % | full power, only after the Velox has flown it |
+| fully left | ≈ 55 % / 60 % | hover, slow circles, clean landings |
+| a quarter | ≈ 66 % / 70 % | a full pack fully left without a scare |
+| middle | ≈ 77 % / 80 % | figure eights, controlled climbs and descents |
+| three quarters | ≈ 89 % / 90 % | steady line flying at speed |
+| fully right | 100 % / 100 % | full power, only after the Velox has flown it |
 
-Values and the clicks on the radio: [radio setup, step 7](15-radio.md#step-7-five-taming-stages). Why the Argus starts higher: 1750 KV instead of 1950 KV, about 10 % less speed at the same throttle.
+Setup on the radio: [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1). Why the Argus starts higher: 1750 KV instead of 1950 KV, about 10 % less speed at the same throttle.
 
 ## Letting it out step by step
 
 Same rules as the Velox ([taming the beast](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)):
 
-- One stage per session at most; land and look at the blackbox before the next.
-- Stage changes only on the ground (the buttons are locked while armed).
+- A small turn of the dial per session at most; land and look at the blackbox before the next.
+- The dial only counts on the ground (frozen while armed); listen to the callout before every arm.
 - GPS Rescue tested before flying further than line-of-sight comfort ([preflight checklist](19-preflight-checklist.md)).
 - Acro and Airmode only after the simulator, and on the Velox first.
 

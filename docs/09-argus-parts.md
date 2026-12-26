@@ -55,7 +55,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
 4. Bind to the Pocket and paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
-5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
+5. With 1750 KV it is about 10 % slower than the Velox; that is why its taming dial starts at about 55 % throttle.
 
 ## Build
 
@@ -69,7 +69,7 @@ The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F72
 | 4 | **Motors and stack:** mount the motors, solder the motor wires to the ESC, XT60 lead with capacitor, then the FC on its harness |
 | 5 | **Peripherals:** receiver (CRSF), GPS (and compass, if fitted), VTX control (**IRC Tramp**), camera and VTX power at the right BEC voltage; fill in the [wiring](10-argus-wiring.md) tables |
 | 6 | **Smoke stopper** on the first power-up, then Betaflight: ports, modes, VTX table, motor direction |
-| 7 | [Betaflight](11-argus-betaflight.md) steps 3–9, then the [first flight](12-argus-first-flight.md): same radio, switches and five stages as the Velox |
+| 7 | [Betaflight](11-argus-betaflight.md) steps 3–9, then the [first flight](12-argus-first-flight.md): same radio, switches and taming dial as the Velox |
 | 8 | Document the build: photos (`hardware/argus-5in/images/`), real pads in the [wiring](10-argus-wiring.md) tables, final `diff all` |
 
 ## Check the hardware first

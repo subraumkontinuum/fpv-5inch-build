@@ -2,7 +2,7 @@
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five taming stages**: the **Velox 5in** and the **Argus 5in**, both built from parts. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
+Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
 
 ## The two quads
 
@@ -16,15 +16,15 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) |
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
-| Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
+| Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) |
-| Status | **flying**, stage 1 | parts arriving soon |
+| Status | **flying**, tamed | parts arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) |
 
 
-**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/15-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the radio stages work, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
+**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/15-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
+**Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, set up the taming dial S1 on the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
@@ -44,13 +44,13 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | 2026-12-22 | Velox: everything wired, Betaflight set up (modes, failsafe, GPS Rescue, VTX) |
 | 2026-12-24 | Velox: first flight far too wild, tamed the same day. Published as this repo |
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
-| 2026-12-26 | Pocket setup with five stages for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
+| 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 
 ## Use this for your own quad
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
 2. **Build:** both quads have the same six docs, parts → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox 03–08](docs/03-velox-parts.md) or [Argus 09–14](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
-3. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/15-radio.md#step-7-five-taming-stages).
+3. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [taming dial](docs/15-radio.md#step-7-the-taming-dial-s1).
 4. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
 5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
 
@@ -64,7 +64,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
-| **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Stages (Betaflight or radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
+| **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **5 · Upgrades** | [21 Firmware 2026.12](docs/21-firmware-update.md) |
 | **6 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
@@ -76,7 +76,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 ```
 docs/                 the guide (01–29, all-in-one.md), also the website
 config/
-  shared/             base-both-quads.txt (very tame), radio-stages-unlock.txt, osd-layout.txt
+  shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
   argus-5in/          planned ports, stock and final diff (after the build)
   edgetx/             Pocket models and radio settings

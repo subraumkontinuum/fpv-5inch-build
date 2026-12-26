@@ -100,7 +100,7 @@ Done when: the picture is clean at the planned flying distance in every directio
 
 ### Phase 4: hover (field, with spotter)
 
-1. Radio in stage 1. Spotter next to you.
+1. Taming dial fully left. Spotter next to you.
 2. Headset on, passthrough on, small FPV window (mixed-reality layout).
 3. Arm, take off to 2 m, hover 1 minute, land. Repeat 3–5 times.
 4. Try switching between passthrough view and the FPV window during the hover.
@@ -124,7 +124,7 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 ## Safety and rules
 
 - Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [02-regulations.md](02-regulations.md)).
-- Fly stage 1 for the first sessions in the headset.
+- Fly with the dial fully left for the first sessions in the headset.
 - Know how to take the headset off quickly and where the disarm switch is, blind.
 - Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
 - The Quest 2 is not made for sun: direct sunlight on the lenses can burn the displays. Keep it covered when not on the head.

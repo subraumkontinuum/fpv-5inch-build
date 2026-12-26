@@ -18,7 +18,7 @@ Problems to expect with these parts, with the fix, plus what the review found. R
 ## Known points from the review
 
 - **Camera:** 16:9 with a narrow field of view; awkward on 4:3 screens. The reviewer named a camera swap as the first upgrade.
-- **Tune:** felt sloppy, with propwash in sharp turns. Fine for stage 1; tune later in Acro.
+- **Tune:** felt sloppy, with propwash in sharp turns. Fine with the dial fully left; tune later in Acro.
 - **Filters:** logs were clean on mostly default filters; filtering could be reduced later.
 - **Top speed:** about 140–150 km/h measured; flight time about 5 min (1100 mAh) to 7 min (1450 mAh) of mixed flying.
 

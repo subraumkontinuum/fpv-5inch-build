@@ -1,0 +1,13 @@
+# Unlock for the taming dial on the radio (both quads)
+# Paste ONLY after the dial (S1) is set up on the Pocket and the channel monitor shows
+# throttle down = -100 in every dial position (docs/15-radio.md, step 7). Then the radio does the taming
+# and Betaflight must not limit a second time (the limits would multiply).
+# Back to very tame without the dial: paste base-both-quads.txt again.
+
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set thr_mid = 19          # Betaflight now sees the scaled throttle: hover ≈ 19 %
+set roll_rc_rate = 7      # full rate; the dial's stick travel (GV2, 60-100 %) tames it
+set pitch_rc_rate = 7
+save

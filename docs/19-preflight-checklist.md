@@ -1,6 +1,6 @@
 # Preflight checklist
 
-Short version for the field, with switches, stages and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md).
+Short version for the field, with switches, taming dial and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md).
 
 ## At home
 

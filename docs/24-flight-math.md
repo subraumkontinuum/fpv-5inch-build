@@ -71,17 +71,17 @@ Real quads reach about 60–70 % of that because of drag and prop slip:
 
 > **Check your prop version.** The original Hurricane 51466 has 4.66" pitch. The **MCK V2** edition is sold with **3.6" pitch**. With 3.6" the pitch speed is ≈ 180 km/h and the top speed ≈ 120 km/h; the current draw is lower and the flight time a bit longer.
 
-![Flight math: top speed per stage and flight time by style](images/flight-math.png)
+![Flight math: top speed per dial position and flight time by style](images/flight-math.png)
 
-With the [taming stages](16-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+With the [taming dial](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
 
-| Stage | Throttle | Top speed (rough) |
+| Dial S1 | Throttle | Top speed (rough) |
 |---|---|---|
-| 1 | 50 % | ≈ 75 km/h |
-| 2 | 60 % | ≈ 90 km/h |
-| 3 | 70 % | ≈ 105 km/h |
-| 4 | 85 % | ≈ 130 km/h |
-| 5 | 100 % | ≈ 150 km/h |
+| fully left | 50 % | ≈ 75 km/h |
+| a quarter | ≈ 62 % | ≈ 95 km/h |
+| middle | 75 % | ≈ 110 km/h |
+| three quarters | ≈ 88 % | ≈ 130 km/h |
+| fully right | 100 % | ≈ 150 km/h |
 
 ## 5. Hover current and power
 
@@ -132,7 +132,7 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 | Weight | 676 g |
 | Thrust-to-weight | ≈ 9–11 : 1 |
 | Max thrust per motor | ≈ 1.6–1.9 kg |
-| Top speed | ≈ 150 km/h (stage 1: ≈ 75 km/h) |
+| Top speed | ≈ 150 km/h (dial fully left: ≈ 75 km/h) |
 | Hover power | ≈ 145 W |
 | Flight time | ≈ 9.5 min hover, ≈ 4 min freestyle |
 | Energy | 28.9 Wh |

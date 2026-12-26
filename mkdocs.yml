@@ -69,7 +69,7 @@ nav:
       - Lessons learned: 14-argus-lessons-learned.md
   - 3 · Shared radio and video:
       - Radio (Pocket, both quads): 15-radio.md
-      - Stages (Betaflight or radio): 16-tuning-betaflight-vs-radio.md
+      - Taming dial (radio): 16-tuning-betaflight-vs-radio.md
       - Video and ground station: 17-video.md
       - Mixed reality (Meta Quest): 18-mixed-reality-quest.md
   - 4 · Flying:

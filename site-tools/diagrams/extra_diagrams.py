@@ -113,13 +113,12 @@ def pocket():
         o.append(f'<circle cx="{cx}" cy="250" r="9" fill="#5E5E5E"/>')
     o.append(t(225, 312, 'throttle / yaw', 11))
     o.append(t(475, 312, 'pitch / roll', 11))
-    # throttle trim
-    o.append('<rect x="160" y="230" width="14" height="40" rx="4" fill="#FAEEDA" stroke="#854F0B"/>')
-    o.append(t(150, 216, '▲', 10, '#854F0B'))
-    o.append(t(150, 284, '▼', 10, '#854F0B'))
-    o.append(ln(160, 250, 105, 250))
-    o.extend(box(10, 360, 190, 'Throttle trim ▲ / ▼', 'stage 1–5, disarmed only', 'amber', 60))
-    o.append(pa('M 105 250 L 70 250 L 70 358'))
+    # dial S1 (top right, next to SD)
+    o.append('<circle cx="545" cy="125" r="13" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>')
+    o.append('<line x1="545" y1="125" x2="545" y2="114" stroke="#854F0B" stroke-width="2"/>')
+    o.append(t(545, 152, 'S1', 11, '#633806', 600))
+    o.extend(box(10, 360, 190, 'Dial S1: taming', 'left 50 % · right 100 %', 'amber', 60))
+    o.append(pa('M 560 135 L 610 135 L 610 345 L 105 345 L 105 358'))
     # switches on top
     sw = [('SA', 210, '2-pos · CH5 / AUX1', 'ARM: down = armed', 'coral'),
           ('SB', 290, '3-pos · CH6 / AUX2', 'ANGLE, always on', 'teal'),
@@ -137,8 +136,8 @@ def pocket():
         o.append(t(b + 77, 58, ch_.split(' · ')[0], 11, st))
         o.append(ln(b + 77, 70, x, 80, False, False))
     o.extend(box(250, 360, 200, 'Same on both models', 'Velox and Argus, Model Match off', 'gray', 60))
-    o.extend(box(490, 360, 200, 'Voice', 'armed, stage n, battery, link', 'gray', 60))
-    o.append(t(350, 448, 'Schematic, not to scale. Arm sits on CH5 because ELRS sends that channel with every packet.', 11))
+    o.extend(box(490, 360, 200, 'Voice', 'armed, dial %, battery, link', 'gray', 60))
+    o.append(t(350, 448, 'Schematic, not to scale. Dial S1 is frozen while armed. Arm sits on CH5: ELRS sends it with every packet.', 11))
     svg('pocket-switches', W, H, '', o)
 
 

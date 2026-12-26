@@ -2,7 +2,7 @@
 
 The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](24-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
 
-> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19). These tame values are also the default of the shared [base configuration](../config/shared/base-both-quads.txt) for both quads.
+> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio with the taming dial S1 ([way C](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19). These tame values are also the default of the shared [base configuration](../config/shared/base-both-quads.txt) for both quads.
 
 ## The first start: an untamable monster
 
@@ -64,17 +64,17 @@ save
 
 ## Letting the beast out again, step by step
 
-Raise one stage at a time, and only after a few relaxed packs at the current one. The stages are stepped on the radio ([table and setup](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); raise `angle_limit` in Betaflight alongside:
+Turn the taming dial a little further only after a few relaxed packs at the current position. The dial S1 on the radio sets throttle and stick travel stepless ([setup](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen)); raise `angle_limit` in Betaflight alongside:
 
-| Stage | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
+| Dial S1 | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
 |---|---|---|---|---|
-| 1 (now) | 50 % | 60 % | 30° | Angle always |
-| 2 | 60 % | 70 % | 40° | Angle always |
-| 3 | 70 % | 80 % | 50° | Angle always |
-| 4 | 85 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
-| 5 | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
+| fully left (now) | 50 % | 60 % | 30° | Angle always |
+| a quarter | ≈ 62 % | 70 % | 40° | Angle always |
+| middle | 75 % | 80 % | 50° | Angle always |
+| three quarters | ≈ 88 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
+| fully right | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
 
-`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](16-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b)).
+`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](16-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-the-dial)).
 
 ## Lessons
 

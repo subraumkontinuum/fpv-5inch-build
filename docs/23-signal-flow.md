@@ -40,7 +40,7 @@ flowchart LR
 | # | Step | What happens | Time per step |
 |---|---|---|---|
 | 1 | Sticks | gimbals are read by the radio | about 1 ms |
-| 2 | EdgeTX mixer | inputs (weight, expo), mixes, taming stage (GV1/GV2) applied | a few ms |
+| 2 | EdgeTX mixer | inputs (weight, expo), mixes, taming dial (GV1/GV2) applied | a few ms |
 | 3 | ELRS link | one packet every 4 ms at 250 Hz | up to 4 ms |
 | 4 | Receiver → FC | CRSF frame over UART at 420 kbaud | under 1 ms |
 | 5 | RC smoothing | Betaflight smooths the 250 Hz steps for the 8 kHz loop | a few ms (cutoff ≈ 130 Hz) |
@@ -81,7 +81,7 @@ Analog transmission itself has almost no delay. The USB digitising in the Skydro
 
 ## What to take from this
 
-- **Taming on the radio (step 2)** changes the command before it leaves the radio. Betaflight never sees the full stick range. That is why both quads can share one radio with different stages.
+- **Taming on the radio (step 2)** changes the command before it leaves the radio. Betaflight never sees the full stick range. That is why both quads can share one radio with different dial ranges.
 - **Rates and PIDs (steps 6–8)** live on the FC. They decide how the quad reacts.
 - **Filters** protect the PID loop from noise. Without bidirectional DShot no RPM filter, and the motors get hot.
 - **Failsafe**: if step 3 is lost, the FC triggers GPS Rescue after the failsafe delay.
