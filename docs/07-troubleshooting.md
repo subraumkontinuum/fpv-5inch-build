@@ -14,7 +14,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Grey "UUUU" image | camera unpowered, OSD font missing | Camera bridge to 5V, font uploaded |
 | GPS icon red, 0 satellites | tested indoors | 7–9 satellites outdoors; wiring is correct |
 | Motors rev up without props | control loop (I-term, Airmode) with no load | Normal; test briefly on the ground, then disarm |
-| Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 |
+| Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 ([details](10-taming-the-beast.md)) |
 | Bounces on landing | Airmode keeps regulating on the ground | Airmode off, disarm right after touchdown |
 | Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
 | SmartAudio "Device ready: off" | green wire on T2 probably wrong | Not used; VTX set by button |

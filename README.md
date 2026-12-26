@@ -4,7 +4,7 @@
 
 Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, radio, video, troubleshooting and roadmap.
 
-**Status (2026-12-24):** ready to fly. Runs a beginner setup, always in Angle mode.
+**Status (2026-12-25):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**.
 
 | | |
 |---|---|
@@ -31,6 +31,7 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 | Troubleshooting and log findings | [docs/07-troubleshooting.md](docs/07-troubleshooting.md) |
 | Regulations (Germany/EU) | [docs/08-regulations.md](docs/08-regulations.md) |
 | Roadmap and open items | [docs/09-roadmap.md](docs/09-roadmap.md) |
+| **Taming the beast: beginner settings** | [docs/10-taming-the-beast.md](docs/10-taming-the-beast.md) |
 | CLI backup | [config/betaflight-4.5.1-diff.txt](config/betaflight-4.5.1-diff.txt) |
 | Wiring diagram (open in a browser) | [hardware/wiring-diagram.html](hardware/wiring-diagram.html) |
 | Pad photos | [hardware/images/](hardware/images/) |
