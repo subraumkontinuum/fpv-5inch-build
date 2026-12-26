@@ -11,6 +11,7 @@ None of these block flying. Ordered by priority.
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](18-noise-and-filters.md))
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](08-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
+- [ ] Paste OSD layout v2 ([`config/osd-layout.txt`](../config/osd-layout.txt)), tick the post-flight statistics
 - [ ] Fresh backup over USB: `diff all` → replace `config/betaflight-4.5.1-diff.txt`
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 

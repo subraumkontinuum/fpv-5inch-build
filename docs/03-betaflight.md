@@ -95,7 +95,39 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 
 ## OSD
 
-Font uploaded. Elements: RSSI dBm, link quality, average cell voltage, mAh drawn, timer 2, GPS satellites, home direction, home distance, flight mode, warnings, crosshairs. Elements sit at the edges; the center stays clear.
+Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/osd-layout.txt`](../config/osd-layout.txt).
+
+```
+|                              |
+| LQ100        S12      3.92V  |
+| 420mA                ^ 45m   |
+| A12m                  32kh   |
+|                              |
+|                              |
+|            -+-               |
+|                              |
+|                              |
+| T38%                         |
+| ANGL                  02:14  |
+|         LAND NOW             |
+|                              |
+```
+
+| Where | Element | Why |
+|---|---|---|
+| top row | link quality, GPS satellites, cell voltage | "is everything still fine?" at one glance |
+| left | mAh, altitude, throttle | throttle doubles as **stage indicator**: with the radio scaling it tops out at 50 % in stage 1 |
+| right | home arrow and distance, speed, armed time | the way back and the clock |
+| bottom | flight mode, warnings | |
+| centre | crosshair only | free view |
+
+Changes from layout v1: RSSI dBm hidden (duplicates link quality); altitude, GPS speed and throttle added; one character margin on every side, because the HDMI Link window in the Quest and some screens crop the edges.
+
+**Alarms:** 3.5 V per cell warning, 3.3 V critical, link quality below 70, altitude above 100 m, distance above 300 m, armed time 4 min. The mAh value and the 1000 mAh alarm are meaningful only after the [current calibration](17-flight-math.md#7-current-sensor-calibration).
+
+**Post-flight statistics** (OSD tab → Statistics, tick): minimum battery, maximum current, used mAh, maximum speed, maximum altitude, maximum distance, armed time, minimum link quality.
+
+The layout uses rows 0–12 (NTSC height). With a PAL camera there are three more rows; the bottom elements then sit a little higher than the edge, which is fine.
 
 ## Video transmitter
 
