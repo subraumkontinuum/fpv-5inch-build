@@ -65,7 +65,7 @@ Headroom in the ESC is the cheapest insurance. A burned ESC usually takes the FC
 
 **Discharge rate (C):** the pack can deliver *capacity × C* continuously. Check the label of your pack. Example: 1300 mAh × 100 C = 130 A. Four motors at full throttle draw roughly 100–150 A for short bursts, so a 5" 6S pack should be rated 100 C or more.
 
-**Flight time, measured:** in the tamed hover flight on 2026-12-24 the pack went from 22.98 V to 19.09 V (3.83 → 3.18 V per cell) in **about 6 minutes**, of which 6 minutes were in the air. That is already below the 3.5 V landing voltage: aim for **4–5 minutes** of calm flying, and 2–3 minutes when flying hard.
+**Flight time, measured:** in the tamed hover flight on 2026-12-24 the pack went from 22.98 V to 19.09 V (3.83 → 3.18 V per cell) in a 6.7-minute log with **about 6 minutes in the air**. That is already below the 3.5 V landing voltage: aim for **4–5 minutes** of calm flying, and 2–3 minutes when flying hard.
 
 > **Note on current readings.** The logs show only about 2.3 A average in hover and 246 mAh for the whole flight. That is not plausible for a 6S pack that dropped to 3.2 V per cell (it must have delivered roughly 1000 mAh). The current sensor runs on the default scale (`ibata_scale = 200`, offset 0) and is not calibrated for the V70A. Until it is calibrated, trust the **voltage**, not the mAh counter. See the [roadmap](14-roadmap.md).
 
