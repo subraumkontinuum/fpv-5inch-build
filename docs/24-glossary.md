@@ -33,7 +33,7 @@ Short explanations of the FPV terms used in these docs.
 | **OSD** | on-screen display: voltage, satellites and warnings overlaid on the video |
 | **PID** | the control loop that keeps the quad where the sticks say |
 | **Position Hold / Altitude Hold** | Betaflight modes (2025.12+) that hold position and height with GPS and baro |
-| **Props in / props out** | direction the front props turn; this build flies props out |
+| **Props in / props out** | direction the front props turn; the Velox flies props out |
 | **Rates** | how fast the quad rotates for a given stick deflection (centre rate, max rate) |
 | **SmartAudio** | TBS protocol to set VTX channel and power from the FC |
 | **Spotter** | a second person watching the quad; required when flying with goggles |

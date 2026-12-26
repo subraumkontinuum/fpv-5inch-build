@@ -1,8 +1,8 @@
-# Betaflight configuration
+# Velox 5in: Betaflight configuration
 
 Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
 
-The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](14-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](10-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
+The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](12-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
 
 ## Ports
 
@@ -145,4 +145,4 @@ No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep 
 
 ---
 
-<sub>← [Wiring](04-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket: complete setup](06-radio.md) →</sub>
+<sub>← [Velox 5in: wiring](04-velox-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: taming the beast](06-velox-taming-the-beast.md) →</sub>

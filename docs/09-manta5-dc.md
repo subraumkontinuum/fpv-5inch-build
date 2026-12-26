@@ -1,8 +1,36 @@
-# Second quad: Manta5 SE V2 DC
+# Manta5 SE V2 DC (BNF)
 
 The Axisflying Manta5 SE V2 DC is a ready-built (BNF) 5" with GPS. It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
-Specs and comparison with the Velox: [parts, second quad](03-parts.md#second-quad-axisflying-manta5-se-v2-dc).
+## Specs and comparison
+
+Shared radio, switches and stages: [radio profiles](11-radio-profiles.md). Data from the Rotorama manual ([English PDF](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf), the German edition has the same table) and [product page](https://www.rotorama.de/product/axisflying-manta5-se-elrs-s-gps) (≈ 264 €, December 2026).
+
+| | Manta5 SE V2 DC | Velox 5in (self-built) |
+|---|---|---|
+| Frame | deadcat (DC), 226 mm, 6 mm carbon arms | Manta 5 SE V2 X |
+| Motors | Axisflying AE2505, **1750 KV** | T-Motor F60 Pro IV 2207.5, 1950 KV |
+| ESC | Argus ECO 60 A, 32-bit | Velox V70A |
+| Flight controller | Argus ECO F722 | Velox F7 SE |
+| Gyro / baro | ICM-42688-P / DPS310 | ICM-42688-P / DPS310 |
+| Blackbox | 16 MB | 128 MB |
+| VTX | Axisflying Smurfs V2, 25–1600 mW | TBS Unify Pro32 DP |
+| VTX antenna | Prism V2 (an RHCP antenna is included) | TBS Airscrew RHCP |
+| Camera | analog, 1200 TVL | HGLRC L2 |
+| Receiver | ExpressLRS 2.4 GHz | RadioMaster RP3 |
+| GPS | yes, under the GoPro mount | HGLRC M100-5883 with compass |
+| Props | HQProp R29 (5.1 × 2.9 × 3) | Gemfan Hurricane 51466 |
+| Weight without battery | **448 g** (a review unit weighed 471 g) | ≈ 446 g |
+| Battery | 6S, 1050–1550 mAh recommended (XT60) | 6S 1300 mAh |
+| Flight time (manufacturer) | 5–10 min | ≈ 9 min hover / 4 min freestyle (calculated) |
+
+**The short version before the first flight** (details in the steps below):
+
+1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
+2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
+3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
+4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-manta-and-simulator-models)).
+5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Check the hardware first
 
@@ -63,7 +91,7 @@ Never change anything before this backup exists.
 ### 3. Receiver: same radio as the Velox
 
 1. ExpressLRS **LBT** on the receiver (BNF receivers often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
-2. Bind: battery in and out three times until the LED blinks, then ELRS Lua → Bind on the Pocket ([radio setup, step 4](06-radio.md#step-4-expresslrs-and-binding)).
+2. Bind: battery in and out three times until the LED blinks, then ELRS Lua → Bind on the Pocket ([radio setup, step 4](10-radio.md#step-4-expresslrs-and-binding)).
 3. Receiver tab: channel map **AETR1234**, sticks centre ≈ 1500.
 4. **Only one quad powered at a time** (Model Match is off).
 
@@ -83,7 +111,7 @@ Delete factory modes on other channels (e.g. LEDLOW, PREARM) so nothing surprisi
 
 1. **Power 25 mW**, the legal limit in Germany. The VTX can send far more.
 2. Channel: **R4 (5769 MHz)** when flying alone, **R2** if the Velox is on at the same time.
-3. Check that a VTX table is loaded; if VTX control does not answer, set it with the VTX button (same idea as the [SmartAudio fix](11-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc)).
+3. Check that a VTX table is loaded; if VTX control does not answer, set it with the VTX button (same idea as the [SmartAudio fix](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc)).
 4. Replace the Prism V2 antenna with the **included RHCP** antenna, so the Skydroid sees both quads with the same polarisation.
 
 ### 6. Beginner settings and radio stages
@@ -100,7 +128,7 @@ save
 ```
 
 - Airmode **off** (Configuration tab).
-- `thr_mid` comes from its own hover log (step 10); the Manta's radio stages start at 55 % throttle ([radio setup, step 8](06-radio.md#step-8-manta-and-simulator-models)).
+- `thr_mid` comes from its own hover log (step 10); the Manta's radio stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-manta-and-simulator-models)).
 
 ### 7. Failsafe and GPS Rescue
 
@@ -135,4 +163,4 @@ save
 
 ---
 
-<sub>← [Mixed-reality FPV with a Meta Quest](16-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](18-why-these-parts.md) →</sub>
+<sub>← [Velox 5in: lessons learned](08-velox-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket: complete setup](10-radio.md) →</sub>

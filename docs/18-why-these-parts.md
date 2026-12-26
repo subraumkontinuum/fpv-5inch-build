@@ -1,6 +1,6 @@
 # Why these parts
 
-The parts list says *what* is in the quad. This page explains *why*, with the numbers behind each choice. Use it to check your own build.
+The Velox parts list says *what* is in the self-built quad. This page explains *why*, with the numbers behind each choice. Use it to check your own build.
 
 ## The core idea: voltage, KV and prop belong together
 
@@ -21,7 +21,7 @@ Under load a 5" prop reaches roughly 75–85 % of that. The rule of thumb for 5"
 
 **Why 6S instead of 4S:** power is voltage × current. 6S delivers the same power with about two thirds of the current. Less current means less heat in the ESC and wires and less voltage sag. That is why 6S feels more punchy and consistent through the pack.
 
-**Why 1950 KV (and not 1750):** 1950 KV is the aggressive end for 6S, good for punch and freestyle. The second quad (Manta5 SE V2 DC, AE2505 1750 KV) sits at the calm end, with about 10 % less top speed and smoother throttle. That makes it the better trainer.
+**Why 1950 KV (and not 1750):** 1950 KV is the aggressive end for 6S, good for punch and freestyle. The Manta5 SE V2 DC (AE2505 1750 KV) sits at the calm end, with about 10 % less top speed and smoother throttle. That makes it the better trainer.
 
 ## Prop: Gemfan Hurricane 51466
 
@@ -106,4 +106,4 @@ M10 chip (many satellite systems at once, faster fix) plus a QMC5883 compass. Th
 
 ---
 
-<sub>← [Second quad: Manta5 SE V2 DC](17-second-quad-manta.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](19-signal-flow.md) →</sub>
+<sub>← [Firmware update to Betaflight 2026.12](17-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](19-signal-flow.md) →</sub>

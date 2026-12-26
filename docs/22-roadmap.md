@@ -10,7 +10,7 @@ None of these block flying. Ordered by priority.
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](21-noise-and-filters.md))
-- [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](11-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
+- [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
 - [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
 - [ ] RP3 antennas at 90° to each other, away from the carbon frame
 - [ ] Paste OSD layout v2 ([`config/osd-layout.txt`](../config/osd-layout.txt)), tick the post-flight statistics
@@ -20,22 +20,22 @@ None of these block flying. Ordered by priority.
 ## 2 · Radio: two quads, five stages
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
-- [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](06-radio.md))
-- [ ] Betaflight: throttle limit OFF, `thr_mid = 19` ([migration](14-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b))
-- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](06-radio.md#step-6-telemetry-alarms-and-callouts))
+- [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](10-radio.md))
+- [ ] Betaflight: throttle limit OFF, `thr_mid = 19` ([migration](12-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b))
+- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](10-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
-## 3 · Second quad
+## 3 · Manta5 DC
 
-- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](17-second-quad-manta.md))
+- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](09-manta5-dc.md))
 
 ## 4 · Firmware and new modes
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](15-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt))
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](17-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt))
 
 ## 5 · Flying skills
 
-- [ ] Raise the stages one by one, `angle_limit` alongside ([plan](10-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
+- [ ] Raise the stages one by one, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
 - [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
@@ -43,9 +43,9 @@ None of these block flying. Ordered by priority.
 
 ## 6 · Extras
 
-- [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](16-mixed-reality-quest.md#test-plan-step-by-step))
+- [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](14-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
-- [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](16-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
+- [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](14-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
 - [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](20-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
 - [ ] Check prop version (MCK V2 = 3.6" pitch); weigh the battery alone

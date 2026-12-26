@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Repo restructured as a two-quad hangar: Velox (self-built) and Manta5 DC (BNF) as equal builds with shared radio, video and flying docs; Velox docs prefixed `velox-`, Manta specs moved into its own doc |
 | 2026-12-26 | New doc 17 Second quad (Manta5 DC): hardware check, factory wiring, setup step by step; `config/manta5-dc/`; docs 17–24 renumbered 18–25 |
 | 2026-12-26 | New doc 24 Hangar: all aircraft and gear (incl. DJI Mini 3 Pro set) and a compatibility matrix |
 | 2026-12-26 | Parts: second quad Manta5 SE V2 DC with specs, comparison and first-flight checklist |

@@ -4,7 +4,7 @@ Links to the manuals of every part. The PDFs are **linked, not copied** into thi
 
 Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed where the manufacturer has no direct PDF.
 
-## Quad 1: this build
+## Velox 5in (self-built)
 
 | Part | Manual / datasheet | Source |
 |---|---|---|
@@ -27,7 +27,7 @@ Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed
 | ExpressLRS (radio link) | [expresslrs.org](https://www.expresslrs.org) | ExpressLRS |
 | Skydroid 5.8G OTG receiver | – (to add) | |
 
-## Quad 2: Axisflying Manta5 SE V2 DC
+## Manta5 SE V2 DC (BNF)
 
 | Part | Manual / datasheet | Source |
 |---|---|---|

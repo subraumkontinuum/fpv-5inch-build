@@ -7,14 +7,14 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Aircraft | Type | Control | Video | Status | Docs |
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (stage 1) | this repo |
-| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](17-second-quad-manta.md) |
+| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](09-manta5-dc.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ## Controllers
 
 | Controller | For | Note |
 |---|---|---|
-| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Manta, PC/Quest simulators | [setup guide](06-radio.md) |
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Manta, PC/Quest simulators | [setup guide](10-radio.md) |
 | DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
 | DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
 
@@ -23,8 +23,8 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Device | Shows | Note |
 |---|---|---|
 | DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
-| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](16-mixed-reality-quest.md), tested |
-| Phone / laptop | analog FPV via Skydroid (UVC) | [video](07-video.md), object detection |
+| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](14-mixed-reality-quest.md), tested |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](13-video.md), object detection |
 
 ## Ground station, power, workshop
 

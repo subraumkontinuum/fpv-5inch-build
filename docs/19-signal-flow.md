@@ -1,6 +1,6 @@
 # Signal flow
 
-How a stick movement becomes motor speed, and how the picture gets back to your eyes. Values come from this build's blackbox header and configuration.
+How a stick movement becomes motor speed, and how the picture gets back to your eyes. Values come from the Velox's blackbox header and configuration; the Manta works the same way with its own parts.
 
 ## Overview
 
@@ -75,7 +75,7 @@ ELRS sends data back between the RC packets: battery voltage, link quality (LQ),
 | 2 | FC OSD chip | overlays voltage, timer, satellites, warnings |
 | 3 | Unify Pro32 VTX | transmits on R4 (5769 MHz), 25 mW |
 | 4 | Skydroid UVC receiver | turns the analog signal into a USB webcam stream |
-| 5 | Screen | phone, PC or Meta Quest (see [mixed reality](16-mixed-reality-quest.md)) |
+| 5 | Screen | phone, PC or Meta Quest (see [mixed reality](14-mixed-reality-quest.md)) |
 
 Analog transmission itself has almost no delay. The USB digitising in the Skydroid adds at least one video frame (around 20–40 ms) plus the delay of the screen app. Goggles with a built-in analog receiver are faster.
 

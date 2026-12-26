@@ -1,6 +1,6 @@
 # Tools and materials
 
-What you need on the bench to build and maintain a 5" quad like this one. Items marked **used here** are part of this build's [parts list](03-parts.md).
+What you need on the bench to build and maintain a 5" quad like this one. Items marked **used here** are part of the Velox [parts list](03-velox-parts.md).
 
 ## Soldering
 
@@ -41,7 +41,7 @@ What you need on the bench to build and maintain a 5" quad like this one. Items 
 |---|---|
 | Betaflight App (browser or desktop) | configuration, flashing, blackbox download |
 | USB-C data cable (not charge-only) | many "no connection" problems are the cable |
-| EdgeTX Companion | radio models on the PC ([radio profiles](13-radio-profiles.md)) |
+| EdgeTX Companion | radio models on the PC ([radio profiles](11-radio-profiles.md)) |
 | Python 3 with `tools/requirements.txt` | blackbox summary and video viewer |
 | Flight simulator (Liftoff, Uncrashed, Velocidrone) | practise with the same rates |
 

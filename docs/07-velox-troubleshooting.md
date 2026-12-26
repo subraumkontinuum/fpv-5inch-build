@@ -1,4 +1,4 @@
-# Troubleshooting and findings
+# Velox 5in: troubleshooting and findings
 
 Most problems came from settings or a poor ground connection, not from faulty hardware.
 
@@ -14,7 +14,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Grey "UUUU" image | camera unpowered, OSD font missing | Camera bridge to 5V, font uploaded |
 | GPS icon red, 0 satellites | tested indoors | 7–9 satellites outdoors; wiring is correct |
 | Motors rev up without props | control loop (I-term, Airmode) with no load | Normal; test briefly on the ground, then disarm |
-| Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 ([details](10-taming-the-beast.md)) |
+| Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 ([details](06-velox-taming-the-beast.md)) |
 | Bounces on landing | Airmode keeps regulating on the ground | Airmode off, disarm right after touchdown |
 | Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
 | SmartAudio "Device ready: off" | green wire on T2 probably wrong | VTX set by button for now; fix: [step by step](#fixing-smartaudio-vtx-control-from-the-fc) |
@@ -22,7 +22,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 
 ## Blackbox logs from 2026-12-24
 
-Before/after comparison as a chart: see [Taming the beast](10-taming-the-beast.md).
+Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-beast.md).
 
 **First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor uncalibrated), voltage sag to 3.1 V per cell.
 
@@ -66,4 +66,4 @@ Props-out: front right and rear left spin clockwise ("R" props), front left and 
 
 ---
 
-<sub>← [Taming the beast: beginner settings](10-taming-the-beast.md) · [Overview](../README.md#how-this-repo-is-organised) · [Lessons learned](12-lessons-learned.md) →</sub>
+<sub>← [Velox 5in: taming the beast](06-velox-taming-the-beast.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: lessons learned](08-velox-lessons-learned.md) →</sub>

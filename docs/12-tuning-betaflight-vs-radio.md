@@ -187,7 +187,7 @@ Each quad's model gets its own GV values (e.g. the Manta 1750 KV starts at 55 % 
 
 ### 5. Five stages per model, stepped with a button
 
-The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](06-radio.md#step-7-five-taming-stages).
+The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](10-radio.md#step-7-five-taming-stages).
 
 **Stage values**
 
@@ -301,4 +301,4 @@ Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_li
 
 ---
 
-<sub>← [Radio model profiles (EdgeTX)](13-radio-profiles.md) · [Overview](../README.md#how-this-repo-is-organised) · [Firmware update to Betaflight 2026.12](15-firmware-update.md) →</sub>
+<sub>← [Radio model profiles (EdgeTX)](11-radio-profiles.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](13-video.md) →</sub>

@@ -1,4 +1,4 @@
-# Parts list
+# Velox 5in: parts
 
 Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was replaced by the HGLRC M100-5883.
 
@@ -30,38 +30,6 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 | Charger | ISDT 608PD | LiPo charging |
 | Smoke stopper | Vifly ShortSafer | short-circuit protection on first power-up |
 | Tool | 8 mm wrench | M5 prop lock nuts |
-
-## Second quad: Axisflying Manta5 SE V2 DC
-
-Ready-built (BNF) 5" with GPS, bought as the second quad. It shares the radio, the switch layout and the taming stages with the Velox ([radio profiles](13-radio-profiles.md)). Data from the Rotorama manual ([English PDF](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf), the German edition has the same table) and [product page](https://www.rotorama.de/product/axisflying-manta5-se-elrs-s-gps) (≈ 264 €, December 2026).
-
-| | Manta5 SE V2 DC | Velox 5in (this build) |
-|---|---|---|
-| Frame | deadcat (DC), 226 mm, 6 mm carbon arms | Manta 5 SE V2 X |
-| Motors | Axisflying AE2505, **1750 KV** | T-Motor F60 Pro IV 2207.5, 1950 KV |
-| ESC | Argus ECO 60 A, 32-bit | Velox V70A |
-| Flight controller | Argus ECO F722 | Velox F7 SE |
-| Gyro / baro | ICM-42688-P / DPS310 | ICM-42688-P / DPS310 |
-| Blackbox | 16 MB | 128 MB |
-| VTX | Axisflying Smurfs V2, 25–1600 mW | TBS Unify Pro32 DP |
-| VTX antenna | Prism V2 (an RHCP antenna is included) | TBS Airscrew RHCP |
-| Camera | analog, 1200 TVL | HGLRC L2 |
-| Receiver | ExpressLRS 2.4 GHz | RadioMaster RP3 |
-| GPS | yes, under the GoPro mount | HGLRC M100-5883 with compass |
-| Props | HQProp R29 (5.1 × 2.9 × 3) | Gemfan Hurricane 51466 |
-| Weight without battery | **448 g** (a review unit weighed 471 g) | ≈ 446 g |
-| Battery | 6S, 1050–1550 mAh recommended (XT60) | 6S 1300 mAh |
-| Flight time (manufacturer) | 5–10 min | ≈ 9 min hover / 4 min freestyle (calculated) |
-
-Full setup step by step: [Second quad (Manta5 DC)](17-second-quad-manta.md).
-
-**Before the first flight with the Manta:**
-
-1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
-2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
-3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](06-radio.md#step-8-manta-and-simulator-models)).
-5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Weight
 
@@ -118,8 +86,8 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 - **The battery is a third of the quad.** It is the biggest lever on agility and flight time.
 - **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
 - **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
-- **Second quad:** the Manta5 SE V2 DC weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](#second-quad-axisflying-manta5-se-v2-dc)).
+- **Manta5 DC for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-manta5-dc.md#specs-and-comparison)).
 
 ---
 
-<sub>← [Regulations (Germany/EU)](02-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Wiring](04-wiring.md) →</sub>
+<sub>← [Regulations (Germany/EU)](02-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: wiring](04-velox-wiring.md) →</sub>

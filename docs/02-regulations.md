@@ -24,4 +24,4 @@ Not legal advice. Check the current rules with the LBA and on dipul before flyin
 
 ---
 
-<sub>← [Tools and materials](01-tools-and-materials.md) · [Overview](../README.md#how-this-repo-is-organised) · [Parts list](03-parts.md) →</sub>
+<sub>← [Tools and materials](01-tools-and-materials.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: parts](03-velox-parts.md) →</sub>

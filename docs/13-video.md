@@ -47,8 +47,8 @@ python tools/fpv_view.py --device 1
 
 ## Meta Quest as goggles
 
-Tested: the Skydroid plugged into a **Meta Quest 2** works with the official **Meta Quest HDMI Link** app (Store, no developer mode). On Android phones the app nExt Camera works too. Full guide and test plan: [16-mixed-reality-quest.md](16-mixed-reality-quest.md).
+Tested: the Skydroid plugged into a **Meta Quest 2** works with the official **Meta Quest HDMI Link** app (Store, no developer mode). On Android phones the app nExt Camera works too. Full guide and test plan: [14-mixed-reality-quest.md](14-mixed-reality-quest.md).
 
 ---
 
-<sub>← [RadioMaster Pocket: complete setup](06-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](08-preflight-checklist.md) →</sub>
+<sub>← [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Mixed-reality FPV with a Meta Quest](14-mixed-reality-quest.md) →</sub>

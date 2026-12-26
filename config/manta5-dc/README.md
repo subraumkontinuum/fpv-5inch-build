@@ -1,6 +1,6 @@
 # Manta5 SE V2 DC configuration
 
-Files for the second quad. Setup guide: [docs/17-second-quad-manta.md](../../docs/17-second-quad-manta.md).
+Files for the second quad. Setup guide: [docs/09-manta5-dc.md](../../docs/09-manta5-dc.md).
 
 | File | Content | Status |
 |---|---|---|
