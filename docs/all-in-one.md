@@ -1173,6 +1173,7 @@ The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a 
 - [ ] Callouts heard: dial value every 5 %, value on arming
 - [ ] Failsafe: radio off → RXLOSS within a second
 - [ ] Only one quad powered at a time (both are bound to the same phrase)
+- [ ] **Old models without the dial** (e.g. `POCKET`, `FPV DRONE`): after the unlock they would fly the quad **untamed at full power**. Delete them on the radio or move their files from `MODELS/` into `BACKUP/` on the SD card
 - [ ] First hover with the dial **fully left**, low and calm
 
 Everything else (switches, dial, callouts, timer, battery and link alarms) is already in the files. The telemetry sensors come from this Pocket's own model, so the alarms of step 6 work without "Discover new sensors".

@@ -3,6 +3,8 @@
 # throttle down = -100 in every dial position (docs/15-radio.md, step 7). Then the radio does the taming
 # and Betaflight must not limit a second time (the limits would multiply).
 # Back to very tame without the dial: paste base-both-quads.txt again.
+# WARNING: after this file, a radio model WITHOUT the taming dial flies the quad untamed at full power.
+# Remove old models (e.g. POCKET) from the radio first.
 
 rateprofile 0
 set throttle_limit_type = OFF

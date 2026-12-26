@@ -47,7 +47,7 @@
 <path d="M 320 252 L 320 290 L 591 290 L 591 314" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="30" y="466" width="145" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
 <text x="102.5" y="485" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">Radio Pocket</text>
-<text x="102.5" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#993C1D">EdgeTX, 5 stages</text>
+<text x="102.5" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#993C1D">EdgeTX, taming dial</text>
 <rect x="356" y="466" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
 <text x="428.5" y="485" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Skydroid</text>
 <text x="428.5" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0F6E56">USB-C OTG, UVC</text>

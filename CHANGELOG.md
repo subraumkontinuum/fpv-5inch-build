@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Review: warning about old radio models after the unlock; diagrams say taming dial instead of stages |
 | 2026-12-26 | EdgeTX models installed on the Pocket; taming dial S1 works in the simulator |
 | 2026-12-26 | EdgeTX models checked against the Pocket's own files (EdgeTX 2.10.0); telemetry sensors and battery/link alarms included |
 | 2026-12-26 | Radio doc: quick setup hardly touching the radio (ready-made models + binding phrase) |

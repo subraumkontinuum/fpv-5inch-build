@@ -65,5 +65,5 @@
 <text x="212" y="349.0" dominant-baseline="central" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="700" fill="#ffd25a" stroke="#000" stroke-width="2.6" paint-order="stroke">LAND NOW</text>
 <text x="30" y="412" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">Dashed frame: one character margin (HDMI Link and some screens crop the edges). Sample values.</text>
 <text x="30" y="438" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">link quality · GPS satellites · cell voltage · mAh used · home arrow · home distance · altitude</text>
-<text x="30" y="458" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">GPS speed · crosshair · throttle = stage · flight mode · armed time · warnings</text>
+<text x="30" y="458" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">GPS speed · crosshair · throttle = dial limit · flight mode · armed time · warnings</text>
 </svg>

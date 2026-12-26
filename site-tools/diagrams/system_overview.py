@@ -24,7 +24,7 @@ box(356,196,145,'VTX Pro32','5.8 GHz, 25 mW','teal'); box(519,196,145,'Bluetooth
 box(193,316,145,'Blackbox','128 MB, via USB','purple'); box(519,316,145,'Power out','5 V / 12 V (VTX)','amber')
 ln(175,104,191,104); ln(265,196,265,134); ln(400,132,330,194); pa('M 591 132 L 591 168 L 310 168 L 310 194')
 ln(338,224,354,224); ln(175,216,191,216); ln(193,238,177,238,True); ln(265,252,265,314); pa('M 320 252 L 320 290 L 591 290 L 591 314')
-box(30,466,145,'Radio Pocket','EdgeTX, 5 stages','coral'); box(356,466,145,'Skydroid','USB-C OTG, UVC','teal')
+box(30,466,145,'Radio Pocket','EdgeTX, taming dial','coral'); box(356,466,145,'Skydroid','USB-C OTG, UVC','teal')
 ln(80,466,80,254); ln(125,254,125,464,True); ln(428,252,428,464)
 box(193,586,145,'PC','OBS, YOLO, tools','teal'); box(356,586,145,'Phone','UVC app','teal'); box(519,586,145,'Meta Quest 2','HDMI Link app','teal')
 ln(428,522,428,584); pa('M 400 522 L 400 552 L 300 552 L 300 584'); pa('M 456 522 L 456 552 L 591 552 L 591 584'); ln(230,372,230,584,True)

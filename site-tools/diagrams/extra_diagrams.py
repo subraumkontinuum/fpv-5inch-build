@@ -71,7 +71,7 @@ def osd():
     name = {'osd_link_quality_pos': 'link quality', 'osd_gps_sats_pos': 'GPS satellites', 'osd_avg_cell_voltage_pos': 'cell voltage',
             'osd_mah_drawn_pos': 'mAh used', 'osd_home_dir_pos': 'home arrow', 'osd_home_dist_pos': 'home distance',
             'osd_altitude_pos': 'altitude', 'osd_gps_speed_pos': 'GPS speed', 'osd_crosshairs_pos': 'crosshair',
-            'osd_throttle_pos': 'throttle = stage', 'osd_flymode_pos': 'flight mode', 'osd_tim_2_pos': 'armed time',
+            'osd_throttle_pos': 'throttle = dial limit', 'osd_flymode_pos': 'flight mode', 'osd_tim_2_pos': 'armed time',
             'osd_warnings_pos': 'warnings'}
     cw, ch, X0, Y0 = 20, 26, 30, 50          # 30 x 13 character grid
     W, H = X0 * 2 + 30 * cw, Y0 + 13 * ch + 110
@@ -202,7 +202,7 @@ def argus_overview():
     o += [ln(175, 104, 191, 104), ln(265, 196, 265, 134), ln(400, 132, 330, 194), pa('M 591 132 L 591 168 L 310 168 L 310 194'),
           ln(338, 224, 354, 224), ln(175, 216, 191, 216), ln(193, 238, 177, 238, True), ln(265, 252, 265, 314),
           pa('M 320 252 L 320 290 L 591 290 L 591 314')]
-    o += box(30, 466, 145, 'Radio Pocket', 'EdgeTX, 5 stages', 'coral') + box(356, 466, 145, 'Skydroid', 'USB-C OTG, UVC', 'teal')
+    o += box(30, 466, 145, 'Radio Pocket', 'EdgeTX, taming dial', 'coral') + box(356, 466, 145, 'Skydroid', 'USB-C OTG, UVC', 'teal')
     o += [ln(80, 466, 80, 254), ln(125, 254, 125, 464, True), ln(428, 252, 428, 464)]
     o += box(193, 586, 145, 'PC', 'OBS, YOLO, tools', 'teal') + box(356, 586, 145, 'Phone', 'UVC app', 'teal') + box(519, 586, 145, 'Meta Quest 2', 'HDMI Link app', 'teal')
     o += [ln(428, 522, 428, 584), pa('M 400 522 L 400 552 L 300 552 L 300 584'), pa('M 456 522 L 456 552 L 591 552 L 591 584'), ln(230, 372, 230, 584, True)]
@@ -243,7 +243,7 @@ def video():
 # ---------------------------------------------------------------- 8. Hangar comparison
 def hangar():
     cols = [('Velox 5in', 'coral', ['self-built 5" 6S FPV', '676 g with battery (measured)', '≈ 150 km/h (estimate)',
-                                     '≈ 4 min freestyle, ≈ 9.5 min hover', 'ELRS, Pocket', 'analog → Skydroid / Quest', 'flying, stage 1']),
+                                     '≈ 4 min freestyle, ≈ 9.5 min hover', 'ELRS, Pocket', 'analog → Skydroid / Quest', 'flying, tamed']),
             ('Argus 5in', 'purple', ['self-built 5" 6S FPV', '448 g without battery (spec)', '≈ 140–150 km/h (review)',
                                       'like the Velox (to measure)', 'ELRS, Pocket', 'analog → Skydroid / Quest', 'parts arriving soon']),
             ('DJI Mini 3 Pro', 'teal', ['camera drone, C0', 'under 249 g', '≈ 57 km/h (DJI spec)',
