@@ -17,7 +17,7 @@ The **Argus 5in** is built from parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 
 | VTX | TBS Unify Pro32 DP (SmartAudio) | Axisflying Smurfs V2, 25–1600 mW, **IRC Tramp** |
 | VTX antenna | TBS Airscrew RHCP | Prism V2 (an RHCP antenna is included) |
 | Camera | HGLRC L2 | analog, 1200 TVL |
-| Receiver | RadioMaster RP3 (ELRS 2.4 GHz) | ELRS 2.4 GHz, model not published (check the label) |
+| Receiver | RadioMaster RP3 (ELRS 2.4 GHz) | **same:** RadioMaster RP3 (ELRS 2.4 GHz) |
 | GPS | HGLRC M100-5883 with compass | under the GoPro mount, model not published (check the label) |
 | Props | Gemfan Hurricane 51466 | HQProp R29 (5.1 × 2.9 × 3) |
 | Weight without battery | ≈ 446 g | **448 g** (a review unit weighed 471 g) |
@@ -36,7 +36,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 
 ## Build
 
-The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS, the same way as the Velox.
+The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, RadioMaster RP3 receiver and GPS, the same way as the Velox.
 
 | Step | What |
 |---|---|
@@ -62,10 +62,9 @@ The parts vary between batches and sources:
 | Flight controller | Argus ECO F722 (16 MB blackbox, DPS310 baro) | Axisflying H743 PRO, Betaflight 2025.12.1 |
 | ESC | Argus ECO 60 A, 32-bit | BLHeli_32 v32.9 |
 | VTX | Smurfs V2, 25–1600 mW | analog, 1.6 W |
-| Receiver | ExpressLRS 2.4 GHz | ELRS 2.4 GHz, firmware 3.6.0 |
 | Weight | 448 g | 471 g measured without battery |
 
-So the first job is to find out what **this** unit has (step 2 below). Everything that depends on the board (UARTs, target, VTX protocol) is filled in from the quad itself, not from a datasheet.
+So the first job is to find out what **these** parts are (step 2 below). Everything that depends on the board (UARTs, target, VTX protocol) is filled in from the parts themselves, not from a datasheet. The receiver is the same RadioMaster RP3 as on the Velox.
 
 ## Wiring
 
@@ -75,7 +74,7 @@ So the first job is to find out what **this** unit has (step 2 below). Everythin
                                         ▼
                               Flight controller (F722 or H743)
                  ┌──────────────┬───────┴───────┬──────────────┐
-           ELRS receiver   GPS module      VTX (analog)    camera (analog)
+           RP3 (ELRS)      GPS module      VTX (analog)    camera (analog)
            CRSF, UART ?    UART ? (front,  SmartAudio/      1200 TVL,
                            under GoPro     Tramp, UART ?    in aluminium side plates
                            mount)
@@ -85,7 +84,7 @@ Fill in the port map from the quad (step 2):
 
 | Device | UART / pad | Protocol | Betaflight Ports tab |
 |---|---|---|---|
-| ELRS receiver | | CRSF | Serial Rx |
+| RadioMaster RP3 | | CRSF | Serial Rx |
 | GPS | | UBLOX (baud preset) | GPS |
 | VTX control | | **IRC Tramp** (manual) | Peripherals: VTX (IRC Tramp) |
 | Spare / Bluetooth | | | |
