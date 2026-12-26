@@ -231,4 +231,4 @@ Before the first flight with the stages: hover in **stage 1**, it must feel like
 
 ---
 
-<sub>← [Argus 5in (Manta5 SE V2 DC, BNF)](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](11-radio-profiles.md) →</sub>
+<sub>← [Argus 5in (Manta5 SE V2 DC, kit build)](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio model profiles (EdgeTX)](11-radio-profiles.md) →</sub>

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Argus: taken apart and built again by hand as a kit with its own Argus ECO stack (replaces the Velox-stack plan) |
 | 2026-12-26 | Both quads listed as self-built; Argus A3 after the rebuild with its own stack (classification to confirm) |
 | 2026-12-26 | Argus: plan to rebuild as a self-build with the spare Velox stack; legal status to be confirmed |
 | 2026-12-26 | Quads named after their stacks: Velox 5in and Argus 5in (Manta5 SE V2 DC BNF); doc and config folder renamed |

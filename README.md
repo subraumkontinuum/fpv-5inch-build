@@ -2,13 +2,13 @@
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five taming stages**: the **Velox 5in**, built from parts, and the **Argus 5in**, built on the base of an Axisflying Manta5 SE V2 DC BNF and rebuilt with its own Velox stack. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
+Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five taming stages**: the **Velox 5in**, built from parts, and the **Argus 5in**, built as a kit from the parts of an Axisflying Manta5 SE V2 DC. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
 
 ## The two quads
 
 | | **Velox 5in** | **Argus 5in** |
 |---|---|---|
-| Origin | **self-built** from parts | **self-built** on the base of an Axisflying Manta5 SE V2 DC BNF: rebuilt with its own Velox stack (in progress) |
+| Origin | **self-built** from parts | **self-built** as a kit from the parts of an Axisflying Manta5 SE V2 DC (in progress) |
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
@@ -17,11 +17,11 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
-| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) after the rebuild¹ |
-| Status | **flying**, stage 1 | arriving soon, then rebuild with the spare Velox stack |
+| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) after the kit build¹ |
+| Status | **flying**, stage 1 | arriving soon, then the kit build |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-argus-5in.md) |
 
-¹ Not before the rebuild: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#plan-rebuild-as-a-self-build)).
+¹ Not before the kit build: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#plan-build-it-yourself-as-a-kit)).
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 
@@ -49,7 +49,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
 2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly.
-3. **Bought a BNF:** follow the [Argus 5in setup](docs/09-argus-5in.md): save the factory config first, then bind, modes, VTX, failsafe.
+3. **Building from a BNF's parts:** follow the [Argus 5in](docs/09-argus-5in.md): save the factory config, take it apart, build it again as a kit.
 4. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/10-radio.md#step-7-five-taming-stages).
 5. Before every flight: [preflight checklist](docs/15-preflight-checklist.md); in the field: the printable [cheat sheet](docs/16-field-cheat-sheet.md).
 6. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
@@ -58,7 +58,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 ```mermaid
 flowchart LR
-    P[0 · Before you start] --> V[1 · Velox, self-built] & M[2 · Argus 5in, BNF]
+    P[0 · Before you start] --> V[1 · Velox 5in, built from parts] & M[2 · Argus 5in, kit build]
     V & M --> S[3 · Shared radio and video] --> F[4 · Flying] --> U[5 · Upgrades] --> D[6 · Deep dive] --> R[7 · Roadmap]
 ```
 
@@ -80,11 +80,11 @@ flowchart LR
 | [07 Troubleshooting](docs/07-velox-troubleshooting.md) | problems, causes, fixes, blackbox findings, SmartAudio fix |
 | [08 Lessons learned](docs/08-velox-lessons-learned.md) | every mistake and fix in one page |
 
-### 2 · Argus 5in (Manta5 SE V2 DC, BNF)
+### 2 · Argus 5in (Manta5 SE V2 DC, kit build)
 
 | Doc | What is in it |
 |---|---|
-| [09 Specs, wiring and setup](docs/09-argus-5in.md) | specs and comparison, factory wiring, setup step by step to the shared radio and stages; [configs](config/argus-5in/) |
+| [09 Specs, kit build and setup](docs/09-argus-5in.md) | specs and comparison, kit build step by step, wiring, setup to the shared radio and stages; [configs](config/argus-5in/) |
 
 ### 3 · Shared radio and video
 

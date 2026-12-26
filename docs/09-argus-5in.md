@@ -1,6 +1,6 @@
-# Argus 5in (Manta5 SE V2 DC, BNF)
+# Argus 5in (Manta5 SE V2 DC, kit build)
 
-The **Argus 5in** is an Axisflying Manta5 SE V2 DC, a ready-built (BNF) 5" with GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
+The **Argus 5in** is built from the parts of an Axisflying Manta5 SE V2 DC (delivered as a ready-built BNF with GPS) and assembled by hand as a kit. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) It comes pre-wired, so there is nothing to solder. This page covers what is inside, how it is wired, and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
 ## Specs and comparison
 
@@ -40,19 +40,22 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 
 The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
 
-## Plan: rebuild as a self-build
+## Plan: build it yourself as a kit
 
-A spare, identical **T-Motor Velox F7 SE + V70A stack** is on the shelf. Rebuilding the Argus around it turns the BNF into a quad assembled and wired by hand, with the same electronics as the Velox:
+The Argus is not flown as delivered. It is **taken apart completely and built again by hand, as a kit**, with its own parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
 
 | Step | What |
 |---|---|
-| 1 | Fly and log the Argus as delivered first (baseline, factory `diff all`) |
-| 2 | Remove the factory FC/ESC stack; keep frame, motors, camera, VTX, receiver, GPS |
-| 3 | Mount the spare Velox F7 SE + V70A and wire it exactly like the [Velox](04-velox-wiring.md) (RX on UART3, GPS on UART5, VTX on UART2 with **IRC Tramp** instead of SmartAudio, camera on CP/VI) |
-| 4 | Betaflight: start from the Velox configuration, then motor direction, VTX table, `thr_mid` from a hover log |
-| 5 | Document the rebuild here (photos of the soldering, wiring table, diff) |
+| 1 | Unbox, photograph, save the factory configuration (`diff all`, `serial`, `resource`; step 2 below) as a reference |
+| 2 | **Take it apart:** props, top plate and GoPro mount, GPS, VTX and antenna, camera, receiver, stack, motors. Photograph every connection before unplugging or desoldering it |
+| 3 | **Frame:** check the arms and plates, threadlocker on the motor screws |
+| 4 | **Motors and stack:** mount the motors, solder the motor wires to the ESC, XT60 lead with capacitor, then the FC on its harness |
+| 5 | **Peripherals:** receiver (CRSF), GPS (and compass, if fitted), VTX control (**IRC Tramp**), camera and VTX power at the right BEC voltage; fill in the wiring table below |
+| 6 | **Smoke stopper** on the first power-up, then Betaflight from the factory diff: ports, modes, VTX table, motor direction |
+| 7 | Setup steps 3–10 below: same radio, switches and five stages as the Velox |
+| 8 | Document the build here: photos, wiring table, final `diff all` |
 
-**Legal status:** after the rebuild the Argus is listed as **privately built** and flown in A3, like the Velox. Before the rebuild it stays out of the open category (see below). How a rebuilt BNF is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here. The name would follow the stack (a second Velox).
+**Legal status:** after the kit build the Argus is listed as **privately built** and flown in A3, like the Velox. As delivered it stays out of the open category (see below). How a BNF rebuilt as a kit is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
 ## Check the hardware first
 

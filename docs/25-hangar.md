@@ -7,7 +7,7 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Aircraft | Type | Control | Video | Status | Docs |
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (stage 1) | this repo |
-| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry; as delivered not open category; rebuilt with own Velox stack → privately built (A3, to confirm) | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](09-argus-5in.md) |
+| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry; as delivered not open category; after the kit build privately built (A3, to confirm) | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [setup guide](09-argus-5in.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ## Controllers

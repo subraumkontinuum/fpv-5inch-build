@@ -27,7 +27,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Argus 5in
 
-- [ ] Rebuild the Argus with the spare Velox F7 SE + V70A stack ([plan](09-argus-5in.md#plan-rebuild-as-a-self-build)); ask LBA / DMFV whether it then counts as privately built (A3)
+- [ ] Build the Argus again by hand as a kit from its own parts ([plan](09-argus-5in.md#plan-build-it-yourself-as-a-kit)); ask LBA / DMFV whether it then counts as privately built (A3)
 
 - [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](09-argus-5in.md))
 
