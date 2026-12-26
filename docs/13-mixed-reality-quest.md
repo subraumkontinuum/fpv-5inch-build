@@ -33,7 +33,17 @@ Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydr
 
 Order of tests: A first (no setup effort), then B, then C as an experiment.
 
-### Option B: sideloading nExt Camera
+### Option A: Meta Quest HDMI Link, step by step
+
+1. Quest on, charged above 50 %, latest system update installed.
+2. In the headset: **Store** → search **"Meta Quest HDMI Link"** → install (free).
+3. Plug the Skydroid receiver into the Quest's USB-C port (OTG cable).
+4. Power up the quad (props off), so the receiver gets a picture.
+5. Open **HDMI Link** from the Library. Allow camera/USB access when asked.
+6. If the app finds no device: unplug and replug the receiver, restart the app. Still nothing → option A does not support this receiver; go to option B.
+7. Picture visible → check the OSD is readable and note the result in this file.
+
+### Option B: sideloading nExt Camera, step by step
 
 1. Meta Horizon app on the phone: **Devices → Headset settings → Developer mode** on (needs a Meta developer account, free).
 2. Install **SideQuest** (or `adb`) on the PC, connect the Quest by USB, allow USB debugging in the headset.
@@ -51,17 +61,59 @@ Order of tests: A first (no setup effort), then B, then C as an experiment.
    - **Cinema:** large window, close. Good for cruising.
 4. Enable the boundary/guardian in stationary mode, so the headset does not interrupt while standing still.
 
-## Test plan
+## Test plan, step by step
 
-| Phase | Where | Done when |
-|---|---|---|
-| 1. Bench | at home, props off, quad on USB/battery | picture in the Quest with A or B; OSD readable |
-| 2. Latency | at home | latency measured (below); compared with phone and laptop |
-| 3. Range | garden, quad on the ground, walking away | picture stable at the intended flying distance |
-| 4. Hover | field, spotter, tamed setup, 2 m high | 1–2 packs of calm hover with takeoff and landing in the headset |
-| 5. Flight | field, spotter | normal flights; decision: keep as goggles or not |
+### Phase 1: bench (at home)
 
-**Measuring latency:** point the FPV camera at a phone showing a millisecond stopwatch, film both the phone and the Quest view (cast to a phone or record in the headset) and compare the two times. Do the same with the laptop (Skydroid + browser) and the phone (nExt Camera) for comparison.
+1. Props off. Quad on a battery, VTX on 25 mW, channel R4.
+2. Skydroid in the Quest, app open (option A or B).
+3. Scan the receiver to R4 (button on the Skydroid) until the picture is clean.
+4. Check: picture stable, OSD readable (voltage, satellites), no stutter when moving your head.
+5. Leave it running 10 minutes: does the Quest or receiver get hot, how much Quest battery is used?
+
+Done when: picture in the Quest, OSD readable, 10 minutes without drop-outs.
+
+### Phase 2: latency
+
+1. Phone with a stopwatch that shows milliseconds, placed in front of the FPV camera.
+2. Second phone films the stopwatch and, in the same shot, the Quest view (cast the Quest to a phone/TV, or film through the lens).
+3. Take 5 stills from the video; latency = real stopwatch time − time shown in the Quest.
+4. Repeat with the phone (nExt Camera) and the laptop (browser) for comparison.
+5. Write the three averages into this file.
+
+Done when: latency known for Quest, phone and laptop.
+
+### Phase 3: range (garden or field)
+
+1. Quad on the ground, armed is not needed, VTX powered.
+2. Walk away step by step: 10 m, 25 m, 50 m, 100 m.
+3. At each distance turn around once: does the picture break up when the body blocks the receiver?
+4. Try the receiver mounted on the head strap versus hanging on the cable.
+
+Done when: the picture is clean at the planned flying distance in every direction.
+
+### Phase 4: hover (field, with spotter)
+
+1. Radio in the tamed stage (Tame / dial left). Spotter next to you.
+2. Headset on, passthrough on, small FPV window (mixed-reality layout).
+3. Arm, take off to 2 m, hover 1 minute, land. Repeat 3–5 times.
+4. Try switching between passthrough view and the FPV window during the hover.
+5. After the pack: how did orientation, latency and comfort feel? Note it.
+
+Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
+
+### Phase 5: normal flights (with spotter)
+
+1. Same setup, a few packs of easy cruising, larger window (cinema layout) if preferred.
+2. Watch Quest battery and temperature between packs.
+3. Decide: keep the Quest as goggles, use it only for cruising, or not at all. Note the decision here.
+
+## Printing the receiver mount
+
+1. Search Printables/Thingiverse for a "Quest 2 strap mount" or design a simple clip (receiver size + strap width).
+2. Material **PETG** (more heat- and impact-resistant than PLA), 3 walls, 30 % infill.
+3. Mount the receiver at the back of the head strap or on the side, antennas pointing up, the short OTG cable along the strap.
+4. Check the headset still sits balanced and the cable does not pull on the USB-C port.
 
 ## Safety and rules
 
