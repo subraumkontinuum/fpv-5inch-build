@@ -4,6 +4,10 @@ The quad transmits analog video on 5.8 GHz. A Skydroid 5.8G OTG receiver acts as
 
 ## Signal chain
 
+![Video chain: one analog feed, four screens](images/video-chain.png)
+
+*One analog feed from either quad, shown on phone, Quest and PC; detection runs as a second window.*
+
 ```
 Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify Pro32 --(5.8 GHz)--> Skydroid --(USB)--> phone / PC
 ```

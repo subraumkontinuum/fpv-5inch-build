@@ -64,6 +64,8 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 
 ### Power
 
+![Frame top view: motor order and prop direction](images/frame-top-view.png)
+
 | Connection | Implementation |
 |---|---|
 | Battery → ESC | XT60, capacitor in parallel at the ESC |

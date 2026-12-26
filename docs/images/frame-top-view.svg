@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1200" viewBox="0 0 640 600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#727272" stroke-width="1.5"/></marker></defs>
+<rect width="640" height="600" fill="#FFFFFF"/>
+<defs><marker id="r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="#993C1D"/></marker></defs>
+<text x="320" y="26" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="#2C2C2C">Manta 5 SE V2 DC (deadcat), top view: motor order and prop direction</text>
+<line x1="287.6" y1="276.25" x2="140" y2="205" stroke="#2C2C2C" stroke-width="16" stroke-linecap="round"/>
+<line x1="352.4" y1="276.25" x2="500" y2="205" stroke="#2C2C2C" stroke-width="16" stroke-linecap="round"/>
+<line x1="296.6" y1="338.75" x2="190" y2="455" stroke="#2C2C2C" stroke-width="16" stroke-linecap="round"/>
+<line x1="343.4" y1="338.75" x2="450" y2="455" stroke="#2C2C2C" stroke-width="16" stroke-linecap="round"/>
+<rect x="262" y="190" width="116" height="220" rx="16" fill="#3a3a3a" stroke="#2C2C2C"/>
+<rect x="278" y="258" width="84" height="84" rx="6" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="320" y="292" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#3C3489">stack</text>
+<text x="320" y="310" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="400" fill="#534AB7">FC + ESC</text>
+<rect x="290" y="160" width="60" height="30" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="320" y="175" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="#085041">camera</text>
+<rect x="284" y="198" width="72" height="22" rx="4" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="320" y="209" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#633806">GPS (Argus)</text>
+<rect x="298" y="382" width="44" height="22" rx="4" fill="#FAECE7" stroke="#993C1D"/>
+<text x="320" y="393" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#712B13">XT60</text>
+<line x1="320" y1="410" x2="320" y2="450" stroke="#0F6E56" stroke-width="3"/>
+<text x="320" y="462" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="400" fill="#0F6E56">VTX antenna (RHCP)</text>
+<circle cx="140" cy="205" r="62" fill="#E1F5EE" fill-opacity="0.35" stroke="#0F6E56" stroke-dasharray="4 4"/>
+<circle cx="140" cy="205" r="22" fill="#5E5E5E"/>
+<text x="140" y="205" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#FFFFFF">M4</text>
+<path d="M 188 205 A 48 48 0 0 0 140 157" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="140" y="123" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">M4 · front left · CCW</text>
+<circle cx="500" cy="205" r="62" fill="#E1F5EE" fill-opacity="0.35" stroke="#0F6E56" stroke-dasharray="4 4"/>
+<circle cx="500" cy="205" r="22" fill="#5E5E5E"/>
+<text x="500" y="205" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#FFFFFF">M2</text>
+<path d="M 452 205 A 48 48 0 0 1 500 157" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="500" y="123" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">M2 · front right · CW</text>
+<circle cx="190" cy="455" r="62" fill="#E1F5EE" fill-opacity="0.35" stroke="#0F6E56" stroke-dasharray="4 4"/>
+<circle cx="190" cy="455" r="22" fill="#5E5E5E"/>
+<text x="190" y="455" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#FFFFFF">M3</text>
+<path d="M 142 455 A 48 48 0 0 1 190 407" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="190" y="537" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">M3 · rear left · CW</text>
+<circle cx="450" cy="455" r="62" fill="#E1F5EE" fill-opacity="0.35" stroke="#0F6E56" stroke-dasharray="4 4"/>
+<circle cx="450" cy="455" r="22" fill="#5E5E5E"/>
+<text x="450" y="455" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#FFFFFF">M1</text>
+<path d="M 498 455 A 48 48 0 0 0 450 407" fill="none" stroke="#993C1D" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="450" y="537" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">M1 · rear right · CCW</text>
+<path d="M 320 70 L 320 48" stroke="#2C2C2C" stroke-width="2" marker-end="url(#a)"/>
+<text x="330" y="62" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">front</text>
+<text x="320" y="580" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="400" fill="#5E5E5E">Props-out (Betaflight "motor direction is reversed" on). Deadcat: front arms swept back, props out of the camera view.</text>
+</svg>

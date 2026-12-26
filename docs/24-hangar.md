@@ -2,6 +2,8 @@
 
 Everything in the inventory, what works with what, and which doc covers it.
 
+![Hangar: three aircraft at a glance](images/hangar-comparison.png)
+
 ## Aircraft
 
 | Aircraft | Type | Control | Video | Status | Docs |

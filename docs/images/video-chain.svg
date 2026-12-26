@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1060" viewBox="0 0 770 530" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#727272" stroke-width="1.5"/></marker></defs>
+<rect width="770" height="530" fill="#FFFFFF"/>
+<text x="20" y="22" dominant-baseline="central" font-size="15" font-weight="600" fill="#2C2C2C">Video chain: one analog feed, four screens</text>
+<rect x="20" y="60" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="95.0" y="79" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Camera</text>
+<text x="95.0" y="99" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">analog, per quad</text>
+<rect x="200" y="60" width="150" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="275.0" y="79" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">FC OSD</text>
+<text x="275.0" y="99" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">MAX7456 overlay</text>
+<rect x="380" y="60" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="455.0" y="79" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">VTX 5.8 GHz</text>
+<text x="455.0" y="99" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">25 mW, RHCP</text>
+<line x1="170" y1="88" x2="198" y2="88" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="350" y1="88" x2="378" y2="88" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="565" y="74" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="#0F6E56">air</text>
+<rect x="600" y="60" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="675.0" y="79" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Skydroid</text>
+<text x="675.0" y="99" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">receiver, USB-C</text>
+<line x1="530" y1="88" x2="598" y2="88" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="632" y="138" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="400" fill="#0F6E56">USB OTG / UVC</text>
+<path d="M 640 116 L 640 160 L 95 160 L 95 196" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 675 116 L 675 196" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 710 116 L 710 160 L 520 160 L 520 196" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="198" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="95.0" y="217" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Phone</text>
+<text x="95.0" y="237" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">UVC app</text>
+<rect x="445" y="198" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="520.0" y="217" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Meta Quest 2</text>
+<text x="520.0" y="237" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">HDMI Link app</text>
+<rect x="600" y="198" width="150" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="675.0" y="217" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">PC</text>
+<text x="675.0" y="237" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">OBS, ffmpeg, YOLO</text>
+<path d="M 675 254 L 675 296" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="600" y="298" width="150" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="675.0" y="317" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">Object detection</text>
+<text x="675.0" y="337" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">fpv_detect.py</text>
+<path d="M 600 326 L 520 326 L 520 256" fill="none" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="20" y="390" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">Path</text>
+<text x="230" y="390" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">Use</text>
+<text x="420" y="390" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="600" fill="#2C2C2C">Latency</text>
+<line x1="20" y1="402" x2="750" y2="402" stroke="#E5E5E5"/>
+<text x="20" y="414" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Phone</text>
+<text x="230" y="414" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">flying view</text>
+<text x="420" y="414" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">works, to measure</text>
+<line x1="20" y1="426" x2="750" y2="426" stroke="#E5E5E5"/>
+<text x="20" y="438" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Meta Quest 2</text>
+<text x="230" y="438" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">flying view, sound</text>
+<text x="420" y="438" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">tested: no noticeable delay</text>
+<line x1="20" y1="450" x2="750" y2="450" stroke="#E5E5E5"/>
+<text x="20" y="462" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">PC / OBS</text>
+<text x="230" y="462" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">recording, spectators</text>
+<text x="420" y="462" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">to measure</text>
+<line x1="20" y1="474" x2="750" y2="474" stroke="#E5E5E5"/>
+<text x="20" y="486" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Detection → Quest browser</text>
+<text x="230" y="486" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">watching only</text>
+<text x="420" y="486" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">≈ 100–200 ms extra</text>
+<text x="20" y="510" text-anchor="start" dominant-baseline="central" font-size="11" font-weight="400" fill="#5E5E5E">Both quads send on 5.8 GHz: R4 alone, R2 + R4 when both fly. The pilot always watches the raw feed; detection is a second window.</text>
+</svg>

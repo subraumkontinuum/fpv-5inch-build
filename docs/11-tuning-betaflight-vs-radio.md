@@ -8,6 +8,10 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 
 **Decision: way B, managed on the radio.** Profiles live in EdgeTX as flight modes with global variables, one radio model per quad, edited comfortably on the PC with EdgeTX Companion or directly on the radio in the field. The **base tuning stays on each quad** in Betaflight. Ways A and C remain documented as alternatives.
 
+![Five taming stages: max throttle and stick travel per stage](images/taming-stages.png)
+
+*Stage values from the [radio setup, step 7d](10-radio.md#step-7-five-taming-stages): the Argus starts a bit higher because of its 1750 KV motors.*
+
 | What | Where | Why |
 |---|---|---|
 | Taming stages (throttle scale, stick weight) | **Radio**: 5 stages per model (flight modes + GVs), stepped with buttons, locked while armed | one place for all quads, editable without connecting a quad |

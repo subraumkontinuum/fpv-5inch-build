@@ -68,6 +68,8 @@ So the first job is to find out what **these** parts are (step 2 below). Everyth
 
 ## Wiring
 
+![Argus system overview](images/argus-system-overview.png)
+
 All peripherals connect directly to the Argus ECO F722, like on the Velox. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The plan below comes from the Betaflight target of the FC (**SPEDIXF722**, the firmware name Axisflying gives for the Argus ECO F722) and the Smurfs V2 manual. Pad names on the silkscreen can differ: check them on the board and confirm with `resource` (setup step 2) before soldering.
 
 ![Argus wiring schematic (planned)](images/argus-wiring-schematic.png)
@@ -164,6 +166,8 @@ Antenna on before power (MMCX, push straight until it clicks). Load the Smurfs V
 
 ### Power
 
+![Frame top view: motor order and prop direction](images/frame-top-view.png)
+
 | Connection | Implementation |
 |---|---|
 | Battery → ESC | XT60 in the rear mount, low-ESR capacitor at the ESC pads |
@@ -238,6 +242,9 @@ Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt
 ### 9. OSD and blackbox
 
 - OSD: the [layout v2](../config/shared/osd-layout.txt) positions work on any analog FC; paste it and check the preview.
+
+![OSD layout v2 preview](images/osd-preview.png)
+
 - Blackbox: only 16 MB. Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
 
 ### 10. First hover

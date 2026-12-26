@@ -97,6 +97,8 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 
 Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt).
 
+![OSD layout v2 preview](images/osd-preview.png)
+
 ```
 |                              |
 | LQ100        S12      3.92V  |

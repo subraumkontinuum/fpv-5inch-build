@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | New images: OSD preview, Pocket switches, taming stages chart, frame top view, Argus system overview, video chain, flight math charts, hangar comparison (`site-tools/diagrams/extra_diagrams.py`, `charts.py`, `render_png.py`) |
 | 2026-12-26 | Argus wiring diagram (HTML + PNG, planned), `hardware/argus-5in/`; Velox schematic renamed to velox-wiring-schematic.png |
 | 2026-12-26 | Argus wiring: plan from the SPEDIXF722 target and the Smurfs V2 manual (UARTs, wires per device, power), `config/argus-5in/ports-planned.txt` |
 | 2026-12-26 | Rebuilt and streamlined: radio profiles merged into the radio doc, tuning doc leads with the chosen way, docs renumbered 01–24, config split into shared / velox-5in / argus-5in, hardware per quad, compact README with repository layout |

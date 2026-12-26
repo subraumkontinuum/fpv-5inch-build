@@ -30,6 +30,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 *Velox system overview: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [signal flow](docs/18-signal-flow.md).*
 
+![Argus system overview](docs/images/argus-system-overview.png)
+
+*Argus system overview: same radio, switches and ground station; different stack, VTX (IRC Tramp) and UART plan.*
+
 ![Velox wiring schematic](docs/images/velox-wiring-schematic.png)
 
 *Velox schematic with connection list: [hardware/velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) (open in a browser).*

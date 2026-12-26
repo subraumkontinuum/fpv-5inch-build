@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1440" viewBox="0 0 680 720" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#727272" stroke-width="1.5"/></marker></defs>
+<rect width="680" height="720" fill="#FFFFFF"/>
+<text x="20" y="22" dominant-baseline="central" font-size="15" font-weight="600" fill="#2C2C2C">Argus system overview: same radio, same ground station as the Velox</text>
+<rect x="20" y="40" width="650" height="360" rx="12" fill="none" stroke="#B3B3B3" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="35" y="58" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="600" fill="#2C2C2C">Argus 5in, in the air</text>
+<rect x="20" y="430" width="650" height="230" rx="12" fill="none" stroke="#B3B3B3" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="35" y="448" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="600" fill="#2C2C2C">On the ground</text>
+<rect x="30" y="76" width="145" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="102.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#633806">6S battery</text>
+<text x="102.5" y="115" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#854F0B">XT60, capacitor</text>
+<rect x="193" y="76" width="145" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="265.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">ESC + motors</text>
+<text x="265.5" y="115" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">Argus ECO 60A, AE2505</text>
+<rect x="356" y="76" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="428.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Camera</text>
+<text x="428.5" y="115" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">analog 1200 TVL</text>
+<rect x="519" y="76" width="145" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="591.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">GPS (+ compass?)</text>
+<text x="591.5" y="115" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">UART3 + I2C</text>
+<rect x="30" y="196" width="145" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="102.5" y="215" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">RP3 receiver</text>
+<text x="102.5" y="235" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">ELRS, UART2</text>
+<rect x="193" y="196" width="145" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="265.5" y="215" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">Argus ECO F722</text>
+<text x="265.5" y="235" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">Gyro, baro, OSD</text>
+<rect x="356" y="196" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="428.5" y="215" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">VTX Smurfs V2</text>
+<text x="428.5" y="235" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">IRC Tramp, 25 mW</text>
+<rect x="519" y="196" width="145" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="591.5" y="215" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">UART1 spare</text>
+<text x="591.5" y="235" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">MSP, Bluetooth</text>
+<rect x="193" y="316" width="145" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="265.5" y="335" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">Blackbox</text>
+<text x="265.5" y="355" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">16 MB, via USB</text>
+<rect x="519" y="316" width="145" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="591.5" y="335" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#633806">Power out</text>
+<text x="591.5" y="355" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#854F0B">5 V 3 A / 12 V 2 A</text>
+<line x1="175" y1="104" x2="191" y2="104" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="265" y1="196" x2="265" y2="134" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="400" y1="132" x2="330" y2="194" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 591 132 L 591 168 L 310 168 L 310 194" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="338" y1="224" x2="354" y2="224" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="175" y1="216" x2="191" y2="216" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="193" y1="238" x2="177" y2="238" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="265" y1="252" x2="265" y2="314" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 320 252 L 320 290 L 591 290 L 591 314" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="30" y="466" width="145" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="102.5" y="485" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">Radio Pocket</text>
+<text x="102.5" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">EdgeTX, 5 stages</text>
+<rect x="356" y="466" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="428.5" y="485" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Skydroid</text>
+<text x="428.5" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">USB-C OTG, UVC</text>
+<line x1="80" y1="466" x2="80" y2="254" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="125" y1="254" x2="125" y2="464" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="428" y1="252" x2="428" y2="464" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="193" y="586" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="265.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">PC</text>
+<text x="265.5" y="625" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">OBS, YOLO, tools</text>
+<rect x="356" y="586" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="428.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Phone</text>
+<text x="428.5" y="625" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">UVC app</text>
+<rect x="519" y="586" width="145" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="591.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Meta Quest 2</text>
+<text x="591.5" y="625" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">HDMI Link app</text>
+<line x1="428" y1="522" x2="428" y2="584" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 400 522 L 400 552 L 300 552 L 300 584" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 456 522 L 456 552 L 591 552 L 591 584" fill="none" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="230" y1="372" x2="230" y2="584" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="30" y="683" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D"/>
+<text x="50" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Control</text>
+<rect x="109.4" y="683" width="14" height="14" rx="3" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="129.4" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Video</text>
+<rect x="176.4" y="683" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="196.4" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Sensors, data</text>
+<rect x="293.0" y="683" width="14" height="14" rx="3" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="313.0" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Power</text>
+<rect x="360.0" y="683" width="14" height="14" rx="3" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="380.0" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Flight controller</text>
+<line x1="501.4" y1="690" x2="531.4" y2="690" stroke="#727272" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="539.4" y="690" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#444444">Telemetry, logs</text>
+</svg>

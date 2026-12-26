@@ -38,6 +38,10 @@ Exported model files go to [`config/edgetx/`](../config/edgetx/).
 
 ## Switches (target layout, every model)
 
+![Pocket switch layout for both quads](images/pocket-switches.png)
+
+*Same switches on every model. Schematic, not to scale.*
+
 | Switch | Channel | Betaflight | Position → function |
 |---|---|---|---|
 | SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
@@ -194,6 +198,8 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 | FM2 "Stage 3" | L13 | 70 / 80 | 75 / 80 |
 | FM3 "Stage 4" | L14 | 85 / 90 | 90 / 90 |
 | FM4 "Stage 5" | L15 | 100 / 100 | 100 / 100 |
+
+![Five taming stages](images/taming-stages.png)
 
 **7e · Special functions:**
 
