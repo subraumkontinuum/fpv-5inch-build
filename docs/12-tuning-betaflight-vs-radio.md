@@ -1,5 +1,7 @@
 # Tuning: in Betaflight or on the radio?
 
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/base-both-quads.txt`](../config/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
+
 There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
 
 ## Summary and decision

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Same Betaflight base config on both quads (`config/base-both-quads.txt`); speed and feel only via the radio stages |
 | 2026-12-26 | Tools: screws, nuts, mounting patterns, hex sizes and spares for both quads |
 | 2026-12-26 | Argus described as self-built everywhere (hangar, radio profiles, manuals, regulations) |
 | 2026-12-26 | Argus presented like the Velox: self-built, A3, docs row parts · kit build · wiring · Betaflight |

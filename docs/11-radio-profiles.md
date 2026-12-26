@@ -37,7 +37,7 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with the throttle trim buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
+The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with the throttle trim buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Betaflight carries the **same base configuration on both quads** ([`config/base-both-quads.txt`](../config/base-both-quads.txt)), with the throttle limit OFF; only hardware lines differ. Every change to speed or feel is made on the radio. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 

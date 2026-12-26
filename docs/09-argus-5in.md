@@ -31,7 +31,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
+4. Bind to the Pocket and paste the shared [base configuration](../config/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Kit build
@@ -137,21 +137,9 @@ Delete factory modes on other channels (e.g. LEDLOW, PREARM) so nothing surprisi
 3. The Smurfs V2 is controlled over **IRC Tramp**, so channel and power can be set in the Betaflight OSD menu (stick command: throttle middle, yaw left, pitch up → VTX) or in the Video Transmitter tab. Set it on the bench at the **lowest** power; never power the VTX without an antenna. The VTX button works as a fallback.
 4. Replace the Prism V2 antenna with the **included RHCP** antenna, so the Skydroid sees both quads with the same polarisation.
 
-### 6. Beginner settings and radio stages
+### 6. Base configuration (same as the Velox)
 
-CLI, same values as the Velox once the stages live on the radio:
-
-```
-set angle_limit = 30
-set throttle_limit_type = OFF
-set throttle_limit_percent = 100
-set roll_rc_rate = 7
-set pitch_rc_rate = 7
-save
-```
-
-- Airmode **off** (Configuration tab).
-- `thr_mid` comes from its own hover log (step 10); the Argus's radio stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
+Paste [`config/base-both-quads.txt`](../config/base-both-quads.txt) in the CLI, then [`config/osd-layout.txt`](../config/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD. Speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
 
 ### 7. Failsafe and GPS Rescue
 
@@ -174,7 +162,7 @@ save
 
 1. Props on, matching the motor markings. Pocket model `Argus 5in`, **stage 1**.
 2. Hover 1 minute at 1 m, land, download the blackbox.
-3. Set `thr_mid` to the hover point (`tools/bbl_summary.py`, `hover_stick`).
+3. Check the hover point (`tools/bbl_summary.py`, `hover_stick`); if it differs a lot from the Velox, shift the Argus stage values on the radio.
 4. `diff all` again → `config/argus-5in/diff-tamed.txt`.
 
 ## Known points from the review

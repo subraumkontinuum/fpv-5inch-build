@@ -21,7 +21,7 @@ None of these block flying. Ordered by priority.
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
 - [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](10-radio.md))
-- [ ] Betaflight: throttle limit OFF, `thr_mid = 19` ([migration](12-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b))
+- [ ] Betaflight on both quads: paste the shared [base configuration](../config/base-both-quads.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](10-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
@@ -29,7 +29,7 @@ None of these block flying. Ordered by priority.
 
 - [ ] Kit build of the Argus from its own parts ([plan](09-argus-5in.md#kit-build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
-- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](09-argus-5in.md))
+- [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-5in.md))
 
 ## 4 · Firmware and new modes
 

@@ -209,7 +209,7 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
 2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
-3. Same CLI as 7a on the Argus, but `thr_mid` from its own first blackbox log.
+3. Same Betaflight base on the Argus: paste [`config/base-both-quads.txt`](../config/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
 4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.
