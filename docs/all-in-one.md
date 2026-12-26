@@ -1156,13 +1156,24 @@ The dial works **also in flight** and announces its value on every 5 % change an
 
 ### Quick setup: hardly touching the radio
 
-The easiest way: the ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a binding phrase. On the radio itself only two things are pressed.
+The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a binding phrase. The point is **fewer clicks on the radio, so fewer mistakes**: every setting comes from a checked file instead of dozens of menu entries. It does not replace care: the files still have to be checked carefully on every quad before the first flight (step 5 below and the checklist at the end of this section).
 
 1. **Pocket on, USB-C to the PC, choose "USB Storage (SD)".** The only choice on the radio.
 2. **On the PC:** back up the `MODELS/` folder, copy `model10.yml` (Velox), `model11.yml` (Argus) and `model12.yml` (Sim) into it, eject the drive, unplug.
 3. **On the radio, once:** MDL → model list → `Velox 5in`.
 4. **Bind without menus, with a binding phrase:** flash the Pocket's internal module and both RP3 receivers with the ExpressLRS Configurator, all with the **same binding phrase** (e.g. `subraum-fpv`), **LBT** and the same major version. Radio and quad then connect by themselves on power-up: no bind button, no Lua script, for both quads.
 5. **Check without the radio menu:** quad on USB, Betaflight Receiver tab, props off. Move sticks, switches and the dial S1: throttle down ≈ 1000 µs in every dial position.
+
+**Careful check before the first flight, every quad, props off:**
+
+- [ ] Right model selected on the radio (name on the main screen matches the quad)
+- [ ] Betaflight Receiver tab: roll, pitch, yaw, throttle move the right bars in the right direction (AETR), centre ≈ 1500
+- [ ] Throttle stick down ≈ 1000 µs in **every** dial position; dial left with stick up ≈ 1500 µs (50 %), dial right ≈ 2000 µs
+- [ ] Modes tab with the radio on: SA arms, Angle always on, SC middle = turtle, SC down = beeper, SD = GPS Rescue
+- [ ] Callouts heard: dial value every 5 %, value on arming
+- [ ] Failsafe: radio off → RXLOSS within a second
+- [ ] Only one quad powered at a time (both are bound to the same phrase)
+- [ ] First hover with the dial **fully left**, low and calm
 
 Everything else (switches, dial, callouts, timer) is already in the files. Only the battery and link alarms come later (step 6): their sensor numbers exist only after "Discover new sensors", so send the model file the Pocket saved afterwards and the alarms can be added as a file too.
 
