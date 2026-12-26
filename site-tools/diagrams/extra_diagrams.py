@@ -143,7 +143,7 @@ def pocket():
 
 
 # ---------------------------------------------------------------- 4. Frame top view
-def frame(quad='Argus 5in', gps='GPS', out='frame-top-view-argus', prop='prop'):
+def frame(quad='Argus 5in', gps='GPS', out='argus-frame-top-view', prop='prop'):
     W, H = 640, 690
     o = [t(320, 26, f'{quad} on the Manta 5 SE V2 DC (deadcat), top view: motor order and props', 15, INK, 600)]
     cx, cy = 320, 300
@@ -267,5 +267,5 @@ def hangar():
 
 
 if __name__ == '__main__':
-    osd(); pocket(); frame('Velox 5in', None, 'frame-top-view-velox', '51466'); frame('Argus 5in', 'GPS', 'frame-top-view-argus', None); argus_overview(); video(); hangar()
+    osd(); pocket(); frame('Velox 5in', None, 'velox-frame-top-view', '51466'); frame('Argus 5in', 'GPS', 'argus-frame-top-view', None); argus_overview(); video(); hangar()
     print('svg written')

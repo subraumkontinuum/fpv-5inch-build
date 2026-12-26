@@ -83,7 +83,7 @@ Antenna on before power (MMCX, push straight until it clicks). Load the Smurfs V
 
 ## Power
 
-![Frame top view: motor order and prop direction](images/frame-top-view-argus.png)
+![Frame top view: motor order and prop direction](images/argus-frame-top-view.png)
 
 | Connection | Implementation |
 |---|---|

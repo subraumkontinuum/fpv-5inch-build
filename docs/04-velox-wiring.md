@@ -66,7 +66,7 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 
 ### Power
 
-![Frame top view: motor order and prop direction](images/frame-top-view-velox.png)
+![Frame top view: motor order and prop direction](images/velox-frame-top-view.png)
 
 | Connection | Implementation |
 |---|---|
