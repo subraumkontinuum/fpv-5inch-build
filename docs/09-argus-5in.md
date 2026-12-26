@@ -4,25 +4,25 @@ The **Argus 5in** is built from parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 
 
 ## Specs and comparison
 
-| | Argus 5in (self-built) | Velox 5in (self-built) |
+| | Velox 5in (self-built) | Argus 5in (self-built) |
 |---|---|---|
-| Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** (Manta 5 SE V2 DC) |
-| Motors | Axisflying AE2505, **1750 KV** | T-Motor F60 Pro IV 2207.5, 1950 KV |
-| ESC | Argus ECO 60 A, 32-bit | Velox V70A |
-| Flight controller | Argus ECO F722 | Velox F7 SE |
+| Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** |
+| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, **1750 KV** |
+| ESC | Velox V70A | Argus ECO 60 A, 32-bit |
+| Flight controller | Velox F7 SE | Argus ECO F722 |
 | Gyro / baro | ICM-42688-P / DPS310 | ICM-42688-P / DPS310 |
-| UARTs / BEC | 5 UARTs, 5 V 3 A and 12 V 2 A | 6 UARTs |
-| ESC current | 60 A continuous, 70 A peak, telemetry | 70 A continuous |
-| Blackbox | 16 MB | 128 MB |
-| VTX | Axisflying Smurfs V2, 25–1600 mW, **IRC Tramp** | TBS Unify Pro32 DP (SmartAudio) |
-| VTX antenna | Prism V2 (an RHCP antenna is included) | TBS Airscrew RHCP |
-| Camera | analog, 1200 TVL | HGLRC L2 |
-| Receiver | ExpressLRS 2.4 GHz | RadioMaster RP3 |
-| GPS | yes, under the GoPro mount | HGLRC M100-5883 with compass |
-| Props | HQProp R29 (5.1 × 2.9 × 3) | Gemfan Hurricane 51466 |
-| Weight without battery | **448 g** (a review unit weighed 471 g) | ≈ 446 g |
-| Battery | 6S, 1050–1550 mAh recommended (XT60) | 6S 1300 mAh |
-| Flight time (manufacturer) | 5–10 min | ≈ 9 min hover / 4 min freestyle (calculated) |
+| UARTs / BEC | 6 UARTs | 5 UARTs, 5 V 3 A and 12 V 2 A |
+| ESC current | 70 A continuous | 60 A continuous, 70 A peak, telemetry |
+| Blackbox | 128 MB | 16 MB |
+| VTX | TBS Unify Pro32 DP (SmartAudio) | Axisflying Smurfs V2, 25–1600 mW, **IRC Tramp** |
+| VTX antenna | TBS Airscrew RHCP | Prism V2 (an RHCP antenna is included) |
+| Camera | HGLRC L2 | analog, 1200 TVL |
+| Receiver | RadioMaster RP3 (ELRS 2.4 GHz) | ELRS 2.4 GHz, model not published (check the label) |
+| GPS | HGLRC M100-5883 with compass | under the GoPro mount, model not published (check the label) |
+| Props | Gemfan Hurricane 51466 | HQProp R29 (5.1 × 2.9 × 3) |
+| Weight without battery | ≈ 446 g | **448 g** (a review unit weighed 471 g) |
+| Battery | 6S 1300 mAh | 6S, 1300–1800 mAh recommended (XT60) |
+| Flight time (manufacturer) | ≈ 9 min hover / 4 min freestyle (calculated) | 5–10 min |
 
 Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts and screws are spares for each other.
 
