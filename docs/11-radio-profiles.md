@@ -35,26 +35,9 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The beginner limits from [Taming the beast](10-taming-the-beast.md) can be changed from the radio instead of the CLI.
+The tuning itself stays in Betaflight; the radio only selects a stage with a switch (three rate profiles: 50 / 65 / 80 % throttle). Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
 
-**In stages (recommended): Betaflight rate profiles**
-
-Throttle limit, `thr_mid`, `thr_expo` and rates all live in the rate profile. Three profiles = three stages:
-
-| Rate profile | Throttle limit | Centre rate |
-|---|---|---|
-| 1 | 50 % | 40 |
-| 2 | 65 % | 50 |
-| 3 | 80 % | 60 |
-
-Betaflight **Adjustments** tab: a free channel (3-pos switch or pot, e.g. CH9/AUX5), range 900–2100, function **Rate Profile Selection**. Add the **Rate Profile** element to the OSD to see the active stage. `angle_limit` (30°) belongs to the PID profile and does not change with it.
-
-**Stepless (only with a pot on the radio)**
-
-- **Rates:** Adjustments tab, function *Pitch & Roll RC Rate*, driven by the pot, e.g. 40 to 70. Safe in flight; it only changes steering.
-- **Throttle:** scaled on the radio: throttle channel × pot (50–100 %), with low stick always staying at 1000 µs so arming and idle still work. Betaflight's throttle limit is then set to OFF so the two do not multiply.
-
-**Never change the throttle stage or pot while hovering.** The same stick position suddenly means more or less power and the quad jumps or drops. Change it on the ground or in calm forward flight.
+**Never change the throttle stage while hovering.**
 
 ## Backup and restore
 

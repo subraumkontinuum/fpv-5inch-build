@@ -33,6 +33,7 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 | Roadmap and open items | [docs/09-roadmap.md](docs/09-roadmap.md) |
 | **Taming the beast: beginner settings** | [docs/10-taming-the-beast.md](docs/10-taming-the-beast.md) |
 | Radio model profiles (one radio, several quads) | [docs/11-radio-profiles.md](docs/11-radio-profiles.md) |
+| Tuning: in Betaflight or on the radio? | [docs/12-tuning-betaflight-vs-radio.md](docs/12-tuning-betaflight-vs-radio.md) |
 | CLI backup | [config/betaflight-4.5.1-diff.txt](config/betaflight-4.5.1-diff.txt) |
 | Wiring diagram (open in a browser) | [hardware/wiring-diagram.html](hardware/wiring-diagram.html) |
 | Pad photos | [hardware/images/](hardware/images/) |
