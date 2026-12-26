@@ -2673,6 +2673,7 @@ None of these block flying. Ordered by priority.
 
 - [x] Pocket SD card read: EdgeTX 2.10.0, pot S1 (P1) present, telemetry sensors taken over into [`config/edgetx/`](../config/edgetx/README.md)
 - [x] Ready-made models from [`config/edgetx/`](../config/edgetx/README.md) installed; taming dial tested in the simulator
+- [ ] Delete the old models without the taming dial (`POCKET`, `FPV DRONE`, `DELTA`, `HELI`) on the radio, before the Betaflight unlock
 - [ ] Check the Velox and Argus models on the quads (channel monitor, Receiver tab, callouts), then paste the [unlock](../config/shared/radio-taming-unlock.txt) (also in flight, with callouts) ([step-by-step guide](15-radio.md#step-7-the-taming-dial-s1))
 - [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the taming dial works, the [unlock](../config/shared/radio-taming-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
