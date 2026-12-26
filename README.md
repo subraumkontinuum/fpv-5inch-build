@@ -2,9 +2,9 @@
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, radio, video, troubleshooting and roadmap.
+Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
 
-**Status (2026-12-25):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/12-tuning-betaflight-vs-radio.md)).
+**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/12-tuning-betaflight-vs-radio.md)). A second quad (Axisflying Manta5 SE V2 DC) joins the fleet on the same radio, and the Skydroid feed is planned as mixed-reality FPV in a Meta Quest 2.
 
 | | |
 |---|---|
@@ -64,6 +64,11 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 ```
 
 Solder bridges on the FC: VTX voltage set to **12V**, camera voltage set to **5V**.
+
+## Related projects
+
+- [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection): YOLO object detection and tracking on this quad's analog feed (browser and Python)
+- [dji-drone-rtmp-object-detection](https://github.com/subraumkontinuum/dji-drone-rtmp-object-detection): the RTMP project it grew out of
 
 ## Safety
 
