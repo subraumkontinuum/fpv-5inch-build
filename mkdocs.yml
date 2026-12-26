@@ -1,0 +1,65 @@
+site_name: 5" FPV drone build
+site_description: Build log of a 5" 6S FPV quad - parts, wiring, Betaflight, taming, radio profiles, analog video
+site_url: https://subraumkontinuum.github.io/fpv-5inch-build/
+repo_url: https://github.com/subraumkontinuum/fpv-5inch-build
+repo_name: subraumkontinuum/fpv-5inch-build
+edit_uri: edit/main/docs/
+docs_dir: docs
+copyright: MIT licensed · subraumkontinuum
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: deep orange
+      accent: orange
+      toggle: {icon: material/weather-sunny, name: Light mode}
+    - scheme: default
+      primary: deep orange
+      accent: orange
+      toggle: {icon: material/weather-night, name: Dark mode}
+  icon:
+    logo: material/quadcopter
+    repo: fontawesome/brands/github
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - toc: {permalink: true}
+  - pymdownx.superfences
+  - pymdownx.tasklist: {custom_checkbox: true}
+  - pymdownx.arithmatex: {generic: true}
+
+hooks:
+  - site-tools/hooks.py
+
+nav:
+  - Home: index.md
+  - Build:
+      - Parts: 01-parts.md
+      - Wiring: 02-wiring.md
+      - Betaflight: 03-betaflight.md
+      - Radio: 04-radio.md
+      - Video: 05-video.md
+  - Flying:
+      - Preflight checklist: 06-checklist.md
+      - Taming the beast: 10-taming-the-beast.md
+      - Troubleshooting: 07-troubleshooting.md
+      - Regulations: 08-regulations.md
+  - Radio and tuning:
+      - Radio model profiles: 11-radio-profiles.md
+      - Betaflight vs radio: 12-tuning-betaflight-vs-radio.md
+  - Next steps:
+      - Firmware update 2026.12: 14-firmware-update.md
+      - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
+      - Roadmap: 09-roadmap.md

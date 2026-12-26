@@ -1,8 +1,8 @@
 # 5" FPV drone – custom build (6S, analog, GPS, compass)
 
-![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
+Complete build log of a 5" freestyle/racing quad, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
 
 **Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now runs a tamed beginner setup, always in Angle mode. See **[Taming the beast](docs/10-taming-the-beast.md)**. Taming stages are managed on the radio ([why](docs/12-tuning-betaflight-vs-radio.md)). A second quad (Axisflying Manta5 SE V2 DC) joins the fleet on the same radio, and the Skydroid feed is planned as mixed-reality FPV in a Meta Quest 2.
 
@@ -90,6 +90,10 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 ```
 
 Solder bridges on the FC: VTX voltage set to **12V**, camera voltage set to **5V**.
+
+## Contributing
+
+Questions about the build or errors in the docs: open an [issue](https://github.com/subraumkontinuum/fpv-5inch-build/issues/new/choose). The docs website is built automatically from `docs/` with MkDocs Material on every push (`pip install "mkdocs<2" mkdocs-material`, then `mkdocs serve` for a local preview).
 
 ## Related projects
 

@@ -7,3 +7,5 @@
 # Snapshots from fpv_view.py
 frame_*.png
 __pycache__/
+docs/index.md
+site/

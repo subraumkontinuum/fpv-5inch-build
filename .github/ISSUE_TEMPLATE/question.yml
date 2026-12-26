@@ -1,0 +1,21 @@
+name: Build question
+description: Ask about the build, wiring, Betaflight or radio setup
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and where are you stuck?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Flight controller, ESC, receiver, Betaflight version
+  - type: textarea
+    id: diff
+    attributes:
+      label: Betaflight `diff all` (optional)
+      render: text

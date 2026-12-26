@@ -1,0 +1,18 @@
+"""MkDocs hooks: build the home page from README.md and point links outside docs/ to GitHub."""
+import re
+from pathlib import Path
+
+REPO = "https://github.com/subraumkontinuum/fpv-5inch-build/blob/main/"
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def on_pre_build(config):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = readme.replace("](docs/", "](")          # docs/x.md -> x.md
+    readme = re.sub(r"\]\((?!https?://|#|[0-9]{2}-|images/)([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", readme)
+    (ROOT / "docs" / "index.md").write_text(readme, encoding="utf-8")
+
+
+def on_page_markdown(markdown, page, config, files):
+    # ../config/x, ../tools/x, ../hardware/x, ../LICENSE -> GitHub
+    return re.sub(r"\]\(\.\./([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", markdown)
