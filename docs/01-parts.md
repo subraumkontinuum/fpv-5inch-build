@@ -33,7 +33,7 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 
 ## Weight
 
-Well above 250 g with battery, so it needs LBA registration and may only fly in subcategory A3.
+**676 g** with battery (measured). Well above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
 ---
 

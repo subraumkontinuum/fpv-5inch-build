@@ -1,11 +1,11 @@
 # Flight math
 
-Flight time, top speed, thrust and power for this quad, calculated step by step. Two values are **measured** from the blackbox log of 2026-12-24, the rest are physics and rules of thumb. Every result is an estimate: weigh your quad and measure where you can.
+Flight time, top speed, thrust and power for this quad, calculated step by step. The weight is **measured**, hover speed and current come from the blackbox log of 2026-12-24, the rest are physics and rules of thumb. Every result is still an estimate.
 
 Run the numbers for your own build with the calculator:
 
 ```bash
-python tools/flight_calc.py --mass 560 --hover-rpm 9800
+python tools/flight_calc.py --mass 676 --hover-rpm 9800
 python tools/flight_calc.py --help
 ```
 
@@ -13,7 +13,7 @@ python tools/flight_calc.py --help
 
 | Input | Value | Source |
 |---|---|---|
-| All-up weight (with battery) | **≈ 550 g** | estimate for a 5" 6S with 1300 mAh; **weigh it** |
+| All-up weight (with battery) | **676 g** | **measured** on a scale |
 | Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
@@ -43,15 +43,15 @@ python tools/flight_calc.py --help
 
 In hover the four motors carry the whole quad:
 
-> hover thrust per motor = 550 g / 4 ≈ **138 g**
+> hover thrust per motor = 676 g / 4 = **169 g**
 
 Prop thrust grows with the **square** of the speed. So full throttle compared with hover:
 
 > thrust-to-weight = (33,000 / 9,800)² ≈ **11 : 1**
 >
-> max thrust per motor ≈ 138 g × 11 ≈ **1.5 kg**
+> max thrust per motor ≈ 169 g × 11 ≈ **1.9 kg**
 
-That matches the usual datasheet values for 2207 motors on 6S. An 11 : 1 quad accelerates at roughly 10 g straight up. That is the "untamable monster" from the [first start](07-taming-the-beast.md).
+That is at the upper end of datasheet values for 2207 motors on 6S, so the loaded full-throttle speed is probably a bit below 33,000 rpm and the real ratio nearer 9–10 : 1. Note that the ratio does not depend on the weight: the hover speed was measured with the real weight. An 11 : 1 quad accelerates at roughly 10 g straight up. That is the "untamable monster" from the [first start](07-taming-the-beast.md).
 
 | Thrust-to-weight | Feel |
 |---|---|
@@ -85,9 +85,9 @@ The pack in the tamed flight started at **storage charge** (22.98 V = 3.83 V per
 
 > average current ≈ 0.65 Ah / 0.1 h ≈ **6.5 A**
 >
-> hover power ≈ 6.5 A × 22.2 V ≈ **145 W** (≈ 260 W per kg)
+> hover power ≈ 6.5 A × 22.2 V ≈ **145 W** (≈ 215 W per kg)
 
-Cross-check with prop theory: the ideal power to hold 138 g with a 5.1" prop is about 9 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 22 W per motor, ≈ 90–150 W total. The measured value fits.
+Cross-check with prop theory: the ideal power to hold 169 g with a 5.1" prop is about 12 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 30 W per motor, ≈ 120–150 W total. The measured value fits.
 
 ## 6. Flight time
 
@@ -125,8 +125,9 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 | Value | Result |
 |---|---|
-| Thrust-to-weight | ≈ 11 : 1 |
-| Max thrust per motor | ≈ 1.5 kg |
+| Weight | 676 g |
+| Thrust-to-weight | ≈ 9–11 : 1 |
+| Max thrust per motor | ≈ 1.6–1.9 kg |
 | Top speed | ≈ 150 km/h (stage 1: ≈ 75 km/h) |
 | Hover power | ≈ 145 W |
 | Flight time | ≈ 9.5 min hover, ≈ 4 min freestyle |

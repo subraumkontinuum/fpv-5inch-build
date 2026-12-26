@@ -2,15 +2,14 @@
 """Back-of-the-envelope flight math for a multirotor.
 
 Defaults are this build (Velox 5", 6S, 1950 KV, 51466 props, 1300 mAh).
-Measured values come from the 2026-12-24 blackbox log; replace the estimated
-weight with your own scale reading.
+Measured: weight 676 g, hover rpm and current from the 2026-12-24 blackbox log.
 
-Usage:  python tools/flight_calc.py --mass 560 --hover-rpm 9800
+Usage:  python tools/flight_calc.py --mass 676 --hover-rpm 9800
 """
 import argparse, math
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--mass", type=float, default=550, help="all-up weight with battery, g (estimate - weigh it!)")
+p.add_argument("--mass", type=float, default=676, help="all-up weight with battery, g (measured: 676 g)")
 p.add_argument("--cells", type=int, default=6)
 p.add_argument("--kv", type=float, default=1950)
 p.add_argument("--prop-diameter", type=float, default=5.1, help="inch")
