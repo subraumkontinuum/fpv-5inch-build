@@ -189,7 +189,7 @@ Each quad's model gets its own GV values (e.g. the Manta 1750 KV can start at 60
 
 ## Way C: one stepless dial, slow first, then faster bit by bit
 
-For learning: the quad starts **slow and calm**, and with every session the dial is turned a little further until it flies like a normal 5". One pot controls both power and steering. Needs a pot on the radio (check first: not every Pocket has one).
+Two variants: rates via Betaflight (steps 1–3) or everything on the radio (step 5, matches the decision for way B). For learning: the quad starts **slow and calm**, and with every session the dial is turned a little further until it flies like a normal 5". One pot controls both power and steering. Needs a pot on the radio (check first: not every Pocket has one).
 
 | Dial | Throttle | Centre rate | Feels like |
 |---|---|---|---|
@@ -236,6 +236,20 @@ Set the row's centre to 55 and its scale so that pot left gives 40 and pot right
 | later | three quarters, then right |
 
 Turn **only on the ground**, between packs, never while hovering. Mark the dial position with tape or a pen so it does not move by accident; the OSD shows the throttle channel value if needed.
+
+### 5. Variant: the dial entirely on the radio (fits the decision for way B)
+
+The same learning dial without any Betaflight adjustment: the pot scales throttle **and** stick travel on the radio. Betaflight keeps throttle limit OFF and normal rates (`roll_rc_rate`/`pitch_rc_rate` = 7).
+
+| Channel | Line | Source | Weight | Offset | Multiplex | Result |
+|---|---|---|---|---|---|---|
+| CH1 Ail | 1 | Ail | 100 | 0 | Add | −100 … +100 |
+| CH1 Ail | 2 | pot | 20 | 80 | **Multiply** | × 0.6 … 1.0 |
+| CH2 Ele | 1 | Ele | 100 | 0 | Add | −100 … +100 |
+| CH2 Ele | 2 | pot | 20 | 80 | **Multiply** | × 0.6 … 1.0 |
+| CH3 Thr | 1–3 | as in way B, step 2, pot in line 2 | | | | 50 … 100 % |
+
+Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_limit`). Pot right: everything 100 %. Yaw stays untouched. Same check: throttle stick down = −100 in every pot position, sticks centred = 0 on CH1/CH2.
 
 ## Safety, all ways
 
