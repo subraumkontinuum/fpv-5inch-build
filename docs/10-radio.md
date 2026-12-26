@@ -247,4 +247,4 @@ Before the first flight with the stages: hover in **stage 1**, it must feel like
 
 ---
 
-<sub>← [Argus 5in: parts, kit build, wiring and setup](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md) →</sub>
+<sub>← [Argus 5in: parts, build, wiring and setup](09-argus-5in.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md) →</sub>

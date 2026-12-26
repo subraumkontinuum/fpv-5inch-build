@@ -2,7 +2,7 @@
 
 Both quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people.
 
-> **Note on the Argus 5in:** it is built as a kit from the parts of an Axisflying Manta5 SE V2 DC. Sold fully assembled, that quad has no class mark and its manual places it outside the open category (A3 is only for class-marked or privately built drones, UAS.OPEN.040 of Regulation (EU) 2019/947). How a kit build from such parts is classified is not officially defined: have it confirmed by the LBA or a model flying association (DMFV, DAeC).
+> **Note on the Argus 5in:** it is built from the parts of an Axisflying Manta5 SE V2 DC. Sold fully assembled, that quad has no class mark and its manual places it outside the open category (A3 is only for class-marked or privately built drones, UAS.OPEN.040 of Regulation (EU) 2019/947). How a build from such parts is classified is not officially defined: have it confirmed by the LBA or a model flying association (DMFV, DAeC).
 
 | Requirement | What to do |
 |---|---|

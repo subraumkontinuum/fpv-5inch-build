@@ -19,7 +19,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) |
 | Status | **flying**, stage 1 | parts arriving soon |
-| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-5in.md#specs-and-comparison) · [kit build](docs/09-argus-5in.md#kit-build) · [wiring](docs/09-argus-5in.md#wiring) · [Betaflight](docs/09-argus-5in.md#betaflight-and-setup) |
+| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-5in.md#specs-and-comparison) · [build](docs/09-argus-5in.md#build) · [wiring](docs/09-argus-5in.md#wiring) · [Betaflight](docs/09-argus-5in.md#betaflight-and-setup) |
 
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/12-video.md), [Quest](docs/13-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), so speed and feel are changed only on the radio; [checklist](docs/14-preflight-checklist.md) and [cheat sheet](docs/15-field-cheat-sheet.md). All gear: [hangar](docs/24-hangar.md).
@@ -48,7 +48,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 1. Get the [tools](docs/01-tools-and-materials.md) together and sort out the [regulations](docs/02-regulations.md) (registration, insurance, competence certificate) before anything flies.
 2. **Building from parts:** follow the Velox: [parts](docs/03-velox-parts.md), [wiring](docs/04-velox-wiring.md), [Betaflight](docs/05-velox-betaflight.md). Pad names differ between flight controllers; do not paste the [CLI backup](config/velox-5in/betaflight-4.5.1-diff.txt) blindly.
-3. **Building from a parts kit:** follow the [Argus 5in](docs/09-argus-5in.md#kit-build): parts, kit build, wiring, Betaflight.
+3. **Building the Argus:** follow the [Argus 5in](docs/09-argus-5in.md#build): parts, build, wiring, Betaflight.
 4. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [five radio stages](docs/10-radio.md#step-7-five-taming-stages).
 5. Before every flight: [preflight checklist](docs/14-preflight-checklist.md); in the field: the printable [cheat sheet](docs/15-field-cheat-sheet.md).
 6. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
@@ -61,7 +61,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 |---|---|
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) |
-| **2 · Argus 5in** | [09 Parts, kit build, wiring, setup](docs/09-argus-5in.md) |
+| **2 · Argus 5in** | [09 Parts, build, wiring, setup](docs/09-argus-5in.md) |
 | **3 · Shared radio and video** | [10 Radio (Pocket, both quads)](docs/10-radio.md) · [11 Stages (Betaflight or radio)](docs/11-tuning-betaflight-vs-radio.md) · [12 Video](docs/12-video.md) · [13 Meta Quest](docs/13-mixed-reality-quest.md) |
 | **4 · Flying** | [14 Preflight checklist](docs/14-preflight-checklist.md) · [15 Field cheat sheet](docs/15-field-cheat-sheet.md) |
 | **5 · Upgrades** | [16 Firmware 2026.12](docs/16-firmware-update.md) |

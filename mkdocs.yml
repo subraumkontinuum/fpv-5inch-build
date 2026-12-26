@@ -60,7 +60,7 @@ nav:
       - Troubleshooting: 07-velox-troubleshooting.md
       - Lessons learned: 08-velox-lessons-learned.md
   - 2 · Argus 5in (self-built):
-      - Parts, kit build, wiring, setup: 09-argus-5in.md
+      - Parts, build, wiring, setup: 09-argus-5in.md
   - 3 · Shared radio and video:
       - Radio (Pocket, both quads): 10-radio.md
       - Stages (Betaflight or radio): 11-tuning-betaflight-vs-radio.md

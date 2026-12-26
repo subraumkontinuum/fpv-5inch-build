@@ -1,6 +1,6 @@
-# Argus 5in: parts, kit build, wiring and setup
+# Argus 5in: parts, build, wiring and setup
 
-The **Argus 5in** is self-built as a kit from the parts of an Axisflying Manta5 SE V2 DC with GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same Manta 5 SE V2 DC frame. (If your unit turns out to have a different FC, e.g. the H743 PRO of the review unit, the name follows the stack.) This page covers the parts, the kit build, the wiring and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
+The **Argus 5in** is built from parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors and GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same frame. This page covers the parts, the build, the wiring and the setup step by step until it flies with the same radio, switches and taming stages as the Velox.
 
 ## Specs and comparison
 
@@ -34,9 +34,9 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 4. Bind to the Pocket and paste the shared [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
-## Kit build
+## Build
 
-The Argus is **built by hand as a kit**: the delivered quad is taken apart completely and assembled again with its own parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
+The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
 
 | Step | What |
 |---|---|
@@ -52,7 +52,7 @@ The Argus is **built by hand as a kit**: the delivered quad is taken apart compl
 
 ## Legal status
 
-Built as a kit, the Argus counts as **privately built** and flies in **A3**, like the Velox ([regulations](02-regulations.md)). The Manta5 SE V2 DC it is built from has no class mark; sold fully assembled, its manual places it outside the open category. How a kit build from such parts is classified is not officially defined, so have it confirmed by the LBA or a model flying association (DMFV, DAeC) and note the answer here.
+Built from parts, the Argus counts as **privately built** and flies in **A3**, like the Velox ([regulations](02-regulations.md)). The Manta5 SE V2 DC it is built from has no class mark; sold fully assembled, its manual places it outside the open category. How a build from such parts is classified is not officially defined, so have it confirmed by the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
 ## Check the hardware first
 

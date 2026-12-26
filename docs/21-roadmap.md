@@ -27,7 +27,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Argus 5in
 
-- [ ] Kit build of the Argus from its own parts ([plan](09-argus-5in.md#kit-build)); ask LBA / DMFV whether it then counts as privately built (A3)
+- [ ] Build the Argus from parts ([plan](09-argus-5in.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
 - [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-5in.md))
 
