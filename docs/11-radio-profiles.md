@@ -6,8 +6,8 @@ One RadioMaster Pocket flies every quad. Each quad gets its own model on the rad
 
 | Model | Quad | Notes |
 |---|---|---|
-| `Velox 5in` | this build (Manta 5 SE V2 X, Velox F7 SE) | main quad, analog, laptop/Skydroid feed |
-| `Manta5 DC` | Axisflying Manta5 SE V2 DC, 6S ELRS GPS (BNF, second quad) | same switches, own timer |
+| `Velox 5in` | this build (Manta 5 SE V2 X, Velox F7 SE) | main quad, analog, laptop/Skydroid feed; stages 1–5 from 50 % throttle |
+| `Manta5 DC` | Axisflying Manta5 SE V2 DC, 6S ELRS GPS (BNF, second quad) | same switches, own timer; stages 1–5 from 55 % throttle |
 | `Sim` | Liftoff / Uncrashed via USB joystick | same switches and rates as the real quads |
 
 The model files will be stored in [`config/edgetx/`](../config/edgetx/) once exported from the radio.
@@ -35,7 +35,7 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The taming stages are managed **on the radio**: each quad's model has three flight modes (Tame / Medium / Full) with global variables for throttle scale and stick weight, selected by one 3-position switch and edited in EdgeTX Companion. The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
+The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 

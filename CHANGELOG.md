@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Concept: five taming stages per radio model for both quads, stepped with buttons, locked while armed |
 | 2026-12-26 | Docs website (MkDocs Material, GitHub Pages), issue templates, badges |
 | 2026-12-26 | Repo polish: schematic image, build journey and how-to-use sections in the README, firmware update guide and 2026.12 setup file, tools requirements, wiring diagram fully English |
 | 2026-12-26 | Plan: mixed-reality FPV with a Meta Quest 2; nExt Camera confirmed working with the Skydroid on a phone |

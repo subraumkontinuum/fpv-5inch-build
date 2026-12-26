@@ -8,7 +8,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 
 | What | Where | Why |
 |---|---|---|
-| Taming stages (throttle scale, stick weight) | **Radio**: flight modes + GVs, one 3-position switch | one place for all quads, editable without connecting a quad |
+| Taming stages (throttle scale, stick weight) | **Radio**: 5 stages per model (flight modes + GVs), stepped with buttons, locked while armed | one place for all quads, editable without connecting a quad |
 | Stage per quad (e.g. Manta starts at 60 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
 | `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
@@ -180,6 +180,45 @@ Setup:
 6. The current flight mode name shows on the radio's main screen.
 
 Each quad's model gets its own GV values (e.g. the Manta 1750 KV can start at 60 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
+
+### 5. Five stages per model, stepped with a button
+
+The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with buttons (or unused trim buttons) and locked while armed.
+
+**Stage values**
+
+| Stage | Velox 5in (1950 KV): throttle / stick | Manta5 DC (1750 KV): throttle / stick | Feel |
+|---|---|---|---|
+| 1 | 50 % / 60 % | 55 % / 60 % | current beginner setup |
+| 2 | 60 % / 70 % | 65 % / 70 % | a bit livelier |
+| 3 | 70 % / 80 % | 75 % / 80 % | confident cruising |
+| 4 | 85 % / 90 % | 90 % / 90 % | almost full |
+| 5 | 100 % / 100 % | 100 % / 100 % | full power |
+
+The Manta gets 5 % more throttle per stage (lower KV), so both quads feel about the same at the same stage.
+
+**How it is built in EdgeTX** (per model)
+
+| Element | Setting | Purpose |
+|---|---|---|
+| GV3 "Stage" | range 1–5, same value in all flight modes | the current stage, kept per model |
+| L10 | SA up (disarmed) | stage may only change while disarmed |
+| SF: button "up" AND L10 | Adjust GV3, increment +1 | step up |
+| SF: button "down" AND L10 | Adjust GV3, increment −1 | step down |
+| L11–L15 | GV3 == 1 … 5 | one logical switch per stage |
+| FM1–FM4 | active on L12–L15 (FM0 = stage 1) | one flight mode per stage |
+| GV1 / GV2 per flight mode | throttle scale / stick weight from the table | the values the mixes read |
+| Throttle mix (step 2) | line 2: MAX × GV1, Multiply | throttle scaled, low stick stays −100 |
+| Inputs Ail / Ele (step 3) | weight GV2 | stick travel per stage |
+| SF: on GV3 change / on power-up | Play Value GV3 ("stage 3") | spoken stage, also after switching models |
+
+**Rules**
+
+- Stage changes are ignored while armed (L10). The quad never jumps in flight.
+- Each model remembers its own stage; after power-up or a model change the radio announces it.
+- Throttle stick down = −100 in every stage (channel monitor check after setting up).
+- Betaflight throttle limit OFF on both quads; `thr_mid`, `angle_limit` and failsafe stay in Betaflight per quad.
+- Which buttons are free depends on the Pocket's hardware and EdgeTX version; to be checked from `RADIO/radio.yml` before building the models.
 
 ### Limits of way B
 

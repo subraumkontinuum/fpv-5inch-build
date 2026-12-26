@@ -28,3 +28,4 @@ None of these block flying. The first three matter most.
 - [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model
 - [ ] Mixed-reality FPV with the Meta Quest 2: test HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
 - [ ] Print a receiver mount for the Quest head strap
+- [ ] Radio: two models (Velox 5in, Manta5 DC) with five stages each, button stepping locked while armed ([concept](12-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
