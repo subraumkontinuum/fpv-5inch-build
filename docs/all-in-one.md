@@ -187,21 +187,24 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 
 ### Drone
 
-| Part | Model | Qty | Function |
-|---|---|---|---|
-| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Argus 5in |
-| Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module |
-| ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot |
-| Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) |
-| Props | Gemfan Hurricane MCK 51466-3 | 4 + spares | 2× CW ("R"), 2× CCW |
-| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT 3.3.1 |
-| GPS + compass | HGLRC M100-5883 | 1 | M10 GPS, QMC5883 compass (I2C) |
-| Video transmitter | TBS Unify Pro32 DP + heat sink | 1 | analog 5.8 GHz, use max. 25 mW |
-| Antenna | TBS Airscrew RHCP, MMCX | 1 | VTX antenna |
-| Camera | HGLRC L2 | 1 | analog FPV camera |
-| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input |
-| Battery | CNHL Black Series 1300 mAh 6S | 2 | XT60 |
-| Battery strap | Ethix | 2 | battery mount |
+| Part | Model | Qty | Function | Price (approx.) |
+|---|---|---|---|---|
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Argus 5in | ≈ 60 € |
+| Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module | ≈ 93 € (stack incl. ESC) |
+| ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot | in the stack |
+| Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) | ≈ 24–32 € each, ≈ 110 € |
+| Props | Gemfan Hurricane MCK 51466-3 | 4 + spares | 2× CW ("R"), 2× CCW | ≈ 4 € per set of 4 |
+| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT 3.3.1 | ≈ 26 € |
+| GPS + compass | HGLRC M100-5883 | 1 | M10 GPS, QMC5883 compass (I2C) | ≈ 17 € |
+| Video transmitter | TBS Unify Pro32 DP + heat sink | 1 | analog 5.8 GHz, use max. 25 mW | ≈ 50 € |
+| Antenna | TBS Airscrew RHCP, MMCX | 1 | VTX antenna | ≈ 25 € |
+| Camera | HGLRC L2 | 1 | analog FPV camera | ≈ 22 € |
+| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input | ≈ 1 € |
+| Battery | CNHL Black Series 1300 mAh 6S | 2 | XT60 | ≈ 28 € each, 56 € |
+| Battery strap | Ethix | 2 | battery mount | ≈ 5 € |
+| **Total** | | | | **≈ 470 € (≈ 410 € without batteries)** |
+
+*Prices: German shops (mostly FPV24 and Rotorama), December 2026, rounded; they change with sales and stock. Tools and the ground station are not included.*
 
 ### Ground station and accessories
 
@@ -738,21 +741,24 @@ The **Argus 5in** is built from parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 
 
 ### Drone
 
-| Part | Model | Qty | Function |
-|---|---|---|---|
-| Frame | Axisflying Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm arms | 1 | 5" frame, same as the Velox 5in |
-| Flight controller | Axisflying Argus ECO F722 | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, 16 MB blackbox, target SPEDIXF722 |
-| ESC | Axisflying Argus ECO 60 A 4in1, 32-bit | 1 | DShot600, bidirectional DShot |
-| Motors | Axisflying AE2505 1750 KV | 4 | propulsion |
-| Props | HQProp R29 (5.1 × 2.9 × 3) | 4 + spares | 2× CW, 2× CCW |
-| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT, same as the Velox |
-| GPS | GPS module under the GoPro mount (model on the label) | 1 | GPS Rescue, home arrow; compass if fitted (I2C) |
-| Video transmitter | Axisflying Smurfs V2 | 1 | analog 5.8 GHz, 25–1600 mW, IRC Tramp; use max. 25 mW |
-| Antenna | RHCP antenna (included), MMCX | 1 | VTX antenna, same polarisation as the Velox |
-| Camera | analog FPV camera, 1200 TVL | 1 | in aluminium side plates |
-| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input |
-| Mount | 3D-printed GoPro mount with GPS bay | 1 | front |
-| Battery | 6S 1300–1800 mAh, XT60 | – | shared with the Velox (1300 mAh) |
+| Part | Model | Qty | Function | Price (approx.) |
+|---|---|---|---|---|
+| Frame | Axisflying Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm arms | 1 | 5" frame, same as the Velox 5in | ≈ 60 € |
+| Flight controller | Axisflying Argus ECO F722 | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, 16 MB blackbox, target SPEDIXF722 | ≈ 85 € (stack incl. ESC) |
+| ESC | Axisflying Argus ECO 60 A 4in1, 32-bit | 1 | DShot600, bidirectional DShot | in the stack |
+| Motors | Axisflying AE2505 1750 KV | 4 | propulsion | ≈ 22 € each, ≈ 90 € |
+| Props | HQProp R29 (5.1 × 2.9 × 3) | 4 + spares | 2× CW, 2× CCW | ≈ 4 € per set of 4 |
+| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT, same as the Velox | ≈ 26 € |
+| GPS | GPS module under the GoPro mount (model on the label) | 1 | GPS Rescue, home arrow; compass if fitted (I2C) | ≈ 15–20 € |
+| Video transmitter | Axisflying Smurfs V2 | 1 | analog 5.8 GHz, 25–1600 mW, IRC Tramp; use max. 25 mW | ≈ 50–55 € |
+| Antenna | RHCP antenna (included), MMCX | 1 | VTX antenna, same polarisation as the Velox | ≈ 10 € |
+| Camera | analog FPV camera, 1200 TVL | 1 | in aluminium side plates | ≈ 20 € |
+| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input | ≈ 1 € |
+| Mount | 3D-printed GoPro mount with GPS bay | 1 | front | printed, ≈ 0 € |
+| Battery | 6S 1300–1800 mAh, XT60 | – | shared with the Velox (1300 mAh) | shared with the Velox |
+| **Total** | | | | **≈ 370 € (without batteries)** |
+
+*Prices: German and international shops (USD converted), December 2026, rounded; the stack, motors and VTX are often only sold abroad, so prices vary more; they change with sales and stock. Tools and the ground station are not included.*
 
 The ground station (Pocket, Skydroid, charger) is shared with the Velox: [Velox parts](03-velox-parts.md#ground-station-and-accessories).
 

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Price estimates in both parts lists: Velox ≈ 470 € with two packs, Argus ≈ 370 € without packs |
 | 2026-12-26 | `docs/all-in-one.md`: the whole project on one page, also on GitHub (`site-tools/all_in_one.py`) |
 | 2026-12-26 | Repo streamlined: Argus docs 09–14 mirror the Velox docs 03–08, shared docs 15–29, config and hardware per quad, README with side-by-side pictures |
 | 2026-12-26 | Argus 5in added as a second self-built quad on the same Manta 5 SE V2 DC frame: parts, planned wiring (SPEDIXF722 target, IRC Tramp), Betaflight, first flight, A3 note |
