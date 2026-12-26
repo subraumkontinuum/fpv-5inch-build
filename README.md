@@ -22,7 +22,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) |
 
 
-**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/15-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), so speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
+**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/15-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the radio stages work, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
 **Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
 
@@ -76,7 +76,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 ```
 docs/                 the guide (01–29, all-in-one.md), also the website
 config/
-  shared/             base-both-quads.txt (Betaflight, both quads), osd-layout.txt
+  shared/             base-both-quads.txt (very tame), radio-stages-unlock.txt, osd-layout.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
   argus-5in/          planned ports, stock and final diff (after the build)
   edgetx/             Pocket models and radio settings

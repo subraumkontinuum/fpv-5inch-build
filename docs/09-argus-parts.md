@@ -54,7 +54,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket and paste the shared [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
+4. Bind to the Pocket and paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ## Build

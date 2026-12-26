@@ -155,7 +155,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 The full concept and the reasoning are in [Tuning, way B step 5](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
 
-**7a · Betaflight first** (CLI, once per quad):
+**7a · Betaflight last:** the shared base is very tame on its own (50 % throttle, calm rates). Only when steps 7b–7g are done and the channel monitor check below passes, paste [`config/shared/radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) on each quad, so the limits do not multiply:
 
 ```
 rateprofile 0
@@ -231,7 +231,7 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
 2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
-3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
+3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) (very tame), and the [unlock](../config/shared/radio-stages-unlock.txt) once its stages work. Differences in feel are handled with the stage values on the radio.
 4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.

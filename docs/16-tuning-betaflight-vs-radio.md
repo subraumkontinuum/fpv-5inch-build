@@ -1,6 +1,6 @@
 # Tuning: in Betaflight or on the radio?
 
-> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. The base is **very tame by default** (50 % throttle, calm rates), so a quad is safe even before its radio stages exist. Once the stages work, [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) hands the taming to the radio. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is then changed only on the radio**, with the five stages per model.
 
 There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
 
@@ -19,7 +19,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 | `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors (19 for the Velox once the radio scales throttle) |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
 | Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
-| Betaflight throttle limit | **OFF** | otherwise the limits multiply |
+| Betaflight throttle limit | **50 % in the base** (safe default), **OFF** after the unlock | with radio stages on, the limits would otherwise multiply |
 | Timers, callouts, alarms | **Radio** | radio functions |
 
 | | A: Betaflight | B: Radio (EdgeTX) | C: one stepless dial |
@@ -47,7 +47,7 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 
 ### Moving from the current setup (Betaflight limits) to way B
 
-1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `set thr_mid = 19`, `save`. Keep `thr_expo` and `angle_limit`.
+1. Radio stages first (steps 2–4 below), then the Betaflight unlock: paste [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) (`throttle_limit_type = OFF`, `throttle_limit_percent = 100`, `roll_rc_rate = 7`, `pitch_rc_rate = 7`, `thr_mid = 19`). Keep `thr_expo` and `angle_limit`.
 
    **Why `thr_mid` changes:** Betaflight now receives the already scaled signal. Hover needs ≈ 18.5 % throttle; before, that was 37 % stick × 50 % limit. Now Betaflight sees ≈ 19 % at hover in every stage, so the curve centre moves to 19. In stage 1 the hover stick stays at about 37 %; in higher stages it moves lower.
 2. Radio: set up way B, steps 2–4 (throttle mix, inputs, flight modes and GVs). Start in FM0 "Tame" (50 % / 60 %).
@@ -59,7 +59,9 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 
 The radio sends a reduced signal; Betaflight runs with full limits.
 
-### 1. Betaflight to "full"
+### 1. Betaflight to "full" (the unlock file)
+
+Only once the radio stages are set up; until then the very tame base stays. Same as [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt):
 
 ```
 rateprofile 0

@@ -542,7 +542,7 @@ No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep 
 
 The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](24-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
 
-> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
+> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19). These tame values are also the default of the shared [base configuration](../config/shared/base-both-quads.txt) for both quads.
 
 ### The first start: an untamable monster
 
@@ -802,7 +802,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
 2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
-4. Bind to the Pocket and paste the shared [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
+4. Bind to the Pocket and paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
 ### Build
@@ -993,7 +993,7 @@ Delete any preset modes on other channels (e.g. LEDLOW, PREARM) so nothing surpr
 
 ### 6. Base configuration (same as the Velox)
 
-Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD. Speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
+Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD, and both start **very tame** (50 % throttle, calm rates). Once the radio stages work, paste [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt); from then on speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
 
 ### 7. Failsafe and GPS Rescue
 
@@ -1117,7 +1117,7 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 | Lesson from the Velox | Applied on the Argus |
 |---|---|
 | A 6S 5" is not a trainer | starts tamed: shared base, Angle always on, stage 1 |
-| Set `thr_mid` to the real hover point | same base (`thr_mid` 19 with radio scaling); hover checked in the first log |
+| Set `thr_mid` to the real hover point | very tame base (`thr_mid` 37 at 50 %, 19 after the radio unlock); hover checked in the first log |
 | Land at 3.5 V per cell | same alarms and OSD as the Velox |
 | Don't trust an uncalibrated current sensor | judge by voltage until `ibata_scale` is calibrated |
 
@@ -1289,7 +1289,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 The full concept and the reasoning are in [Tuning, way B step 5](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
 
-**7a · Betaflight first** (CLI, once per quad):
+**7a · Betaflight last:** the shared base is very tame on its own (50 % throttle, calm rates). Only when steps 7b–7g are done and the channel monitor check below passes, paste [`config/shared/radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) on each quad, so the limits do not multiply:
 
 ```
 rateprofile 0
@@ -1365,7 +1365,7 @@ The trim buttons appear in the switch list as the throttle trim up/down (the exa
 
 1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
 2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
-3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
+3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) (very tame), and the [unlock](../config/shared/radio-stages-unlock.txt) once its stages work. Differences in feel are handled with the stage values on the radio.
 4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
     1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
     2. Choose **USB Joystick (HID)**.
@@ -1392,7 +1392,7 @@ Before the first flight with the stages: hover in **stage 1**, it must feel like
 
 ## Tuning: in Betaflight or on the radio?
 
-> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. The base is **very tame by default** (50 % throttle, calm rates), so a quad is safe even before its radio stages exist. Once the stages work, [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) hands the taming to the radio. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is then changed only on the radio**, with the five stages per model.
 
 There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
 
@@ -1411,7 +1411,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 | `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors (19 for the Velox once the radio scales throttle) |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
 | Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
-| Betaflight throttle limit | **OFF** | otherwise the limits multiply |
+| Betaflight throttle limit | **50 % in the base** (safe default), **OFF** after the unlock | with radio stages on, the limits would otherwise multiply |
 | Timers, callouts, alarms | **Radio** | radio functions |
 
 | | A: Betaflight | B: Radio (EdgeTX) | C: one stepless dial |
@@ -1439,7 +1439,7 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 
 #### Moving from the current setup (Betaflight limits) to way B
 
-1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `set thr_mid = 19`, `save`. Keep `thr_expo` and `angle_limit`.
+1. Radio stages first (steps 2–4 below), then the Betaflight unlock: paste [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt) (`throttle_limit_type = OFF`, `throttle_limit_percent = 100`, `roll_rc_rate = 7`, `pitch_rc_rate = 7`, `thr_mid = 19`). Keep `thr_expo` and `angle_limit`.
 
    **Why `thr_mid` changes:** Betaflight now receives the already scaled signal. Hover needs ≈ 18.5 % throttle; before, that was 37 % stick × 50 % limit. Now Betaflight sees ≈ 19 % at hover in every stage, so the curve centre moves to 19. In stage 1 the hover stick stays at about 37 %; in higher stages it moves lower.
 2. Radio: set up way B, steps 2–4 (throttle mix, inputs, flight modes and GVs). Start in FM0 "Tame" (50 % / 60 %).
@@ -1451,7 +1451,9 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 
 The radio sends a reduced signal; Betaflight runs with full limits.
 
-#### 1. Betaflight to "full"
+#### 1. Betaflight to "full" (the unlock file)
+
+Only once the radio stages are set up; until then the very tame base stays. Same as [`radio-stages-unlock.txt`](../config/shared/radio-stages-unlock.txt):
 
 ```
 rateprofile 0
@@ -2657,7 +2659,7 @@ None of these block flying. Ordered by priority.
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
 - [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](15-radio.md))
-- [ ] Betaflight on both quads: paste the shared [base configuration](../config/shared/base-both-quads.txt) (throttle limit OFF, `thr_mid = 19`)
+- [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the radio stages work, the [unlock](../config/shared/radio-stages-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 

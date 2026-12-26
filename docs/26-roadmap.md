@@ -22,7 +22,7 @@ None of these block flying. Ordered by priority.
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
 - [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](15-radio.md))
-- [ ] Betaflight on both quads: paste the shared [base configuration](../config/shared/base-both-quads.txt) (throttle limit OFF, `thr_mid = 19`)
+- [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the radio stages work, the [unlock](../config/shared/radio-stages-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
