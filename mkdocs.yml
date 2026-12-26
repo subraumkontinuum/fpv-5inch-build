@@ -60,25 +60,30 @@ nav:
       - Troubleshooting: 07-velox-troubleshooting.md
       - Lessons learned: 08-velox-lessons-learned.md
   - 2 · Argus 5in (self-built):
-      - Parts, build, wiring, setup: 09-argus-5in.md
+      - Parts and build: 09-argus-parts.md
+      - Wiring: 10-argus-wiring.md
+      - Betaflight: 11-argus-betaflight.md
+      - First flight and stages: 12-argus-first-flight.md
+      - Troubleshooting: 13-argus-troubleshooting.md
+      - Lessons learned: 14-argus-lessons-learned.md
   - 3 · Shared radio and video:
-      - Radio (Pocket, both quads): 10-radio.md
-      - Stages (Betaflight or radio): 11-tuning-betaflight-vs-radio.md
-      - Video and ground station: 12-video.md
-      - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
+      - Radio (Pocket, both quads): 15-radio.md
+      - Stages (Betaflight or radio): 16-tuning-betaflight-vs-radio.md
+      - Video and ground station: 17-video.md
+      - Mixed reality (Meta Quest): 18-mixed-reality-quest.md
   - 4 · Flying:
-      - Preflight checklist: 14-preflight-checklist.md
-      - Field cheat sheet: 15-field-cheat-sheet.md
+      - Preflight checklist: 19-preflight-checklist.md
+      - Field cheat sheet: 20-field-cheat-sheet.md
   - 5 · Upgrades:
-      - Firmware update 2026.12: 16-firmware-update.md
+      - Firmware update 2026.12: 21-firmware-update.md
   - 6 · Deep dive:
-      - Why these parts: 17-why-these-parts.md
-      - Signal flow: 18-signal-flow.md
-      - Flight math: 19-flight-math.md
-      - Noise and filters: 20-noise-and-filters.md
+      - Why these parts: 22-why-these-parts.md
+      - Signal flow: 23-signal-flow.md
+      - Flight math: 24-flight-math.md
+      - Noise and filters: 25-noise-and-filters.md
   - 7 · Outlook:
-      - Roadmap: 21-roadmap.md
+      - Roadmap: 26-roadmap.md
   - Reference:
-      - Manuals and datasheets: 22-manuals.md
-      - Glossary: 23-glossary.md
-      - Hangar (all gear): 24-hangar.md
+      - Manuals and datasheets: 27-manuals.md
+      - Glossary: 28-glossary.md
+      - Hangar (all gear): 29-hangar.md

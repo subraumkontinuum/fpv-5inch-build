@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Argus docs split like the Velox: 09 parts and build, 10 wiring, 11 Betaflight, 12 first flight and stages, 13 troubleshooting, 14 lessons learned; shared docs renumbered 15–29 |
 | 2026-12-26 | New images: OSD preview, Pocket switches, taming stages chart, frame top view, Argus system overview, video chain, flight math charts, hangar comparison (`site-tools/diagrams/extra_diagrams.py`, `charts.py`, `render_png.py`) |
 | 2026-12-26 | Argus wiring diagram (HTML + PNG, planned), `hardware/argus-5in/`; Velox schematic renamed to velox-wiring-schematic.png |
 | 2026-12-26 | Argus wiring: plan from the SPEDIXF722 target and the Smurfs V2 manual (UARTs, wires per device, power), `config/argus-5in/ports-planned.txt` |

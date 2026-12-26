@@ -75,7 +75,7 @@ ELRS sends data back between the RC packets: battery voltage, link quality (LQ),
 | 2 | FC OSD chip | overlays voltage, timer, satellites, warnings |
 | 3 | Unify Pro32 VTX | transmits on R4 (5769 MHz), 25 mW |
 | 4 | Skydroid UVC receiver | turns the analog signal into a USB webcam stream |
-| 5 | Screen | phone, PC or Meta Quest (see [mixed reality](13-mixed-reality-quest.md)) |
+| 5 | Screen | phone, PC or Meta Quest (see [mixed reality](18-mixed-reality-quest.md)) |
 
 Analog transmission itself has almost no delay. The USB digitising in the Skydroid adds at least one video frame (around 20–40 ms) plus the delay of the screen app. Goggles with a built-in analog receiver are faster.
 
@@ -88,4 +88,4 @@ Analog transmission itself has almost no delay. The USB digitising in the Skydro
 
 ---
 
-<sub>← [Why these parts](17-why-these-parts.md) · [Overview](../README.md#how-this-repo-is-organised) · [Flight math](19-flight-math.md) →</sub>
+<sub>← [Why these parts](22-why-these-parts.md) · [Overview](../README.md#how-this-repo-is-organised) · [Flight math](24-flight-math.md) →</sub>

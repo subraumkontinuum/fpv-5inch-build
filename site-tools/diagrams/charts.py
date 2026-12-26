@@ -1,5 +1,5 @@
 # Usage: python site-tools/diagrams/charts.py  (run from the repo root)
-# Taming stages (values from docs/10-radio.md step 7d) and flight math (docs/19-flight-math.md).
+# Taming stages (values from docs/15-radio.md step 7d) and flight math (docs/24-flight-math.md).
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

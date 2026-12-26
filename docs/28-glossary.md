@@ -45,4 +45,4 @@ Short explanations of the FPV terms used in these docs.
 
 ---
 
-<sub>← [Manuals and datasheets](22-manuals.md) · [Overview](../README.md#how-this-repo-is-organised) · [Hangar: all aircraft and gear](24-hangar.md) →</sub>
+<sub>← [Manuals and datasheets](27-manuals.md) · [Overview](../README.md#how-this-repo-is-organised) · [Hangar: all aircraft and gear](29-hangar.md) →</sub>

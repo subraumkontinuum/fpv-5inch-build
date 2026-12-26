@@ -86,7 +86,7 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 - **The battery is a third of the quad.** It is the biggest lever on agility and flight time.
 - **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
 - **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
-- **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-5in.md#specs-and-comparison)).
+- **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-parts.md#specs-and-comparison)).
 
 ---
 

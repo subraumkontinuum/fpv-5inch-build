@@ -10,7 +10,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 
 ![Five taming stages: max throttle and stick travel per stage](images/taming-stages.png)
 
-*Stage values from the [radio setup, step 7d](10-radio.md#step-7-five-taming-stages): the Argus starts a bit higher because of its 1750 KV motors.*
+*Stage values from the [radio setup, step 7d](15-radio.md#step-7-five-taming-stages): the Argus starts a bit higher because of its 1750 KV motors.*
 
 | What | Where | Why |
 |---|---|---|
@@ -128,7 +128,7 @@ Each quad's model gets its own GV values (e.g. the Argus 1750 KV starts at 55 % 
 
 ### 5. Five stages per model, stepped with a button
 
-The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](10-radio.md#step-7-five-taming-stages).
+The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](15-radio.md#step-7-five-taming-stages).
 
 **Stage values**
 
@@ -311,4 +311,4 @@ Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_li
 
 ---
 
-<sub>← [Radio: one Pocket for both quads](10-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](12-video.md) →</sub>
+<sub>← [Radio: one Pocket for both quads](15-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](17-video.md) →</sub>

@@ -1,6 +1,6 @@
 # Argus 5in configuration
 
-Files for the Argus 5in. Setup guide: [docs/09-argus-5in.md](../../docs/09-argus-5in.md).
+Files for the Argus 5in. Setup guide: [docs/09-argus-parts.md](../../docs/09-argus-parts.md).
 
 | File | Content | Status |
 |---|---|---|

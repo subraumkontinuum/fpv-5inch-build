@@ -46,4 +46,4 @@ Missing links are marked "to add". If you have the official PDF link for one of 
 
 ---
 
-<sub>← [Roadmap and open items](21-roadmap.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](23-glossary.md) →</sub>
+<sub>← [Roadmap and open items](26-roadmap.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](28-glossary.md) →</sub>

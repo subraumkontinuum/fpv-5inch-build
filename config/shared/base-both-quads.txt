@@ -1,5 +1,5 @@
 # Betaflight base configuration for BOTH quads (Velox 5in and Argus 5in)
-# Same values on both; all "slower / faster" changes happen on the radio (EdgeTX stages, docs/10-radio.md).
+# Same values on both; all "slower / faster" changes happen on the radio (EdgeTX stages, docs/15-radio.md).
 # Paste into the CLI AFTER the quad-specific hardware setup (ports, board alignment, motor direction, VTX, sensors).
 # Then paste config/shared/osd-layout.txt.
 

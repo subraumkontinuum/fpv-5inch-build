@@ -73,7 +73,7 @@ Real quads reach about 60–70 % of that because of drag and prop slip:
 
 ![Flight math: top speed per stage and flight time by style](images/flight-math.png)
 
-With the [taming stages](11-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+With the [taming stages](16-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
 
 | Stage | Throttle | Top speed (rough) |
 |---|---|---|
@@ -139,4 +139,4 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 ---
 
-<sub>← [Signal flow](18-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](20-noise-and-filters.md) →</sub>
+<sub>← [Signal flow](23-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](25-noise-and-filters.md) →</sub>

@@ -87,7 +87,7 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 | middle | **ALTHOLD** | 1300–2100 |
 | down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
 
-If taming is managed on the radio (see [11-tuning-betaflight-vs-radio.md](11-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
+If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
 
 **Good to know**
 
@@ -125,4 +125,4 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ---
 
-<sub>← [Field cheat sheet](15-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](17-why-these-parts.md) →</sub>
+<sub>← [Field cheat sheet](20-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>

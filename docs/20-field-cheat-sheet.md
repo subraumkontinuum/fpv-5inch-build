@@ -77,4 +77,4 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hove
 
 ---
 
-<sub>← [Preflight checklist](14-preflight-checklist.md) · [Overview](../README.md#how-this-repo-is-organised) · [Firmware update to Betaflight 2026.12](16-firmware-update.md) →</sub>
+<sub>← [Preflight checklist](19-preflight-checklist.md) · [Overview](../README.md#how-this-repo-is-organised) · [Firmware update to Betaflight 2026.12](21-firmware-update.md) →</sub>
