@@ -1175,7 +1175,7 @@ The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a 
 - [ ] Only one quad powered at a time (both are bound to the same phrase)
 - [ ] First hover with the dial **fully left**, low and calm
 
-Everything else (switches, dial, callouts, timer) is already in the files. Only the battery and link alarms come later (step 6): their sensor numbers exist only after "Discover new sensors", so send the model file the Pocket saved afterwards and the alarms can be added as a file too.
+Everything else (switches, dial, callouts, timer, battery and link alarms) is already in the files. The telemetry sensors come from this Pocket's own model, so the alarms of step 6 work without "Discover new sensors".
 
 The steps below explain every setting and are the way to build or fix the models by hand.
 
@@ -2670,7 +2670,7 @@ None of these block flying. Ordered by priority.
 
 ### 2 · Radio: two quads, one taming dial
 
-- [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
+- [x] Pocket SD card read: EdgeTX 2.10.0, pot S1 (P1) present, telemetry sensors taken over into [`config/edgetx/`](../config/edgetx/README.md)
 - [ ] Install the ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and check them (channel monitor), or set up the Pocket and both models by hand with the taming dial S1 (also in flight, with callouts) ([step-by-step guide](15-radio.md#step-7-the-taming-dial-s1))
 - [ ] Betaflight on both quads: paste the shared, very tame [base configuration](../config/shared/base-both-quads.txt); once the taming dial works, the [unlock](../config/shared/radio-taming-unlock.txt) (throttle limit OFF, `thr_mid = 19`)
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))

@@ -5,11 +5,13 @@ Output: config/edgetx/MODELS/model10.yml (Velox 5in), model11.yml (Argus 5in), m
 
 Layout (docs/15-radio.md): AETR, SA arm (CH5), SB angle (CH6), SC turtle/beeper (CH7), SD GPS Rescue (CH8),
 taming dial S1 (pot P1): throttle scale GV1 and stick travel GV2, live in flight, callout every 5 %.
-Telemetry alarms are added on the radio after "Discover new sensors" (sensor numbers depend on discovery).
+Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on this Pocket with ELRS + Betaflight);
+alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 """
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / 'config' / 'edgetx' / 'MODELS'
+SENSORS = ''.join(l + '\n' for l in (OUT.parent / 'telemetry-sensors.yml').read_text(encoding='utf-8').splitlines() if not l.startswith('#'))
 
 
 def expo(src, chn, weight=100, offset=0, name=''):
@@ -121,6 +123,18 @@ gvars:
 expoData:
 {expos}mixData:
 {mixes}logicalSw:
+  0:
+    func: FUNC_VNEG
+    def: tele(10),210
+    delay: 20
+    duration: 0
+    andsw: NONE
+  1:
+    func: FUNC_VNEG
+    def: tele(2),70
+    delay: 0
+    duration: 0
+    andsw: NONE
   9:
     func: FUNC_AND
     def: SA0,NONE
@@ -150,7 +164,15 @@ customFn:
     swtch: SA2
     func: PLAY_VALUE
     def: gv(0),1,1x
-{module}'''
+  4:
+    swtch: L1
+    func: PLAY_VALUE
+    def: tele(10),1,10
+  5:
+    swtch: L2
+    func: PLAY_VALUE
+    def: tele(2),1,5
+{module}{SENSORS}'''
 
 
 if __name__ == '__main__':

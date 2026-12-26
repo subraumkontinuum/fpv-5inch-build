@@ -41,7 +41,7 @@ The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a 
 - [ ] Only one quad powered at a time (both are bound to the same phrase)
 - [ ] First hover with the dial **fully left**, low and calm
 
-Everything else (switches, dial, callouts, timer) is already in the files. Only the battery and link alarms come later (step 6): their sensor numbers exist only after "Discover new sensors", so send the model file the Pocket saved afterwards and the alarms can be added as a file too.
+Everything else (switches, dial, callouts, timer, battery and link alarms) is already in the files. The telemetry sensors come from this Pocket's own model, so the alarms of step 6 work without "Discover new sensors".
 
 The steps below explain every setting and are the way to build or fix the models by hand.
 
