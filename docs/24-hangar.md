@@ -1,0 +1,54 @@
+# Hangar: all aircraft and gear
+
+Everything in the inventory, what works with what, and which doc covers it.
+
+## Aircraft
+
+| Aircraft | Type | Control | Video | Status | Docs |
+|---|---|---|---|---|---|
+| **Velox 5in** | self-built 5" 6S FPV, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (stage 1) | this repo |
+| **Axisflying Manta5 SE V2 DC** | BNF 5" 6S FPV with GPS, 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | arriving soon | [parts: second quad](03-parts.md#second-quad-axisflying-manta5-se-v2-dc) |
+| **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
+
+## Controllers
+
+| Controller | For | Note |
+|---|---|---|
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Manta, PC/Quest simulators | [setup guide](06-radio.md) |
+| DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
+| DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
+
+## Goggles and screens
+
+| Device | Shows | Note |
+|---|---|---|
+| DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
+| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](16-mixed-reality-quest.md), tested |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](07-video.md), object detection |
+
+## Ground station, power, workshop
+
+| Item | Note |
+|---|---|
+| Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
+| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Manta |
+| ISDT 608PD charger | 6S balance charging, storage mode |
+| Vifly ShortSaver (smoke stopper) | first power-up after soldering |
+| Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
+| Anycubic i3 Mega S (3D printer) | printed parts, e.g. the receiver mount for the Quest |
+
+## What works with what
+
+| | Velox / Manta (analog, ELRS) | DJI Mini 3 Pro (DJI O3) |
+|---|---|---|
+| RadioMaster Pocket | ✅ | ❌ |
+| DJI RC | ❌ | ✅ |
+| DJI RC Motion 2 | ❌ | ✅ only together with the Goggles 2 |
+| DJI Goggles 2 | ❌ (no analog) | ✅ with RC Motion 2 |
+| Skydroid → Quest / phone / PC | ✅ | ❌ |
+
+**Rules for the DJI set with goggles:** update drone, goggles and RC Motion 2 to the latest firmware before linking; intelligent modes (QuickShots, MasterShots, panorama) only with the DJI RC. Flying with goggles always needs a spotter who keeps the drone in sight ([regulations](02-regulations.md)).
+
+---
+
+<sub>← [Glossary](23-glossary.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>

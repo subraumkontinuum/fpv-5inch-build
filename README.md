@@ -136,6 +136,7 @@ flowchart LR
 |---|---|
 | [22 Manuals and datasheets](docs/22-manuals.md) | links to the manual of every part, both quads |
 | [23 Glossary](docs/23-glossary.md) | FPV terms explained for beginners |
+| [24 Hangar](docs/24-hangar.md) | every aircraft, controller, goggle and charger, and what works with what |
 
 ### Tools
 

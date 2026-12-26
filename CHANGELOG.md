@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | New doc 24 Hangar: all aircraft and gear (incl. DJI Mini 3 Pro set) and a compatibility matrix |
 | 2026-12-26 | Parts: second quad Manta5 SE V2 DC with specs, comparison and first-flight checklist |
 | 2026-12-26 | Docs reordered and renumbered 01–23: tools and regulations first, cheat sheet and lessons learned with the first flights, roadmap at the end |
 | 2026-12-26 | Polish pass 2: README intro, status and journey; radio concept points to the setup guide; stage buttons and timers consistent; Quest options updated; AR game references removed |
