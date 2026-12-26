@@ -39,7 +39,7 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 1. Check the [parts list](docs/01-parts.md) and the [wiring](docs/02-wiring.md) against your own parts; pad names differ between flight controllers.
 2. Do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly: it is for this exact board and wiring. Use it as a reference for single settings.
 3. Start tamed: [Taming the beast](docs/07-taming-the-beast.md) has the beginner values and the plan to raise them.
-4. Before the first flight: [preflight checklist](docs/06-preflight-checklist.md) and [regulations](docs/09-regulations.md).
+4. Before the first flight: [preflight checklist](docs/06-preflight-checklist.md) and [regulations](docs/09-regulations.md). In the field: the printable [cheat sheet](docs/22-field-cheat-sheet.md).
 5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` for a blackbox summary, `python tools/flight_calc.py` for flight math, `python tools/fpv_view.py` for the analog feed on a PC.
 
 ## How this repo is organised
@@ -116,6 +116,7 @@ flowchart LR
 | [19 Lessons learned](docs/19-lessons-learned.md) | every mistake and fix in one page |
 | [20 Tools and materials](docs/20-tools-and-materials.md) | what you need on the bench |
 | [21 Glossary](docs/21-glossary.md) | FPV terms explained for beginners |
+| [22 Field cheat sheet](docs/22-field-cheat-sheet.md) | one printable page: switches, stages, voltages, emergency |
 
 ### Tools
 

@@ -1,5 +1,7 @@
 # Preflight checklist
 
+Short version for the field, with switches, stages and emergency actions on one printable page: [field cheat sheet](22-field-cheat-sheet.md).
+
 ## At home
 
 - [ ] Batteries fully charged (6 × 4.2 V = 25.2 V)
