@@ -4,7 +4,7 @@ The **Argus 5in** is self-built as a kit from the parts of an Axisflying Manta5 
 
 ## Specs and comparison
 
-| | Manta5 SE V2 DC | Velox 5in (self-built) |
+| | Argus 5in (self-built) | Velox 5in (self-built) |
 |---|---|---|
 | Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** (Manta 5 SE V2 DC) |
 | Motors | Axisflying AE2505, **1750 KV** | T-Motor F60 Pro IV 2207.5, 1950 KV |
