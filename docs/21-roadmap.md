@@ -27,7 +27,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Second quad
 
-- [ ] Set up the Axisflying Manta5 SE V2 DC: bind, Betaflight check, own `thr_mid` from its first blackbox log
+- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([checklist](03-parts.md#second-quad-axisflying-manta5-se-v2-dc))
 
 ## 4 · Firmware and new modes
 
