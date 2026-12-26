@@ -35,6 +35,70 @@ What you need on the bench to build and maintain a 5" quad like this one. Items 
 | Battery straps and anti-slip pads | battery stays put in crashes | **used here**: Ethix straps |
 | Zip ties, Kapton tape, double-sided foam tape | receiver, antennas, GPS mounting | |
 
+## Screws, nuts and sizes (both quads)
+
+Both quads use the **Manta 5 SE V2 DC** frame, so the hardware is the same. Spare a few of each size in a small box; M3 screws get lost in every crash.
+
+### Mounting patterns
+
+| What | Pattern | Thread |
+|---|---|---|
+| Motors | 16 × 16 mm | M3 |
+| Flight controller / ESC stack | 30.5 × 30.5 mm (also 20 × 20 mm) | M3 |
+| VTX | 20 × 20 mm or 25.5 × 25.5 mm | M2 |
+| FPV camera | micro size, 19 mm wide (14–20 mm fits) | M2 side screws |
+| Prop shaft (F60 Pro IV and AE2505) | 5 mm | M5 |
+
+### Frame hardware kit
+
+As listed by a dealer for the Manta 5 SE DC frame kit ([source](https://rcdrone.top/products/axisflying-deadcat-manta-5-se-dc-frame-for-diy-fpv-dji-o4-pro)); check against your own bag:
+
+| Screw | Qty | Used for |
+|---|---|---|
+| M2 × 6 | 4 | M2 parts (VTX, camera mount); see the kit manual |
+| M2 × 10 | 4 | M2 parts; see the kit manual |
+| M3 × 6 (incl. countersunk) | 8 | bottom plate to aluminium parts; top plate to standoffs |
+| M3 × 9 | 8 | see the kit manual; check motor screw length (below) |
+| M3 × 10 | 12 | used with washers; see the kit manual |
+| M3 × 12 | 8 | middle plate, rear of the aluminium camera plates, printed buzzer part |
+| M3 × 16 | 2 | bottom plate to aluminium standoffs |
+| M3 × 28 | 4 | flight controller stack (with soft-mount grommets and nuts) |
+
+### Motor screws: the one length that matters
+
+The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** into the motor base; any longer and it touches the windings and burns the motor.
+
+1. Screw it in by hand without the motor first: it should stick out of the arm by 3–4 mm, not more.
+2. Turn the motor by hand after tightening: it must spin freely, without scraping.
+3. **Medium (blue) threadlocker** on motor screws, which sit in metal. None on plastic, none on prop nuts.
+
+### Nuts, stack and props
+
+| Part | Size | Tool | Note |
+|---|---|---|---|
+| Prop nuts | **M5 nyloc** (lock nut) | 8 mm nut driver or prop wrench | replace when the nylon ring no longer grips |
+| Stack nuts | M3 (nylon or aluminium) | 5.5 mm nut driver or fingers | only snug, the soft mounts must still damp |
+| Stack | M3 × 28 + rubber grommets | 2.0 / 2.5 mm hex | FC arrow to the front; if mounted turned, set the board alignment in Betaflight |
+
+### Hex sizes
+
+| Screw | Head | Hex key |
+|---|---|---|
+| M2 | socket / button | 1.5 mm |
+| M3 | button / countersunk | 2.0 mm |
+| M3 | socket cap | 2.5 mm |
+| M5 prop nut | hex | 8 mm |
+
+### Connectors and other parts to keep spare
+
+| Part | Size / type |
+|---|---|
+| Battery connector | XT60 (male on the quad) |
+| VTX antenna | MMCX (Velox, TBS Airscrew); Argus antenna per its VTX |
+| Battery straps | Ethix, two per quad |
+| Props | Gemfan Hurricane 51466 (Velox), HQProp R29 (Argus): always both rotation directions |
+| Heat shrink | 3, 5 and 10 mm |
+
 ## Software and computer
 
 | Item | Why |

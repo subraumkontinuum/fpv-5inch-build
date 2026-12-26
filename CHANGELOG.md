@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Tools: screws, nuts, mounting patterns, hex sizes and spares for both quads |
 | 2026-12-26 | Argus described as self-built everywhere (hangar, radio profiles, manuals, regulations) |
 | 2026-12-26 | Argus presented like the Velox: self-built, A3, docs row parts · kit build · wiring · Betaflight |
 | 2026-12-26 | Argus: taken apart and built again by hand as a kit with its own Argus ECO stack (replaces the Velox-stack plan) |
