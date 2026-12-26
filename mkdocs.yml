@@ -70,6 +70,7 @@ nav:
   - 5 · Deep dive:
       - Why these parts: 19-why-these-parts.md
       - Signal flow: 20-signal-flow.md
+      - Flight math: 21-flight-math.md
   - Reference:
       - Manuals and datasheets: 15-manuals.md
       - Lessons learned: 16-lessons-learned.md

@@ -107,6 +107,7 @@ flowchart LR
 | [18 Glossary](docs/18-glossary.md) | FPV terms explained for beginners |
 | [19 Why these parts](docs/19-why-these-parts.md) | deep dive: KV, voltage, prop, ESC and battery choices with the numbers |
 | [20 Signal flow](docs/20-signal-flow.md) | deep dive: from stick to motor and camera to screen, with timings |
+| [21 Flight math](docs/21-flight-math.md) | deep dive: thrust-to-weight, top speed, power and flight time calculated; `tools/flight_calc.py` |
 
 ### Tools
 
@@ -114,6 +115,7 @@ flowchart LR
 |---|---|
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
+| [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([Flight math](docs/21-flight-math.md)) |
 
 ## Wiring at a glance
 

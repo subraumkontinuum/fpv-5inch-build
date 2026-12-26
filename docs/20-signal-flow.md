@@ -82,4 +82,4 @@ Analog transmission itself has almost no delay. The USB digitising in the Skydro
 
 ---
 
-<sub>← [Why these parts](19-why-these-parts.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>
+<sub>← [Why these parts](19-why-these-parts.md) · [Overview](../README.md#how-this-repo-is-organised) · [Flight math](21-flight-math.md) →</sub>
