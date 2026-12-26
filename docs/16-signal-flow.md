@@ -4,6 +4,12 @@ How a stick movement becomes motor speed, and how the picture gets back to your 
 
 ## Overview
 
+![System overview](images/system-overview.png)
+
+*Coral = control, teal = video, purple = sensors and data, amber = power, gray = flight controller; dashed = telemetry and blackbox logs. Vector version: [system-overview.svg](images/system-overview.svg).*
+
+The same flow with protocols:
+
 ```mermaid
 flowchart LR
   subgraph Ground

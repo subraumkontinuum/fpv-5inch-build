@@ -20,6 +20,10 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 | Weight | **676 g** with battery, measured ([breakdown](docs/01-parts.md#weight)) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h top speed, ≈ 9 min hover / 4 min freestyle ([flight math](docs/17-flight-math.md)) |
 
+![System overview: from battery and radio to the Meta Quest](docs/images/system-overview.png)
+
+*The whole system: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [Signal flow](docs/16-signal-flow.md).*
+
 ![Wiring schematic](docs/images/wiring-schematic.png)
 
 *Full schematic with connection list: [hardware/wiring-diagram.html](hardware/wiring-diagram.html) (open in a browser).*

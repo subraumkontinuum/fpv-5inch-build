@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | System overview diagram (power, control, telemetry, sensors, blackbox, video to the Meta Quest) in README and Signal flow |
 | 2026-12-26 | Quest 2: video and audio come through without noticeable delay |
 | 2026-12-26 | Meta Quest 2: Skydroid feed tested and working with the HDMI Link app |
 | 2026-12-26 | Field cheat sheet: switches, stages, voltages, emergency on one printable page |
