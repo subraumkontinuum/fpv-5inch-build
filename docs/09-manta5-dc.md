@@ -13,8 +13,10 @@ Shared radio, switches and stages: [radio profiles](11-radio-profiles.md). Data 
 | ESC | Argus ECO 60 A, 32-bit | Velox V70A |
 | Flight controller | Argus ECO F722 | Velox F7 SE |
 | Gyro / baro | ICM-42688-P / DPS310 | ICM-42688-P / DPS310 |
+| UARTs / BEC | 5 UARTs, 5 V 3 A and 12 V 2 A | 6 UARTs |
+| ESC current | 60 A continuous, 70 A peak, telemetry | 70 A continuous |
 | Blackbox | 16 MB | 128 MB |
-| VTX | Axisflying Smurfs V2, 25–1600 mW | TBS Unify Pro32 DP |
+| VTX | Axisflying Smurfs V2, 25–1600 mW, **IRC Tramp** | TBS Unify Pro32 DP (SmartAudio) |
 | VTX antenna | Prism V2 (an RHCP antenna is included) | TBS Airscrew RHCP |
 | Camera | analog, 1200 TVL | HGLRC L2 |
 | Receiver | ExpressLRS 2.4 GHz | RadioMaster RP3 |
@@ -33,6 +35,10 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
 4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-manta-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
+
+## Legal status: not A3 out of the box
+
+The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
 
 ## Check the hardware first
 
@@ -68,7 +74,7 @@ Fill in the port map from the quad (step 2):
 |---|---|---|---|
 | ELRS receiver | | CRSF | Serial Rx |
 | GPS | | UBLOX (baud preset) | GPS |
-| VTX control | | SmartAudio or Tramp | Peripherals: VTX |
+| VTX control | | **IRC Tramp** (manual) | Peripherals: VTX (IRC Tramp) |
 | Spare / Bluetooth | | | |
 
 ## Setup step by step
@@ -87,7 +93,7 @@ Props **off** for every step until the first hover.
 3. CLI: `diff all` → save as [`config/manta5-dc/factory-diff.txt`](../config/manta5-dc/).
 4. CLI: `serial` and `resource` → save next to it. This gives the real UART map for the table above.
 5. Ports tab: screenshot.
-6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the table above.
+6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama (not even in the German manual) or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the table above.
 
 Never change anything before this backup exists.
 
@@ -114,7 +120,7 @@ Delete factory modes on other channels (e.g. LEDLOW, PREARM) so nothing surprisi
 
 1. **Power 25 mW**, the legal limit in Germany. The VTX can send far more.
 2. Channel: **R4 (5769 MHz)** when flying alone, **R2** if the Velox is on at the same time.
-3. Check that a VTX table is loaded; if VTX control does not answer, set it with the VTX button (same idea as the [SmartAudio fix](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc)).
+3. The Smurfs V2 is controlled over **IRC Tramp**, so channel and power can be set in the Betaflight OSD menu (stick command: throttle middle, yaw left, pitch up → VTX) or in the Video Transmitter tab. Set it on the bench at the **lowest** power; never power the VTX without an antenna. The VTX button works as a fallback.
 4. Replace the Prism V2 antenna with the **included RHCP** antenna, so the Skydroid sees both quads with the same polarisation.
 
 ### 6. Beginner settings and radio stages

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Manta5 DC from the German manual: not for the open category (club with Art. 16 authorisation or specific category), VTX IRC Tramp, 5 UARTs, BEC and ESC data |
 | 2026-12-26 | Velox frame corrected to Manta 5 SE V2 DC (deadcat, same frame as the Manta5 DC) |
 | 2026-12-26 | Repo restructured as a two-quad hangar: Velox (self-built) and Manta5 DC (BNF) as equal builds with shared radio, video and flying docs; Velox docs prefixed `velox-`, Manta specs moved into its own doc |
 | 2026-12-26 | New doc 17 Second quad (Manta5 DC): hardware check, factory wiring, setup step by step; `config/manta5-dc/`; docs 17–24 renumbered 18–25 |

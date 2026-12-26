@@ -1,6 +1,8 @@
 # Regulations (Germany/EU)
 
-The quad is privately built, over 250 g and has no class mark. It may therefore only fly in open subcategory **A3**, far from people.
+The **Velox** is privately built, over 250 g and has no class mark. It may therefore fly in open subcategory **A3**, far from people.
+
+> **The Manta5 DC is different.** It has no class mark (C0–C4), weighs over 250 g and was bought ready-built. The open category allows A3 only for drones with a class mark or for **privately built** drones (UAS.OPEN.040 of Regulation (EU) 2019/947); a BNF bought fully assembled usually does not count as privately built, and the transition rule for unmarked drones ended on 1 January 2024. The Rotorama manual therefore says it is **not meant for the open category**: fly it as a member of a model flying club or association with an Article 16 authorisation (in Germany e.g. DMFV or DAeC) under their rules, or in the specific category with an authorisation. Check the current interpretation with the LBA before the first flight.
 
 | Requirement | What to do |
 |---|---|

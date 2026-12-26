@@ -17,6 +17,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
+| Legal (EU) | A3 (privately built, > 250 g) | no class mark, bought ready-built: **not open category**; model flying club (Art. 16) or specific category |
 | Status | **flying**, stage 1 | arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-manta5-dc.md) |
 
