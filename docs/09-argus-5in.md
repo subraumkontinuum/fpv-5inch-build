@@ -4,8 +4,6 @@ The **Argus 5in** is self-built as a kit from the parts of an Axisflying Manta5 
 
 ## Specs and comparison
 
-Shared radio, switches and stages: [radio profiles](11-radio-profiles.md). Data from the Rotorama manual ([English PDF](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf), the German edition has the same table) and [product page](https://www.rotorama.de/product/axisflying-manta5-se-elrs-s-gps) (≈ 264 €, December 2026).
-
 | | Manta5 SE V2 DC | Velox 5in (self-built) |
 |---|---|---|
 | Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** (Manta 5 SE V2 DC) |
