@@ -4,33 +4,54 @@
 # Position value = 2048 (visible in OSD profile 1) + x + 32 * y
 
 # --- Elements ---
-set osd_link_quality_pos = 2081    # x1 y1: link quality (ELRS LQ)
-set osd_gps_sats_pos = 2094    # x14 y1: GPS satellites
-set osd_avg_cell_voltage_pos = 2103    # x23 y1: average cell voltage
-set osd_mah_drawn_pos = 2113    # x1 y2: mAh used (correct only after current calibration)
-set osd_home_dir_pos = 2134    # x22 y2: arrow to home
-set osd_home_dist_pos = 2136    # x24 y2: distance to home
-set osd_altitude_pos = 2145    # x1 y3: altitude (barometer)
-set osd_gps_speed_pos = 2167    # x23 y3: GPS speed
-set osd_crosshairs_pos = 2253    # x13 y6: crosshair, centre
-set osd_throttle_pos = 2337    # x1 y9: throttle % = taming dial indicator with radio scaling
-set osd_flymode_pos = 2369    # x1 y10: flight mode
-set osd_tim_2_pos = 2391    # x23 y10: armed time
-set osd_warnings_pos = 2409    # x9 y11: warnings
+# x1 y1: link quality (ELRS LQ)
+set osd_link_quality_pos = 2081
+# x14 y1: GPS satellites
+set osd_gps_sats_pos = 2094
+# x23 y1: average cell voltage
+set osd_avg_cell_voltage_pos = 2103
+# x1 y2: mAh used (correct only after current calibration)
+set osd_mah_drawn_pos = 2113
+# x22 y2: arrow to home
+set osd_home_dir_pos = 2134
+# x24 y2: distance to home
+set osd_home_dist_pos = 2136
+# x1 y3: altitude (barometer)
+set osd_altitude_pos = 2145
+# x23 y3: GPS speed
+set osd_gps_speed_pos = 2167
+# x13 y6: crosshair, centre
+set osd_crosshairs_pos = 2253
+# x1 y9: throttle % = taming dial indicator with radio scaling
+set osd_throttle_pos = 2337
+# x1 y10: flight mode
+set osd_flymode_pos = 2369
+# x23 y10: armed time
+set osd_tim_2_pos = 2391
+# x9 y11: warnings
+set osd_warnings_pos = 2409
 
 # --- Hidden (redundant) ---
-set osd_rssi_dbm_pos = 0    # dBm duplicates link quality
+# dBm duplicates link quality
+set osd_rssi_dbm_pos = 0
 
 # --- Timer 2 = total armed time, alarm after 4 min ---
-set osd_tim2 = 1025    # source 1 (armed time) + precision seconds + alarm 4 min (4 * 256)
+# source 1 (armed time) + precision seconds + alarm 4 min (4 * 256)
+set osd_tim2 = 1025
 
 # --- Alarms ---
-set vbat_warning_cell_voltage = 350    # 3.50 V per cell: land
-set vbat_min_cell_voltage = 330        # 3.30 V per cell: critical
-set osd_link_quality_alarm = 70        # ELRS link quality in %
-set osd_alt_alarm = 100                # m, legal limit is 120 m
-set osd_distance_alarm = 300           # m
-set osd_cap_alarm = 1000               # mAh; meaningful only after the current calibration
+# 3.50 V per cell: land
+set vbat_warning_cell_voltage = 350
+# 3.30 V per cell: critical
+set vbat_min_cell_voltage = 330
+# ELRS link quality in %
+set osd_link_quality_alarm = 70
+# m, legal limit is 120 m
+set osd_alt_alarm = 100
+# m
+set osd_distance_alarm = 300
+# mAh; meaningful only after the current calibration
+set osd_cap_alarm = 1000
 
 # --- Optional: first estimate of the current scale, verify with the charger (docs/24-flight-math.md) ---
 # set ibata_scale = 530
