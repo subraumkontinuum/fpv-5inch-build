@@ -129,12 +129,39 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 - Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
 - The Quest 2 is not made for sun: direct sunlight on the lenses can burn the displays. Keep it covered when not on the head.
 
+## Spectators: sharing the picture
+
+Two ways to let others watch. For the pilot, only the headset view counts; never fly from a mirrored picture.
+
+### A: Cast from the Quest (shows the headset view)
+
+| Target | How |
+|---|---|
+| Phone | Meta Horizon app → cast icon → choose the headset → Start. Phone with Bluetooth on, same Wi-Fi as the Quest |
+| PC | browser → [horizon.meta.com/casting](https://horizon.meta.com/casting), log in with the same account; in the headset: camera icon → Cast → Computer. Same Wi-Fi |
+| TV | Chromecast or a TV with casting built in: in the headset camera icon → Cast → choose the TV |
+
+- **Delay:** casting adds noticeable latency. Fine for watching, not for flying.
+- **In the field:** there is no Wi-Fi. A phone hotspot that both the Quest and the watching device join should work; test it at home first.
+- **Not working:** same Wi-Fi on both devices, restart headset, phone and target, then the router ([Meta help](https://www.meta.com/help/quest/214966974548157/)).
+- Whether the passthrough background appears in the cast or only the FPV window: to be tested.
+
+### B: A second analog receiver (best for the spotter)
+
+Analog video is an open broadcast: any number of receivers on **R4 (5769 MHz)** see the same picture at the same time, with no Wi-Fi and no extra delay.
+
+| Option | Use |
+|---|---|
+| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](05-video.md) |
+| Analog monitor or goggles with a 5.8 GHz receiver | stand-alone, no phone needed |
+
+For the **spotter** this is the better choice: they see the live FPV picture and still keep the quad in sight.
+
 ## Later
 
 - **AR game in the headset:** the browser game with AprilTag markers inside the Quest, if option C works.
 - **Recording:** Quest screen recording captures the FPV window together with the surroundings.
 - **Quest 3:** colour passthrough would make the mixed-reality mode much more useful.
-- **Audience view:** cast the Quest to a phone or TV so others can watch.
 
 ---
 
