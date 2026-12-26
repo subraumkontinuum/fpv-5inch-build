@@ -102,6 +102,9 @@ flowchart LR
 | Doc | What is in it |
 |---|---|
 | [15 Manuals and datasheets](docs/15-manuals.md) | links to the manual of every part, both quads |
+| [16 Lessons learned](docs/16-lessons-learned.md) | every mistake and fix in one page |
+| [17 Tools and materials](docs/17-tools-and-materials.md) | what you need on the bench |
+| [18 Glossary](docs/18-glossary.md) | FPV terms explained for beginners |
 
 ### Tools
 

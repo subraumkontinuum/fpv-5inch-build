@@ -22,6 +22,9 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 
 ## Blackbox logs from 2026-12-24
 
+Before/after comparison as a chart: see [Taming the beast](07-taming-the-beast.md).
+
+
 **First flights (old settings):** four flights partly or fully in Acro, full throttle up to 139 A, voltage sag to 3.1 V per cell.
 
 **Second session (beginner settings):** 6.7 minutes continuously in Angle.

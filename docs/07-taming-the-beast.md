@@ -27,6 +27,10 @@ Four flights, all short, none controlled. Verdict from the blackbox: a monster t
 | `thr_expo` | 0 | **50** | Finer throttle around hover, less jumping up and down |
 | Airmode | on | **off** | No bouncing on landing; motors idle when the throttle is down |
 
+![Blackbox before and after](images/blackbox-before-after.png)
+
+*Blackbox, 30 s each: the first start (orange) spikes to 60 % motor output and over 60 A, sagging the pack to 3.4 V per cell; the tamed quad (blue) hovers steadily at about 18 % and 2–3 A.*
+
 Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [08-troubleshooting.md](08-troubleshooting.md).
 
 ## Copy-paste CLI (Betaflight 4.5)
