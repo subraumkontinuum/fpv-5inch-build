@@ -187,7 +187,7 @@ Each quad's model gets its own GV values (e.g. the Manta 1750 KV starts at 55 % 
 
 ### 5. Five stages per model, stepped with a button
 
-The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with buttons (or unused trim buttons) and locked while armed.
+The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](04-radio.md#step-7-five-taming-stages).
 
 **Stage values**
 
@@ -222,7 +222,7 @@ The Manta gets 5 % more throttle per stage (lower KV), so both quads feel about 
 - Each model remembers its own stage; after power-up or a model change the radio announces it.
 - Throttle stick down = −100 in every stage (channel monitor check after setting up).
 - Betaflight throttle limit OFF on both quads; `thr_mid`, `angle_limit` and failsafe stay in Betaflight per quad.
-- Which buttons are free depends on the Pocket's hardware and EdgeTX version; to be checked from `RADIO/radio.yml` before building the models.
+- The trim buttons appear in the EdgeTX switch list as the throttle trim up/down; the exact label depends on the EdgeTX version.
 
 ### Limits of way B
 

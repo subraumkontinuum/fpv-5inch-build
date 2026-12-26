@@ -27,9 +27,9 @@ Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydr
 
 | Option | Install | Pros | Cons |
 |---|---|---|---|
-| **A: Meta Quest HDMI Link** (official, App Lab) | Meta Store / App Lab, no developer mode | official, panel app, works next to other apps | made for HDMI capture cards; must be tested with the Skydroid |
+| **A: Meta Quest HDMI Link** (official) | Meta Store, no developer mode | official, panel app, works next to other apps; **tested: works** | – |
 | **B: nExt Camera** (Android app) | sideload with developer mode | already proven with this receiver on the phone, low latency | needs developer mode and the APK |
-| **C: Browser (AR game / object detection page)** | none, Quest browser | runs the AR game and detection pages | browser camera access to UVC devices on the Quest is unconfirmed; slow without a GPU path |
+| **C: Browser (detection page)** | none, Quest browser | runs browser pages on the feed | browser camera access to UVC devices on the Quest is unconfirmed |
 
 Order of tests: A first (no setup effort), then B, then C as an experiment.
 
@@ -177,7 +177,6 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ## Later
 
-- **AR game in the headset:** the browser game with AprilTag markers inside the Quest, if option C works.
 - **Recording:** Quest screen recording captures the FPV window together with the surroundings.
 - **Quest 3:** colour passthrough would make the mixed-reality mode much more useful.
 

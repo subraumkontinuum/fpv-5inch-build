@@ -21,7 +21,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | 4 | 85 % / 90 % | 90 % / 90 % | 60° |
 | 5 | 100 % / 100 % | 100 % / 100 % | – |
 
-Raise one stage only after a few relaxed packs. The radio announces the stage on power-up.
+Step with the **throttle trim ▲ / ▼**, only while disarmed. The radio announces the stage on power-up and on every change. The OSD throttle value shows the stage too: it tops out at the stage's throttle %. Raise one stage only after a few relaxed packs.
 
 ## Battery (6S)
 
@@ -32,7 +32,7 @@ Raise one stage only after a few relaxed packs. The radio announces the stage on
 | **Land** | **21.0 V** | **3.50 V** |
 | Never below | 19.8 V | 3.30 V |
 
-Timer 3:30. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust the voltage, not the mAh counter (not calibrated yet).
+Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust the voltage, not the mAh counter (not calibrated yet).
 
 ## Before takeoff
 
@@ -40,7 +40,7 @@ Timer 3:30. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust 
 2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
 3. Props tight, "R" props front right and rear left (props out).
 4. Battery in, quad level and still (gyro calibration).
-5. Picture on the Skydroid, OSD shows **ANGL** and a plausible voltage.
+5. Picture on the Skydroid or in the Quest, OSD shows **ANGL**, link quality 100 and a plausible voltage.
 6. Wait for **8+ satellites** (1–3 min), 5–10 m distance.
 
 ## In the air

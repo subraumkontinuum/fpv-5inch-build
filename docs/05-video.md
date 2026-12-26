@@ -11,7 +11,7 @@ Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify P
 ## Setting up the VTX
 
 - Power **25 mW** (EU limit). Without SmartAudio, set it with the button on the VTX; the LED blinks the level (button menu per the TBS manual).
-- Channel: e.g. Raceband 4 = 5769 MHz. The last measurement showed the VTX on 5865 MHz.
+- Channel: **R4 = 5769 MHz**, set with the VTX button. An earlier check showed 5865 MHz (band A, channel 1), so confirm the frequency on the receiver after every change.
 - Never power the VTX without an antenna.
 
 ## Finding the channel on the Skydroid

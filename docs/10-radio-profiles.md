@@ -2,6 +2,8 @@
 
 One RadioMaster Pocket flies every quad. Each quad gets its own model on the radio, but all models share the **same switch layout**, so the pilot never has to rethink which switch does what.
 
+This page is the concept. The click-by-click setup is in [Radio setup (Pocket)](04-radio.md).
+
 ## Models
 
 | Model | Quad | Notes |
@@ -31,11 +33,11 @@ ExpressLRS binds the **radio**, not a single model:
 | SC (3-pos) | AUX3 | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | AUX4 | down = GPS Rescue |
 
-Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, flight timer (THs, 3:30 countdown), battery and link-quality alarms (see [04-radio.md](04-radio.md)).
+Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, flight timer (THs, 3:30 countdown, a first reminder before the OSD's 4-minute alarm), battery and link-quality alarms ([radio setup, step 6](04-radio.md#step-6-telemetry-alarms-and-callouts)).
 
 ## Taming from the radio
 
-The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md).
+The taming stages are managed **on the radio**: each quad's model has **five stages** (flight modes with global variables for throttle scale and stick weight), stepped up and down with the throttle trim buttons, locked while armed, announced by voice, and edited in EdgeTX Companion. Stage table and setup: [way B, step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). The base tuning (`thr_mid`, `angle_limit`, PIDs, failsafe) stays in Betaflight on each quad, and Betaflight's throttle limit is OFF. Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 

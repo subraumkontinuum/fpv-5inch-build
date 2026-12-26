@@ -2,9 +2,9 @@
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Complete build log of a 5" freestyle/racing quad, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: parts, wiring, Betaflight configuration, taming a far too wild first setup, radio profiles for several quads, analog video (laptop, phone, Meta Quest), troubleshooting and roadmap.
+Complete build log of a 5" freestyle/racing quad, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: parts, wiring and Betaflight; taming a far too wild first setup; a step-by-step RadioMaster Pocket setup with five taming stages for two quads; analog video on laptop, phone and Meta Quest; deep dives with flight math and blackbox analysis; troubleshooting and roadmap.
 
-**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now flies a tamed beginner setup, always in Angle mode ([Taming the beast](docs/07-taming-the-beast.md)). Next: taming stages on the radio for two quads, the firmware update with Position Hold, and the first flights with the Meta Quest 2 as goggles (the Skydroid feed already runs in the headset).
+**Status (2026-12-26):** ready to fly. The first start was far too radical, an untamable monster; it now flies a tamed beginner setup, always in Angle mode ([Taming the beast](docs/07-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, update to Betaflight 2026.12 with Position Hold, and fly with the Meta Quest 2 as goggles (the Skydroid feed already runs in the headset).
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 | 2026-12-22 | Everything wired, Betaflight set up (modes, failsafe, GPS Rescue, VTX) |
 | 2026-12-24 | First flight: far too wild. Tamed with beginner settings, calm hover the same day. Published as this repo |
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
-| 2026-12-26 | Radio concept for two quads, deep-dive docs, weighed and calculated. FPV feed running in the Meta Quest 2 |
+| 2026-12-26 | Pocket setup guide with five stages for two quads, OSD layout v2, deep dives (flight math, gyro noise), weighed. FPV feed running in the Meta Quest 2 |
 
 ## Use this for your own build
 
@@ -139,7 +139,7 @@ flowchart LR
        RX  GN -> | T3                     G  | <- BK  GND
        5V  RD -> | 5V                     VO | <- YE  VIDEO
        GND BK -> | G                      G  | <- BK  GND
-                 |                        T2 | <- GN  (SmartAudio, unused)
+                 |                        T2 | <- GN  (SmartAudio, to fix)
  GPS   TX  YE -> | R5    Velox F7 SE         |
        RX  GN -> | T5                     CP | <- RD  VCC    Camera L2
        VCC RD -> | 5V                     G  | <- BK  GND
