@@ -113,4 +113,4 @@ No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep 
 
 ---
 
-<sub>← [Wiring](02-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket](04-radio.md) →</sub>
+<sub>← [Wiring](02-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [RadioMaster Pocket: complete setup](04-radio.md) →</sub>

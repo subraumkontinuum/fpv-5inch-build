@@ -51,4 +51,4 @@ Tested: the Skydroid plugged into a **Meta Quest 2** works with the official **M
 
 ---
 
-<sub>← [RadioMaster Pocket](04-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](06-preflight-checklist.md) →</sub>
+<sub>← [RadioMaster Pocket: complete setup](04-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](06-preflight-checklist.md) →</sub>

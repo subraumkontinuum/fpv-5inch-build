@@ -43,7 +43,7 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 1. Check the [parts list](docs/01-parts.md) and the [wiring](docs/02-wiring.md) against your own parts; pad names differ between flight controllers.
 2. Do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly: it is for this exact board and wiring. Use it as a reference for single settings.
 3. Start tamed: [Taming the beast](docs/07-taming-the-beast.md) has the beginner values and the plan to raise them.
-4. Before the first flight: [preflight checklist](docs/06-preflight-checklist.md) and [regulations](docs/09-regulations.md). In the field: the printable [cheat sheet](docs/22-field-cheat-sheet.md).
+4. Before the first flight: [preflight checklist](docs/06-preflight-checklist.md) and [regulations](docs/09-regulations.md). In the field: the printable [cheat sheet](docs/23-field-cheat-sheet.md).
 5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` for a blackbox summary, `python tools/flight_calc.py` for flight math, `python tools/fpv_view.py` for the analog feed on a PC.
 
 ## How this repo is organised
@@ -65,7 +65,7 @@ flowchart LR
         FW[Firmware 2026.12] --> MR[Meta Quest] --> RM[Roadmap]
     end
     subgraph D[5 · Deep dive]
-        WP[Why these parts] --> SF[Signal flow] --> FM[Flight math]
+        WP[Why these parts] --> SF[Signal flow] --> FM[Flight math] --> NF[Noise and filters]
     end
     B --> F --> M --> N --> D
 ```
@@ -77,7 +77,7 @@ flowchart LR
 | [01 Parts](docs/01-parts.md) | every part, ground station, weight breakdown against the scale |
 | [02 Wiring](docs/02-wiring.md) | pads, wire colours, solder bridges; [schematic](hardware/wiring-diagram.html), [pad photos](hardware/images/) |
 | [03 Betaflight](docs/03-betaflight.md) | ports, modes, failsafe, GPS Rescue, OSD; [CLI backup](config/betaflight-4.5.1-diff.txt) |
-| [04 Radio](docs/04-radio.md) | RadioMaster Pocket, switches, ELRS, simulator |
+| [04 Radio setup](docs/04-radio.md) | RadioMaster Pocket from scratch, step by step: models, switches, ELRS, alarms, five stages, simulator |
 | [05 Video](docs/05-video.md) | VTX, camera, Skydroid ground station, phone/PC |
 
 ### 2 · First flights
@@ -111,16 +111,17 @@ flowchart LR
 | [15 Why these parts](docs/15-why-these-parts.md) | KV, voltage, prop, ESC, battery and radio choices with the numbers |
 | [16 Signal flow](docs/16-signal-flow.md) | from stick to motor and camera to screen, with timings |
 | [17 Flight math](docs/17-flight-math.md) | thrust-to-weight, top speed, power, flight time; `tools/flight_calc.py` |
+| [18 Noise and filters](docs/18-noise-and-filters.md) | gyro noise spectrum from the blackbox, what the filters remove |
 
 ### Reference
 
 | Doc | What is in it |
 |---|---|
-| [18 Manuals and datasheets](docs/18-manuals.md) | links to the manual of every part, both quads |
-| [19 Lessons learned](docs/19-lessons-learned.md) | every mistake and fix in one page |
-| [20 Tools and materials](docs/20-tools-and-materials.md) | what you need on the bench |
-| [21 Glossary](docs/21-glossary.md) | FPV terms explained for beginners |
-| [22 Field cheat sheet](docs/22-field-cheat-sheet.md) | one printable page: switches, stages, voltages, emergency |
+| [19 Manuals and datasheets](docs/19-manuals.md) | links to the manual of every part, both quads |
+| [20 Lessons learned](docs/20-lessons-learned.md) | every mistake and fix in one page |
+| [21 Tools and materials](docs/21-tools-and-materials.md) | what you need on the bench |
+| [22 Glossary](docs/22-glossary.md) | FPV terms explained for beginners |
+| [23 Field cheat sheet](docs/23-field-cheat-sheet.md) | one printable page: switches, stages, voltages, emergency |
 
 ### Tools
 

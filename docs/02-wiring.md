@@ -50,7 +50,7 @@ All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the 
 | White | SA/CRSF RX or CRSF TX | insulated |
 | Red (3-pin plug) | 5V output | insulated |
 
-SmartAudio does not respond ("Device ready: off"). White is probably the correct wire. Channel and power are set directly on the VTX, so it stays as is.
+SmartAudio does not respond ("Device ready: off"). White is probably the correct wire. Channel and power are set directly on the VTX for now; the fix is described in [Troubleshooting](08-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc).
 
 ### Camera HGLRC L2
 

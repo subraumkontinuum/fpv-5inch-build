@@ -47,4 +47,4 @@ What you need on the bench to build and maintain a 5" quad like this one. Items 
 
 ---
 
-<sub>← [Lessons learned](19-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](21-glossary.md) →</sub>
+<sub>← [Lessons learned](20-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](22-glossary.md) →</sub>

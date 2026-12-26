@@ -53,7 +53,7 @@ nav:
       - Parts: 01-parts.md
       - Wiring: 02-wiring.md
       - Betaflight: 03-betaflight.md
-      - Radio: 04-radio.md
+      - Radio setup (Pocket): 04-radio.md
       - Video: 05-video.md
   - 2 · First flights:
       - Preflight checklist: 06-preflight-checklist.md
@@ -71,9 +71,10 @@ nav:
       - Why these parts: 15-why-these-parts.md
       - Signal flow: 16-signal-flow.md
       - Flight math: 17-flight-math.md
+      - Noise and filters: 18-noise-and-filters.md
   - Reference:
-      - Manuals and datasheets: 18-manuals.md
-      - Lessons learned: 19-lessons-learned.md
-      - Tools and materials: 20-tools-and-materials.md
-      - Glossary: 21-glossary.md
-      - Field cheat sheet: 22-field-cheat-sheet.md
+      - Manuals and datasheets: 19-manuals.md
+      - Lessons learned: 20-lessons-learned.md
+      - Tools and materials: 21-tools-and-materials.md
+      - Glossary: 22-glossary.md
+      - Field cheat sheet: 23-field-cheat-sheet.md

@@ -9,15 +9,17 @@ None of these block flying. Ordered by priority.
 - [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](17-flight-math.md#7-current-sensor-calibration))
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
+- [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](18-noise-and-filters.md))
+- [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](08-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
 - [ ] Fresh backup over USB: `diff all` → replace `config/betaflight-4.5.1-diff.txt`
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
 ## 2 · Radio: two quads, five stages
 
 - [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
-- [ ] Build the models `Velox 5in` and `Manta5 DC` with five stages each, locked while armed ([concept](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
+- [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](04-radio.md))
 - [ ] Betaflight: throttle limit OFF, `thr_mid = 19` ([migration](11-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b))
-- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](04-radio.md#recommended-settings))
+- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](04-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
 ## 3 · Second quad

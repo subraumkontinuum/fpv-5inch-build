@@ -46,4 +46,4 @@ Missing links are marked "to add". If you have the official PDF link for one of 
 
 ---
 
-<sub>← [Flight math](17-flight-math.md) · [Overview](../README.md#how-this-repo-is-organised) · [Lessons learned](19-lessons-learned.md) →</sub>
+<sub>← [Gyro noise and filters](18-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Lessons learned](20-lessons-learned.md) →</sub>

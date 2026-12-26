@@ -77,4 +77,4 @@ Timer 3:30. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust 
 
 ---
 
-<sub>← [Glossary](21-glossary.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>
+<sub>← [Glossary](22-glossary.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>

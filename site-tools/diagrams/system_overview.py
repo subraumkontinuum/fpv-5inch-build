@@ -1,3 +1,4 @@
+# Usage: python site-tools/diagrams/system_overview.py  (run from the repo root)
 R={'coral':('#FAECE7','#993C1D','#712B13'),'teal':('#E1F5EE','#0F6E56','#085041'),'purple':('#EEEDFE','#534AB7','#3C3489'),
    'amber':('#FAEEDA','#854F0B','#633806'),'gray':('#EFEFEF','#5E5E5E','#444444')}
 o=[]

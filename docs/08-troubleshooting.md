@@ -17,7 +17,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 ([details](07-taming-the-beast.md)) |
 | Bounces on landing | Airmode keeps regulating on the ground | Airmode off, disarm right after touchdown |
 | Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
-| SmartAudio "Device ready: off" | green wire on T2 probably wrong | Not used; VTX set by button |
+| SmartAudio "Device ready: off" | green wire on T2 probably wrong | VTX set by button for now; fix: [step by step](#fixing-smartaudio-vtx-control-from-the-fc) |
 | Drift while hovering | no position hold; indoor recirculation | Fly outdoors; calibrate accelerometer on a level surface |
 
 ## Blackbox logs from 2026-12-24
@@ -39,6 +39,26 @@ Before/after comparison as a chart: see [Taming the beast](07-taming-the-beast.m
 | mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor reads ≈ 2.6× too low |
 
 Analysed with [tools/bbl_summary.py](../tools/bbl_summary.py).
+
+## Fixing SmartAudio (VTX control from the FC)
+
+**Status:** not working ("Device ready: off"). Channel and power are set with the VTX button, so flying is not affected. With SmartAudio working, the VTX channel and power can be changed from the OSD menu or the Betaflight app, and the VTX can start in pit mode on the bench.
+
+**Most likely cause:** the wrong VTX wire is on T2. The Unify Pro32 DP has a 7-pin JST-GH harness; the pinout is a drawing in the [TBS manual](https://team-blacksheep.com/media/files/tbs-unify-pro32-manual.pdf), not printed on the cable. The green wire was assumed to be SmartAudio; the white wire is the other candidate.
+
+**Step by step** (props off, battery for power, USB for the app):
+
+1. **Find the SmartAudio pin in the manual.** Open the pinout drawing of the *PRO32 HV / DP* and note which harness position is SmartAudio. Follow that position to the wire colour on your harness.
+2. **Only one wire on T2.** Desolder the current green wire from T2 and insulate it. Solder the SmartAudio wire (per step 1) to **T2** (UART2 TX). SmartAudio is a one-wire, half-duplex line: TX pad only, nothing on R2.
+3. **Never connect the 5 V output** of the VTX harness to anything but the camera, and never two outputs to one pad.
+4. **Betaflight Ports tab:** UART2 → Peripherals = **VTX (TBS SmartAudio)**, nothing else on UART2. Save.
+5. **VTX table:** must be loaded (Video Transmitter tab, bands A, B, E, F, R; power level 25 mW). Already done on this quad.
+6. **Power cycle with battery** (USB alone does not power the VTX). Wait 10 s, then open the **Video Transmitter** tab: *Device ready: yes* means it works.
+7. **Test:** set R4 / 25 mW in the tab, save, check on the Skydroid that the picture stays on 5769 MHz.
+8. **Still "off":** swap to the other candidate wire (only one on T2 at a time), repeat 4–7. If neither works, check the T2 joint with a multimeter (continuity from the pad to the VTX connector pin).
+9. **Last resort:** keep using the button menu (hold 3 s for the menu; red LED = item: 1 channel, 2 band, 3 power; blue LED = value).
+
+Do not change the VTX power above 25 mW; that is the legal limit in Germany.
 
 ## Checking prop direction
 

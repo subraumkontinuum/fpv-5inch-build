@@ -1,48 +1,233 @@
-# RadioMaster Pocket
+# RadioMaster Pocket: complete setup
 
-The Pocket controls the quad via ExpressLRS 2.4 GHz. Radio and receiver both run **LBT firmware** (EU); LBT and FCC do not bind to each other.
+The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the five taming stages. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-One model per quad with an identical switch layout, binding across models and taming from the radio: [Radio model profiles](10-radio-profiles.md).
+Background and decisions: [Radio profiles](10-radio-profiles.md) (one radio, two quads) and [Tuning: Betaflight or radio](11-tuning-betaflight-vs-radio.md) (why the stages live on the radio).
 
-## Switches
+**Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
 
-| Switch | Channel | Position → function |
+## Overview
+
+| Step | What | Where |
 |---|---|---|
-| SA (2-pos) | AUX1 | down = armed |
-| SB (3-pos) | AUX2 | every position = Angle |
-| SC (3-pos) | AUX3 | up = nothing · middle = turtle · down = beeper |
-| SD (2-pos) | AUX4 | down = GPS Rescue |
+| 1 | Firmware and radio basics | SYS menu |
+| 2 | Create the model `Velox 5in` | MDL → Setup |
+| 3 | Channels: sticks and switches | MDL → Inputs, Mixer |
+| 4 | ExpressLRS settings and binding | ELRS Lua |
+| 5 | Check in Betaflight | Receiver and Modes tabs |
+| 6 | Telemetry, alarms, callouts | MDL → Telemetry, Logical switches, Special functions |
+| 7 | Five taming stages | MDL → Global variables, Flight modes, Mixer |
+| 8 | Copy the model for the Manta and the simulator | MDL → Model select |
+| 9 | Final checks and backup | channel monitor, USB storage |
 
-## ELRS
+## Switches (target layout, every model)
+
+| Switch | Channel | Betaflight | Position → function |
+|---|---|---|---|
+| SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
+| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | later: middle = Alt Hold, down = Pos Hold |
+| SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
+| SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
+| throttle trim ▲/▼ | – | – | taming stage up / down (only while disarmed) |
+
+Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
+
+## Step 1: Radio basics
+
+1. **Cells:** two Panasonic NCR18650B, charge over USB-C until the radio shows full.
+2. **Firmware (optional but recommended):** update EdgeTX with EdgeTX Buddy and the internal ELRS module with the ExpressLRS Configurator (**LBT**, same major version as the receivers, here 3.x). Back up the SD card first (step 9).
+3. **SYS → Hardware → Calibration:** move both sticks through the full range, centre them, confirm. Do this once after every firmware update.
+4. **SYS → Hardware → USB mode:** **Ask**, so the radio asks for Joystick / Storage / Serial on every USB plug-in.
+5. **SYS → Radio setup:** default channel order **AETR**, voice language as preferred, radio battery alarm at the cell's low voltage.
+6. **SYS → Hardware → Internal RF:** CRSF / ExpressLRS (default on the ELRS Pocket).
+
+## Step 2: Create the model `Velox 5in`
+
+**MDL → Model select → New model** (choose a blank model or the quad template), then **MDL → Setup:**
+
+1. **Name:** `Velox 5in`.
+2. **Internal RF:** **CRSF** (ExpressLRS). External RF: off.
+3. **Timer 1:** mode **THs** (runs while throttle is above zero), start **3:30**, countdown, voice announcements every minute. Persistent: off.
+4. **Throttle warning:** on (the radio refuses to start the model with throttle up).
+5. **Switch warning:** SA **up**, SC **up**; SB and SD not checked.
+6. **Trims:** the throttle trim becomes the stage button in step 7, so set the trims to **zero** and turn the throttle trim **off** (in the trim settings of the model or of each flight mode; the menu place depends on the EdgeTX version). Roll, pitch and yaw trims also stay at zero; Betaflight handles levelling.
+
+## Step 3: Channels
+
+**MDL → Inputs** (defaults are fine for now; weights change in step 7):
+
+| Input | Source | Weight | Expo |
+|---|---|---|---|
+| Ail | Ail | 100 | 0 |
+| Ele | Ele | 100 | 0 |
+| Thr | Thr | 100 | 0 |
+| Rud | Rud | 100 | 0 |
+
+Rates and expo stay in **Betaflight**. The radio only adds the taming stages.
+
+**MDL → Mixer:**
+
+| Channel | Source | Weight | Note |
+|---|---|---|---|
+| CH1 | [I] Ail | 100 | |
+| CH2 | [I] Ele | 100 | |
+| CH3 | [I] Thr | 100 | extended in step 7 |
+| CH4 | [I] Rud | 100 | |
+| CH5 | SA | 100 | ARM |
+| CH6 | SB | 100 | ANGLE, later Alt/Pos Hold |
+| CH7 | SC | 100 | turtle / beeper |
+| CH8 | SD | 100 | GPS Rescue |
+
+**MDL → Outputs:** leave all limits at −100 / +100 and subtrim 0. Betaflight expects 1000–2000 µs.
+
+## Step 4: ExpressLRS and binding
+
+**SYS → Tools → ExpressLRS** (Lua script):
 
 | Setting | Value |
 |---|---|
-| Receiver firmware | LBT 3.3.1 |
-| Protocol | CRSF, 420000 baud |
-| Packet rate | 250 Hz |
-| Binding | classic bind mode |
-| Reset the RP3 | via its WiFi menu (radio → ELRS Lua → WiFi) |
+| Packet rate | **250 Hz** |
+| Telem ratio | Std |
+| Switch mode | Hybrid (wide also works) |
+| Model Match | **off** (see [radio profiles](10-radio-profiles.md)) |
+| TX power | **Dynamic**, max **100 mW** |
 
-## Recommended settings
+**Bind** (once per receiver, valid for every model):
 
-- [ ] **Switch warning:** MDL → Setup → Switch Warning: SA up, SC up
-- [ ] **Armed/disarmed callout:** MDL → Special Functions: SA down → Play Track "armed", SA up → "disarmed"
-- [ ] **Flight timer:** Timer 1, mode THs, countdown 3:30
-- [ ] **Battery alarm via telemetry:** Telemetry → Discover new; logical switch L01 `a<x`, RxBt, 21.0 V, duration 2 s → special function Play Value RxBt every 10 s
-- [ ] **Link warning:** logical switch RQly < 70 → sound
-- [ ] **TX power:** ELRS Lua → TX Power Dynamic, max 100 mW
-- [ ] **Calibrate sticks:** SYS → Hardware → Calibration
-- [ ] **Back up the model:** SD card or EdgeTX Companion
+1. Quad on a battery, props off.
+2. Either set the **binding phrase** in the radio's ELRS settings and on the receiver's WiFi page, or plug the quad battery in and out three times so the RP3 LED double-blinks (bind mode), then **ELRS Lua → Bind**.
+3. The RP3 LED turns solid: bound.
 
-Rates and expo live in Betaflight. The radio only adds the taming stages (throttle scale and stick travel), see [radio profiles](10-radio-profiles.md). Never limit the same thing in both places.
+## Step 5: Check in Betaflight
 
-## Simulator (Liftoff, Uncrashed, Tryp)
+USB to the PC, battery on the quad, props off.
 
-1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only starts charging.
-2. Choose "USB Joystick (HID)". If no prompt appears: SYS → Hardware → USB Mode = Ask.
-3. In the simulator, select the radio as controller, calibrate, assign axes (throttle, yaw, pitch, roll) and invert if needed.
-4. Bind arm to SA.
-5. Practise Angle first, later Acro with the same rates as in Betaflight (Actual, center 40, max 670).
+1. **Receiver tab:** move every stick and switch. Roll, pitch, yaw, throttle move the right bars (channel map **AETR1234**); stick centre ≈ 1500, ends ≈ 1000 / 2000.
+2. **Modes tab:** SA down = ARM yellow; ANGLE always yellow; SC middle = FLIP OVER AFTER CRASH, SC down = BEEPER; SD down = GPS RESCUE.
+3. **Failsafe test:** switch the radio off. The Receiver tab must show **RXLOSS** / failsafe within a second. Radio on again, link back.
+
+If a channel is reversed: fix it in **MDL → Outputs → Invert** for that channel, never in Betaflight.
+
+## Step 6: Telemetry, alarms and callouts
+
+**MDL → Telemetry → Discover new sensors** (quad on, linked). Betaflight sends, among others: `RxBt` (quad battery), `Curr`, `Capa`, `RQly` (link quality), `RSSI`, `Sats`, `GPS`, `FM` (flight mode).
+
+**MDL → Logical switches:**
+
+| Switch | Function | Values | Purpose |
+|---|---|---|---|
+| L01 | a<x | RxBt < 21.0 V, duration 2 s | quad battery low (3.5 V/cell) |
+| L02 | a<x | RQly < 70 | link getting weak |
+| L10 | AND | SA up (disarmed), second value empty | stage changes allowed |
+
+**MDL → Special functions:**
+
+| Trigger | Action | Value |
+|---|---|---|
+| SA down | Play track | "armed" |
+| SA up | Play track | "disarmed" |
+| L01 | Play value | RxBt, repeat every 10 s |
+| L02 | Play track | "telemetry low" / haptic |
+
+Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment and check the voice warning, then set it back to 21.0 V.
+
+## Step 7: Five taming stages
+
+The full concept and the reasoning are in [Tuning, way B step 5](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
+
+**7a · Betaflight first** (CLI, once per quad):
+
+```
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set roll_rc_rate = 7
+set pitch_rc_rate = 7
+set thr_mid = 19
+save
+```
+
+**7b · Global variables** (MDL → Global variables):
+
+| GV | Name | Range | Use |
+|---|---|---|---|
+| GV1 | Thr | 50–100 | throttle scale in % |
+| GV2 | Stk | 60–100 | stick travel roll/pitch in % |
+| GV3 | Stg | 1–5 | current stage; set it to **use the FM0 value in every flight mode** |
+
+**7c · Logical switches** (one per stage, plus the step buttons):
+
+| Switch | Function | Values |
+|---|---|---|
+| L11 | a=x | GV3 = 1 |
+| L12 | a=x | GV3 = 2 |
+| L13 | a=x | GV3 = 3 |
+| L14 | a=x | GV3 = 4 |
+| L15 | a=x | GV3 = 5 |
+| L16 | AND | throttle trim **up** AND L10 |
+| L17 | AND | throttle trim **down** AND L10 |
+
+The trim buttons appear in the switch list as the throttle trim up/down (the exact label depends on the EdgeTX version). Because of L10, they only work while disarmed.
+
+**7d · Flight modes** (MDL → Flight modes), GV1 / GV2 values per mode:
+
+| Flight mode | Active when | Velox: GV1 / GV2 | Manta: GV1 / GV2 |
+|---|---|---|---|
+| FM0 "Stage 1" | default | 50 / 60 | 55 / 60 |
+| FM1 "Stage 2" | L12 | 60 / 70 | 65 / 70 |
+| FM2 "Stage 3" | L13 | 70 / 80 | 75 / 80 |
+| FM3 "Stage 4" | L14 | 85 / 90 | 90 / 90 |
+| FM4 "Stage 5" | L15 | 100 / 100 | 100 / 100 |
+
+**7e · Special functions:**
+
+| Trigger | Action | Value |
+|---|---|---|
+| L16 | Adjust GV3 | Increment **+1** |
+| L17 | Adjust GV3 | Increment **−1** |
+| L16 or L17 (one line each) | Play value | GV3 ("stage 3") |
+| ON (power-up), once | Play value | GV3 |
+
+**7f · Throttle mix** (MDL → Mixer, CH3), three lines:
+
+| Line | Source | Weight | Offset | Multiplex |
+|---|---|---|---|---|
+| 1 | [I] Thr | 100 | 100 | Add |
+| 2 | MAX | **GV1** | 0 | **Multiply** |
+| 3 | MAX | −100 | 0 | Add |
+
+**7g · Stick travel** (MDL → Inputs): set the weight of **Ail** and **Ele** to **GV2**. Yaw stays at 100.
+
+**7h · Check, props off:**
+
+1. **MDL → Channel monitor**, throttle stick fully down: CH3 = **−100 in every stage**. If not, the quad will not arm or has no idle; fix line 1–3 first.
+2. Throttle stick fully up: CH3 = +0 in stage 1 (50 %), +20 (60 %), +40 (70 %), +70 (85 %), +100 (100 %).
+3. Arm (SA down) and press the trim: the stage must **not** change.
+4. Betaflight Receiver tab: stick down ≈ 1000 µs in every stage.
+
+## Step 8: Manta and simulator models
+
+1. **MDL → Model select → Copy** `Velox 5in`, rename to `Manta5 DC`.
+2. Change GV1 in FM0–FM3 to the Manta column (55 / 65 / 75 / 90).
+3. Same CLI as 7a on the Manta, but `thr_mid` from its own first blackbox log.
+4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
+    1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
+    2. Choose **USB Joystick (HID)**.
+    3. In the simulator (Liftoff, Uncrashed, Velocidrone): select the radio, calibrate, assign axes, bind arm to SA.
+    4. Use the same rates as Betaflight (Actual, centre 70 at full stage, max 670).
+
+**Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
+
+## Step 9: Final checks and backup
+
+- [ ] Channel monitor: throttle down = −100 in all five stages, in every model
+- [ ] Betaflight Receiver and Modes tabs checked on each quad
+- [ ] Failsafe test done (radio off → RXLOSS)
+- [ ] Voice: armed/disarmed, stage, battery and link alarms heard
+- [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
+- [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
+
+Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](23-field-cheat-sheet.md).
 
 ---
 
