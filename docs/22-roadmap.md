@@ -6,10 +6,10 @@ None of these block flying. Ordered by priority.
 
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
-- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](19-flight-math.md#7-current-sensor-calibration))
+- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](20-flight-math.md#7-current-sensor-calibration))
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
-- [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](20-noise-and-filters.md))
+- [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](21-noise-and-filters.md))
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](11-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
 - [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
 - [ ] RP3 antennas at 90° to each other, away from the carbon frame
@@ -27,7 +27,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Second quad
 
-- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([checklist](03-parts.md#second-quad-axisflying-manta5-se-v2-dc))
+- [ ] Set up the Axisflying Manta5 SE V2 DC: VTX to 25 mW, RHCP antenna, bind, Betaflight check, own `thr_mid` from its first blackbox log ([setup guide](17-second-quad-manta.md))
 
 ## 4 · Firmware and new modes
 
@@ -39,14 +39,14 @@ None of these block flying. Ordered by priority.
 - [ ] Practise Acro in the simulator, then Airmode back on
 - [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
-- [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](20-noise-and-filters.md))
+- [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](21-noise-and-filters.md))
 
 ## 6 · Extras
 
 - [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](16-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
 - [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](16-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
-- [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](19-flight-math.md))
+- [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](20-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
 - [ ] Check prop version (MCK V2 = 3.6" pitch); weigh the battery alone
 - [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
@@ -71,4 +71,4 @@ None of these block flying. Ordered by priority.
 
 ---
 
-<sub>← [Gyro noise and filters](20-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](22-manuals.md) →</sub>
+<sub>← [Gyro noise and filters](21-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](23-manuals.md) →</sub>

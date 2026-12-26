@@ -1,6 +1,6 @@
 # Taming the beast: beginner settings
 
-The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](19-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
+The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](20-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
 
 > **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](14-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
 

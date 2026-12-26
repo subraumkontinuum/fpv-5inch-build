@@ -182,4 +182,4 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ---
 
-<sub>← [Firmware update to Betaflight 2026.12](15-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](17-why-these-parts.md) →</sub>
+<sub>← [Firmware update to Betaflight 2026.12](15-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Second quad: Manta5 SE V2 DC](17-second-quad-manta.md) →</sub>

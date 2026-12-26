@@ -48,10 +48,12 @@ Ready-built (BNF) 5" with GPS, bought as the second quad. It shares the radio, t
 | Camera | analog, 1200 TVL | HGLRC L2 |
 | Receiver | ExpressLRS 2.4 GHz | RadioMaster RP3 |
 | GPS | yes, under the GoPro mount | HGLRC M100-5883 with compass |
-| Props | HQProp R29 | Gemfan Hurricane 51466 |
-| Weight without battery | **448 g** | ≈ 446 g |
+| Props | HQProp R29 (5.1 × 2.9 × 3) | Gemfan Hurricane 51466 |
+| Weight without battery | **448 g** (a review unit weighed 471 g) | ≈ 446 g |
 | Battery | 6S, 1050–1550 mAh recommended (XT60) | 6S 1300 mAh |
 | Flight time (manufacturer) | 5–10 min | ≈ 9 min hover / 4 min freestyle (calculated) |
+
+Full setup step by step: [Second quad (Manta5 DC)](17-second-quad-manta.md).
 
 **Before the first flight with the Manta:**
 

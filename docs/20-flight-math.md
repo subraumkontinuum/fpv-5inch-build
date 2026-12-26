@@ -137,4 +137,4 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 ---
 
-<sub>← [Signal flow](18-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](20-noise-and-filters.md) →</sub>
+<sub>← [Signal flow](19-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Gyro noise and filters](21-noise-and-filters.md) →</sub>

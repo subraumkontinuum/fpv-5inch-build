@@ -18,11 +18,11 @@ Complete build log of a 5" freestyle/racing quad, also as a **[docs website](htt
 | Ground station | Skydroid 5.8G OTG (UVC) for phone, PC and Meta Quest 2 (HDMI Link app, tested) |
 | Firmware | Betaflight 4.5.1 (update to 2026.12 prepared) |
 | Weight | **676 g** with battery, measured ([breakdown](docs/03-parts.md#weight)) |
-| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h top speed, ≈ 9 min hover / 4 min freestyle ([flight math](docs/19-flight-math.md)) |
+| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h top speed, ≈ 9 min hover / 4 min freestyle ([flight math](docs/20-flight-math.md)) |
 
 ![System overview: from battery and radio to the Meta Quest](docs/images/system-overview.png)
 
-*The whole system: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [Signal flow](docs/18-signal-flow.md).*
+*The whole system: control (coral), video (teal), sensors and data (purple), power (amber); dashed = telemetry and logs. Details: [Signal flow](docs/19-signal-flow.md).*
 
 ![Wiring schematic](docs/images/wiring-schematic.png)
 
@@ -66,7 +66,7 @@ flowchart LR
         RP[Radio profiles] --> TU[5 stages]
     end
     subgraph X[4 · Extending]
-        FW[Firmware 2026.12] --> MR[Meta Quest]
+        FW[Firmware 2026.12] --> MR[Meta Quest] --> MQ[Second quad]
     end
     subgraph D[5 · Deep dive]
         WP[Why these parts] --> SF[Signal flow] --> FM[Flight math] --> NF[Noise]
@@ -114,29 +114,30 @@ flowchart LR
 |---|---|
 | [15 Firmware update 2026.12](docs/15-firmware-update.md) | Altitude/Position Hold; [setup file](config/betaflight-2026.12-setup.txt) |
 | [16 Mixed reality (Meta Quest)](docs/16-mixed-reality-quest.md) | the Skydroid feed in a Quest 2, spectators, object detection alongside |
+| [17 Second quad (Manta5 DC)](docs/17-second-quad-manta.md) | the BNF quad: hardware check, factory wiring, setup step by step to the shared radio and stages |
 
 ### 5 · Deep dive
 
 | Doc | What is in it |
 |---|---|
-| [17 Why these parts](docs/17-why-these-parts.md) | KV, voltage, prop, ESC, battery and radio choices with the numbers |
-| [18 Signal flow](docs/18-signal-flow.md) | from stick to motor and camera to screen, with timings |
-| [19 Flight math](docs/19-flight-math.md) | thrust-to-weight, top speed, power, flight time; `tools/flight_calc.py` |
-| [20 Noise and filters](docs/20-noise-and-filters.md) | gyro noise spectrum from the blackbox, what the filters remove |
+| [18 Why these parts](docs/18-why-these-parts.md) | KV, voltage, prop, ESC, battery and radio choices with the numbers |
+| [19 Signal flow](docs/19-signal-flow.md) | from stick to motor and camera to screen, with timings |
+| [20 Flight math](docs/20-flight-math.md) | thrust-to-weight, top speed, power, flight time; `tools/flight_calc.py` |
+| [21 Noise and filters](docs/21-noise-and-filters.md) | gyro noise spectrum from the blackbox, what the filters remove |
 
 ### 6 · Outlook
 
 | Doc | What is in it |
 |---|---|
-| [21 Roadmap](docs/21-roadmap.md) | open items by priority, software tool ideas |
+| [22 Roadmap](docs/22-roadmap.md) | open items by priority, software tool ideas |
 
 ### Reference
 
 | Doc | What is in it |
 |---|---|
-| [22 Manuals and datasheets](docs/22-manuals.md) | links to the manual of every part, both quads |
-| [23 Glossary](docs/23-glossary.md) | FPV terms explained for beginners |
-| [24 Hangar](docs/24-hangar.md) | every aircraft, controller, goggle and charger, and what works with what |
+| [23 Manuals and datasheets](docs/23-manuals.md) | links to the manual of every part, both quads |
+| [24 Glossary](docs/24-glossary.md) | FPV terms explained for beginners |
+| [25 Hangar](docs/25-hangar.md) | every aircraft, controller, goggle and charger, and what works with what |
 
 ### Tools
 
