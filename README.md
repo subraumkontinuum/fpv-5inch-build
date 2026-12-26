@@ -20,10 +20,6 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Status | **flying**, stage 1 | arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-manta5-dc.md) |
 
-![Velox 5in from above: deadcat frame, camera at the top, VTX antenna at the rear](docs/images/velox-top.jpg)
-
-*The Velox 5in from above. Deadcat layout: the front props sit beside and behind the camera, so they stay out of the picture.*
-
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 
 **Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, move the taming stages to the radio, set up the Manta when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
