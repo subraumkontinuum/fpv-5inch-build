@@ -130,6 +130,27 @@ EdgeTX **MDL → Inputs**, for Ail and Ele two lines each, switched by the stage
 
 In Angle mode the reduced weight also limits the tilt angle (60 % stick ≈ 60 % of `angle_limit`). In Acro it limits the rotation rate.
 
+### 4. Several profiles inside one radio model: flight modes and global variables
+
+EdgeTX can hold several profiles in **one** model: up to 9 **flight modes** (FM0–FM8), each with its own values for **global variables** (GV1–GV9). A switch selects the flight mode; the mixes read the GV values.
+
+| Flight mode | Switch position | GV1 throttle scale | GV2 roll/pitch weight | Callout |
+|---|---|---|---|---|
+| FM0 "Tame" | low | 50 | 60 | "tame" |
+| FM1 "Medium" | middle | 75 | 80 | "medium" |
+| FM2 "Full" | high | 100 | 100 | "full" |
+
+Setup:
+
+1. **MDL → Flight Modes**: FM1 active on the switch middle position, FM2 on high; FM0 is the default (low). Give them names.
+2. **MDL → Global Variables**: set GV1 and GV2 per flight mode as in the table.
+3. **Throttle mix (step 2)**: line 2 source = MAX, weight = **GV1**, offset 0, Multiply. (MAX × GV1 % = 0.5 … 1.0.)
+4. **Inputs (step 3)**: Ail and Ele one line each with weight = **GV2**.
+5. **MDL → Special Functions**: on each flight mode, play its name, so the radio announces the stage.
+6. The current flight mode name shows on the radio's main screen.
+
+Each quad's model gets its own GV values (e.g. the Manta 1750 KV can start at 60 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
+
 ### Limits of way B
 
 - The limit is invisible in the blackbox: the log only shows a smaller stick input.
