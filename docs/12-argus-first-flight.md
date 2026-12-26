@@ -9,6 +9,10 @@ The Velox started untamed and had to be [tamed after the first start](06-velox-t
 3. Check the hover point (`tools/bbl_summary.py`, `hover_stick`); if it differs a lot from the Velox, shift the Argus stage values on the radio.
 4. `diff all` again → `config/argus-5in/diff-tamed.txt`.
 
+## 3-minute hover test
+
+After the first short hover: fully charged pack, blackbox flash erased, stage 1, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
+
 ## Stage plan
 
 | Stage | Argus throttle / stick | When to go up |

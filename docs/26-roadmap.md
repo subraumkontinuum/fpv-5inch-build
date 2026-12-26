@@ -4,7 +4,7 @@ None of these block flying. Ordered by priority.
 
 ## 1 · Now: safety and calibration
 
-- [ ] **3-minute hover test (Velox):** fully charged pack (note the start voltage), erase the blackbox flash first ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), stage 1 in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
+- [ ] **3-minute hover test, Velox:** fully charged pack (note the start voltage), erase the blackbox flash first ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), stage 1 in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
 - [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
@@ -28,6 +28,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Argus 5in
 
+- [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above; compare both logs (hover throttle, current, flight time, noise)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
 - [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
