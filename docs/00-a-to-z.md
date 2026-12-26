@@ -1,6 +1,6 @@
 # A to Z: the whole project in one path
 
-Everything from an empty desk to flying both quads, in the order it is done. Each step says what to do and where the details are. Work through it top to bottom; the same path applies to the Velox 5in and the Argus 5in. On the [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/all-in-one/) every page is also on one long page, for reading or printing.
+Everything from an empty desk to flying both quads, in the order it is done. Each step says what to do and where the details are. Work through it top to bottom; the same path applies to the Velox 5in and the Argus 5in. Every page on one long page, for scrolling straight through or printing: [whole project on one page](all-in-one.md).
 
 ## A · Rules first
 

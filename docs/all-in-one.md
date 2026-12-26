@@ -1,0 +1,2967 @@
+# The whole project on one page
+
+Every doc in menu order, from the A to Z path to the hangar. Scroll straight through, or jump from the list. Generated from `docs/` with `python site-tools/all_in_one.py`; edit the single docs, not this page.
+
+- [00 A to Z: the whole project in one path](#a-to-z-the-whole-project-in-one-path)
+- [01 Tools and materials](#tools-and-materials)
+- [02 Regulations (Germany/EU)](#regulations-germanyeu)
+- [03 Velox 5in: parts](#velox-5in-parts)
+- [04 Velox 5in: wiring](#velox-5in-wiring)
+- [05 Velox 5in: Betaflight configuration](#velox-5in-betaflight-configuration)
+- [06 Velox 5in: taming the beast](#velox-5in-taming-the-beast)
+- [07 Velox 5in: troubleshooting and findings](#velox-5in-troubleshooting-and-findings)
+- [08 Velox 5in: lessons learned](#velox-5in-lessons-learned)
+- [09 Argus 5in: parts and build](#argus-5in-parts-and-build)
+- [10 Argus 5in: wiring](#argus-5in-wiring)
+- [11 Argus 5in: Betaflight](#argus-5in-betaflight)
+- [12 Argus 5in: first flight and stages](#argus-5in-first-flight-and-stages)
+- [13 Argus 5in: troubleshooting and findings](#argus-5in-troubleshooting-and-findings)
+- [14 Argus 5in: lessons learned](#argus-5in-lessons-learned)
+- [15 Radio: one Pocket for both quads](#radio-one-pocket-for-both-quads)
+- [16 Tuning: in Betaflight or on the radio?](#tuning-in-betaflight-or-on-the-radio)
+- [17 Video and ground station](#video-and-ground-station)
+- [18 Mixed-reality FPV with a Meta Quest](#mixed-reality-fpv-with-a-meta-quest)
+- [19 Preflight checklist](#preflight-checklist)
+- [20 Field cheat sheet](#field-cheat-sheet)
+- [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
+- [22 Why these parts](#why-these-parts)
+- [23 Signal flow](#signal-flow)
+- [24 Flight math](#flight-math)
+- [25 Gyro noise and filters](#gyro-noise-and-filters)
+- [26 Roadmap and open items](#roadmap-and-open-items)
+- [27 Manuals and datasheets](#manuals-and-datasheets)
+- [28 Glossary](#glossary)
+- [29 Hangar: all aircraft and gear](#hangar-all-aircraft-and-gear)
+
+---
+
+## A to Z: the whole project in one path
+
+Everything from an empty desk to flying both quads, in the order it is done. Each step says what to do and where the details are. Work through it top to bottom; the same path applies to the Velox 5in and the Argus 5in. Every page on one long page, for scrolling straight through or printing: [whole project on one page](all-in-one.md).
+
+### A · Rules first
+
+1. Register as an operator with the LBA, get the EU proof of competency A1/A3 and drone liability insurance ([regulations](02-regulations.md)).
+2. Both quads are privately built and weigh more than 250 g: fly in **subcategory A3**, at least 150 m from built-up areas, with a spotter, max. 120 m; check the spot on the dipul map.
+3. VTX at **25 mW**, the legal limit in Germany.
+
+### B · Tools and materials
+
+Soldering station, smoke stopper, multimeter, hex drivers, threadlocker, heat shrink, XT60, low-ESR capacitor: [tools, materials, screws](01-tools-and-materials.md).
+
+### C · Parts
+
+| | Velox 5in | Argus 5in |
+|---|---|---|
+| Parts list | [03 Parts](03-velox-parts.md) | [09 Parts and build](09-argus-parts.md) |
+| Same on both | frame Manta 5 SE V2 DC, RadioMaster RP3 receiver, 6S packs, Pocket, Skydroid | |
+
+### D · Plan every wire before soldering
+
+1. Read the FC pinout and the voltage-select pads (VTX 12 V, camera 5 V).
+2. List every UART, I2C and power wire: receiver, GPS and compass, VTX control, camera.
+3. Wiring: [Velox](04-velox-wiring.md) · [Argus](10-argus-wiring.md), schematics in `hardware/`.
+
+![Velox wiring schematic](images/velox-wiring-schematic.png)
+
+### E · Build and solder
+
+1. Frame: arms and plates, threadlocker on the frame screws.
+2. Motors on the arms, motor wires to the ESC, XT60 lead with the capacitor.
+3. FC on its harness, then receiver, GPS, VTX and camera.
+4. **Every GND joint checked.** First battery only through a **smoke stopper**.
+
+### F · Betaflight
+
+1. Battery first, then USB. Save `diff all` before changing anything.
+2. Ports: receiver as Serial Rx, GPS, VTX control (Velox: SmartAudio, set by button for now; Argus: IRC Tramp).
+3. Motor direction **props-out** in the Motors tab, props off ([frame top view](04-velox-wiring.md#power)).
+4. Paste the shared base: [`base-both-quads.txt`](../config/shared/base-both-quads.txt), then the [OSD layout](../config/shared/osd-layout.txt).
+5. Details: [Velox Betaflight](05-velox-betaflight.md) · [Argus Betaflight](11-argus-betaflight.md).
+
+### G · Radio
+
+1. Pocket and receivers on ExpressLRS **LBT**; one model per quad, Model Match off, only one quad powered.
+2. Switches: SA arm, SB Angle, SC turtle and beeper, SD GPS Rescue.
+3. Five taming stages on the throttle trim: max throttle and stick travel per stage.
+4. Step by step: [radio setup](15-radio.md); why on the radio: [stages](16-tuning-betaflight-vs-radio.md).
+
+![Pocket switch layout](images/pocket-switches.png)
+
+### H · Video
+
+1. VTX: 25 mW, RHCP antenna, channel R4 (R2 + R4 when both fly).
+2. Skydroid receiver on phone, PC or Meta Quest 2 (HDMI Link app): [video](17-video.md), [Meta Quest](18-mixed-reality-quest.md).
+
+### I · Bench checks, props still off
+
+1. Receiver tab: sticks move the right channels, centre 1500.
+2. Modes: arm, Angle, turtle, beeper and GPS Rescue switch where expected (radio on).
+3. Failsafe: radio off while armed without props, the OSD must show failsafe.
+4. VTX picture and OSD on the Skydroid.
+
+### J · Props on
+
+Props-out: on the Velox the "R" props go front right and rear left. Blow test if unsure: label up, blow from above, the prop spins in its working direction.
+
+![Velox frame top view](images/velox-frame-top-view.png)
+
+### K · First flight, stage 1
+
+1. [Preflight checklist](19-preflight-checklist.md), [field cheat sheet](20-field-cheat-sheet.md) in the pocket.
+2. Outside, GPS fix, stage 1, Angle always on. Hover at 1 m for a minute, land.
+3. What happens without taming: [taming the beast](06-velox-taming-the-beast.md). Argus: [first flight](12-argus-first-flight.md).
+
+### L · Land at 3.5 V per cell
+
+Timer and voltage alarm on the radio; mAh only after the current sensor is calibrated ([flight math](24-flight-math.md)).
+
+### M · Read the blackbox
+
+Download after every session; `python tools/bbl_summary.py <log.bbl>` gives the hover point and voltages. Filters and noise: [noise and filters](25-noise-and-filters.md).
+
+### N · Fix what showed up
+
+[Velox troubleshooting](07-velox-troubleshooting.md) · [Argus troubleshooting](13-argus-troubleshooting.md) · [Velox lessons](08-velox-lessons-learned.md) · [Argus lessons](14-argus-lessons-learned.md).
+
+### O · Raise the stages
+
+One stage per session at most, only after a clean pack in the stage below; stage changes only on the ground.
+
+### P · Test GPS Rescue
+
+Outside with a good fix, at height, a safe distance away: flip SD and watch it come back. Then switch off arming without a fix.
+
+### Q · Second quad
+
+Same path from **C** for the Argus: [parts](09-argus-parts.md), [wiring](10-argus-wiring.md), [Betaflight](11-argus-betaflight.md), [first flight](12-argus-first-flight.md). Same radio, switches, base config and OSD.
+
+### R · Upgrades
+
+Betaflight 2026.12 with Altitude Hold and Position Hold: [firmware update](21-firmware-update.md). More ideas: [roadmap](26-roadmap.md).
+
+### S · Understand why
+
+[Why these parts](22-why-these-parts.md) · [signal flow](23-signal-flow.md) · [flight math](24-flight-math.md) · [noise and filters](25-noise-and-filters.md).
+
+### T to Z · Look things up
+
+[Manuals](27-manuals.md) · [glossary](28-glossary.md) · [hangar with all gear](29-hangar.md).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](00-a-to-z.md)</sub>
+
+---
+
+## Tools and materials
+
+What you need on the bench to build and maintain a 5" quad like this one. Items marked **used here** are part of the Velox [parts list](03-velox-parts.md).
+
+### Soldering
+
+| Item | Why | Note |
+|---|---|---|
+| Soldering iron, 60 W or more, temperature controlled | the battery pads and XT60 need heat; small pads need control | e.g. a USB-C/DC pen iron |
+| Fine conical or small chisel tip | UART and I2C pads | |
+| Large chisel tip | battery lead and XT60 | |
+| Solder 0.6–0.8 mm, leaded (Sn60/Pb40 or Sn63) | flows easier than lead-free on big pads | ventilate |
+| Flux (no-clean, gel) | clean joints on old or oxidised pads | |
+| Helping hands or a PCB holder | both hands free | |
+| Heat shrink, assorted | insulate joints and unused wires (e.g. compass, VTX 5V out) | |
+| Silicone wire 12–14 AWG and 26–30 AWG | battery lead and signal wires | |
+| Low-ESR capacitor, 50 V for 6S | absorbs voltage spikes on the battery pads | usually included with the ESC |
+
+### Checking and safety
+
+| Item | Why | Note |
+|---|---|---|
+| Multimeter with continuity beep | find shorts before the first power-up | |
+| Smoke stopper | limits current on the first plug-in | **used here**: Vifly ShortSaver |
+| LiPo charger with balance port | 6S charging and storage mode | **used here**: ISDT 608PD |
+| LiPo bag or metal box | charging and storing packs | |
+
+### Mechanical
+
+| Item | Why | Note |
+|---|---|---|
+| Hex drivers 1.5 / 2.0 / 2.5 mm | frame and motor screws | |
+| Nut driver or prop tool (M5 nyloc) | prop nuts | |
+| Medium thread locker (blue) | motor screws into the arms | never on plastic |
+| Battery straps and anti-slip pads | battery stays put in crashes | **used here**: Ethix straps |
+| Zip ties, Kapton tape, double-sided foam tape | receiver, antennas, GPS mounting | |
+
+### Screws, nuts and sizes (both quads)
+
+Both quads use the **Manta 5 SE V2 DC** frame, so the hardware is the same. Spare a few of each size in a small box; M3 screws get lost in every crash.
+
+#### Mounting patterns
+
+| What | Pattern | Thread |
+|---|---|---|
+| Motors | 16 × 16 mm | M3 |
+| Flight controller / ESC stack | 30.5 × 30.5 mm (also 20 × 20 mm) | M3 |
+| VTX | 20 × 20 mm or 25.5 × 25.5 mm | M2 |
+| FPV camera | micro size, 19 mm wide (14–20 mm fits) | M2 side screws |
+| Prop shaft (F60 Pro IV and AE2505) | 5 mm | M5 |
+
+#### Frame hardware kit
+
+As listed by a dealer for the Manta 5 SE DC frame kit ([source](https://rcdrone.top/products/axisflying-deadcat-manta-5-se-dc-frame-for-diy-fpv-dji-o4-pro)); check against your own bag:
+
+| Screw | Qty | Used for |
+|---|---|---|
+| M2 × 6 | 4 | M2 parts (VTX, camera mount); see the kit manual |
+| M2 × 10 | 4 | M2 parts; see the kit manual |
+| M3 × 6 (incl. countersunk) | 8 | bottom plate to aluminium parts; top plate to standoffs |
+| M3 × 9 | 8 | see the kit manual; check motor screw length (below) |
+| M3 × 10 | 12 | used with washers; see the kit manual |
+| M3 × 12 | 8 | middle plate, rear of the aluminium camera plates, printed buzzer part |
+| M3 × 16 | 2 | bottom plate to aluminium standoffs |
+| M3 × 28 | 4 | flight controller stack (with soft-mount grommets and nuts) |
+
+#### Motor screws: the one length that matters
+
+The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** into the motor base; any longer and it touches the windings and burns the motor.
+
+1. Screw it in by hand without the motor first: it should stick out of the arm by 3–4 mm, not more.
+2. Turn the motor by hand after tightening: it must spin freely, without scraping.
+3. **Medium (blue) threadlocker** on motor screws, which sit in metal. None on plastic, none on prop nuts.
+
+#### Nuts, stack and props
+
+| Part | Size | Tool | Note |
+|---|---|---|---|
+| Prop nuts | **M5 nyloc** (lock nut) | 8 mm nut driver or prop wrench | replace when the nylon ring no longer grips |
+| Stack nuts | M3 (nylon or aluminium) | 5.5 mm nut driver or fingers | only snug, the soft mounts must still damp |
+| Stack | M3 × 28 + rubber grommets | 2.0 / 2.5 mm hex | FC arrow to the front; if mounted turned, set the board alignment in Betaflight |
+
+#### Hex sizes
+
+| Screw | Head | Hex key |
+|---|---|---|
+| M2 | socket / button | 1.5 mm |
+| M3 | button / countersunk | 2.0 mm |
+| M3 | socket cap | 2.5 mm |
+| M5 prop nut | hex | 8 mm |
+
+#### Connectors and other parts to keep spare
+
+| Part | Size / type |
+|---|---|
+| Battery connector | XT60 (male on the quad) |
+| VTX antenna | MMCX (Velox, TBS Airscrew); Argus antenna per its VTX |
+| Battery straps | Ethix, two per quad |
+| Props | Gemfan Hurricane 51466 (Velox), HQProp R29 (Argus): always both rotation directions |
+| Heat shrink | 3, 5 and 10 mm |
+
+### Software and computer
+
+| Item | Why |
+|---|---|
+| Betaflight App (browser or desktop) | configuration, flashing, blackbox download |
+| USB-C data cable (not charge-only) | many "no connection" problems are the cable |
+| EdgeTX Companion | radio models on the PC ([radio profiles](15-radio.md#one-radio-two-quads)) |
+| Python 3 with `tools/requirements.txt` | blackbox summary and video viewer |
+| Flight simulator (Liftoff, Uncrashed, Velocidrone) | practise with the same rates |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](01-tools-and-materials.md)</sub>
+
+---
+
+## Regulations (Germany/EU)
+
+Both quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people.
+
+> **Note on the Argus 5in:** it is built from the parts of an Axisflying Manta5 SE V2 DC. Sold fully assembled, that quad has no class mark and its manual places it outside the open category (A3 is only for class-marked or privately built drones, UAS.OPEN.040 of Regulation (EU) 2019/947). How a build from such parts is classified is not officially defined: have it confirmed by the LBA or a model flying association (DMFV, DAeC).
+
+| Requirement | What to do |
+|---|---|
+| Registration | Register as an operator with the Luftfahrt-Bundesamt (LBA); put the e-ID legibly on the drone |
+| Competency | EU proof of competency A1/A3 (online training and exam with the LBA) |
+| Insurance | Drone liability insurance, or through a model aviation association |
+| Subcategory A3 | No uninvolved people in the flight area; at least 150 m from residential, commercial and industrial areas |
+| Altitude | max. 120 m above ground |
+| FPV | A spotter next to you keeps the drone in sight |
+| Geo zones | Check the location in the dipul map tool first; no flights over residential properties |
+| Radio | VTX max. 25 mW; ELRS 2.4 GHz max. 100 mW |
+
+### Sources
+
+- [dipul: open category](https://dipul.bund.de/homepage/en/information/categorizing-drone-operations/open-category)
+- [UAS operations: subcategories A1–A3](https://uas-operations.bund.de/homepage/en/information/categorizing-drone-operations/open-category/)
+- [ADAC: licence, registration and marking (German)](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/drohnen-fuehrerschein-registrierung/)
+- [drohnen.de: EU drone law (German)](https://www.drohnen.de/20336/drohnen-gesetze-eu/)
+
+Not legal advice. Check the current rules with the LBA and on dipul before flying.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](02-regulations.md)</sub>
+
+---
+
+## Velox 5in: parts
+
+Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was replaced by the HGLRC M100-5883.
+
+### Drone
+
+| Part | Model | Qty | Function |
+|---|---|---|---|
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Argus 5in |
+| Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module |
+| ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot |
+| Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) |
+| Props | Gemfan Hurricane MCK 51466-3 | 4 + spares | 2× CW ("R"), 2× CCW |
+| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT 3.3.1 |
+| GPS + compass | HGLRC M100-5883 | 1 | M10 GPS, QMC5883 compass (I2C) |
+| Video transmitter | TBS Unify Pro32 DP + heat sink | 1 | analog 5.8 GHz, use max. 25 mW |
+| Antenna | TBS Airscrew RHCP, MMCX | 1 | VTX antenna |
+| Camera | HGLRC L2 | 1 | analog FPV camera |
+| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input |
+| Battery | CNHL Black Series 1300 mAh 6S | 2 | XT60 |
+| Battery strap | Ethix | 2 | battery mount |
+
+### Ground station and accessories
+
+| Part | Model | Function |
+|---|---|---|
+| Radio | RadioMaster Pocket ELRS (LBT) | control, EdgeTX |
+| Radio cells | Panasonic NCR18650B | radio power |
+| Video receiver | Skydroid 5.8G OTG (UVC) | video on phone, tablet or PC |
+| Charger | ISDT 608PD | LiPo charging |
+| Smoke stopper | Vifly ShortSafer | short-circuit protection on first power-up |
+| Tool | 8 mm wrench | M5 prop lock nuts |
+
+### Weight
+
+| | Weight |
+|---|---|
+| **Measured, with battery** | **676 g** |
+| Measured minus battery (230 g) | ≈ 446 g |
+| Expected from the parts | ≈ 650 g |
+
+Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
+
+#### 1. Parts (manufacturer weights)
+
+| Part | Model | Qty | Weight | Share | Source |
+|---|---|---|---|---|---|
+| Battery | CNHL Black 1300 mAh 6S | 1 | 230 g | 34 % | [CNHL / FPV24](https://fpv24.com/en/cnhl/cnhl-lipo-akku-1300mah-222v-100c-6s-xt60-plug) |
+| Frame | Manta 5 SE V2 DC, incl. printed parts | 1 | ≈ 155 g | 23 % | value of the X kit ([GetFPV](https://www.getfpv.com/discontinued/axisflying-manta-5-se-v2-frame-kit-squashed-x.html)); the DC kit weight is not published |
+| Motors | T-Motor F60 Pro IV 1950 KV, incl. wires | 4 × 33.3 g | 133 g | 20 % | [GetFPV](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) |
+| Props | Gemfan Hurricane 51466 | 4 × 4.1 g | 17 g | 2 % | [GetFPV](https://www.getfpv.com/gemfan-hurricane-51466-propeller-set-of-4.html) |
+| ESC | T-Motor Velox V70A 4in1 | 1 | 12 g | 2 % | [Pyrodrone](https://pyrodrone.com/collections/new-products/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) |
+| VTX antenna | TBS Airscrew RHCP MMCX | 1 | 10 g | 1 % | [GetFPV](https://www.getfpv.com/fpv/antennas/tbs-airscrew-5-8ghz-mmcx-antenna-rhcp.html) |
+| VTX | TBS Unify Pro32 DP | 1 | 9 g | 1 % | [TBS](https://team-blacksheep.com/products/prod:pro32_dp) |
+| Flight controller | T-Motor Velox F7 SE | 1 | 8 g | 1 % | [Unmanned Tech](https://www.unmannedtechshop.co.uk/products/velox-f7-se-v70a-se-stack?fpv=18754) |
+| GPS + compass | HGLRC M100-5883 | 1 | 8 g | 1 % | [RaceDayQuads](https://www.racedayquads.com/products/hglrc-m100-5883-gps-module-10th-gen?aff=4) |
+| Camera | HGLRC L2 | 1 | 7 g | 1 % | [Rotorama](https://www.rotorama.com/product/hglrc-hglrc-l2-micro) |
+| Receiver | RadioMaster RP3, incl. antennas | 1 | 5 g | 1 % | [RaceDayQuads](https://racedayquads.com/collections/all/products/radiomaster-rp3-2-4ghz-elrs-diversity-receiver) |
+| **Sum** | | | **≈ 593 g** | | |
+
+#### 2. Small parts (estimated)
+
+| Item | Weight |
+|---|---|
+| XT60 with 12 AWG battery lead | ≈ 15 g |
+| Motor and signal wires, solder | ≈ 12 g |
+| Screws, M5 prop nuts | ≈ 10 g |
+| Battery strap and anti-slip pad | ≈ 8 g |
+| Zip ties, heat shrink, tape | ≈ 5 g |
+| Low-ESR capacitor | ≈ 4 g |
+| VTX heat sink | ≈ 4 g |
+| **Sum** | **≈ 58 g** |
+
+#### 3. Balance
+
+| | Weight |
+|---|---|
+| Parts | ≈ 593 g |
+| + small parts | ≈ 58 g |
+| = expected | ≈ 650 g |
+| **Measured** | **676 g** |
+| Difference (manufacturer tolerances, e.g. batteries often 5–10 g heavier) | ≈ 25 g |
+
+#### What the numbers show
+
+- **The battery is a third of the quad.** It is the biggest lever on agility and flight time.
+- **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
+- **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
+- **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-parts.md#specs-and-comparison)).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](03-velox-parts.md)</sub>
+
+---
+
+## Velox 5in: wiring
+
+All peripherals connect directly to the FC. TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic is in [hardware/velox-5in/wiring-diagram.html](../hardware/velox-5in/wiring-diagram.html).
+
+![Velox wiring schematic](images/velox-wiring-schematic.png)
+
+![Velox system overview](images/system-overview.png)
+
+### UART assignment
+
+| UART | Device | Pads |
+|---|---|---|
+| USB VCP | Configurator | USB-C |
+| UART1 | MSP (spare, reserve for a USB-UART adapter) | T1 / R1 |
+| UART2 | VTX SmartAudio (unused) | T2 |
+| UART3 | ELRS receiver RP3 (CRSF) | T3 / R3 |
+| UART5 | GPS | T5 / R5 |
+| UART6 | Bluetooth module (MSP) | internal |
+| I2C | compass inside the GPS | SDA / SCL |
+
+### Wires per device
+
+#### Receiver RadioMaster RP3
+
+| Wire | Signal | FC pad |
+|---|---|---|
+| White | TX | R3 |
+| Green | RX | T3 |
+| Red | 5V | 5V |
+| Black | GND | G |
+
+#### GPS HGLRC M100-5883
+
+| Wire | Signal | FC pad |
+|---|---|---|
+| Yellow | TX | R5 |
+| Green | RX | T5 |
+| Red | VCC | 5V |
+| Black | GND | G |
+| White | SDA (compass) | SDA |
+| Purple | SCL (compass) | SCL |
+
+![Compass pads](../hardware/velox-5in/images/fc-compass-pads.jpg)
+
+#### Video transmitter TBS Unify Pro32 DP
+
+| Wire | Signal | FC pad |
+|---|---|---|
+| Red (2-pin plug) | VIN 7–26 V | P (bridged to 12V) |
+| Black (2-pin plug) | GND | G |
+| Yellow (3-pin plug) | Video | VO |
+| Black (3-pin plug) | GND | G |
+| Green | assumed SmartAudio | T2 (unused) |
+| White | SA/CRSF RX or CRSF TX | insulated |
+| Red (3-pin plug) | 5V output | insulated |
+
+SmartAudio does not respond ("Device ready: off"). White is probably the correct wire. Channel and power are set directly on the VTX for now; the fix is described in [Troubleshooting](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc).
+
+#### Camera HGLRC L2
+
+| Wire | Signal | FC pad (socket "CC CAM G P") |
+|---|---|---|
+| Red | VCC | CP |
+| Black | GND | G |
+| Yellow | Video | VI |
+
+#### Power
+
+![Frame top view: motor order and prop direction](images/velox-frame-top-view.png)
+
+| Connection | Implementation |
+|---|---|
+| Battery → ESC | XT60, capacitor in parallel at the ESC |
+| ESC → FC | 8-pin harness (VBAT, GND, current, M1–M4) |
+| ESC → motors | 3 wires per motor |
+
+### Solder bridges
+
+![Camera and VTX pads](../hardware/velox-5in/images/fc-camera-pads.jpg)
+
+| Bridge | Location | Setting |
+|---|---|---|
+| VTX voltage | left, next to T2 R2 VO G P | middle + **12V** |
+| Camera voltage | bottom right, above "CC CAM G P" | middle + **5V**, not BAT |
+
+### Notes
+
+- SCL/SDA sit right next to the **BOOT button**. Keep solder and wires off the button, or the FC boots into the bootloader (red LED only).
+- Solder ground connections cleanly. A loose GND was most likely the cause of the early USB dropouts.
+- Do not remove the Bluetooth module. It uses UART6 and allows configuration from a phone.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](04-velox-wiring.md)</sub>
+
+---
+
+## Velox 5in: Betaflight configuration
+
+Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
+
+The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](16-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/velox-5in/betaflight-4.5.1-diff.txt](../config/velox-5in/betaflight-4.5.1-diff.txt).
+
+### Ports
+
+| UART | Configuration/MSP | Serial RX | Sensor | Peripheral |
+|---|---|---|---|---|
+| USB VCP | on | | | |
+| UART1 | on | | | |
+| UART2 | | | | VTX (TBS SmartAudio) |
+| UART3 | | on | | |
+| UART5 | | | GPS 57600 | |
+| UART6 | on (Bluetooth) | | | |
+
+### Configuration
+
+- Receiver: serial, CRSF
+- ESC protocol: DShot600, bidirectional DShot on, 14 motor poles
+- Motor direction reversed (props-out)
+- Features on: GPS, telemetry, OSD, LED strip, channel forwarding, servo tilt
+- **Airmode off**
+- Gyro alignment CW 180°, accelerometer calibrated
+
+### Sensors
+
+| Sensor | Status |
+|---|---|
+| Gyro/accelerometer ICM-42688-P | on |
+| Barometer DPS310 | on |
+| Magnetometer (compass in the GPS) | connected; see below to enable |
+
+#### Enabling the compass
+
+1. **Sensors** tab → turn on **Magnetometer** → save (reboots).
+2. Check on the Setup tab that "MAG" is detected.
+3. **Calibrate:** Setup → "Calibrate magnetometer", then rotate the quad in every direction for 30 seconds (away from metal and battery leads).
+4. **Check alignment:** point the quad north; the heading on the Setup tab should read about 0°. Otherwise adjust the magnetometer alignment.
+5. On Betaflight 4.5.1 the compass only adds a heading. It becomes useful with Position Hold in newer firmware (see the [roadmap](26-roadmap.md)).
+
+A badly calibrated compass can disturb GPS Rescue. If in doubt, leave it off.
+
+### Modes
+
+| Mode | Channel | Range | Pocket switch |
+|---|---|---|---|
+| ARM | AUX1 | 1575–2100 | SA |
+| ANGLE | AUX2 | 900–2100 (always on) | SB |
+| GPS RESCUE | AUX4 | 1625–2100 | SD |
+| FLIP OVER AFTER CRASH | AUX3 | 1300–1700 | SC middle |
+| BEEPER | AUX3 | 1825–2100 | SC down |
+
+HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is active.
+
+### Failsafe and GPS Rescue
+
+| Setting | Value |
+|---|---|
+| Stage 2 procedure | GPS Rescue |
+| Failsafe switch action | Stage 1 |
+| Altitude mode | max altitude, initial climb 10 m |
+| Minimum satellites | 8 |
+| Arm without GPS fix | **on** (turn off after testing Rescue) |
+| Rescue hover throttle | 1275 (log suggests 1190) |
+
+### Rates and throttle (rate profile 1)
+
+| Setting | Value |
+|---|---|
+| Rates type | Actual |
+| Center sensitivity roll / pitch / yaw | 40 / 40 / 70 |
+| Max rate | 670 °/s |
+| Expo | 0 |
+| Throttle limit | scale, **50 %** (OFF once the radio stages are active) |
+| Throttle mid | **0.37** (matched to hover point) |
+| Throttle expo | **0.5** |
+
+### PID profile 1
+
+- PIDs and filters at defaults, all sliders 1.00
+- Angle limit: **30°**
+- Angle strength: 50
+
+### Battery and current
+
+| Setting | Value |
+|---|---|
+| Cell voltage min / max / warning | 3.3 / 4.3 / 3.5 V |
+| Capacity | 1300 mAh |
+| OSD capacity alarm | 1000 mAh |
+| Voltage scale | 110 |
+| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
+
+### OSD
+
+Font uploaded. Layout v2 (2026-12-26), ready to paste: [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt).
+
+![OSD layout v2 preview](images/osd-preview.png)
+
+```
+|                              |
+| LQ100        S12      3.92V  |
+| 420mA                ^ 45m   |
+| A12m                  32kh   |
+|                              |
+|                              |
+|            -+-               |
+|                              |
+|                              |
+| T38%                         |
+| ANGL                  02:14  |
+|         LAND NOW             |
+|                              |
+```
+
+| Where | Element | Why |
+|---|---|---|
+| top row | link quality, GPS satellites, cell voltage | "is everything still fine?" at one glance |
+| left | mAh, altitude, throttle | throttle doubles as **stage indicator**: with the radio scaling it tops out at 50 % in stage 1 |
+| right | home arrow and distance, speed, armed time | the way back and the clock |
+| bottom | flight mode, warnings | |
+| centre | crosshair only | free view |
+
+Changes from layout v1: RSSI dBm hidden (duplicates link quality); altitude, GPS speed and throttle added; one character margin on every side, because the HDMI Link window in the Quest and some screens crop the edges.
+
+**Alarms:** 3.5 V per cell warning, 3.3 V critical, link quality below 70, altitude above 100 m, distance above 300 m, armed time 4 min. The mAh value and the 1000 mAh alarm are meaningful only after the [current calibration](24-flight-math.md#7-current-sensor-calibration).
+
+**Post-flight statistics** (OSD tab → Statistics, tick): minimum battery, maximum current, used mAh, maximum speed, maximum altitude, maximum distance, armed time, minimum link quality.
+
+The layout uses rows 0–12 (NTSC height). With a PAL camera there are three more rows; the bottom elements then sit a little higher than the edge, which is fine.
+
+### Video transmitter
+
+VTX table with 5 bands (A, B, E, F, R) and one power level (25 mW). Set to R4 = 5769 MHz. Because SmartAudio does not respond, this does not reach the VTX. Channel and power are set with the button on the VTX.
+
+### DShot beacon
+
+No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep on signal loss and via the beeper switch (SC down).
+
+### Operating rules
+
+- The FC reboots after every save. If only the red LED is lit afterwards, unplug everything and wait.
+- Over Bluetooth, only change single values in the GUI. **Never save when fields are empty or show 0.**
+- CLI, backups, blackbox download and flashing over USB only.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](05-velox-betaflight.md)</sub>
+
+---
+
+## Velox 5in: taming the beast
+
+The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](24-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
+
+> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
+
+### The first start: an untamable monster
+
+On 2026-12-24 the quad flew for the first time with Betaflight's default rates and full power. It was far too radical:
+
+- **Brutal acceleration.** A touch of throttle shot it upwards. Full stick drew up to **139 A**, and the pack sagged to **3.1 V per cell**.
+- **Partly in Acro.** With switch SB fully up the quad was in Acro mode: no self-levelling, so every small stick input kept it tilted until corrected.
+- **Tilt and flip.** In Angle mode it could tilt to 60°, which on 6S means a sprint across the field within a second.
+- **Bouncing landings.** Airmode kept the PID loop working on the ground, so the quad hopped instead of settling.
+- **Shaky hands.** After the first packs the pilot's hands were shaking more than the quad.
+
+Four flights, all short, none controlled. Verdict from the blackbox: a monster that does exactly what it is told, far too fast.
+
+### What tamed it
+
+| Setting | Default (4.5.1) | Beginner | What it does |
+|---|---|---|---|
+| ANGLE mode | on a switch | **always on** (AUX2 900–2100) | Self-levelling: let go of the right stick and it rights itself |
+| HORIZON / Acro | on SB | **removed** | No way to fall into Acro by accident |
+| `throttle_limit_type` / `throttle_limit_percent` | OFF / 100 | **SCALE / 50** | Full stick = half the power, spread over the whole stick travel |
+| `angle_limit` | 60° | **30°** | Maximum tilt halved, so top speed is much lower |
+| `roll_rc_rate` / `pitch_rc_rate` | 7 (70°/s centre) | **4 (40°/s)** | Calmer response around the stick centre |
+| `thr_mid` | 50 | **37** | Throttle curve centred on the real hover point (37 % stick, from the blackbox) |
+| `thr_expo` | 0 | **50** | Finer throttle around hover, less jumping up and down |
+| Airmode | on | **off** | No bouncing on landing; motors idle when the throttle is down |
+
+![Blackbox before and after](images/blackbox-before-after.png)
+
+*Blackbox, 30 s each: the first start (orange) spikes to 60 % motor output and over 60 A (current reading uncalibrated), sagging the pack to 3.4 V per cell; the tamed quad (blue) hovers steadily at about 18 % motor output.*
+
+Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [07-velox-troubleshooting.md](07-velox-troubleshooting.md).
+
+### Copy-paste CLI (Betaflight 4.5)
+
+Paste into the CLI tab and press Enter. The quad saves and reboots.
+
+```
+feature -AIRMODE
+aux 1 1 1 900 2100 0 0
+aux 2 0 0 900 900 0 0
+
+profile 0
+set angle_limit = 30
+
+rateprofile 0
+set thr_mid = 37
+set thr_expo = 50
+set roll_rc_rate = 4
+set pitch_rc_rate = 4
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 50
+
+save
+```
+
+`aux 1` puts ANGLE on AUX2 over the full range, so it is always on. `aux 2` clears the old HORIZON slot. Check the Modes tab afterwards: ANGLE must be yellow whatever position SB is in.
+
+`thr_mid` is specific to this quad. For another build, read the hover stick from a blackbox log ([tools/bbl_summary.py](../tools/bbl_summary.py) prints `hover_stick`) and set `thr_mid` to that percentage.
+
+### Letting the beast out again, step by step
+
+Raise one stage at a time, and only after a few relaxed packs at the current one. The stages are stepped on the radio ([table and setup](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); raise `angle_limit` in Betaflight alongside:
+
+| Stage | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
+|---|---|---|---|---|
+| 1 (now) | 50 % | 60 % | 30° | Angle always |
+| 2 | 60 % | 70 % | 40° | Angle always |
+| 3 | 70 % | 80 % | 50° | Angle always |
+| 4 | 85 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
+| 5 | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
+
+`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](16-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b)).
+
+### Lessons
+
+- **A 6S 5" is not a trainer.** Start tamed and raise the limits, never the other way round.
+- **Practise in a simulator first** (Liftoff, Uncrashed, Velocidrone), with the same rates as the real quad.
+- **Know your disarm switch blind.** It is the only real emergency stop.
+- **Land at 3.5 V per cell.** The first session went down to 2.9 V, which damages the pack.
+- **Fly the blackbox.** One log showed the hover point, the Acro phases and the current peaks better than any feeling.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](06-velox-taming-the-beast.md)</sub>
+
+---
+
+## Velox 5in: troubleshooting and findings
+
+Most problems came from settings or a poor ground connection, not from faulty hardware.
+
+### Problems and fixes
+
+| Problem | Cause | Fix |
+|---|---|---|
+| USB drops, red LED only, Code 43 | FC stuck in bootloader after reboot; likely loose GND, possibly BOOT button pressed | Re-soldered GND; keep wires off the BOOT button; wait after reboot, battery first |
+| Firmware flash fails | DFU device not recognised (Code 43) | Stayed on 4.5.1; test DFU detection before trying again |
+| Zadig warning | driver replaced on the wrong device | Only "STM32 BOOTLOADER" (0483:DF11) gets WinUSB, never the normal COM port (0483:5740) |
+| RXLOSS, no channels | receiver not bound or bound wrong | Reset RP3 via WiFi and rebound |
+| Half-loaded tabs over Bluetooth | unstable BLE link | Do not save, reconnect; important changes over USB |
+| Grey "UUUU" image | camera unpowered, OSD font missing | Camera bridge to 5V, font uploaded |
+| GPS icon red, 0 satellites | tested indoors | 7–9 satellites outdoors; wiring is correct |
+| Motors rev up without props | control loop (I-term, Airmode) with no load | Normal; test briefly on the ground, then disarm |
+| Quad far too aggressive | partly flown in Acro (SB fully up), full power | Angle always on, throttle 50 %, angle 30°, center 40 ([details](06-velox-taming-the-beast.md)) |
+| Bounces on landing | Airmode keeps regulating on the ground | Airmode off, disarm right after touchdown |
+| Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
+| SmartAudio "Device ready: off" | green wire on T2 probably wrong | VTX set by button for now; fix: [step by step](#fixing-smartaudio-vtx-control-from-the-fc) |
+| Drift while hovering | no position hold; indoor recirculation | Fly outdoors; calibrate accelerometer on a level surface |
+
+### Blackbox logs from 2026-12-24
+
+Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-beast.md).
+
+**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor uncalibrated), voltage sag to 3.1 V per cell.
+
+**Second session (beginner settings):** 6.7 minutes continuously in Angle.
+
+| Measurement | Result |
+|---|---|
+| Hover stick | 1365–1390 (~37 %) |
+| Motor output at hover | ~19 % |
+| Battery at start | 23.0 V = 3.83 V/cell (storage charge, about half full) |
+| Battery at end | down to 17.5 V under load (2.9 V/cell, too low) |
+| GPS | 7–9 satellites |
+| Vibration | unremarkable |
+| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor reads ≈ 2.6× too low |
+
+Analysed with [tools/bbl_summary.py](../tools/bbl_summary.py).
+
+### Fixing SmartAudio (VTX control from the FC)
+
+**Status:** not working ("Device ready: off"). Channel and power are set with the VTX button, so flying is not affected. With SmartAudio working, the VTX channel and power can be changed from the OSD menu or the Betaflight app, and the VTX can start in pit mode on the bench.
+
+**Most likely cause:** the wrong VTX wire is on T2. The Unify Pro32 DP has a 7-pin JST-GH harness; the pinout is a drawing in the [TBS manual](https://team-blacksheep.com/media/files/tbs-unify-pro32-manual.pdf), not printed on the cable. The green wire was assumed to be SmartAudio; the white wire is the other candidate.
+
+**Step by step** (props off, battery for power, USB for the app):
+
+1. **Find the SmartAudio pin in the manual.** Open the pinout drawing of the *PRO32 HV / DP* and note which harness position is SmartAudio. Follow that position to the wire colour on your harness.
+2. **Only one wire on T2.** Desolder the current green wire from T2 and insulate it. Solder the SmartAudio wire (per step 1) to **T2** (UART2 TX). SmartAudio is a one-wire, half-duplex line: TX pad only, nothing on R2.
+3. **Never connect the 5 V output** of the VTX harness to anything but the camera, and never two outputs to one pad.
+4. **Betaflight Ports tab:** UART2 → Peripherals = **VTX (TBS SmartAudio)**, nothing else on UART2. Save.
+5. **VTX table:** must be loaded (Video Transmitter tab, bands A, B, E, F, R; power level 25 mW). Already done on this quad.
+6. **Power cycle with battery** (USB alone does not power the VTX). Wait 10 s, then open the **Video Transmitter** tab: *Device ready: yes* means it works.
+7. **Test:** set R4 / 25 mW in the tab, save, check on the Skydroid that the picture stays on 5769 MHz.
+8. **Still "off":** swap to the other candidate wire (only one on T2 at a time), repeat 4–7. If neither works, check the T2 joint with a multimeter (continuity from the pad to the VTX connector pin).
+9. **Last resort:** keep using the button menu (hold 3 s for the menu; red LED = item: 1 channel, 2 band, 3 power; blue LED = value).
+
+Do not change the VTX power above 25 mW; that is the legal limit in Germany.
+
+### Checking prop direction
+
+Props-out: front right and rear left spin clockwise ("R" props), front left and rear right counter-clockwise. **Blow test:** push a pen through the hub, label up, blow from above; the prop turns in its working direction.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](07-velox-troubleshooting.md)</sub>
+
+---
+
+## Velox 5in: lessons learned
+
+Everything that went wrong or surprised us during the build and the first flights, in one place, with the fix. Details are in the linked docs.
+
+### Build and wiring
+
+| Lesson | What happened | Do this |
+|---|---|---|
+| **Ground is everything** | USB kept disconnecting, the FC hung in the bootloader (red LED only) after reboots | Check every GND joint first; a reflowed ground fixed it ([troubleshooting](07-velox-troubleshooting.md)) |
+| **Solder bridges decide the voltage** | No camera picture until the camera pads were bridged to 5V; the VTX pads are bridged to 12V | Read the FC's voltage-select pads before powering anything ([wiring](04-velox-wiring.md)) |
+| **Plan every wire up front** | The compass (SDA/SCL) was forgotten at first and added later | List I2C, UART and power for every part before soldering |
+| **SmartAudio is optional** | VTX control never answered on T2, but picture and OSD worked | Set channel and power with the VTX button; leave the wire for later |
+| **Smoke stopper on first power-up** | – | Always use one for the first battery plug-in after soldering |
+
+### Betaflight and radio
+
+| Lesson | What happened | Do this |
+|---|---|---|
+| **Radio off = fake mode states** | The Modes tab showed turtle as active because all channels sat at 1500 | Check modes only with the radio on and bound |
+| **LBT and FCC do not mix** | – | Radio and receiver must run the same ELRS regulatory domain (here LBT, EU) |
+| **Check motor direction in the Motors tab** | One motor spun the wrong way at first | Props off, spin each motor, fix direction in the ESC or with `yaw_motors_reversed` for props-out |
+| **Flashing can fail on Windows drivers** | DFU device not recognised (Code 43); stayed on 4.5.1 | Fix drivers with ImpulseRC Driver Fixer or Zadig, use the BOOT button ([firmware update](21-firmware-update.md)) |
+| **GPS needs the sky** | No fix indoors; 7–9 satellites outside | Test GPS outside; allow arming without fix only while testing |
+
+### Flying
+
+| Lesson | What happened | Do this |
+|---|---|---|
+| **A 6S 5" is not a trainer** | First start with default rates and full power: brutal acceleration, flips, partly in Acro | Start tamed: Angle always on, 50 % throttle, 30° tilt ([taming the beast](06-velox-taming-the-beast.md)) |
+| **Airmode makes it hop on landing** | The quad bounced instead of settling | Airmode off until Acro is learned |
+| **Set `thr_mid` to the real hover point** | The switch from hover to descent felt odd | Read the hover stick from a blackbox log (`tools/bbl_summary.py`) and set `thr_mid` to it (37 here) |
+| **Land at 3.5 V per cell** | The first session flew a pack down to 2.9 V per cell | Flight timer on the radio (3:30) and a voltage alarm |
+| **Don't trust an uncalibrated current sensor** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell | Calibrate `ibata_scale`; until then judge by voltage |
+| **Fly the blackbox** | One log showed hover point, Acro phases and current peaks better than any feeling | Log every session and look at it |
+
+### Process
+
+- **Document as you go.** This repo was written during the build, not after; every fix above is findable again.
+- **One change at a time.** Change a setting, hover, compare the blackbox. Several changes at once hide the cause.
+- **Practise in the simulator** with the same rates as the real quad before raising the limits.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](08-velox-lessons-learned.md)</sub>
+
+---
+
+## Argus 5in: parts and build
+
+The **Argus 5in** is built from parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors and GPS. Like the **Velox 5in**, it is named after its flight controller stack, because both quads share the same frame. Next: [wiring](10-argus-wiring.md), [Betaflight](11-argus-betaflight.md), [first flight](12-argus-first-flight.md).
+
+### Drone
+
+| Part | Model | Qty | Function |
+|---|---|---|---|
+| Frame | Axisflying Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm arms | 1 | 5" frame, same as the Velox 5in |
+| Flight controller | Axisflying Argus ECO F722 | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, 16 MB blackbox, target SPEDIXF722 |
+| ESC | Axisflying Argus ECO 60 A 4in1, 32-bit | 1 | DShot600, bidirectional DShot |
+| Motors | Axisflying AE2505 1750 KV | 4 | propulsion |
+| Props | HQProp R29 (5.1 × 2.9 × 3) | 4 + spares | 2× CW, 2× CCW |
+| Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT, same as the Velox |
+| GPS | GPS module under the GoPro mount (model on the label) | 1 | GPS Rescue, home arrow; compass if fitted (I2C) |
+| Video transmitter | Axisflying Smurfs V2 | 1 | analog 5.8 GHz, 25–1600 mW, IRC Tramp; use max. 25 mW |
+| Antenna | RHCP antenna (included), MMCX | 1 | VTX antenna, same polarisation as the Velox |
+| Camera | analog FPV camera, 1200 TVL | 1 | in aluminium side plates |
+| Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input |
+| Mount | 3D-printed GoPro mount with GPS bay | 1 | front |
+| Battery | 6S 1300–1800 mAh, XT60 | – | shared with the Velox (1300 mAh) |
+
+The ground station (Pocket, Skydroid, charger) is shared with the Velox: [Velox parts](03-velox-parts.md#ground-station-and-accessories).
+
+### Specs and comparison
+
+| | Velox 5in (self-built) | Argus 5in (self-built) |
+|---|---|---|
+| Frame | Manta 5 SE V2 DC (deadcat), 226 mm, 6 mm carbon arms | **same frame** |
+| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, **1750 KV** |
+| ESC | Velox V70A | Argus ECO 60 A, 32-bit |
+| Flight controller | Velox F7 SE | Argus ECO F722 |
+| Gyro / baro | ICM-42688-P / DPS310 | ICM-42688-P / DPS310 |
+| UARTs / BEC | 6 UARTs | 5 UARTs, 5 V 3 A and 12 V 2 A |
+| ESC current | 70 A continuous | 60 A continuous, 70 A peak, telemetry |
+| Blackbox | 128 MB | 16 MB |
+| VTX | TBS Unify Pro32 DP (SmartAudio) | Axisflying Smurfs V2, 25–1600 mW, **IRC Tramp** |
+| VTX antenna | TBS Airscrew RHCP | Prism V2 (an RHCP antenna is included) |
+| Camera | HGLRC L2 | analog, 1200 TVL |
+| Receiver | RadioMaster RP3 (ELRS 2.4 GHz) | **same:** RadioMaster RP3 (ELRS 2.4 GHz) |
+| GPS | HGLRC M100-5883 with compass | under the GoPro mount, model not published (check the label) |
+| Props | Gemfan Hurricane 51466 | HQProp R29 (5.1 × 2.9 × 3) |
+| Weight without battery | ≈ 446 g | **448 g** (a review unit weighed 471 g) |
+| Battery | 6S 1300 mAh | 6S, 1300–1800 mAh recommended (XT60) |
+| Flight time (manufacturer) | ≈ 9 min hover / 4 min freestyle (calculated) | 5–10 min |
+
+Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts and screws are spares for each other.
+
+**The short version before the first flight** (details in [Betaflight](11-argus-betaflight.md)):
+
+1. **VTX to 25 mW.** The Smurfs V2 can send up to 1600 mW; only 25 mW is legal in Germany. Set it in the VTX tab (or OSD menu) and check it.
+2. **Fit the included RHCP antenna**, so both quads match the Velox and the Skydroid (same polarisation, more range).
+3. **Same channel only when flying alone.** Give it its own channel (e.g. R2) if both quads are ever on at the same time.
+4. Bind to the Pocket and paste the shared [base configuration](../config/shared/base-both-quads.txt): same modes, failsafe and feel as the Velox ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)).
+5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
+
+### Build
+
+The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, RadioMaster RP3 receiver and GPS, the same way as the Velox.
+
+| Step | What |
+|---|---|
+| 1 | **Parts check:** lay out all parts, compare with the [specs table](#specs-and-comparison), photograph them for this repo |
+| 2 | **FC on USB first:** read target and version, save `diff all`, `serial`, `resource` as the stock baseline ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)) |
+| 3 | **Frame:** assemble arms and plates, threadlocker on the frame screws ([screw list](01-tools-and-materials.md#frame-hardware-kit)) |
+| 4 | **Motors and stack:** mount the motors, solder the motor wires to the ESC, XT60 lead with capacitor, then the FC on its harness |
+| 5 | **Peripherals:** receiver (CRSF), GPS (and compass, if fitted), VTX control (**IRC Tramp**), camera and VTX power at the right BEC voltage; fill in the [wiring](10-argus-wiring.md) tables |
+| 6 | **Smoke stopper** on the first power-up, then Betaflight: ports, modes, VTX table, motor direction |
+| 7 | [Betaflight](11-argus-betaflight.md) steps 3–9, then the [first flight](12-argus-first-flight.md): same radio, switches and five stages as the Velox |
+| 8 | Document the build: photos (`hardware/argus-5in/images/`), real pads in the [wiring](10-argus-wiring.md) tables, final `diff all` |
+
+### Check the hardware first
+
+The parts vary between batches and sources:
+
+| Part | Rotorama spec / manual | Oscar Liang review unit |
+|---|---|---|
+| Flight controller | Argus ECO F722 (16 MB blackbox, DPS310 baro) | Axisflying H743 PRO, Betaflight 2025.12.1 |
+| ESC | Argus ECO 60 A, 32-bit | BLHeli_32 v32.9 |
+| VTX | Smurfs V2, 25–1600 mW | analog, 1.6 W |
+| Weight | 448 g | 471 g measured without battery |
+
+So the first job is to find out what **these** parts are ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)). Everything that depends on the board (UARTs, target, VTX protocol) is filled in from the parts themselves, not from a datasheet. The receiver is the same RadioMaster RP3 as on the Velox.
+
+### Legal status
+
+Built from parts, the Argus counts as **privately built** and flies in **A3**, like the Velox ([regulations](02-regulations.md)). The Manta5 SE V2 DC it is built from has no class mark; sold fully assembled, its manual places it outside the open category. How a build from such parts is classified is not officially defined, so have it confirmed by the LBA or a model flying association (DMFV, DAeC) and note the answer here.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](09-argus-parts.md)</sub>
+
+---
+
+## Argus 5in: wiring
+
+All peripherals connect directly to the Argus ECO F722, like on the [Velox](04-velox-wiring.md). TX and RX are crossed on UARTs; the compass (I2C) is not crossed. The full schematic with connection list is in [hardware/argus-5in/wiring-diagram.html](../hardware/argus-5in/wiring-diagram.html).
+
+The plan comes from the Betaflight target of the FC (**SPEDIXF722**, the firmware name Axisflying gives for the Argus ECO F722) and the Smurfs V2 manual. Pad names on the silkscreen can differ: check them on the board and confirm with `resource` ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)) before soldering.
+
+![Argus wiring schematic (planned)](images/argus-wiring-schematic.png)
+
+*Planned: dashed = not yet soldered, ? = wire colour from the part.*
+
+![Argus system overview](images/argus-system-overview.png)
+
+### What the target tells us
+
+| Item | SPEDIXF722 default |
+|---|---|
+| Serial RX | **UART2** (the receiver goes here) |
+| UARTs | UART1, 2, 3, 4, 6 (TX + RX); UART5 RX only (ESC telemetry, not needed with bidirectional DShot) |
+| I2C | I2C1: barometer and an external compass |
+| Gyro / baro / blackbox | ICM-42688-P (SPI), DPS310, 16 MB flash |
+| OSD | MAX7456 (analog OSD) |
+| Voltage / current | ADC, current scale **200** by default (calibrate, step 8) |
+| Extras | beeper, LED strip, camera control, PINIO1 (USER1 switch) |
+
+### UART assignment (planned)
+
+| UART | Device | Pads | Betaflight Ports tab |
+|---|---|---|---|
+| USB VCP | Configurator | USB-C | MSP |
+| UART1 | MSP spare (USB-UART adapter, Bluetooth) | T1 / R1 | MSP |
+| UART2 | RadioMaster RP3 (CRSF) | T2 / R2 | Serial Rx |
+| UART3 | GPS | T3 / R3 | Sensors: GPS |
+| UART4 | Smurfs V2 VTX control | T4 | Peripherals: VTX (IRC Tramp) |
+| UART6 | free (HD connector on many Axisflying FCs) | T6 / R6 | |
+| I2C | compass in the GPS | SDA / SCL | |
+
+The matching CLI lines are in [`config/argus-5in/ports-planned.txt`](../config/argus-5in/ports-planned.txt).
+
+### Receiver RadioMaster RP3
+
+Same receiver and wire colours as on the Velox.
+
+| Wire | Signal | FC pad |
+|---|---|---|
+| White | TX | R2 |
+| Green | RX | T2 |
+| Red | 5V | 5V |
+| Black | GND | G |
+
+### GPS (under the GoPro mount)
+
+Model not published; read the label. Check the wire colours against the label before soldering or plugging in.
+
+| Signal | FC pad |
+|---|---|
+| GPS TX | R3 |
+| GPS RX | T3 |
+| VCC | 5V |
+| GND | G |
+| SDA (only with compass) | SDA |
+| SCL (only with compass) | SCL |
+
+### Video transmitter Axisflying Smurfs V2
+
+Pins as marked on the VTX housing (Smurfs V2 manual).
+
+| VTX pin | Signal | FC pad |
+|---|---|---|
+| DC | power, 7–36 V | 12V (or VBAT) |
+| G | GND | G |
+| R | IRC Tramp control | T4 |
+| V | video in | VTX / VO (OSD video out) |
+
+Antenna on before power (MMCX, push straight until it clicks). Load the Smurfs V2 VTX table in the Video Transmitter tab.
+
+### Camera (analog, 1200 TVL)
+
+| Signal | FC pad |
+|---|---|
+| VCC | 5V (check the camera's voltage range on its label) |
+| GND | G |
+| Video | CAM / VI |
+
+### Power
+
+![Frame top view: motor order and prop direction](images/argus-frame-top-view.png)
+
+| Connection | Implementation |
+|---|---|
+| Battery → ESC | XT60 in the rear mount, low-ESR capacitor at the ESC pads |
+| ESC → FC | 8-pin harness (VBAT, GND, current, M1–M4) |
+| ESC → motors | 3 wires per motor; motor direction is set later in the ESC configurator or Betaflight |
+| BEC | 5 V 3 A (receiver, GPS, camera), 12 V 2 A (VTX) |
+
+After soldering: smoke stopper, then `resource` and `status` in the CLI, and enter the real pad names in the tables above.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](10-argus-wiring.md)</sub>
+
+---
+
+## Argus 5in: Betaflight
+
+Setup step by step until the Argus carries the same radio, switches, base configuration and OSD as the [Velox](05-velox-betaflight.md). Then the [first flight](12-argus-first-flight.md).
+
+Props **off** for every step until the first hover.
+
+### 1. Check and photograph the parts
+
+- [ ] Photos of the parts, the FC pads and the VTX label, for this repo (`hardware/argus-5in/images/`).
+- [ ] Check the motor direction markings; mount the HQProp R29 (5.1 × 2.9 × 3) props only at the very end, matching the markings.
+
+### 2. Read the FC before soldering
+
+1. USB-C to the PC, battery on (VTX and GPS need battery power), Betaflight App.
+2. Note board target and Betaflight version from the top bar.
+3. CLI: `diff all` → save as [`config/argus-5in/stock-diff.txt`](../config/argus-5in/).
+4. CLI: `serial` and `resource` → save next to it. This gives the real UART map for the [wiring tables](10-argus-wiring.md#uart-assignment-planned).
+5. Ports tab: screenshot.
+6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama (not even in the German manual) or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the [parts table](09-argus-parts.md#drone).
+
+Never change anything before this baseline exists.
+
+### 3. Receiver: same radio as the Velox
+
+1. ExpressLRS **LBT** on the receiver (receivers often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
+2. Bind: battery in and out three times until the LED blinks, then ELRS Lua → Bind on the Pocket ([radio setup, step 4](15-radio.md#step-4-expresslrs-and-binding)).
+3. Receiver tab: channel map **AETR1234**, sticks centre ≈ 1500.
+4. **Only one quad powered at a time** (Model Match is off).
+
+### 4. Modes: the shared switch layout
+
+| Mode | Channel | Range |
+|---|---|---|
+| ARM | AUX1 (SA) | down |
+| ANGLE | AUX2 (SB) | whole range (always on) |
+| FLIP OVER AFTER CRASH | AUX3 (SC) | middle |
+| BEEPER | AUX3 (SC) | down |
+| GPS RESCUE | AUX4 (SD) | down |
+
+Delete any preset modes on other channels (e.g. LEDLOW, PREARM) so nothing surprising sits on a switch.
+
+### 5. VTX and antenna
+
+1. **Power 25 mW**, the legal limit in Germany. The VTX can send far more.
+2. Channel: **R4 (5769 MHz)** when flying alone, **R2** if the Velox is on at the same time.
+3. The Smurfs V2 is controlled over **IRC Tramp**, so channel and power can be set in the Betaflight OSD menu (stick command: throttle middle, yaw left, pitch up → VTX) or in the Video Transmitter tab. Set it on the bench at the **lowest** power; never power the VTX without an antenna. The VTX button works as a fallback.
+4. Replace the Prism V2 antenna with the **included RHCP** antenna, so the Skydroid sees both quads with the same polarisation.
+
+### 6. Base configuration (same as the Velox)
+
+Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt) in the CLI, then [`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt). Both quads then carry identical modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms and OSD. Speed and feel are changed only on the radio: the Argus model's stages start at 55 % throttle ([radio setup, step 8](15-radio.md#step-8-argus-and-simulator-models)). If the Argus hovers noticeably higher or lower on the stick than the Velox, adjust its stage values on the radio, not Betaflight.
+
+### 7. Failsafe and GPS Rescue
+
+- Failsafe stage 2: **GPS Rescue** (set by the base configuration).
+- Outside: wait for a fix (the review needed about 2.5 minutes), check the home arrow.
+- Hover throttle for the rescue from the first hover log.
+- Test like on the Velox: armed without props, radio off → GPS Rescue / failsafe in the OSD.
+
+### 8. Battery and current sensor
+
+- Warning 3.5 V per cell, minimum 3.3 V.
+- Current sensor: the review unit needed a different scale (400 → 250). Calibrate it the same way as the Velox: fly, recharge, compare ([flight math](24-flight-math.md#7-current-sensor-calibration)).
+
+### 9. OSD and blackbox
+
+- OSD: the [layout v2](../config/shared/osd-layout.txt) positions work on any analog FC; paste it and check the preview.
+
+![OSD layout v2 preview](images/osd-preview.png)
+
+- Blackbox: only 16 MB. Keep the default rate (1/4, 2 kHz) so a few packs fit; download after every session.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](11-argus-betaflight.md)</sub>
+
+---
+
+## Argus 5in: first flight and stages
+
+The Velox started untamed and had to be [tamed after the first start](06-velox-taming-the-beast.md). The Argus starts **tamed from the first second**: same Betaflight base, Angle always on, stage 1 on the radio.
+
+### First hover
+
+1. Props on, matching the motor markings. Pocket model `Argus 5in`, **stage 1**.
+2. Hover 1 minute at 1 m, land, download the blackbox.
+3. Check the hover point (`tools/bbl_summary.py`, `hover_stick`); if it differs a lot from the Velox, shift the Argus stage values on the radio.
+4. `diff all` again → `config/argus-5in/diff-tamed.txt`.
+
+### Stage plan
+
+| Stage | Argus throttle / stick | When to go up |
+|---|---|---|
+| 1 | 55 % / 60 % | hover, slow circles, clean landings |
+| 2 | 65 % / 70 % | a full pack in stage 1 without a scare |
+| 3 | 75 % / 80 % | figure eights, controlled climbs and descents |
+| 4 | 90 % / 90 % | steady line flying at speed |
+| 5 | 100 % / 100 % | full power, only after the Velox has flown it |
+
+Values and the clicks on the radio: [radio setup, step 7](15-radio.md#step-7-five-taming-stages). Why the Argus starts higher: 1750 KV instead of 1950 KV, about 10 % less speed at the same throttle.
+
+### Letting it out step by step
+
+Same rules as the Velox ([taming the beast](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)):
+
+- One stage per session at most; land and look at the blackbox before the next.
+- Stage changes only on the ground (the buttons are locked while armed).
+- GPS Rescue tested before flying further than line-of-sight comfort ([preflight checklist](19-preflight-checklist.md)).
+- Acro and Airmode only after the simulator, and on the Velox first.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](12-argus-first-flight.md)</sub>
+
+---
+
+## Argus 5in: troubleshooting and findings
+
+Problems to expect with these parts, with the fix, plus what the review found. Real findings from the build go here as they happen, like on the [Velox](07-velox-troubleshooting.md).
+
+### Problems and fixes
+
+| Problem | Likely cause | Fix |
+|---|---|---|
+| Receiver does not bind to the Pocket | receiver on FCC firmware, Pocket on LBT | flash LBT on the RP3, same major version as the Pocket ([Betaflight, step 3](11-argus-betaflight.md#3-receiver-same-radio-as-the-velox)) |
+| No receiver data in the Receiver tab | RP3 on the wrong UART or TX/RX not crossed | Serial Rx on UART2, RP3 TX → R2, RP3 RX → T2 ([wiring](10-argus-wiring.md)) |
+| VTX tab: "Device ready: no" | Tramp wire on an RX pad, wrong UART or no VTX table | R wire to a UART **TX** pad, Ports tab: VTX (IRC Tramp), load the Smurfs V2 VTX table |
+| No picture | camera or VTX not powered, video wires swapped | camera on 5V, VTX DC on 12V, camera → CAM pad, VTX V → VTX pad |
+| No GPS fix | indoors, cold start | outside, wait up to a few minutes (the review needed about 2.5 min) |
+| Magnetometer missing in `status` | GPS has no compass, or SDA/SCL swapped | SDA → SDA, SCL → SCL (not crossed); without compass, GPS Rescue still works |
+| Motor spins the wrong way | ESC default direction | Motors tab with props off; props-out: set "motor direction is reversed" ([frame top view](10-argus-wiring.md#power)) |
+| mAh in the OSD far too low | current scale not calibrated (target default 200) | calibrate like the Velox ([flight math](24-flight-math.md#7-current-sensor-calibration)) |
+
+### Known points from the review
+
+- **Camera:** 16:9 with a narrow field of view; awkward on 4:3 screens. The reviewer named a camera swap as the first upgrade.
+- **Tune:** felt sloppy, with propwash in sharp turns. Fine for stage 1; tune later in Acro.
+- **Filters:** logs were clean on mostly default filters; filtering could be reduced later.
+- **Top speed:** about 140–150 km/h measured; flight time about 5 min (1100 mAh) to 7 min (1450 mAh) of mixed flying.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](13-argus-troubleshooting.md)</sub>
+
+---
+
+## Argus 5in: lessons learned
+
+What the Velox taught, applied to the Argus before the first flight, and space for what the Argus itself teaches. Same sections as the [Velox lessons](08-velox-lessons-learned.md).
+
+### Build and wiring
+
+| Lesson from the Velox | Applied on the Argus |
+|---|---|
+| Ground is everything | every GND joint checked before the first power-up |
+| Voltage select decides the voltage | BEC pads read first: VTX on 12V, camera, receiver and GPS on 5V |
+| Plan every wire up front | full [wiring plan](10-argus-wiring.md) and schematic before soldering, compass included |
+| Smoke stopper on first power-up | yes |
+
+### Betaflight and radio
+
+| Lesson from the Velox | Applied on the Argus |
+|---|---|
+| Radio off = fake mode states | modes checked only with the Pocket on and bound |
+| LBT and FCC do not mix | RP3 checked for LBT before binding |
+| Check motor direction in the Motors tab | props off, every motor, before the first hover |
+| GPS needs the sky | GPS tested outside; arming without fix only while testing |
+
+### Flying
+
+| Lesson from the Velox | Applied on the Argus |
+|---|---|
+| A 6S 5" is not a trainer | starts tamed: shared base, Angle always on, stage 1 |
+| Set `thr_mid` to the real hover point | same base (`thr_mid` 19 with radio scaling); hover checked in the first log |
+| Land at 3.5 V per cell | same alarms and OSD as the Velox |
+| Don't trust an uncalibrated current sensor | judge by voltage until `ibata_scale` is calibrated |
+
+### Argus findings
+
+| Lesson | What happened | Do this |
+|---|---|---|
+| – | to fill in after the build and the first flights | – |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](14-argus-lessons-learned.md)</sub>
+
+---
+
+## Radio: one Pocket for both quads
+
+The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the five taming stages. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
+
+Why the stages live on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
+
+**Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
+
+### One radio, two quads
+
+Each quad gets its own model, but all models share the **same switch layout** and Betaflight carries the **same base configuration** on both ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)). Speed and feel are changed only with the five stages on the radio.
+
+| Model | Quad | Stages |
+|---|---|---|
+| `Velox 5in` | self-built, Velox F7 SE stack | 1–5 from 50 % throttle |
+| `Argus 5in` | self-built, Argus ECO stack | 1–5 from 55 % throttle |
+| `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
+
+**Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
+
+**Never change the stage while hovering**; the stage buttons are locked while armed anyway.
+
+Exported model files go to [`config/edgetx/`](../config/edgetx/).
+
+### Overview
+
+| Step | What | Where |
+|---|---|---|
+| 1 | Firmware and radio basics | SYS menu |
+| 2 | Create the model `Velox 5in` | MDL → Setup |
+| 3 | Channels: sticks and switches | MDL → Inputs, Mixer |
+| 4 | ExpressLRS settings and binding | ELRS Lua |
+| 5 | Check in Betaflight | Receiver and Modes tabs |
+| 6 | Telemetry, alarms, callouts | MDL → Telemetry, Logical switches, Special functions |
+| 7 | Five taming stages | MDL → Global variables, Flight modes, Mixer |
+| 8 | Copy the model for the Argus and the simulator | MDL → Model select |
+| 9 | Final checks and backup | channel monitor, USB storage |
+
+### Switches (target layout, every model)
+
+![Pocket switch layout for both quads](images/pocket-switches.png)
+
+*Same switches on every model. Schematic, not to scale.*
+
+| Switch | Channel | Betaflight | Position → function |
+|---|---|---|---|
+| SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
+| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | later: middle = Alt Hold, down = Pos Hold |
+| SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
+| SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
+| throttle trim ▲/▼ | – | – | taming stage up / down (only while disarmed) |
+
+Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
+
+### Step 1: Radio basics
+
+1. **Cells:** two Panasonic NCR18650B, charge over USB-C until the radio shows full.
+2. **Firmware (optional but recommended):** update EdgeTX with EdgeTX Buddy and the internal ELRS module with the ExpressLRS Configurator (**LBT**, same major version as the receivers, here 3.x). Back up the SD card first (step 9).
+3. **SYS → Hardware → Calibration:** move both sticks through the full range, centre them, confirm. Do this once after every firmware update.
+4. **SYS → Hardware → USB mode:** **Ask**, so the radio asks for Joystick / Storage / Serial on every USB plug-in.
+5. **SYS → Radio setup:** default channel order **AETR**, voice language as preferred, radio battery alarm at the cell's low voltage.
+6. **SYS → Hardware → Internal RF:** CRSF / ExpressLRS (default on the ELRS Pocket).
+
+### Step 2: Create the model `Velox 5in`
+
+**MDL → Model select → New model** (choose a blank model or the quad template), then **MDL → Setup:**
+
+1. **Name:** `Velox 5in`.
+2. **Internal RF:** **CRSF** (ExpressLRS). External RF: off.
+3. **Timer 1:** mode **THs** (runs while throttle is above zero), start **3:30**, countdown, voice announcements every minute. Persistent: off.
+4. **Throttle warning:** on (the radio refuses to start the model with throttle up).
+5. **Switch warning:** SA **up**, SC **up**; SB and SD not checked.
+6. **Trims:** the throttle trim becomes the stage button in step 7, so set the trims to **zero** and turn the throttle trim **off** (in the trim settings of the model or of each flight mode; the menu place depends on the EdgeTX version). Roll, pitch and yaw trims also stay at zero; Betaflight handles levelling.
+
+### Step 3: Channels
+
+**MDL → Inputs** (defaults are fine for now; weights change in step 7):
+
+| Input | Source | Weight | Expo |
+|---|---|---|---|
+| Ail | Ail | 100 | 0 |
+| Ele | Ele | 100 | 0 |
+| Thr | Thr | 100 | 0 |
+| Rud | Rud | 100 | 0 |
+
+Rates and expo stay in **Betaflight**. The radio only adds the taming stages.
+
+**MDL → Mixer:**
+
+| Channel | Source | Weight | Note |
+|---|---|---|---|
+| CH1 | [I] Ail | 100 | |
+| CH2 | [I] Ele | 100 | |
+| CH3 | [I] Thr | 100 | extended in step 7 |
+| CH4 | [I] Rud | 100 | |
+| CH5 | SA | 100 | ARM |
+| CH6 | SB | 100 | ANGLE, later Alt/Pos Hold |
+| CH7 | SC | 100 | turtle / beeper |
+| CH8 | SD | 100 | GPS Rescue |
+
+**MDL → Outputs:** leave all limits at −100 / +100 and subtrim 0. Betaflight expects 1000–2000 µs.
+
+### Step 4: ExpressLRS and binding
+
+**SYS → Tools → ExpressLRS** (Lua script):
+
+| Setting | Value |
+|---|---|
+| Packet rate | **250 Hz** |
+| Telem ratio | Std |
+| Switch mode | Hybrid (wide also works) |
+| Model Match | **off** (see [radio profiles](15-radio.md#one-radio-two-quads)) |
+| TX power | **Dynamic**, max **100 mW** |
+
+**Bind** (once per receiver, valid for every model):
+
+1. Quad on a battery, props off.
+2. Either set the **binding phrase** in the radio's ELRS settings and on the receiver's WiFi page, or plug the quad battery in and out three times so the RP3 LED double-blinks (bind mode), then **ELRS Lua → Bind**.
+3. The RP3 LED turns solid: bound.
+
+### Step 5: Check in Betaflight
+
+USB to the PC, battery on the quad, props off.
+
+1. **Receiver tab:** move every stick and switch. Roll, pitch, yaw, throttle move the right bars (channel map **AETR1234**); stick centre ≈ 1500, ends ≈ 1000 / 2000.
+2. **Modes tab:** SA down = ARM yellow; ANGLE always yellow; SC middle = FLIP OVER AFTER CRASH, SC down = BEEPER; SD down = GPS RESCUE.
+3. **Failsafe test:** switch the radio off. The Receiver tab must show **RXLOSS** / failsafe within a second. Radio on again, link back.
+
+If a channel is reversed: fix it in **MDL → Outputs → Invert** for that channel, never in Betaflight.
+
+### Step 6: Telemetry, alarms and callouts
+
+**MDL → Telemetry → Discover new sensors** (quad on, linked). Betaflight sends, among others: `RxBt` (quad battery), `Curr`, `Capa`, `RQly` (link quality), `RSSI`, `Sats`, `GPS`, `FM` (flight mode).
+
+**MDL → Logical switches:**
+
+| Switch | Function | Values | Purpose |
+|---|---|---|---|
+| L01 | a<x | RxBt < 21.0 V, duration 2 s | quad battery low (3.5 V/cell) |
+| L02 | a<x | RQly < 70 | link getting weak |
+| L10 | AND | SA up (disarmed), second value empty | stage changes allowed |
+
+**MDL → Special functions:**
+
+| Trigger | Action | Value |
+|---|---|---|
+| SA down | Play track | "armed" |
+| SA up | Play track | "disarmed" |
+| L01 | Play value | RxBt, repeat every 10 s |
+| L02 | Play track | "telemetry low" / haptic |
+
+Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment and check the voice warning, then set it back to 21.0 V.
+
+### Step 7: Five taming stages
+
+The full concept and the reasoning are in [Tuning, way B step 5](16-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button). Here are the clicks.
+
+**7a · Betaflight first** (CLI, once per quad):
+
+```
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set roll_rc_rate = 7
+set pitch_rc_rate = 7
+set thr_mid = 19
+save
+```
+
+**7b · Global variables** (MDL → Global variables):
+
+| GV | Name | Range | Use |
+|---|---|---|---|
+| GV1 | Thr | 50–100 | throttle scale in % |
+| GV2 | Stk | 60–100 | stick travel roll/pitch in % |
+| GV3 | Stg | 1–5 | current stage; set it to **use the FM0 value in every flight mode** |
+
+**7c · Logical switches** (one per stage, plus the step buttons):
+
+| Switch | Function | Values |
+|---|---|---|
+| L11 | a=x | GV3 = 1 |
+| L12 | a=x | GV3 = 2 |
+| L13 | a=x | GV3 = 3 |
+| L14 | a=x | GV3 = 4 |
+| L15 | a=x | GV3 = 5 |
+| L16 | AND | throttle trim **up** AND L10 |
+| L17 | AND | throttle trim **down** AND L10 |
+
+The trim buttons appear in the switch list as the throttle trim up/down (the exact label depends on the EdgeTX version). Because of L10, they only work while disarmed.
+
+**7d · Flight modes** (MDL → Flight modes), GV1 / GV2 values per mode:
+
+| Flight mode | Active when | Velox: GV1 / GV2 | Argus: GV1 / GV2 |
+|---|---|---|---|
+| FM0 "Stage 1" | default | 50 / 60 | 55 / 60 |
+| FM1 "Stage 2" | L12 | 60 / 70 | 65 / 70 |
+| FM2 "Stage 3" | L13 | 70 / 80 | 75 / 80 |
+| FM3 "Stage 4" | L14 | 85 / 90 | 90 / 90 |
+| FM4 "Stage 5" | L15 | 100 / 100 | 100 / 100 |
+
+![Five taming stages](images/taming-stages.png)
+
+**7e · Special functions:**
+
+| Trigger | Action | Value |
+|---|---|---|
+| L16 | Adjust GV3 | Increment **+1** |
+| L17 | Adjust GV3 | Increment **−1** |
+| L16 or L17 (one line each) | Play value | GV3 ("stage 3") |
+| ON (power-up), once | Play value | GV3 |
+
+**7f · Throttle mix** (MDL → Mixer, CH3), three lines:
+
+| Line | Source | Weight | Offset | Multiplex |
+|---|---|---|---|---|
+| 1 | [I] Thr | 100 | 100 | Add |
+| 2 | MAX | **GV1** | 0 | **Multiply** |
+| 3 | MAX | −100 | 0 | Add |
+
+**7g · Stick travel** (MDL → Inputs): set the weight of **Ail** and **Ele** to **GV2**. Yaw stays at 100.
+
+**7h · Check, props off:**
+
+1. **MDL → Channel monitor**, throttle stick fully down: CH3 = **−100 in every stage**. If not, the quad will not arm or has no idle; fix line 1–3 first.
+2. Throttle stick fully up: CH3 = +0 in stage 1 (50 %), +20 (60 %), +40 (70 %), +70 (85 %), +100 (100 %).
+3. Arm (SA down) and press the trim: the stage must **not** change.
+4. Betaflight Receiver tab: stick down ≈ 1000 µs in every stage.
+
+### Step 8: Argus and simulator models
+
+1. **MDL → Model select → Copy** `Velox 5in`, rename to `Argus 5in`.
+2. Change GV1 in FM0–FM3 to the Argus column (55 / 65 / 75 / 90).
+3. Same Betaflight base on the Argus: paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt). Differences in feel are handled with the stage values on the radio.
+4. Copy again for `Sim`: Internal RF **off**, stages optional. Simulator use:
+    1. Turn the Pocket **on first**, then plug in USB-C. With the radio off it only charges.
+    2. Choose **USB Joystick (HID)**.
+    3. In the simulator (Liftoff, Uncrashed, Velocidrone): select the radio, calibrate, assign axes, bind arm to SA.
+    4. Use the same rates as Betaflight (Actual, centre 70 at full stage, max 670).
+
+**Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
+
+### Step 9: Final checks and backup
+
+- [ ] Channel monitor: throttle down = −100 in all five stages, in every model
+- [ ] Betaflight Receiver and Modes tabs checked on each quad
+- [ ] Failsafe test done (radio off → RXLOSS)
+- [ ] Voice: armed/disarmed, stage, battery and link alarms heard
+- [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
+- [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
+
+Before the first flight with the stages: hover in **stage 1**, it must feel like the old Betaflight beginner setup. Then follow the [field cheat sheet](20-field-cheat-sheet.md).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](15-radio.md)</sub>
+
+---
+
+## Tuning: in Betaflight or on the radio?
+
+> **Final setup for both quads:** Betaflight carries the **same base configuration** on the Velox and the Argus ([`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt)): modes, failsafe, angle limit, rates, `thr_mid`, throttle curve, battery alarms, OSD. Only the hardware lines differ (ports, alignment, motor direction, VTX protocol, sensor scales). **Slower or faster is changed only on the radio**, with the five stages per model. No per-quad tuning in Betaflight.
+
+There are three ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight (A), shape the stick signals on the radio with EdgeTX (B), or one stepless dial that combines both (C). All three are described in full below.
+
+### Summary and decision
+
+**Decision: way B, managed on the radio.** Profiles live in EdgeTX as flight modes with global variables, one radio model per quad, edited comfortably on the PC with EdgeTX Companion or directly on the radio in the field. The **base tuning stays on each quad** in Betaflight. Ways A and C remain documented as alternatives.
+
+![Five taming stages: max throttle and stick travel per stage](images/taming-stages.png)
+
+*Stage values from the [radio setup, step 7d](15-radio.md#step-7-five-taming-stages): the Argus starts a bit higher because of its 1750 KV motors.*
+
+| What | Where | Why |
+|---|---|---|
+| Taming stages (throttle scale, stick weight) | **Radio**: 5 stages per model (flight modes + GVs), stepped with buttons, locked while armed | one place for all quads, editable without connecting a quad |
+| Stage per quad (e.g. Argus starts at 55 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
+| `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors (19 for the Velox once the radio scales throttle) |
+| `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
+| Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
+| Betaflight throttle limit | **OFF** | otherwise the limits multiply |
+| Timers, callouts, alarms | **Radio** | radio functions |
+
+| | A: Betaflight | B: Radio (EdgeTX) | C: one stepless dial |
+|---|---|---|---|
+| Where the stages live | flight controller, per quad | radio model, per quad | radio (throttle) + Betaflight (rates) |
+| Edit comfortably | Betaflight app, quad connected | **EdgeTX Companion on the PC, or on the radio** | both |
+| Steps | 3 stages | 5 stages (up to 9 flight modes) | stepless |
+| Backup | `diff all` | `MODELS/*.yml` | both |
+| Blackbox shows the stage | yes | no, only the reduced stick input | partly (rates) |
+| Someone else's radio | quad stays tamed | **quad flies untamed** | throttle untamed |
+| Needs a pot | no | no | yes |
+
+**Never limit the same thing twice.** If the radio scales throttle and Betaflight limits it too, the two multiply (50 % × 50 % = 25 %) and nobody knows what is active.
+
+#### Editing on the PC: EdgeTX Companion
+
+1. Install **EdgeTX Companion** (free, Windows/macOS/Linux) in the version matching the radio's EdgeTX.
+2. Radio on, USB in, choose **USB Storage (SD)**.
+3. Companion: **Read Models and Settings from Radio**. Save a copy as backup first.
+4. Edit the model: Flight Modes, Global Variables, Inputs, Mixes, Special Functions, Timers. Companion's simulator shows the channel outputs live; check that throttle stick down gives −100 in every flight mode.
+5. **Write Models and Settings to Radio**, unplug, select the model.
+6. Props off: check the Betaflight Receiver tab before flying.
+
+In the field, GV values can also be changed directly on the radio: MDL → Global Variables.
+
+#### Moving from the current setup (Betaflight limits) to way B
+
+1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `set thr_mid = 19`, `save`. Keep `thr_expo` and `angle_limit`.
+
+   **Why `thr_mid` changes:** Betaflight now receives the already scaled signal. Hover needs ≈ 18.5 % throttle; before, that was 37 % stick × 50 % limit. Now Betaflight sees ≈ 19 % at hover in every stage, so the curve centre moves to 19. In stage 1 the hover stick stays at about 37 %; in higher stages it moves lower.
+2. Radio: set up way B, steps 2–4 (throttle mix, inputs, flight modes and GVs). Start in FM0 "Tame" (50 % / 60 %).
+3. Channel monitor and Receiver tab check, props off.
+4. First hover in FM0: it should feel like the current beginner setup.
+5. Check `thr_mid` from the blackbox of that flight (`tools/bbl_summary.py`, `hover_stick`).
+
+### Way B: shaping on the radio (EdgeTX, chosen)
+
+The radio sends a reduced signal; Betaflight runs with full limits.
+
+#### 1. Betaflight to "full"
+
+```
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set roll_rc_rate = 7
+set pitch_rc_rate = 7
+set thr_mid = 19
+save
+```
+
+Keep `angle_limit` and `thr_expo`. `thr_mid` moves from 37 to 19 because Betaflight now sees the scaled throttle (see the migration steps above).
+
+#### 2. Throttle scaled with a pot or switch
+
+Throttle must always reach the bottom (−100 % = 1000 µs), whatever the scale, otherwise the quad will not arm and has no idle. The formula is:
+
+```latex
+T_{out} = -100 + (T_{stick} + 100) \cdot k \qquad k = 0.5 \ldots 1.0
+```
+
+EdgeTX **MDL → Mixer**, throttle channel (CH3 with AETR order), three lines:
+
+| Line | Source | Weight | Offset | Multiplex | Result |
+|---|---|---|---|---|---|
+| 1 | Thr | 100 | 100 | Add | 0 … 200 |
+| 2 | pot (e.g. S1) or 3-pos switch | 25 | 75 | **Multiply** | × 0.5 … 1.0 |
+| 3 | MAX | −100 | 0 | Add | −100 … +100 |
+
+- With a **pot**: stepless from 50 % (pot left) to 100 % (pot right).
+- With a **3-position switch**: 50 % / 75 % / 100 %.
+
+**Check before every first flight with these mixes (props off):** EdgeTX channel monitor, throttle stick down: CH3 must read −100 in every pot/switch position. Throttle stick up: CH3 follows the pot. Then in the Betaflight Receiver tab: stick down = about 1000.
+
+#### 3. Rates and tilt on the radio: weight and expo
+
+EdgeTX **MDL → Inputs**, for Ail and Ele two lines each, switched by the stage switch:
+
+| Stage | Weight | Expo |
+|---|---|---|
+| tame | 60 % | 30 |
+| normal | 100 % | 0 |
+
+In Angle mode the reduced weight also limits the tilt angle (60 % stick ≈ 60 % of `angle_limit`). In Acro it limits the rotation rate.
+
+#### 4. Several profiles inside one radio model: flight modes and global variables
+
+EdgeTX can hold several profiles in **one** model: up to 9 **flight modes** (FM0–FM8), each with its own values for **global variables** (GV1–GV9). A switch selects the flight mode; the mixes read the GV values.
+
+| Flight mode | Switch position | GV1 throttle scale | GV2 roll/pitch weight | Callout |
+|---|---|---|---|---|
+| FM0 "Tame" | low | 50 | 60 | "tame" |
+| FM1 "Medium" | middle | 75 | 80 | "medium" |
+| FM2 "Full" | high | 100 | 100 | "full" |
+
+Setup:
+
+1. **MDL → Flight Modes**: FM1 active on the switch middle position, FM2 on high; FM0 is the default (low). Give them names.
+2. **MDL → Global Variables**: set GV1 and GV2 per flight mode as in the table.
+3. **Throttle mix (step 2)**: line 2 source = MAX, weight = **GV1**, offset 0, Multiply. (MAX × GV1 % = 0.5 … 1.0.)
+4. **Inputs (step 3)**: Ail and Ele one line each with weight = **GV2**.
+5. **MDL → Special Functions**: on each flight mode, play its name, so the radio announces the stage.
+6. The current flight mode name shows on the radio's main screen.
+
+Each quad's model gets its own GV values (e.g. the Argus 1750 KV starts at 55 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
+
+#### 5. Five stages per model, stepped with a button
+
+The plan for the two quads: **one radio model per quad, five stages in each**, from tame to full power. The Pocket has no 5-position switch, so the stage is stepped up and down with the **throttle trim buttons** (unused in FPV) and locked while armed. The clicks are in [Radio setup, step 7](15-radio.md#step-7-five-taming-stages).
+
+**Stage values**
+
+| Stage | Velox 5in (1950 KV): throttle / stick | Argus 5in (1750 KV): throttle / stick | Feel |
+|---|---|---|---|
+| 1 | 50 % / 60 % | 55 % / 60 % | current beginner setup |
+| 2 | 60 % / 70 % | 65 % / 70 % | a bit livelier |
+| 3 | 70 % / 80 % | 75 % / 80 % | confident cruising |
+| 4 | 85 % / 90 % | 90 % / 90 % | almost full |
+| 5 | 100 % / 100 % | 100 % / 100 % | full power |
+
+The Argus gets 5 % more throttle per stage (lower KV), so both quads feel about the same at the same stage.
+
+**How it is built in EdgeTX** (per model)
+
+| Element | Setting | Purpose |
+|---|---|---|
+| GV3 "Stage" | range 1–5, same value in all flight modes | the current stage, kept per model |
+| L10 | SA up (disarmed) | stage may only change while disarmed |
+| SF: button "up" AND L10 | Adjust GV3, increment +1 | step up |
+| SF: button "down" AND L10 | Adjust GV3, increment −1 | step down |
+| L11–L15 | GV3 == 1 … 5 | one logical switch per stage |
+| FM1–FM4 | active on L12–L15 (FM0 = stage 1) | one flight mode per stage |
+| GV1 / GV2 per flight mode | throttle scale / stick weight from the table | the values the mixes read |
+| Throttle mix (step 2) | line 2: MAX × GV1, Multiply | throttle scaled, low stick stays −100 |
+| Inputs Ail / Ele (step 3) | weight GV2 | stick travel per stage |
+| SF: on GV3 change / on power-up | Play Value GV3 ("stage 3") | spoken stage, also after switching models |
+
+**Rules**
+
+- Stage changes are ignored while armed (L10). The quad never jumps in flight.
+- Each model remembers its own stage; after power-up or a model change the radio announces it.
+- Throttle stick down = −100 in every stage (channel monitor check after setting up).
+- Betaflight throttle limit OFF on both quads; `thr_mid`, `angle_limit` and failsafe stay in Betaflight per quad.
+- The trim buttons appear in the EdgeTX switch list as the throttle trim up/down; the exact label depends on the EdgeTX version.
+
+#### Limits of way B
+
+- The limit is invisible in the blackbox: the log only shows a smaller stick input.
+- Every quad needs its own tuned radio model; moving a receiver to another quad takes the radio settings along unintentionally.
+- Mistakes in the throttle mix can stop arming or idle. The channel monitor check is mandatory.
+
+### Alternatives considered
+
+Both were documented in full before the decision for way B and still work; they are kept here for reference.
+
+#### Way A: Betaflight rate profiles
+
+Throttle limit, `thr_mid`, `thr_expo` and rates are stored per **rate profile**. Three profiles become three taming stages; a switch on the radio picks one.
+
+##### 1. Create the profiles (CLI)
+
+```
+rateprofile 0
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 50
+set roll_rc_rate = 4
+set pitch_rc_rate = 4
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 1
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 65
+set roll_rc_rate = 5
+set pitch_rc_rate = 5
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 2
+set throttle_limit_type = SCALE
+set throttle_limit_percent = 80
+set roll_rc_rate = 6
+set pitch_rc_rate = 6
+set thr_mid = 37
+set thr_expo = 50
+
+rateprofile 0
+save
+```
+
+For the Argus (1750 KV), set `thr_mid` from its own blackbox hover point (expected 40–45).
+
+##### 2. Free channel on the radio
+
+1. EdgeTX: **MDL → Mixer**, a free channel, e.g. **CH9** (= AUX5 in Betaflight), source = a free 3-position switch, weight 100.
+2. Betaflight **Receiver** tab: AUX5 must show about 1000 / 1500 / 2000 in the three positions.
+
+##### 3. Assign the stage switch
+
+Betaflight **Adjustments** tab, one row:
+
+| When channel | is in range | then apply | via channel |
+|---|---|---|---|
+| AUX5 | 900–2100 | Rate Profile Selection | AUX5 |
+
+Low = profile 1 (50 %), middle = profile 2 (65 %), high = profile 3 (80 %).
+
+##### 4. Show it in the OSD
+
+Betaflight **OSD** tab: enable **Rate Profile**. The active stage is always visible in the goggles.
+
+##### 5. Optional: stepless rates with a pot
+
+Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 900–2100, apply **Pitch & Roll RC Rate** via AUX6. The pot then sets the centre rate continuously, e.g. 40 to 70. This is safe in flight because it only changes steering, not power.
+
+##### Limits of way A
+
+- `angle_limit` (30°) belongs to the **PID profile** and does not change with the stage.
+- Throttle cannot be set steplessly from a pot in Betaflight; only the three stages.
+
+#### Way C: one stepless dial, slow first, then faster bit by bit
+
+Two variants: rates via Betaflight (steps 1–3) or everything on the radio (step 5, matches the decision for way B). For learning: the quad starts **slow and calm**, and with every session the dial is turned a little further until it flies like a normal 5". One pot controls both power and steering. Needs a pot on the radio (check first: not every Pocket has one).
+
+| Dial | Throttle | Centre rate | Feels like |
+|---|---|---|---|
+| fully left | 50 % | 40 | stage 1, current beginner setup |
+| middle | 75 % | 55 | between stage 2 and 3 |
+| fully right | 100 % | 70 | Betaflight default |
+
+How it works: the **radio** scales throttle (Betaflight's throttle limit is OFF, so nothing multiplies), and **Betaflight** reads the same pot on its own channel to set the rates.
+
+##### 1. Betaflight
+
+```
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set thr_mid = 19
+set thr_expo = 50
+save
+```
+
+`angle_limit` stays at 30° in the PID profile; raise it by hand later (40°, 55°, 60°).
+
+##### 2. Radio (EdgeTX)
+
+1. **Throttle channel (CH3)**: the three mixer lines from way B, step 2, with the pot as the source in line 2.
+2. **Pot to its own channel**: MDL → Mixer, **CH10** (= AUX6), source = the pot, weight 100.
+3. Channel monitor: throttle stick down = −100 in every pot position. Pot left = CH10 −100, pot right = +100.
+
+##### 3. Rates from the same pot (Betaflight Adjustments tab)
+
+| When channel | is in range | then apply | via channel |
+|---|---|---|---|
+| AUX6 | 900–2100 | Pitch & Roll RC Rate | AUX6 |
+
+Set the row's centre to 55 and its scale so that pot left gives 40 and pot right gives 70. Check on the PID Tuning tab (rates update live while turning the pot, quad connected, props off).
+
+##### 4. Learning plan
+
+| Sessions | Dial position |
+|---|---|
+| first 5–10 packs | fully left |
+| when hover and landing feel relaxed | a quarter turn |
+| when forward flight and turns feel relaxed | half |
+| later | three quarters, then right |
+
+Turn **only on the ground**, between packs, never while hovering. Mark the dial position with tape or a pen so it does not move by accident; the OSD shows the throttle channel value if needed.
+
+##### 5. Variant: the dial entirely on the radio (fits the decision for way B)
+
+The same learning dial without any Betaflight adjustment: the pot scales throttle **and** stick travel on the radio. Betaflight keeps throttle limit OFF and normal rates (`roll_rc_rate`/`pitch_rc_rate` = 7).
+
+| Channel | Line | Source | Weight | Offset | Multiplex | Result |
+|---|---|---|---|---|---|---|
+| CH1 Ail | 1 | Ail | 100 | 0 | Add | −100 … +100 |
+| CH1 Ail | 2 | pot | 20 | 80 | **Multiply** | × 0.6 … 1.0 |
+| CH2 Ele | 1 | Ele | 100 | 0 | Add | −100 … +100 |
+| CH2 Ele | 2 | pot | 20 | 80 | **Multiply** | × 0.6 … 1.0 |
+| CH3 Thr | 1–3 | as in way B, step 2, pot in line 2 | | | | 50 … 100 % |
+
+Pot left: 50 % throttle, 60 % stick travel (in Angle mode also 60 % of `angle_limit`). Pot right: everything 100 %. Yaw stays untouched. Same check: throttle stick down = −100 in every pot position, sticks centred = 0 on CH1/CH2.
+
+### Safety, all ways
+
+- **Never change the throttle stage while hovering.** The same stick position suddenly means more or less power and the quad climbs or drops. Change it on the ground or in calm forward flight.
+- After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](16-tuning-betaflight-vs-radio.md)</sub>
+
+---
+
+## Video and ground station
+
+The quad transmits analog video on 5.8 GHz. A Skydroid 5.8G OTG receiver acts as a USB webcam (UVC) on phones, tablets and PCs.
+
+### Signal chain
+
+![Video chain: one analog feed, four screens](images/video-chain.png)
+
+*One analog feed from either quad, shown on phone, Quest and PC; detection runs as a second window.*
+
+```
+Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify Pro32 --(5.8 GHz)--> Skydroid --(USB)--> phone / PC
+```
+
+### Setting up the VTX
+
+- Power **25 mW** (EU limit). Without SmartAudio, set it with the button on the VTX; the LED blinks the level (button menu per the TBS manual).
+- Channel: **R4 = 5769 MHz**, set with the VTX button. An earlier check showed 5865 MHz (band A, channel 1), so confirm the frequency on the receiver after every change.
+- Never power the VTX without an antenna.
+
+### Finding the channel on the Skydroid
+
+Power the quad with a battery, then press the search button on the Skydroid. It locks onto the strongest signal.
+
+### Phone or tablet
+
+Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FPViewer or USB Camera.
+
+### PC (Windows)
+
+| Option | How |
+|---|---|
+| Windows Camera app | switch cameras until the Skydroid image appears |
+| OBS Studio | source "Video Capture Device" → Skydroid |
+| VLC | Media → Open Capture Device |
+| ffmpeg (lowest latency) | see below |
+
+```
+ffmpeg -list_devices true -f dshow -i dummy
+ffplay -f dshow -fflags nobuffer -flags low_delay -i video="Skydroid"
+```
+
+### OpenCV
+
+[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and is the starting point for object detection.
+
+```
+pip install opencv-python
+python tools/fpv_view.py --device 1
+```
+
+### Meta Quest as goggles
+
+Tested: the Skydroid plugged into a **Meta Quest 2** works with the official **Meta Quest HDMI Link** app (Store, no developer mode). On Android phones the app nExt Camera works too. Full guide and test plan: [18-mixed-reality-quest.md](18-mixed-reality-quest.md).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](17-video.md)</sub>
+
+---
+
+## Mixed-reality FPV with a Meta Quest
+
+Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydroid 5.8 GHz UVC receiver plugs into the headset, the FPV feed floats as a virtual screen, and passthrough shows the real surroundings around it.
+
+**Status (2026-12-26):** ✅ **works.** The Skydroid receiver plugged straight into the Quest 2 shows the FPV feed in the official **Meta Quest HDMI Link** app, without developer mode or sideloading. Picture **and sound** from the receiver come through, with no noticeable delay. Option B (nExt Camera) is no longer needed; it also works on an Android phone. Next: latency, range and the first hover in the headset (phases 2–4).
+
+### Goal
+
+| | |
+|---|---|
+| What | analog FPV feed as a movable, resizable window in the Quest, real world visible around it |
+| Why | no extra goggles needed; quad, spotter and field stay visible during takeoff and landing; a large screen for cruising |
+| Not the goal | racing: latency and weight are higher than with dedicated FPV goggles |
+
+### Hardware
+
+| Part | Have | Notes |
+|---|---|---|
+| Meta Quest 2 | yes | passthrough is greyscale and coarse; a Quest 3 would give colour passthrough |
+| Skydroid 5.8G OTG receiver (UVC) | yes | appears as a USB camera |
+| USB-C OTG cable, short | yes | from the receiver to the Quest's USB-C port |
+| USB-C hub with power delivery | optional | to power the Quest and the receiver from a power bank for long sessions |
+| Power bank (USB-C PD) | optional | Quest 2 runs about 2 h on its own battery, less with the receiver attached |
+| Receiver mount for the head strap | to print | PETG on the i3 Mega S; keeps the receiver and antennas off the face |
+
+### Software options
+
+| Option | Install | Pros | Cons |
+|---|---|---|---|
+| **A: Meta Quest HDMI Link** (official) | Meta Store, no developer mode | official, panel app, works next to other apps; **tested: works** | – |
+| **B: nExt Camera** (Android app) | sideload with developer mode | already proven with this receiver on the phone, low latency | needs developer mode and the APK |
+| **C: Browser (detection page)** | none, Quest browser | runs browser pages on the feed | browser camera access to UVC devices on the Quest is unconfirmed |
+
+Order of tests: A first (no setup effort), then B, then C as an experiment.
+
+| Option | Result |
+|---|---|
+| A: Meta Quest HDMI Link | ✅ works with the Skydroid on the Quest 2 (2026-12-26): video and audio, delay not noticeable |
+| B: nExt Camera | ✅ on an Android phone; not needed on the Quest |
+| C: Browser | not tested |
+
+#### Option A: Meta Quest HDMI Link, step by step (tested, works)
+
+1. Quest on, charged above 50 %, latest system update installed.
+2. In the headset: **Store** → search **"Meta Quest HDMI Link"** → install (free).
+3. Plug the Skydroid receiver into the Quest's USB-C port (OTG cable).
+4. Power up the quad (props off), so the receiver gets a picture.
+5. Open **HDMI Link** from the Library. Allow camera/USB access when asked.
+6. If the app finds no device: unplug and replug the receiver, restart the app. Still nothing → option A does not support this receiver; go to option B.
+7. Picture visible → check the OSD is readable and note the result in this file.
+
+#### Option B: sideloading nExt Camera, step by step
+
+1. Meta Horizon app on the phone: **Devices → Headset settings → Developer mode** on (needs a Meta developer account, free).
+2. Install **SideQuest** (or `adb`) on the PC, connect the Quest by USB, allow USB debugging in the headset.
+3. Get the nExt Camera APK in a legitimate way, e.g. from the developer, or by exporting the app you installed on your own phone (`adb shell pm path pl.nextcamera`, then `adb pull`).
+4. Install: drag the APK into SideQuest, or `adb install nextcamera.apk`.
+5. In the Quest: **Library → Unknown sources → nExt Camera**.
+6. Plug in the Skydroid, allow camera access, pick the USB camera.
+
+### Setup in the headset
+
+1. Turn on **passthrough** (double-tap the side of the headset, or quick settings).
+2. Open the app; place the FPV window slightly below eye level, at a comfortable distance.
+3. Two layouts to try:
+   - **Mixed reality:** small window, lots of real world around it. Good for takeoff, landing, hovering.
+   - **Cinema:** large window, close. Good for cruising.
+4. Enable the boundary/guardian in stationary mode, so the headset does not interrupt while standing still.
+
+### Test plan, step by step
+
+#### Phase 1: bench (at home) ✅ picture works, 10-minute run still to do
+
+1. Props off. Quad on a battery, VTX on 25 mW, channel R4.
+2. Skydroid in the Quest, app open (option A or B).
+3. Scan the receiver to R4 (button on the Skydroid) until the picture is clean.
+4. Check: picture stable, OSD readable (voltage, satellites), no stutter when moving your head.
+5. Leave it running 10 minutes: does the Quest or receiver get hot, how much Quest battery is used?
+
+Done when: picture in the Quest, OSD readable, 10 minutes without drop-outs.
+
+#### Phase 2: latency
+
+1. Phone with a stopwatch that shows milliseconds, placed in front of the FPV camera.
+2. Second phone films the stopwatch and, in the same shot, the Quest view (cast the Quest to a phone/TV, or film through the lens).
+3. Take 5 stills from the video; latency = real stopwatch time − time shown in the Quest.
+4. Repeat with the phone (nExt Camera) and the laptop (browser) for comparison.
+5. Write the three averages into this file.
+
+Done when: latency known for Quest, phone and laptop.
+
+#### Phase 3: range (garden or field)
+
+1. Quad on the ground, armed is not needed, VTX powered.
+2. Walk away step by step: 10 m, 25 m, 50 m, 100 m.
+3. At each distance turn around once: does the picture break up when the body blocks the receiver?
+4. Try the receiver mounted on the head strap versus hanging on the cable.
+
+Done when: the picture is clean at the planned flying distance in every direction.
+
+#### Phase 4: hover (field, with spotter)
+
+1. Radio in stage 1. Spotter next to you.
+2. Headset on, passthrough on, small FPV window (mixed-reality layout).
+3. Arm, take off to 2 m, hover 1 minute, land. Repeat 3–5 times.
+4. Try switching between passthrough view and the FPV window during the hover.
+5. After the pack: how did orientation, latency and comfort feel? Note it.
+
+Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
+
+#### Phase 5: normal flights (with spotter)
+
+1. Same setup, a few packs of easy cruising, larger window (cinema layout) if preferred.
+2. Watch Quest battery and temperature between packs.
+3. Decide: keep the Quest as goggles, use it only for cruising, or not at all. Note the decision here.
+
+### Printing the receiver mount
+
+1. Search Printables/Thingiverse for a "Quest 2 strap mount" or design a simple clip (receiver size + strap width).
+2. Material **PETG** (more heat- and impact-resistant than PLA), 3 walls, 30 % infill.
+3. Mount the receiver at the back of the head strap or on the side, antennas pointing up, the short OTG cable along the strap.
+4. Check the headset still sits balanced and the cable does not pull on the USB-C port.
+
+### Safety and rules
+
+- Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [02-regulations.md](02-regulations.md)).
+- Fly stage 1 for the first sessions in the headset.
+- Know how to take the headset off quickly and where the disarm switch is, blind.
+- Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
+- The Quest 2 is not made for sun: direct sunlight on the lenses can burn the displays. Keep it covered when not on the head.
+
+### Spectators: sharing the picture
+
+Two ways to let others watch. For the pilot, only the headset view counts; never fly from a mirrored picture.
+
+#### A: Cast from the Quest (shows the headset view)
+
+| Target | How |
+|---|---|
+| Phone | Meta Horizon app → cast icon → choose the headset → Start. Phone with Bluetooth on, same Wi-Fi as the Quest |
+| PC | browser → [horizon.meta.com/casting](https://horizon.meta.com/casting), log in with the same account; in the headset: camera icon → Cast → Computer. Same Wi-Fi |
+| TV | Chromecast or a TV with casting built in: in the headset camera icon → Cast → choose the TV |
+
+- **Delay:** casting adds noticeable latency. Fine for watching, not for flying.
+- **In the field:** there is no Wi-Fi. A phone hotspot that both the Quest and the watching device join should work; test it at home first.
+- **Not working:** same Wi-Fi on both devices, restart headset, phone and target, then the router ([Meta help](https://www.meta.com/help/quest/214966974548157/)).
+- Whether the passthrough background appears in the cast or only the FPV window: to be tested.
+
+#### B: A second analog receiver (best for the spotter)
+
+Analog video is an open broadcast: any number of receivers on **R4 (5769 MHz)** see the same picture at the same time, with no Wi-Fi and no extra delay.
+
+| Option | Use |
+|---|---|
+| Second Skydroid (or any 5.8 GHz UVC receiver) on a phone or tablet | spotter or spectators, same setup as [video](17-video.md) |
+| Analog monitor or goggles with a 5.8 GHz receiver | stand-alone, no phone needed |
+
+For the **spotter** this is the better choice: they see the live FPV picture and still keep the quad in sight.
+
+#### Object detection while flying with the Quest
+
+The Quest occupies the first Skydroid. For [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) at the same time, a **second receiver on the laptop** is the clean setup:
+
+```
+VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI Link)
+                   └─► Skydroid 2 ─ USB ─► laptop: YOLO detection (spotter / recording)
+```
+
+| | Second receiver on the laptop | Casting the Quest to the laptop |
+|---|---|---|
+| Picture | the original analog feed | re-encoded headset view, compressed |
+| Delay | none extra | noticeable |
+| Wi-Fi | not needed | needed (hotspot in the field) |
+| OSD and passthrough in the image | OSD only | everything the pilot sees |
+
+Detection runs on the raw feed and does not touch the pilot's view: `python fpv_detect.py --device <n> --model visdrone --http 8080` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](https://github.com/subraumkontinuum/fpv-drone-object-detection#watching-the-detection-in-a-meta-quest).
+
+### Later
+
+- **Recording:** Quest screen recording captures the FPV window together with the surroundings.
+- **Quest 3:** colour passthrough would make the mixed-reality mode much more useful.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](18-mixed-reality-quest.md)</sub>
+
+---
+
+## Preflight checklist
+
+Short version for the field, with switches, stages and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md).
+
+### At home
+
+- [ ] Batteries fully charged (6 × 4.2 V = 25.2 V)
+- [ ] Props undamaged; spare props and 8 mm wrench packed
+- [ ] Radio charged, correct model selected
+- [ ] Skydroid and phone charged
+
+### At the field
+
+- [ ] Location checked on the dipul map, nobody nearby, spotter present
+- [ ] Light wind
+- [ ] Radio on, **SA up (disarmed), SC up**
+- [ ] Props on the right motors and tight: props-out, "R" props front right and rear left
+- [ ] Plug in the battery, set the quad down level, do not move it (gyro calibration)
+- [ ] Image on the Skydroid, OSD shows **ANGL**, cell voltage plausible
+- [ ] GPS: wait for 8+ satellites (1–3 minutes)
+- [ ] At least 5–10 m distance
+
+### Flying
+
+1. Throttle fully down, flip SA (armed).
+2. Raise throttle slowly to the hover point (stick middle or slightly below).
+3. Hover at 0.5–1 m first, then make small movements.
+4. Landing: lower throttle slowly, hold a little just above the ground, touch down, **disarm immediately**.
+5. Crash: **disarm immediately**. Upside down: SC middle (turtle).
+
+### After the flight
+
+- [ ] Land at about 3.5 V per cell or when the timer (3:30) runs out
+- [ ] Unplug the battery
+- [ ] Touch the motors: warm is fine, hot means a problem
+- [ ] Storage-charge batteries if you are not flying again soon
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](19-preflight-checklist.md)</sub>
+
+---
+
+## Field cheat sheet
+
+One page for the radio bag. Print it (browser → Print, one A4 page) or keep it open on the phone.
+
+### Switches (every model)
+
+| Switch | Up | Middle | Down |
+|---|---|---|---|
+| **SA** | disarmed | – | **ARMED** |
+| **SB** | Angle | Angle (later Alt Hold) | Angle (later Pos Hold) |
+| **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
+| **SD** | normal | – | GPS Rescue |
+
+### Stages (radio, change only while disarmed)
+
+| Stage | Velox: throttle / stick | Argus: throttle / stick | `angle_limit` |
+|---|---|---|---|
+| 1 | 50 % / 60 % | 55 % / 60 % | 30° |
+| 2 | 60 % / 70 % | 65 % / 70 % | 40° |
+| 3 | 70 % / 80 % | 75 % / 80 % | 50° |
+| 4 | 85 % / 90 % | 90 % / 90 % | 60° |
+| 5 | 100 % / 100 % | 100 % / 100 % | – |
+
+Step with the **throttle trim ▲ / ▼**, only while disarmed. The radio announces the stage on power-up and on every change. The OSD throttle value shows the stage too: it tops out at the stage's throttle %. Raise one stage only after a few relaxed packs.
+
+### Battery (6S)
+
+| | Pack | Per cell |
+|---|---|---|
+| Full | 25.2 V | 4.20 V |
+| Storage | 22.8 V | 3.80 V |
+| **Land** | **21.0 V** | **3.50 V** |
+| Never below | 19.8 V | 3.30 V |
+
+Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust the voltage, not the mAh counter (not calibrated yet).
+
+### Before takeoff
+
+1. Spot checked (dipul), nobody around, **spotter** next to you, light wind.
+2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
+3. Props tight, "R" props front right and rear left (props out).
+4. Battery in, quad level and still (gyro calibration).
+5. Picture on the Skydroid or in the Quest, OSD shows **ANGL**, link quality 100 and a plausible voltage.
+6. Wait for **8+ satellites** (1–3 min), 5–10 m distance.
+
+### In the air
+
+- Arm with throttle fully down. Hover at stick ≈ 37 % (stage 1).
+- Start at 0.5–1 m, then small moves.
+- Land: throttle down slowly, touch down, **disarm at once**.
+
+### Emergency
+
+| Situation | Do |
+|---|---|
+| Anything goes wrong | **SA up (disarm)**. Props stop at once |
+| Crash, quad upside down | disarm, then SC middle (turtle), throttle gently |
+| Video lost | climb gently, line-of-sight to the quad or flip **SD** (GPS Rescue) |
+| Radio link lost | the quad starts GPS Rescue on its own after the failsafe delay |
+| Quad lost in the grass | SC down (beeper); last GPS position in the radio's telemetry screen |
+| Smoke or smell after a crash | disarm, unplug the battery, put it in the LiPo bag |
+
+### Settings to know
+
+| | Value |
+|---|---|
+| VTX | R4, 5769 MHz, **25 mW** |
+| ELRS | 2.4 GHz LBT, 250 Hz, max 100 mW |
+| Weight | 676 g, subcategory **A3**, e-ID on the quad |
+| Limits | max 120 m height, visual line of sight via spotter, 150 m from homes |
+
+### After the flight
+
+- Battery out, motors only warm (hot = problem).
+- Storage-charge packs that will not be flown in the next days.
+- Blackbox worth keeping? Download it over USB at home.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](20-field-cheat-sheet.md)</sub>
+
+---
+
+## Firmware update to Betaflight 2026.12
+
+The update from 4.5.1 to **2026.12.2** (released 2026-12-10) adds **Altitude Hold** and **Position Hold**: let go of the sticks and the quad holds its height and position to about 1 m. All the hardware is already on board.
+
+| Part | State |
+|---|---|
+| Barometer | on the Velox F7 SE |
+| GPS | HGLRC M100, working (7–9 satellites) |
+| Compass | QMC5883, soldered, not yet enabled |
+| Firmware | 4.5.1 → **2026.12.2** |
+
+New in 2026.12 compared with 2025.12: a Kalman-filter position and altitude estimate (GPS, baro, accelerometer), heading hold in Position Hold, and a faster GPS Rescue ([release notes](https://betaflight.com/docs/wiki/release/Betaflight-2026-12-Release-Notes)).
+
+**Risks**
+
+- **Flashing:** the last attempt failed in DFU (Code 43). A stuck board can always be recovered with the BOOT button (see Recovery).
+- **No 1:1 restore:** the old `diff all` does not fit the new firmware. The configuration is rebuilt with [config/velox-5in/betaflight-2026.12-setup.txt](../config/velox-5in/betaflight-2026.12-setup.txt).
+- **New serial settings:** since 2026.12 each function has its own port setting (`rx_uart`, `gps_uart` …) instead of the old `serial` lines.
+
+Time: about 1 hour at the desk, then test flights on an open field.
+
+### Preparation
+
+- [ ] **Props off**, all four, for the whole session.
+- [ ] **Backup:** connect, CLI, `diff all`, **Save to File**.
+- [ ] **Chrome or Edge** with [app.betaflight.com](https://app.betaflight.com).
+- [ ] **Good USB-C data cable**, directly to the PC (no hub), plus a spare.
+- [ ] **Driver tool** in case Windows does not see the board in DFU mode: ImpulseRC Driver Fixer or Zadig.
+- [ ] **Radio on**, to check receiver and switches afterwards.
+- [ ] **No battery** while flashing; USB is enough.
+
+### Flashing
+
+1. Open the app, plug in the board, do **not** click Connect.
+2. **Firmware Flasher** tab: board **TMOTORVELOXF7SE**, version **2026.12.2**, **Full chip erase** on.
+3. Build options in addition to the defaults: **GPS**, **Magnetometer**, **Altitude Hold**, **Position Hold**, **LED Strip**; receiver **CRSF**, telemetry **CRSF**, VTX **SmartAudio**.
+4. **Load Firmware [Online]**, wait for the build, then **Flash Firmware**.
+5. The app reboots the board into DFU and flashes it. Done when it shows "Programming: SUCCESSFUL".
+
+**If DFU does not work** ("No DFU device", unknown device, Code 43):
+
+1. Unplug USB.
+2. Hold the **BOOT button** on the board, plug in USB, release.
+3. Device Manager must show **STM32 BOOTLOADER**. If it shows an error: run ImpulseRC Driver Fixer (or install **WinUSB** for "STM32 BOOTLOADER" with Zadig).
+4. **Flash Firmware** again.
+
+An aborted flash does not kill the board: the bootloader is fixed in the chip and the BOOT button always gets back in.
+
+### Configuration after flashing
+
+1. **Connect.** If the app offers defaults or presets: keep/cancel.
+2. **Check the orientation (important):** on the **Setup** tab tilt the quad by hand; the 3D model must follow exactly. 4.5.1 used gyro alignment `CW180`; since 2025.12 there is only board alignment. If the model moves the wrong way: **Configuration** tab → Board Alignment **Yaw = 180** → Save. **Never fly with a wrong orientation**, the quad flips at once.
+3. **Calibrate the accelerometer** on a level surface.
+4. **Paste** [betaflight-2026.12-setup.txt](../config/velox-5in/betaflight-2026.12-setup.txt) into the CLI, Enter. The board saves and reboots.
+5. **Check for `###ERROR###` lines**; those settings need a look, everything else was applied.
+6. **Check the ports** with `peripherals`:
+
+| UART | Function |
+|---|---|
+| UART1 | MSP (spare) |
+| UART2 | VTX (SmartAudio) |
+| UART3 | receiver RP3 (CRSF) |
+| UART5 | GPS |
+| UART6 | MSP (Bluetooth module) |
+
+7. **Receiver tab:** all channels move correctly (AETR), sticks centred at 1500.
+8. **Motors tab (props off, battery on):** spin each motor briefly; order and direction as before (props out); RPM values must show, otherwise bidirectional DShot is off.
+9. **Modes tab:** SA = ARM, ANGLE always on, SC middle = turtle, SC down = beeper, SD = GPS Rescue.
+10. **OSD:** element positions are reset by the update; place voltage, satellites, home arrow again and enable warnings (shows `POS HOLD FAIL`).
+11. **VTX:** channel R4 (5769 MHz), 25 mW; if SmartAudio still does not answer, set it with the VTX button.
+
+### Compass, Altitude Hold and Position Hold
+
+**Compass**
+
+1. **Mag** must be green in the sensor bar (`mag_hardware = AUTO` from the setup file). If grey: check SDA/SCL.
+2. **Setup → Calibrate Magnetometer**, then turn and tilt the quad slowly in every direction for 30 s, away from metal, speakers and the PC.
+3. **Cross-check with a phone compass:** within about 20°, also with the quad tilted 60° forward or back. A wrong compass can make the quad run away in Position Hold.
+
+**Hover throttle:** the setup file sets `ap_hover_throttle = 1370`, the hover stick value from the blackbox log of 2026-12-24. Fine-tuned in the first test.
+
+**Switch (Modes tab):** SB (AUX2, 3-position) is free since Angle is always on:
+
+| SB | Mode | Range |
+|---|---|---|
+| up | normal (Angle) | – |
+| middle | **ALTHOLD** | 1300–2100 |
+| down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
+
+If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tuning-betaflight-vs-radio.md)), the stage switch must be a different one than SB.
+
+**Good to know**
+
+- The quad cannot be armed with ALTHOLD or POS HOLD on: arm, take off, then switch.
+- POS HOLD needs a 3D GPS fix; wait a few minutes after plugging in.
+- Position Hold switches itself off when the quad is more than 10 m from the start point.
+- GPS Rescue takes priority over Position Hold.
+
+### First test flights
+
+Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SB.
+
+1. **Normal hover (SB up):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
+2. **Wait for a GPS fix:** at least 8 satellites and home set.
+3. **Altitude Hold (SB middle)** at about 3 m, throttle stick at hover:
+    - drops when switched on → `ap_hover_throttle` +25
+    - climbs when switched on → −25
+    - repeat until switching is calm
+4. **Position Hold (SB down)** at 3–5 m, let go of the right stick:
+    - good: stays within about 1 m
+    - **tilts, circles or runs away: SB up at once**, take over, land. Almost always the compass.
+5. **Steering in Position Hold:** move the sticks gently; brake before letting go.
+6. **GPS Rescue** (only after 3–5 work): 30–50 m away at 20 m height, flip SD. It must climb, return and land. Take over any time with SD.
+
+### Recovery
+
+| Problem | Fix |
+|---|---|
+| Board does not connect after flashing | Hold BOOT, plug in USB, flash again |
+| Windows does not see DFU (Code 43) | ImpulseRC Driver Fixer or Zadig → WinUSB for "STM32 BOOTLOADER" |
+| Board hangs in the bootloader on reboot | As on 2026-12-24: check the GND connection |
+| Many `###ERROR###` lines | Compare with the release notes, adjust the setup file |
+| Flies worse on the new firmware | Back to 4.5: flash **4.5.5**, paste the old `diff all` |
+| Position Hold runs away | SB up, recalibrate the compass, check its orientation |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](21-firmware-update.md)</sub>
+
+---
+
+## Why these parts
+
+The Velox parts list says *what* is in the self-built quad. This page explains *why*, with the numbers behind each choice. Use it to check your own build.
+
+### The core idea: voltage, KV and prop belong together
+
+A motor's **KV** is its speed per volt without load. Multiply it with the battery voltage and you get the no-load speed:
+
+| | Voltage | × KV 1950 | No-load speed |
+|---|---|---|---|
+| 6S full | 25.2 V | × 1950 | ≈ 49,100 rpm |
+| 6S nominal | 22.2 V | × 1950 | ≈ 43,300 rpm |
+| 6S empty (3.5 V/cell) | 21.0 V | × 1950 | ≈ 41,000 rpm |
+
+Under load a 5" prop reaches roughly 75–85 % of that. The rule of thumb for 5" freestyle:
+
+| Battery | Typical KV | Why |
+|---|---|---|
+| 4S | 2300–2700 KV | lower voltage, more KV needed for the same speed |
+| 6S | 1700–1950 KV | same speed with less current |
+
+**Why 6S instead of 4S:** power is voltage × current. 6S delivers the same power with about two thirds of the current. Less current means less heat in the ESC and wires and less voltage sag. That is why 6S feels more punchy and consistent through the pack.
+
+**Why 1950 KV (and not 1750):** 1950 KV is the aggressive end for 6S, good for punch and freestyle. The Manta5 SE V2 DC (AE2505 1750 KV) sits at the calm end, with about 10 % less top speed and smoother throttle. That makes it the better trainer.
+
+### Prop: Gemfan Hurricane 51466
+
+The name encodes the size: **5.1" diameter, 4.66" pitch, 3 blades**.
+
+- **Diameter** is limited by the frame: 5" frames take up to about 5.1".
+- **Pitch** is how far the prop would move per turn in a solid medium. More pitch means more top speed and more current.
+- **3 blades** give more grip and smoother handling than 2 blades. 3-blade is the standard for freestyle.
+
+A higher-pitch prop on 1950 KV / 6S quickly draws too much current. 4.3–4.7" pitch is the safe range.
+
+### Motor: T-Motor F60 Pro IV, 2207.5
+
+The stator size **2207.5** means 22 mm diameter, 7.5 mm height. That is the common size for 5" freestyle: big enough for 6S, light enough for agility. The 14 poles are set in Betaflight (`motor_poles = 14`) so the RPM filter calculates the correct speed.
+
+### ESC: T-Motor Velox V70A 8S 4in1
+
+| Check | Value | Verdict |
+|---|---|---|
+| Voltage rating | 8S (33.6 V) | 6S (25.2 V) has margin for spikes |
+| Current per motor | 70 A continuous | a 2207 on 6S peaks at roughly 40–50 A per motor; plenty of headroom |
+| Protocol | DShot600, bidirectional DShot | needed for the RPM filter |
+| Low-ESR capacitor | at the XT60 | absorbs voltage spikes from motor braking; essential on 6S |
+
+Headroom in the ESC is the cheapest insurance. A burned ESC usually takes the FC with it.
+
+### Flight controller: T-Motor Velox F7 SE
+
+| Feature | Why it matters here |
+|---|---|
+| STM32F722 (F7) | fast enough for the 8 kHz PID loop with filters and many UARTs |
+| ICM-42688-P gyro | low noise, the current standard |
+| DPS310 barometer | needed for Altitude Hold and Position Hold (Betaflight 2025.12+) |
+| 6 UARTs | receiver, GPS, VTX (SmartAudio) and spares |
+| I2C pads | compass of the GPS module |
+| Same stack as the ESC | plug-in cable, matching mounting |
+
+### Battery: CNHL Black Series 1300 mAh 6S
+
+**Why 1300 mAh:** it is the usual compromise for 5" on 6S. Bigger packs (1500+) give more time but make the quad heavier and slower to react.
+
+**Discharge rate (C):** the pack can deliver *capacity × C* continuously. Check the label of your pack. Example: 1300 mAh × 100 C = 130 A. Four motors at full throttle draw roughly 100–150 A for short bursts, so a 5" 6S pack should be rated 100 C or more.
+
+**Flight time:** about 9 minutes of calm hovering or 4 minutes of freestyle with a full pack. The calculation is in [Flight math](24-flight-math.md).
+
+> **Note on current readings.** The logs show only about 2.3 A average in hover and 246 mAh for the whole flight. That is not plausible for a 6S pack that dropped to 3.2 V per cell (starting from storage charge, it must have delivered roughly 650 mAh). The current sensor runs on the default scale (`ibata_scale = 200`, offset 0) and is not calibrated for the V70A. Until it is calibrated, trust the **voltage**, not the mAh counter. See the [roadmap](26-roadmap.md).
+
+### Radio link: ExpressLRS 2.4 GHz at 250 Hz
+
+| Choice | Why |
+|---|---|
+| ELRS instead of FrSky/Crossfire | open source, cheap, very low latency, long range |
+| 2.4 GHz | small antennas; legal in the EU with LBT firmware |
+| 250 Hz packet rate | good balance: a new stick update every 4 ms, still strong range. 500 Hz is lower latency but shorter range |
+
+### Video: analog 5.8 GHz
+
+| Choice | Why |
+|---|---|
+| Analog instead of digital (DJI, Walksnail, HDZero) | cheap, near-zero latency, works with the Skydroid UVC receiver and the Meta Quest plan |
+| TBS Unify Pro32 | reliable VTX with SmartAudio, power up to 1 W (in Germany only 25 mW allowed) |
+| RHCP antenna | circular polarisation handles reflections better than linear; the receiver must use the same polarisation |
+| HGLRC L2 camera | small analog camera with good low-light behaviour |
+
+### GPS: HGLRC M100-5883
+
+M10 chip (many satellite systems at once, faster fix) plus a QMC5883 compass. The compass is optional for GPS Rescue. Position Hold in Betaflight 2025.12+ works much better with a compass, because the quad knows where it is pointing even when hovering.
+
+### Summary
+
+| Choice | Short reason |
+|---|---|
+| 6S | same power with less current |
+| 1950 KV | aggressive end of the 6S range |
+| 5.1 × 4.66 × 3 prop | standard freestyle prop, current stays in range |
+| 2207.5 motor | standard 5" size |
+| 70 A ESC | large headroom |
+| F7 FC with baro | fast loop, alt/pos hold ready |
+| 1300 mAh 100 C+ | weight vs. flight time |
+| ELRS 250 Hz | low latency, good range |
+| analog video | cheapest, lowest latency, works with the phone and Quest |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](22-why-these-parts.md)</sub>
+
+---
+
+## Signal flow
+
+How a stick movement becomes motor speed, and how the picture gets back to your eyes. Values come from the Velox's blackbox header and configuration; the Argus works the same way with its own parts.
+
+### Overview
+
+![System overview](images/system-overview.png)
+
+*Coral = control, teal = video, purple = sensors and data, amber = power, gray = flight controller; dashed = telemetry and blackbox logs. Vector version: [system-overview.svg](images/system-overview.svg).*
+
+The same flow with protocols:
+
+```mermaid
+flowchart LR
+  subgraph Ground
+    S[Sticks and switches] --> E[EdgeTX mixer<br/>Pocket]
+    E --> TX[ELRS TX module<br/>2.4 GHz]
+    VRX[Skydroid UVC<br/>5.8 GHz receiver] --> SCR[Phone / PC / Meta Quest]
+  end
+  subgraph Quad
+    RX[RP3 receiver] -->|CRSF, UART| FC[Velox F7 SE<br/>Betaflight]
+    GYRO[ICM-42688-P gyro<br/>8 kHz] --> FC
+    BARO[DPS310 baro] -->|I2C| FC
+    GPS[M100 GPS] -->|UART| FC
+    MAG[QMC5883 compass] -->|I2C| FC
+    FC -->|DShot600| ESC[V70A 4in1 ESC]
+    ESC -->|bidirectional DShot: RPM| FC
+    ESC --> M[4 × F60 Pro IV]
+    CAM[L2 camera] -->|analog video| FC
+    FC -->|video + OSD| VTX[Unify Pro32<br/>5.8 GHz]
+    FC -->|SmartAudio| VTX
+  end
+  TX -.->|250 Hz, RC packets| RX
+  RX -.->|telemetry: battery, GPS, LQ| TX
+  VTX -.->|R4, 5769 MHz, 25 mW| VRX
+```
+
+### Control path, step by step
+
+| # | Step | What happens | Time per step |
+|---|---|---|---|
+| 1 | Sticks | gimbals are read by the radio | about 1 ms |
+| 2 | EdgeTX mixer | inputs (weight, expo), mixes, taming stage (GV1/GV2) applied | a few ms |
+| 3 | ELRS link | one packet every 4 ms at 250 Hz | up to 4 ms |
+| 4 | Receiver → FC | CRSF frame over UART at 420 kbaud | under 1 ms |
+| 5 | RC smoothing | Betaflight smooths the 250 Hz steps for the 8 kHz loop | a few ms (cutoff ≈ 130 Hz) |
+| 6 | Rates | stick position → desired rotation (Angle: desired tilt) | – |
+| 7 | PID loop | compares desired vs. gyro, every 125 µs (8 kHz) | 0.125 ms |
+| 8 | Mixer | turns roll/pitch/yaw/throttle into four motor values | – |
+| 9 | DShot600 | digital command to the ESC | about 0.03 ms |
+| 10 | ESC + motor | motor changes speed; mass of motor and prop dominates | 10–30 ms |
+
+The electronics together take well under 10 ms. The **mechanical response of motor and prop** is the slowest part. That is why the PID tune and the filters matter more than the last millisecond of radio latency.
+
+### Feedback loops inside the quad
+
+| Loop | Source | Used for |
+|---|---|---|
+| Gyro → PID | ICM-42688-P, 8 kHz | stabilisation in every mode |
+| Accelerometer | in the gyro chip | levelling in Angle mode |
+| Bidirectional DShot → RPM filter | ESC reports motor RPM | removes motor noise from the gyro signal, exactly at the motor frequency |
+| Dynamic notch | gyro spectrum, 100–600 Hz, 3 notches | removes frame resonances |
+| Barometer | DPS310 | Altitude Hold |
+| GPS + compass | M100-5883 | GPS Rescue, Position Hold, home arrow in the OSD |
+
+### Telemetry back to the radio
+
+ELRS sends data back between the RC packets: battery voltage, link quality (LQ), RSSI, GPS position and flight mode. The Pocket can speak warnings ("battery low", "telemetry lost") and stores the last GPS position. That position is how you find a crashed quad.
+
+### Video path
+
+| # | Step | Note |
+|---|---|---|
+| 1 | L2 camera | analog PAL/NTSC signal |
+| 2 | FC OSD chip | overlays voltage, timer, satellites, warnings |
+| 3 | Unify Pro32 VTX | transmits on R4 (5769 MHz), 25 mW |
+| 4 | Skydroid UVC receiver | turns the analog signal into a USB webcam stream |
+| 5 | Screen | phone, PC or Meta Quest (see [mixed reality](18-mixed-reality-quest.md)) |
+
+Analog transmission itself has almost no delay. The USB digitising in the Skydroid adds at least one video frame (around 20–40 ms) plus the delay of the screen app. Goggles with a built-in analog receiver are faster.
+
+### What to take from this
+
+- **Taming on the radio (step 2)** changes the command before it leaves the radio. Betaflight never sees the full stick range. That is why both quads can share one radio with different stages.
+- **Rates and PIDs (steps 6–8)** live on the FC. They decide how the quad reacts.
+- **Filters** protect the PID loop from noise. Without bidirectional DShot no RPM filter, and the motors get hot.
+- **Failsafe**: if step 3 is lost, the FC triggers GPS Rescue after the failsafe delay.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](23-signal-flow.md)</sub>
+
+---
+
+## Flight math
+
+Flight time, top speed, thrust and power for this quad, calculated step by step. The weight is **measured**, hover speed and current come from the blackbox log of 2026-12-24, the rest are physics and rules of thumb. Every result is still an estimate.
+
+Run the numbers for your own build with the calculator:
+
+```bash
+python tools/flight_calc.py --mass 676 --hover-rpm 9800
+python tools/flight_calc.py --help
+```
+
+### Inputs
+
+| Input | Value | Source |
+|---|---|---|
+| All-up weight (with battery) | **676 g** | **measured** on a scale |
+| Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
+| Motor | 1950 KV | parts list |
+| Prop | 5.1" × 4.66" | parts list |
+| Hover speed | **≈ 9,800 rpm** | **measured**: blackbox eRPM |
+| Hover current | **≈ 6.5 A** | **derived** from the voltage drop (the current sensor is not calibrated) |
+
+### 1. Voltage and energy
+
+| | Formula | Result |
+|---|---|---|
+| Nominal voltage | 6 × 3.7 V | 22.2 V |
+| Full voltage | 6 × 4.2 V | 25.2 V |
+| Energy | 1.3 Ah × 22.2 V | **28.9 Wh** (far below the 100 Wh limit for flights) |
+| Max pack current | 1.3 Ah × 100 C | **130 A** |
+
+### 2. Motor speed
+
+**No load:** KV × voltage = 1950 × 25.2 V = **49,140 rpm**.
+
+**Under load:** the prop slows the motor down. For a 5" prop on 6S that is about two thirds of no-load speed: 49,140 × 0.67 ≈ **33,000 rpm** at full throttle.
+
+**Measured in hover:** Betaflight logs `eRPM / 100`. The motor has 14 poles = 7 pole pairs:
+
+> rpm = eRPM × 100 / 7 = 686 × 100 / 7 ≈ **9,800 rpm**
+
+### 3. Thrust and thrust-to-weight
+
+In hover the four motors carry the whole quad:
+
+> hover thrust per motor = 676 g / 4 = **169 g**
+
+Prop thrust grows with the **square** of the speed. So full throttle compared with hover:
+
+> thrust-to-weight = (33,000 / 9,800)² ≈ **11 : 1**
+>
+> max thrust per motor ≈ 169 g × 11 ≈ **1.9 kg**
+
+That is at the upper end of datasheet values for 2207 motors on 6S, so the loaded full-throttle speed is probably a bit below 33,000 rpm and the real ratio nearer 9–10 : 1. Note that the ratio does not depend on the weight: the hover speed was measured with the real weight. An 11 : 1 quad accelerates at roughly 10 g straight up. That is the "untamable monster" from the [first start](06-velox-taming-the-beast.md).
+
+| Thrust-to-weight | Feel |
+|---|---|
+| 2–3 : 1 | camera drone, cinewhoop |
+| 5–7 : 1 | relaxed freestyle |
+| 8–12 : 1 | **this quad**: aggressive freestyle, racing |
+
+### 4. Top speed
+
+The **pitch speed** is how fast the prop would move through the air without slip:
+
+> pitch speed = rpm / 60 × pitch = 33,000 / 60 × (4.66 × 0.0254 m) ≈ 65 m/s ≈ **234 km/h**
+
+Real quads reach about 60–70 % of that because of drag and prop slip:
+
+> top speed ≈ 234 × 0.65 ≈ **150 km/h**
+
+> **Check your prop version.** The original Hurricane 51466 has 4.66" pitch. The **MCK V2** edition is sold with **3.6" pitch**. With 3.6" the pitch speed is ≈ 180 km/h and the top speed ≈ 120 km/h; the current draw is lower and the flight time a bit longer.
+
+![Flight math: top speed per stage and flight time by style](images/flight-math.png)
+
+With the [taming stages](16-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+
+| Stage | Throttle | Top speed (rough) |
+|---|---|---|
+| 1 | 50 % | ≈ 75 km/h |
+| 2 | 60 % | ≈ 90 km/h |
+| 3 | 70 % | ≈ 105 km/h |
+| 4 | 85 % | ≈ 130 km/h |
+| 5 | 100 % | ≈ 150 km/h |
+
+### 5. Hover current and power
+
+The pack in the tamed flight started at **storage charge** (22.98 V = 3.83 V per cell ≈ 50 %) and ended at 3.18 V per cell (≈ empty). It delivered about half its capacity, ≈ 650 mAh, in 6 minutes of flight:
+
+> average current ≈ 0.65 Ah / 0.1 h ≈ **6.5 A**
+>
+> hover power ≈ 6.5 A × 22.2 V ≈ **145 W** (≈ 215 W per kg)
+
+Cross-check with prop theory: the ideal power to hold 169 g with a 5.1" prop is about 12 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 30 W per motor, ≈ 120–150 W total. The measured value fits.
+
+### 6. Flight time
+
+Usable capacity: land at 3.5 V per cell, which leaves about 20 % in the pack.
+
+> usable = 1300 mAh × 0.8 = **1040 mAh**
+>
+> flight time [min] = usable [Ah] / current [A] × 60
+
+| Flying style | Average current | Flight time |
+|---|---|---|
+| Hover, calm cruising | ≈ 6.5 A | **≈ 9.5 min** |
+| Relaxed freestyle | ≈ 15 A | **≈ 4 min** |
+| Hard freestyle, punch-outs | ≈ 25 A | **≈ 2.5 min** |
+
+Start with a **full** pack (4.2 V per cell). The flight on 2026-12-24 started at storage charge, so it was only about half as long as possible.
+
+### 7. Current sensor calibration
+
+The log counted only 246 mAh for the ≈ 650 mAh flight. The scale is off by about 650 / 246 ≈ 2.6:
+
+> new `ibata_scale` = old × (real mAh / logged mAh) = 200 × 2.6 ≈ **530**
+
+This is a first estimate. The proper way: fly a pack, charge it, and use the mAh the charger reports as "real mAh". Repeat once.
+
+### 8. Range limits (rule of thumb)
+
+| Link | Limit here |
+|---|---|
+| ELRS 2.4 GHz, 250 Hz, 100 mW | several kilometres line of sight; never the limit for line-of-sight flying |
+| Analog video, 25 mW | a few hundred metres with good antennas; this is the real limit |
+| Legal (A3) | visual line of sight, max 120 m height ([regulations](02-regulations.md)) |
+
+### Summary
+
+| Value | Result |
+|---|---|
+| Weight | 676 g |
+| Thrust-to-weight | ≈ 9–11 : 1 |
+| Max thrust per motor | ≈ 1.6–1.9 kg |
+| Top speed | ≈ 150 km/h (stage 1: ≈ 75 km/h) |
+| Hover power | ≈ 145 W |
+| Flight time | ≈ 9.5 min hover, ≈ 4 min freestyle |
+| Energy | 28.9 Wh |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](24-flight-math.md)</sub>
+
+---
+
+## Gyro noise and filters
+
+How clean is the build, and are the Betaflight filters doing their job? Measured from the blackbox logs of 2026-12-24, both flights. The plots are made with [`site-tools/noise_plots.py`](../site-tools/noise_plots.py).
+
+### Short answer
+
+- **The build is mechanically clean.** Raw gyro noise above 80 Hz in hover is only **3–4 °/s RMS** on roll and pitch. No loose screws, no bent props, no frame resonance standing out.
+- **The noise that is there comes from the motors and props**, exactly at the motor frequency and its harmonics.
+- **The filters remove it.** After filtering, the noise drops by **10–25 dB**; the signal the PID loop sees is nearly flat.
+- **Nothing to change now.** Default PIDs and filters stay. Filter tuning only makes sense later, in Acro, with stronger flying.
+
+### The spectrum in hover
+
+![Gyro noise spectrum in hover](images/gyro-noise-spectrum.png)
+
+*Orange = raw gyro, blue = after the filters. Dashed lines = motor rotation frequency (1×) and its harmonics, from the bidirectional DShot RPM data.*
+
+| Axis | Main raw peak | Raw noise > 80 Hz | Filtered | Reduction |
+|---|---|---|---|---|
+| Roll | ≈ 470 Hz | 3.0 °/s | 0.7 °/s | 13 dB |
+| Pitch | ≈ 145 Hz | 3.1 °/s | 1.0 °/s | 10 dB |
+| Yaw | ≈ 515 Hz | 4.2 °/s | 0.3 °/s | 25 dB |
+
+How to read it:
+
+| Peak | Cause |
+|---|---|
+| **≈ 163 Hz (1× motor)** | each motor turns ≈ 9,800 rpm in hover; small imbalance of motor or prop shows up at the rotation frequency |
+| **≈ 490 Hz (3× motor)** | the **blade-pass frequency**: a 3-blade prop passes the arm three times per turn. This is normally the biggest peak on 3-blade quads |
+| below 20 Hz | real movement of the quad (the pilot's stick inputs), not noise; the filters must leave it alone, and they do |
+
+### Noise against throttle
+
+![Gyro noise vs motor output](images/gyro-noise-vs-throttle.png)
+
+*Raw gyro (roll + pitch) from both flights, binned by motor output. Darker = more noise.*
+
+The noise bands move up with the motor speed, along the dashed harmonic lines. Noise that follows the motors is exactly what the **RPM filter** is built for: it reads each motor's speed over bidirectional DShot and places notch filters right on 1×, 2× and 3×. A frame resonance would instead stay at a fixed frequency (a horizontal band); there is none here.
+
+### The filter chain on this quad
+
+Betaflight 4.5.1 defaults, read from the log header:
+
+| Filter | Setting | Role |
+|---|---|---|
+| RPM filter | 3 harmonics, Q 500, min 100 Hz | removes motor noise at its exact frequency |
+| Dynamic notch | 3 notches, 100–600 Hz, Q 300 | catches remaining peaks (frame, props) |
+| Gyro lowpass 1 | dynamic 250–500 Hz | general smoothing |
+| Gyro lowpass 2 | 500 Hz | general smoothing |
+| D-term lowpass | dynamic 75–150 Hz, then 150 Hz | protects the D term, which amplifies noise |
+
+More filtering means more delay. The flat blue curve shows there is room to **filter less** later (gyro filter slider above 1.0), which makes the quad feel more direct. Only do that in Acro, step by step, checking motor temperature after each pack.
+
+### Better logs for the next analysis
+
+The logs were recorded at 2 kHz, so only noise up to 1 kHz is visible. For the next session:
+
+```
+set blackbox_sample_rate = 1/2
+set debug_mode = GYRO_SCALED
+save
+```
+
+That gives 4 kHz logging (up to 2 kHz visible) and stores the raw gyro on every axis. The 128 MB flash still holds well over an hour.
+
+### Next steps
+
+| When | What |
+|---|---|
+| now | nothing; the build is clean |
+| after every crash | compare a new hover log with this one: a new peak = bent prop, loose screw or damaged motor bell |
+| when flying Acro | PID step response in Blackbox Explorer or PIDtoolbox, then try the filter slider at 1.2 |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](25-noise-and-filters.md)</sub>
+
+---
+
+## Roadmap and open items
+
+None of these block flying. Ordered by priority.
+
+### 1 · Now: safety and calibration
+
+- [ ] Check or set VTX power to 25 mW with the button on the VTX
+- [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
+- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
+- [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
+- [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
+- [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](25-noise-and-filters.md))
+- [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
+- [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
+- [ ] RP3 antennas at 90° to each other, away from the carbon frame
+- [ ] Paste OSD layout v2 ([`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt)), tick the post-flight statistics
+- [ ] Fresh backup over USB: `diff all` → replace `config/velox-5in/betaflight-4.5.1-diff.txt`
+- [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
+
+### 2 · Radio: two quads, five stages
+
+- [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
+- [ ] Set up the Pocket and both models with five stages each ([step-by-step guide](15-radio.md))
+- [ ] Betaflight on both quads: paste the shared [base configuration](../config/shared/base-both-quads.txt) (throttle limit OFF, `thr_mid = 19`)
+- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
+- [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
+
+### 3 · Argus 5in
+
+- [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
+
+- [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
+
+### 4 · Firmware and new modes
+
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
+
+### 5 · Flying skills
+
+- [ ] Raise the stages one by one, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
+- [ ] Practise Acro in the simulator, then Airmode back on
+- [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
+- [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
+- [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](25-noise-and-filters.md))
+
+### 6 · Extras
+
+- [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](18-mixed-reality-quest.md#test-plan-step-by-step))
+- [ ] Print a receiver mount for the Quest head strap
+- [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](18-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
+- [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](24-flight-math.md))
+- [ ] Photos of the finished quad and a flight video for this README
+- [ ] Check prop version (MCK V2 = 3.6" pitch); weigh the battery alone
+- [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
+
+### 7 · Software tools (ideas)
+
+- [ ] EdgeTX model generator: both models with five stages from a small config file, instead of clicking
+- [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
+- [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
+- [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)
+- [ ] Latency meter: millisecond counter on the PC, filmed by the quad camera, read back from the Skydroid
+- [ ] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack
+- [ ] Object detection with GPS position per detection
+
+### Done
+
+- [x] Build, wiring, Betaflight setup (2026-12-22)
+- [x] First flights and taming (2026-12-24)
+- [x] Skydroid feed in the Meta Quest 2 with the HDMI Link app (2026-12-26)
+- [x] Object detection on the video feed: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
+- [x] Radio concept for two quads, deep-dive docs, weight and flight math (2026-12-26)
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](26-roadmap.md)</sub>
+
+---
+
+## Manuals and datasheets
+
+Links to the manuals of every part. The PDFs are **linked, not copied** into this repo: they are the manufacturers' copyrighted documents, and the links always point to the current version.
+
+Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed where the manufacturer has no direct PDF.
+
+### Velox 5in (self-built)
+
+| Part | Manual / datasheet | Source |
+|---|---|---|
+| Flight controller T-Motor Velox F7 SE | [product page with specs and pinout](https://uav-en.tmotor.com/2024/ZZ_0313/1179.html) | T-Motor |
+| ESC T-Motor Velox V70A 8S 4in1 | [specs (stack page)](https://pyrodrone.com/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) | Pyrodrone (dealer) |
+| Motors T-Motor F60 Pro IV 1950 KV | [specs](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) | GetFPV (dealer) |
+| Frame Axisflying Manta 5 SE V2 DC | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama (manual of the same frame) |
+| VTX TBS Unify Pro32 DP | [manual (PDF)](https://team-blacksheep.com/media/files/tbs-unify-pro32-manual.pdf) | Team BlackSheep |
+| VTX control protocol | [SmartAudio specification (PDF)](https://www.team-blacksheep.com/media/files/tbs_smartaudio_rev09.pdf) | Team BlackSheep |
+| GPS HGLRC M100-5883 | [instruction manual (wiring, Betaflight, INAV)](https://manuals.plus/ae/1005006160735318) | manuals.plus copy |
+| Camera HGLRC L2 | [specs](https://www.rotorama.com/product/hglrc-hglrc-l2-micro) | Rotorama (dealer) |
+| Receiver RadioMaster RP3 | [quick start guide (PDF)](https://xcopter.com/download/RP3_Quick_Start_Guide.pdf) | xcopter (dealer copy) |
+
+### Radio and ground station
+
+| Part | Manual / datasheet | Source |
+|---|---|---|
+| RadioMaster Pocket | [user manual (PDF)](https://xcopter.com/download/Pocket_User_Manual.pdf), latest at [radiomasterrc.com](https://www.radiomasterrc.com) | xcopter / RadioMaster |
+| EdgeTX (radio firmware) | [edgetx.org](https://edgetx.org) | EdgeTX |
+| ExpressLRS (radio link) | [expresslrs.org](https://www.expresslrs.org) | ExpressLRS |
+| Skydroid 5.8G OTG receiver | – (to add) | |
+
+### Argus 5in (self-built, Manta5 SE V2 DC parts)
+
+| Part | Manual / datasheet | Source |
+|---|---|---|
+| Manta5 SE V2 DC parts and setup | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/1ea80aa729a646c830b89bde0de2021d/54171-1/manual-en_6b1c88c854562.pdf) | Rotorama |
+| Review with component details | [Oscar Liang: Manta 5 SE V2](https://oscarliang.com/axisflying-manta-5-se-v2/) | review |
+
+### Software
+
+| Software | Docs |
+|---|---|
+| Betaflight | [betaflight.com/docs](https://betaflight.com/docs/wiki), [2026.12 release notes](https://betaflight.com/docs/wiki/release/Betaflight-2026-12-Release-Notes) |
+| Betaflight App | [app.betaflight.com](https://app.betaflight.com) |
+| TBS Agent (VTX updates) | linked in the Unify Pro32 manual |
+
+Missing links are marked "to add". If you have the official PDF link for one of them, open a [docs issue](https://github.com/subraumkontinuum/fpv-5inch-build/issues/new/choose).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](27-manuals.md)</sub>
+
+---
+
+## Glossary
+
+Short explanations of the FPV terms used in these docs.
+
+| Term | Meaning |
+|---|---|
+| **5"** | propeller size in inches; a "5-inch" quad uses 5" props on a frame of about 220–240 mm |
+| **6S** | a LiPo pack with 6 cells in series (22.2 V nominal, 25.2 V full) |
+| **Acro** | flight mode without self-levelling: the sticks set rotation speed; the quad stays tilted when you let go |
+| **Airmode** | keeps the PID controller active at zero throttle; needed for Acro flips, causes hopping on landing for beginners |
+| **Angle mode** | self-levelling mode: the sticks set the tilt angle; let go and the quad levels out |
+| **AUX channel** | extra radio channel (AUX1 = channel 5 …) used for switches like arm and modes |
+| **Arm / disarm** | switch the motors live / off; disarm is the emergency stop |
+| **Bidirectional DShot** | the ESC reports motor RPM back to the FC; enables the RPM filter |
+| **Binding** | pairing a receiver with a radio |
+| **Blackbox** | flight data log on the FC (gyro, sticks, motors, voltage, current) |
+| **BNF** | Bind-N-Fly: a ready-built quad without radio, bound to your own radio |
+| **CLI** | Betaflight's command line; `diff all` prints every changed setting as a backup |
+| **CRSF** | the serial protocol between ELRS/Crossfire receivers and the FC |
+| **DFU** | the STM32 bootloader mode used to flash firmware |
+| **DShot** | digital protocol between FC and ESC (DShot300, DShot600) |
+| **DVR** | video recorder in the goggles or ground receiver |
+| **ELRS (ExpressLRS)** | open-source long-range radio link, here on 2.4 GHz |
+| **EdgeTX** | open-source firmware of the RadioMaster radio |
+| **ESC** | electronic speed controller; drives the motors ("4in1" = four in one board) |
+| **Failsafe** | what the quad does when the radio link is lost (here: GPS Rescue) |
+| **FC** | flight controller; the board running Betaflight |
+| **Flight mode / GV (EdgeTX)** | radio-side profiles and global variables; used here for taming stages |
+| **GPS Rescue** | Betaflight function that flies the quad back to the start point |
+| **KV** | motor speed constant: RPM per volt without load; higher KV = more aggressive |
+| **LBT / FCC** | regulatory variants of ELRS firmware (EU / US); radio and receiver must match |
+| **LiPo** | lithium-polymer battery; never discharge below about 3.3 V per cell |
+| **OSD** | on-screen display: voltage, satellites and warnings overlaid on the video |
+| **PID** | the control loop that keeps the quad where the sticks say |
+| **Position Hold / Altitude Hold** | Betaflight modes (2025.12+) that hold position and height with GPS and baro |
+| **Props in / props out** | direction the front props turn; the Velox flies props out |
+| **Rates** | how fast the quad rotates for a given stick deflection (centre rate, max rate) |
+| **SmartAudio** | TBS protocol to set VTX channel and power from the FC |
+| **Spotter** | a second person watching the quad; required when flying with goggles |
+| **Turtle mode** | flips a crashed quad back over by spinning two motors backwards |
+| **UART** | serial port on the FC (R/T pads), one device per UART |
+| **UVC** | USB Video Class; the Skydroid receiver shows up as a normal webcam |
+| **VTX** | video transmitter (5.8 GHz analog here, max 25 mW in Germany) |
+| **`thr_mid` / `thr_expo`** | throttle curve centre and expo; centred on the hover point |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](28-glossary.md)</sub>
+
+---
+
+## Hangar: all aircraft and gear
+
+Everything in the inventory, what works with what, and which doc covers it.
+
+![Hangar: three aircraft at a glance](images/hangar-comparison.png)
+
+### Aircraft
+
+| Aircraft | Type | Control | Video | Status | Docs |
+|---|---|---|---|---|---|
+| **Velox 5in** | self-built 5" 6S FPV with GPS, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (stage 1) | this repo |
+| **Argus 5in** | self-built 5" 6S FPV with GPS (Manta5 SE V2 DC parts), 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | parts arriving soon | [Argus docs 09–14](09-argus-parts.md) |
+| **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
+
+### Controllers
+
+| Controller | For | Note |
+|---|---|---|
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, PC/Quest simulators | [setup guide](15-radio.md) |
+| DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
+| DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
+
+### Goggles and screens
+
+| Device | Shows | Note |
+|---|---|---|
+| DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
+| Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](18-mixed-reality-quest.md), tested |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](17-video.md), object detection |
+
+### Ground station, power, workshop
+
+| Item | Note |
+|---|---|
+| Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
+| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus |
+| ISDT 608PD charger | 6S balance charging, storage mode |
+| Vifly ShortSaver (smoke stopper) | first power-up after soldering |
+| Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
+| Anycubic i3 Mega S (3D printer) | printed parts, e.g. the receiver mount for the Quest |
+
+### What works with what
+
+| | Velox / Argus (analog, ELRS) | DJI Mini 3 Pro (DJI O3) |
+|---|---|---|
+| RadioMaster Pocket | ✅ | ❌ |
+| DJI RC | ❌ | ✅ |
+| DJI RC Motion 2 | ❌ | ✅ only together with the Goggles 2 |
+| DJI Goggles 2 | ❌ (no analog) | ✅ with RC Motion 2 |
+| Skydroid → Quest / phone / PC | ✅ | ❌ |
+
+**Rules for the DJI set with goggles:** update drone, goggles and RC Motion 2 to the latest firmware before linking; intelligent modes (QuickShots, MasterShots, panorama) only with the DJI RC. Flying with goggles always needs a spotter who keeps the drone in sight ([regulations](02-regulations.md)).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](29-hangar.md)</sub>
