@@ -8,7 +8,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 | | **Velox 5in** | **Argus 5in** |
 |---|---|---|
-| Origin | **self-built** from parts | **self-built** as a kit from the parts of an Axisflying Manta5 SE V2 DC (in progress) |
+| Origin | **self-built** from parts | **self-built** as a kit from the parts of an Axisflying Manta5 SE V2 DC |
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
@@ -18,10 +18,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) after the kit build¹ |
-| Status | **flying**, stage 1 | arriving soon, then the kit build |
+| Status | **flying**, stage 1 | parts arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-argus-5in.md) |
 
-¹ Not before the kit build: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#plan-build-it-yourself-as-a-kit)).
+¹ Not before the kit build: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#kit-build)).
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 

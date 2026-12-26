@@ -40,9 +40,9 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 
 The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
 
-## Plan: build it yourself as a kit
+## Kit build
 
-The Argus is not flown as delivered. It is **taken apart completely and built again by hand, as a kit**, with its own parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
+The Argus is **built by hand as a kit**: the delivered quad is taken apart completely and assembled again with its own parts: Manta 5 SE V2 DC frame, Argus ECO F722 + 60 A stack, AE2505 motors, camera, Smurfs V2 VTX, ELRS receiver and GPS. The spare Velox stack stays a spare.
 
 | Step | What |
 |---|---|
@@ -55,7 +55,7 @@ The Argus is not flown as delivered. It is **taken apart completely and built ag
 | 7 | Setup steps 3–10 below: same radio, switches and five stages as the Velox |
 | 8 | Document the build here: photos, wiring table, final `diff all` |
 
-**Legal status:** after the kit build the Argus is listed as **privately built** and flown in A3, like the Velox. As delivered it stays out of the open category (see below). How a BNF rebuilt as a kit is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here.
+**Legal status:** built as a kit, the Argus is listed as **privately built** and flown in A3, like the Velox. As delivered it stays out of the open category (see below). How a BNF rebuilt as a kit is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here.
 
 ## Check the hardware first
 
