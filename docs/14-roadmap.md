@@ -40,6 +40,7 @@ None of these block flying. Ordered by priority.
 
 - [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](13-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
+- [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](13-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
 - [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](17-flight-math.md))
 - [ ] Photos of the finished quad and a flight video for this README
 

@@ -157,6 +157,24 @@ Analog video is an open broadcast: any number of receivers on **R4 (5769 MHz)** 
 
 For the **spotter** this is the better choice: they see the live FPV picture and still keep the quad in sight.
 
+### Object detection while flying with the Quest
+
+The Quest occupies the first Skydroid. For [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) at the same time, a **second receiver on the laptop** is the clean setup:
+
+```
+VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI Link)
+                   └─► Skydroid 2 ─ USB ─► laptop: YOLO detection (spotter / recording)
+```
+
+| | Second receiver on the laptop | Casting the Quest to the laptop |
+|---|---|---|
+| Picture | the original analog feed | re-encoded headset view, compressed |
+| Delay | none extra | noticeable |
+| Wi-Fi | not needed | needed (hotspot in the field) |
+| OSD and passthrough in the image | OSD only | everything the pilot sees |
+
+Detection runs on the raw feed and does not touch the pilot's view: `python fpv_detect.py --device <n> --model visdrone` on the laptop.
+
 ## Later
 
 - **AR game in the headset:** the browser game with AprilTag markers inside the Quest, if option C works.

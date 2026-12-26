@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Quest page: object detection in parallel with a second receiver on the laptop |
 | 2026-12-26 | Quest page: sharing the picture with spectators (casting, second analog receiver) |
 | 2026-12-26 | Pocket setup guide rewritten step by step (models, ELRS, alarms, five stages); new doc 18 Noise and filters (gyro spectrum from the blackbox); SmartAudio fix guide; reference docs renumbered 19–23 |
 | 2026-12-26 | System overview diagram (power, control, telemetry, sensors, blackbox, video to the Meta Quest) in README and Signal flow |
