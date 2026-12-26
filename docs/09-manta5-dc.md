@@ -87,6 +87,7 @@ Props **off** for every step until the first hover.
 3. CLI: `diff all` → save as [`config/manta5-dc/factory-diff.txt`](../config/manta5-dc/).
 4. CLI: `serial` and `resource` → save next to it. This gives the real UART map for the table above.
 5. Ports tab: screenshot.
+6. **GPS and compass:** the GPS model is not named by Axisflying, Rotorama or the review. Lift the GoPro mount and read the label; in the CLI, `status` shows the GPS chip (e.g. M10) and whether a magnetometer is detected (Setup tab sensor icons too). Note both in the table above.
 
 Never change anything before this backup exists.
 

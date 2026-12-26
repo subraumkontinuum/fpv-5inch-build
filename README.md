@@ -13,7 +13,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog |
-| GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount |
+| GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) |
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
