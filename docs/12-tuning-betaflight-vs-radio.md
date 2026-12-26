@@ -1,8 +1,8 @@
 # Tuning: in Betaflight or on the radio?
 
-There are two ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight, or shape the stick signals on the radio with EdgeTX. Both are described in full below.
+There are several ways to tame (and later un-tame) the quads: store the limits on the flight controller with Betaflight, or shape the stick signals on the radio with EdgeTX. All are described in full below.
 
-**Decision: way A (Betaflight).** Each quad carries its own tuning, there is one place for every value, and the radio only selects a stage. Way B is documented as an alternative and for quads without a free Betaflight setup.
+**Decision: way A (Betaflight) as the base, way C (one stepless dial) for learning.** Each quad carries its own tuning in Betaflight. With a pot on the radio, way C lets the quad start slow and be turned faster bit by bit. Way B is documented as a pure radio alternative.
 
 | | A: Betaflight | B: Radio (EdgeTX) |
 |---|---|---|
@@ -10,11 +10,11 @@ There are two ways to tame (and later un-tame) the quads: store the limits on th
 | Different quads (Velox 1950 KV, Manta 1750 KV) | each tuned for its own motors | one radio model per quad needed anyway |
 | Backup | `diff all` contains everything | `MODELS/*.yml` on the SD card |
 | Blackbox shows the limit | yes | no, only the reduced stick input |
-| Stepless with a pot | rates yes, throttle no | throttle and rates |
+| Stepless with a pot | rates yes, throttle no (see way C) | throttle and rates |
 | Simulator gets the same feel | rates must be copied into the sim | sim model can use the same mixes |
 | Risk of double limiting | none if the radio stays linear | Betaflight limits must be switched off |
 
-**Never combine both.** If the radio scales throttle and Betaflight limits it too, the two multiply (50 % × 50 % = 25 %) and nobody knows what is active.
+**Never limit the same thing twice.** If the radio scales throttle and Betaflight limits it too, the two multiply (50 % × 50 % = 25 %) and nobody knows what is active. Way C splits the work cleanly: radio = throttle, Betaflight = rates.
 
 ## Way A: Betaflight rate profiles (chosen)
 
@@ -136,7 +136,57 @@ In Angle mode the reduced weight also limits the tilt angle (60 % stick ≈ 60 %
 - Every quad needs its own tuned radio model; moving a receiver to another quad takes the radio settings along unintentionally.
 - Mistakes in the throttle mix can stop arming or idle. The channel monitor check is mandatory.
 
-## Safety, both ways
+## Way C: one stepless dial, slow first, then faster bit by bit
+
+For learning: the quad starts **slow and calm**, and with every session the dial is turned a little further until it flies like a normal 5". One pot controls both power and steering. Needs a pot on the radio (check first: not every Pocket has one).
+
+| Dial | Throttle | Centre rate | Feels like |
+|---|---|---|---|
+| fully left | 50 % | 40 | stage 1, current beginner setup |
+| middle | 75 % | 55 | between stage 2 and 3 |
+| fully right | 100 % | 70 | Betaflight default |
+
+How it works: the **radio** scales throttle (Betaflight's throttle limit is OFF, so nothing multiplies), and **Betaflight** reads the same pot on its own channel to set the rates.
+
+### 1. Betaflight
+
+```
+rateprofile 0
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+set thr_mid = 37
+set thr_expo = 50
+save
+```
+
+`angle_limit` stays at 30° in the PID profile; raise it by hand later (40°, 55°, 60°).
+
+### 2. Radio (EdgeTX)
+
+1. **Throttle channel (CH3)**: the three mixer lines from way B, step 2, with the pot as the source in line 2.
+2. **Pot to its own channel**: MDL → Mixer, **CH10** (= AUX6), source = the pot, weight 100.
+3. Channel monitor: throttle stick down = −100 in every pot position. Pot left = CH10 −100, pot right = +100.
+
+### 3. Rates from the same pot (Betaflight Adjustments tab)
+
+| When channel | is in range | then apply | via channel |
+|---|---|---|---|
+| AUX6 | 900–2100 | Pitch & Roll RC Rate | AUX6 |
+
+Set the row's centre to 55 and its scale so that pot left gives 40 and pot right gives 70. Check on the PID Tuning tab (rates update live while turning the pot, quad connected, props off).
+
+### 4. Learning plan
+
+| Sessions | Dial position |
+|---|---|
+| first 5–10 packs | fully left |
+| when hover and landing feel relaxed | a quarter turn |
+| when forward flight and turns feel relaxed | half |
+| later | three quarters, then right |
+
+Turn **only on the ground**, between packs, never while hovering. Mark the dial position with tape or a pen so it does not move by accident; the OSD shows the throttle channel value if needed.
+
+## Safety, all ways
 
 - **Never change the throttle stage while hovering.** The same stick position suddenly means more or less power and the quad climbs or drops. Change it on the ground or in calm forward flight.
 - After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.

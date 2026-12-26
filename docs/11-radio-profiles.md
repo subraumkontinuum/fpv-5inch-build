@@ -35,7 +35,7 @@ Every model also gets: switch warning (SA up, SC up), armed/disarmed callout, fl
 
 ## Taming from the radio
 
-The tuning itself stays in Betaflight; the radio only selects a stage with a switch (three rate profiles: 50 / 65 / 80 % throttle). Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
+The tuning itself stays in Betaflight; the radio selects a stage with a switch (three rate profiles: 50 / 65 / 80 % throttle), or, with a pot, one stepless dial starts the quad slow and makes it faster bit by bit (way C). Both possible ways, Betaflight rate profiles and shaping on the radio with EdgeTX mixes, are described in full in [Tuning: in Betaflight or on the radio?](12-tuning-betaflight-vs-radio.md).
 
 **Never change the throttle stage while hovering.**
 

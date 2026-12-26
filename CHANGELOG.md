@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Docs: way C, one stepless dial (slow first, faster bit by bit) with learning plan |
 | 2026-12-26 | Docs: both tuning ways in full (Betaflight rate profiles, chosen; EdgeTX mixes as alternative) |
 | 2026-12-26 | Docs: radio model profiles (one Pocket, several quads, binding, shared switches, taming via rate profiles) |
 | 2026-12-25 | Docs: "Taming the beast" with the first-start story, beginner settings and a step-by-step plan to raise them |
