@@ -1,14 +1,14 @@
-# 5" FPV hangar: Velox 5in (self-built) and Argus 5in (BNF)
+# 5" FPV hangar: Velox 5in and Argus 5in, two self-built quads
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five taming stages**: the **Velox 5in**, built from parts, and the **Argus 5in**, an Axisflying Manta5 SE V2 DC bought ready-built (BNF) and set up to match. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
+Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five taming stages**: the **Velox 5in**, built from parts, and the **Argus 5in**, built on the base of an Axisflying Manta5 SE V2 DC BNF and rebuilt with its own Velox stack. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
 
 ## The two quads
 
 | | **Velox 5in** | **Argus 5in** |
 |---|---|---|
-| Origin | **self-built** from parts | **BNF**: Axisflying Manta5 SE V2 DC, set up to match |
+| Origin | **self-built** from parts | **self-built** on the base of an Axisflying Manta5 SE V2 DC BNF: rebuilt with its own Velox stack (in progress) |
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
 | Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + 60 A (varies by batch) |
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
@@ -17,9 +17,11 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 | Weight | **676 g** with battery, measured | 448 g without battery (spec) |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
 | Taming stages | 50 → 100 % throttle | 55 → 100 % throttle |
-| Legal (EU) | A3 (privately built, > 250 g) | as delivered: no class mark, not open category; **planned rebuild with own Velox stack**, A3 status to be confirmed ([plan](docs/09-argus-5in.md#plan-rebuild-as-a-self-build)) |
+| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) after the rebuild¹ |
 | Status | **flying**, stage 1 | arriving soon, then rebuild with the spare Velox stack |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [specs, wiring and setup](docs/09-argus-5in.md) |
+
+¹ Not before the rebuild: as delivered, the BNF has no class mark and is not for the open category. How a rebuilt BNF is classified is not officially defined; confirm with the LBA or a model flying association before the first A3 flight ([details](docs/09-argus-5in.md#plan-rebuild-as-a-self-build)).
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [setup](docs/10-radio.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/13-video.md), [Quest](docs/14-mixed-reality-quest.md)), [OSD layout](config/osd-layout.txt), [checklist](docs/15-preflight-checklist.md) and [cheat sheet](docs/16-field-cheat-sheet.md). All gear: [hangar](docs/25-hangar.md).
 

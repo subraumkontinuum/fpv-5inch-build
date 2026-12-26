@@ -36,7 +36,7 @@ Both quads use the **same Manta 5 SE V2 DC frame**: arms, plates, printed parts 
 4. Bind to the Pocket, check modes and failsafe, set the throttle limit OFF and its own `thr_mid` from the first blackbox log ([radio setup, step 8](10-radio.md#step-8-argus-and-simulator-models)).
 5. With 1750 KV it is about 10 % slower than the Velox; that is why its stages start at 55 % throttle.
 
-## Legal status: not A3 out of the box
+## Legal status as delivered: not A3
 
 The manual is explicit: no class mark, over 250 g, bought ready-built, so **not for the open category** (A3 is only for class-marked or privately built drones). Fly it through a **model flying club or association with an Article 16 authorisation** (in Germany e.g. DMFV or DAeC, which also include insurance) or in the specific category. Details: [regulations](02-regulations.md).
 
@@ -52,7 +52,7 @@ A spare, identical **T-Motor Velox F7 SE + V70A stack** is on the shelf. Rebuild
 | 4 | Betaflight: start from the Velox configuration, then motor direction, VTX table, `thr_mid` from a hover log |
 | 5 | Document the rebuild here (photos of the soldering, wiring table, diff) |
 
-**Legal status after the rebuild:** whether a bought BNF with a self-built stack counts as **privately built** (and may then fly in A3) is not defined anywhere we could find. Ask the LBA or a model flying association (DMFV, DAeC) and note the answer here; until then the status below applies. The name would follow the stack (a second Velox).
+**Legal status:** after the rebuild the Argus is listed as **privately built** and flown in A3, like the Velox. Before the rebuild it stays out of the open category (see below). How a rebuilt BNF is classified is not officially defined; confirm it with the LBA or a model flying association (DMFV, DAeC) and note the answer here. The name would follow the stack (a second Velox).
 
 ## Check the hardware first
 
