@@ -2,7 +2,7 @@
 
 Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
 
-The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. Why, the exact values and how to raise them step by step: [Taming the beast](07-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
+The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](11-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](07-taming-the-beast.md). The full CLI backup is in [config/betaflight-4.5.1-diff.txt](../config/betaflight-4.5.1-diff.txt).
 
 ## Ports
 
@@ -73,7 +73,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Center sensitivity roll / pitch / yaw | 40 / 40 / 70 |
 | Max rate | 670 °/s |
 | Expo | 0 |
-| Throttle limit | scale, **50 %** |
+| Throttle limit | scale, **50 %** (OFF once the radio stages are active) |
 | Throttle mid | **0.37** (matched to hover point) |
 | Throttle expo | **0.5** |
 
@@ -91,7 +91,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Capacity | 1300 mAh |
 | OSD capacity alarm | 1000 mAh |
 | Voltage scale | 110 |
-| Current scale | 200 (needs calibration, reads low) |
+| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](17-flight-math.md#7-current-sensor-calibration)) |
 
 ## OSD
 

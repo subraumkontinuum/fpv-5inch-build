@@ -29,7 +29,7 @@ Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydr
 |---|---|---|---|
 | **A: Meta Quest HDMI Link** (official, App Lab) | Meta Store / App Lab, no developer mode | official, panel app, works next to other apps | made for HDMI capture cards; must be tested with the Skydroid |
 | **B: nExt Camera** (Android app) | sideload with developer mode | already proven with this receiver on the phone, low latency | needs developer mode and the APK |
-| **C: Browser (Monster Hunt / object detection page)** | none, Quest browser | runs the AR game and detection pages | browser camera access to UVC devices on the Quest is unconfirmed; slow without a GPU path |
+| **C: Browser (AR game / object detection page)** | none, Quest browser | runs the AR game and detection pages | browser camera access to UVC devices on the Quest is unconfirmed; slow without a GPU path |
 
 Order of tests: A first (no setup effort), then B, then C as an experiment.
 
@@ -94,7 +94,7 @@ Done when: the picture is clean at the planned flying distance in every directio
 
 ### Phase 4: hover (field, with spotter)
 
-1. Radio in the tamed stage (Tame / dial left). Spotter next to you.
+1. Radio in stage 1. Spotter next to you.
 2. Headset on, passthrough on, small FPV window (mixed-reality layout).
 3. Arm, take off to 2 m, hover 1 minute, land. Repeat 3–5 times.
 4. Try switching between passthrough view and the FPV window during the hover.
@@ -118,14 +118,14 @@ Done when: 1–2 packs of calm hovering with takeoff and landing in the headset.
 ## Safety and rules
 
 - Passthrough is a camera image, not your own eyes: it does **not** count as visual line of sight. A **spotter** stays mandatory, as with any FPV flight (see [09-regulations.md](09-regulations.md)).
-- Fly the tamed setup (Tame stage / dial left) for the first sessions in the headset.
+- Fly stage 1 for the first sessions in the headset.
 - Know how to take the headset off quickly and where the disarm switch is, blind.
 - Watch the Quest's battery: if it dies mid-flight the picture is gone. Start each session above 50 %, or use a power bank.
 - The Quest 2 is not made for sun: direct sunlight on the lenses can burn the displays. Keep it covered when not on the head.
 
 ## Later
 
-- **AR Monster Hunt in the headset:** the browser game with AprilTag markers inside the Quest, if option C works.
+- **AR game in the headset:** the browser game with AprilTag markers inside the Quest, if option C works.
 - **Recording:** Quest screen recording captures the FPV window together with the surroundings.
 - **Quest 3:** colour passthrough would make the mixed-reality mode much more useful.
 - **Audience view:** cast the Quest to a phone or TV so others can watch.

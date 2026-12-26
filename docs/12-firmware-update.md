@@ -57,11 +57,11 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 | UART | Function |
 |---|---|
-| UART1 | MSP (Bluetooth module) |
+| UART1 | MSP (spare) |
 | UART2 | VTX (SmartAudio) |
 | UART3 | receiver RP3 (CRSF) |
 | UART5 | GPS |
-| UART6 | MSP |
+| UART6 | MSP (Bluetooth module) |
 
 7. **Receiver tab:** all channels move correctly (AETR), sticks centred at 1500.
 8. **Motors tab (props off, battery on):** spin each motor briefly; order and direction as before (props out); RPM values must show, otherwise bidirectional DShot is off.

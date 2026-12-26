@@ -9,8 +9,8 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 | What | Where | Why |
 |---|---|---|
 | Taming stages (throttle scale, stick weight) | **Radio**: 5 stages per model (flight modes + GVs), stepped with buttons, locked while armed | one place for all quads, editable without connecting a quad |
-| Stage per quad (e.g. Manta starts at 60 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
-| `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors |
+| Stage per quad (e.g. Manta starts at 55 %) | **Radio**: own GV values in each quad's model | each model belongs to one quad |
+| `thr_mid`, `thr_expo` | **Betaflight**, per quad | matches the hover point of that quad's motors (19 for the Velox once the radio scales throttle) |
 | `angle_limit`, PIDs, filters | **Betaflight**, per quad | the radio cannot replace them |
 | Modes, failsafe, GPS Rescue, VTX, OSD | **Betaflight**, per quad | quad functions |
 | Betaflight throttle limit | **OFF** | otherwise the limits multiply |
@@ -20,7 +20,7 @@ There are three ways to tame (and later un-tame) the quads: store the limits on 
 |---|---|---|---|
 | Where the stages live | flight controller, per quad | radio model, per quad | radio (throttle) + Betaflight (rates) |
 | Edit comfortably | Betaflight app, quad connected | **EdgeTX Companion on the PC, or on the radio** | both |
-| Steps | 3 stages | 3 (up to 9) flight modes | stepless |
+| Steps | 3 stages | 5 stages (up to 9 flight modes) | stepless |
 | Backup | `diff all` | `MODELS/*.yml` | both |
 | Blackbox shows the stage | yes | no, only the reduced stick input | partly (rates) |
 | Someone else's radio | quad stays tamed | **quad flies untamed** | throttle untamed |
@@ -41,10 +41,13 @@ In the field, GV values can also be changed directly on the radio: MDL → Globa
 
 ### Moving from the current setup (Betaflight limits) to way B
 
-1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `save`. Keep `thr_mid`, `thr_expo`, `angle_limit`.
+1. Betaflight CLI: `set throttle_limit_type = OFF`, `set throttle_limit_percent = 100`, `set roll_rc_rate = 7`, `set pitch_rc_rate = 7`, `set thr_mid = 19`, `save`. Keep `thr_expo` and `angle_limit`.
+
+   **Why `thr_mid` changes:** Betaflight now receives the already scaled signal. Hover needs ≈ 18.5 % throttle; before, that was 37 % stick × 50 % limit. Now Betaflight sees ≈ 19 % at hover in every stage, so the curve centre moves to 19. In stage 1 the hover stick stays at about 37 %; in higher stages it moves lower.
 2. Radio: set up way B, steps 2–4 (throttle mix, inputs, flight modes and GVs). Start in FM0 "Tame" (50 % / 60 %).
 3. Channel monitor and Receiver tab check, props off.
 4. First hover in FM0: it should feel like the current beginner setup.
+5. Check `thr_mid` from the blackbox of that flight (`tools/bbl_summary.py`, `hover_stick`).
 
 ## Way A: Betaflight rate profiles
 
@@ -123,10 +126,11 @@ set throttle_limit_type = OFF
 set throttle_limit_percent = 100
 set roll_rc_rate = 7
 set pitch_rc_rate = 7
+set thr_mid = 19
 save
 ```
 
-Keep `angle_limit`, `thr_mid` and `thr_expo` as they are.
+Keep `angle_limit` and `thr_expo`. `thr_mid` moves from 37 to 19 because Betaflight now sees the scaled throttle (see the migration steps above).
 
 ### 2. Throttle scaled with a pot or switch
 
@@ -179,7 +183,7 @@ Setup:
 5. **MDL → Special Functions**: on each flight mode, play its name, so the radio announces the stage.
 6. The current flight mode name shows on the radio's main screen.
 
-Each quad's model gets its own GV values (e.g. the Manta 1750 KV can start at 60 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
+Each quad's model gets its own GV values (e.g. the Manta 1750 KV starts at 55 % instead of 50 %), all on the same switch. The same check applies: throttle stick down = −100 in every flight mode.
 
 ### 5. Five stages per model, stepped with a button
 
@@ -244,7 +248,7 @@ How it works: the **radio** scales throttle (Betaflight's throttle limit is OFF,
 rateprofile 0
 set throttle_limit_type = OFF
 set throttle_limit_percent = 100
-set thr_mid = 37
+set thr_mid = 19
 set thr_expo = 50
 save
 ```

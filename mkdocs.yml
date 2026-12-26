@@ -68,11 +68,11 @@ nav:
       - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
       - Roadmap: 14-roadmap.md
   - 5 · Deep dive:
-      - Why these parts: 19-why-these-parts.md
-      - Signal flow: 20-signal-flow.md
-      - Flight math: 21-flight-math.md
+      - Why these parts: 15-why-these-parts.md
+      - Signal flow: 16-signal-flow.md
+      - Flight math: 17-flight-math.md
   - Reference:
-      - Manuals and datasheets: 15-manuals.md
-      - Lessons learned: 16-lessons-learned.md
-      - Tools and materials: 17-tools-and-materials.md
-      - Glossary: 18-glossary.md
+      - Manuals and datasheets: 18-manuals.md
+      - Lessons learned: 19-lessons-learned.md
+      - Tools and materials: 20-tools-and-materials.md
+      - Glossary: 21-glossary.md

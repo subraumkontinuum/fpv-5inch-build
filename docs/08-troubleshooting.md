@@ -24,8 +24,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 
 Before/after comparison as a chart: see [Taming the beast](07-taming-the-beast.md).
 
-
-**First flights (old settings):** four flights partly or fully in Acro, full throttle up to 139 A, voltage sag to 3.1 V per cell.
+**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor uncalibrated), voltage sag to 3.1 V per cell.
 
 **Second session (beginner settings):** 6.7 minutes continuously in Angle.
 
@@ -33,11 +32,11 @@ Before/after comparison as a chart: see [Taming the beast](07-taming-the-beast.m
 |---|---|
 | Hover stick | 1365–1390 (~37 %) |
 | Motor output at hover | ~19 % |
-| Battery at start | 23.0 V (not full) |
+| Battery at start | 23.0 V = 3.83 V/cell (storage charge, about half full) |
 | Battery at end | down to 17.5 V under load (2.9 V/cell, too low) |
 | GPS | 7–9 satellites |
 | Vibration | unremarkable |
-| mAh counter | reads low, calibrate the current sensor |
+| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor reads ≈ 2.6× too low |
 
 Analysed with [tools/bbl_summary.py](../tools/bbl_summary.py).
 

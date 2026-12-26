@@ -41,4 +41,4 @@ Everything that went wrong or surprised us during the build and the first flight
 
 ---
 
-<sub>← [Manuals and datasheets](15-manuals.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tools and materials](17-tools-and-materials.md) →</sub>
+<sub>← [Manuals and datasheets](18-manuals.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tools and materials](20-tools-and-materials.md) →</sub>

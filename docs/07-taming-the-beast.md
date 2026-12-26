@@ -1,6 +1,8 @@
 # Taming the beast: beginner settings
 
-The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer. Seven settings turned it into something a beginner can hover, steer and land.
+The first start went wrong in the most instructive way. Out of the box, a 5" quad on 6S is a race machine, not a trainer: about 10 : 1 thrust-to-weight and up to 150 km/h ([flight math](17-flight-math.md)). Seven settings turned it into something a beginner can hover, steer and land.
+
+> **Where the limits live now:** this page documents the Betaflight values that tamed the quad on 2026-12-24. Since 2026-12-26 the throttle and stick limits are managed on the radio in five stages ([way B](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); `angle_limit`, `thr_mid`, `thr_expo` and Airmode off stay in Betaflight (`thr_mid` then becomes 19).
 
 ## The first start: an untamable monster
 
@@ -29,7 +31,7 @@ Four flights, all short, none controlled. Verdict from the blackbox: a monster t
 
 ![Blackbox before and after](images/blackbox-before-after.png)
 
-*Blackbox, 30 s each: the first start (orange) spikes to 60 % motor output and over 60 A, sagging the pack to 3.4 V per cell; the tamed quad (blue) hovers steadily at about 18 % and 2–3 A.*
+*Blackbox, 30 s each: the first start (orange) spikes to 60 % motor output and over 60 A (current reading uncalibrated), sagging the pack to 3.4 V per cell; the tamed quad (blue) hovers steadily at about 18 % motor output.*
 
 Result on the next session: 6.7 minutes continuously in Angle, a steady hover at about 37 % stick and about 19 % motor output, and calm landings. Details are in [08-troubleshooting.md](08-troubleshooting.md).
 
@@ -60,33 +62,19 @@ save
 
 `thr_mid` is specific to this quad. For another build, read the hover stick from a blackbox log ([tools/bbl_summary.py](../tools/bbl_summary.py) prints `hover_stick`) and set `thr_mid` to that percentage.
 
-> **Update 2026-12-26:** the taming stages are moving to the radio (EdgeTX flight modes, see [Tuning: in Betaflight or on the radio?](11-tuning-betaflight-vs-radio.md)). The values below are the Betaflight way and stay valid as reference.
-
 ## Letting the beast out again, step by step
 
-Raise one stage at a time, and only after a few relaxed packs at the current one.
+Raise one stage at a time, and only after a few relaxed packs at the current one. The stages are stepped on the radio ([table and setup](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button)); raise `angle_limit` in Betaflight alongside:
 
-| Stage | Throttle limit | Angle limit | Centre rate | Modes |
+| Stage | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
 |---|---|---|---|---|
-| 1 (now) | 50 % | 30° | 40 | Angle always |
-| 2 | 65 % | 40° | 50 | Angle always |
-| 3 | 80 % | 55° | 60 | Angle always |
-| 4 | off (100 %) | 60° | 70 | Angle on a switch, Acro practised in the simulator first |
-| 5 | off | – | 70+ | Acro with Airmode on, for freestyle |
+| 1 (now) | 50 % | 60 % | 30° | Angle always |
+| 2 | 60 % | 70 % | 40° | Angle always |
+| 3 | 70 % | 80 % | 50° | Angle always |
+| 4 | 85 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
+| 5 | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
 
-CLI for a stage, e.g. stage 2:
-
-```
-profile 0
-set angle_limit = 40
-rateprofile 0
-set roll_rc_rate = 5
-set pitch_rc_rate = 5
-set throttle_limit_percent = 65
-save
-```
-
-`thr_mid` and `thr_expo` can stay as they are at every stage.
+`thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](11-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b)).
 
 ## Lessons
 

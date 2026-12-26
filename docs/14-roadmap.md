@@ -1,37 +1,53 @@
 # Roadmap and open items
 
-None of these block flying. The first three matter most.
+None of these block flying. Ordered by priority.
 
-## Next
+## 1 · Now: safety and calibration
 
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
-- [ ] Pocket: timer (THs, 3:30), switch warning, armed/disarmed callout
-- [ ] Always fully charge batteries, land at ~3.5 V/cell
-- [ ] Enable Galileo on the GPS tab
-- [ ] GPS Rescue hover throttle: `set gps_rescue_throttle_hover = 1190`
-- [ ] Test GPS Rescue at 20–30 m, then `set gps_rescue_allow_arming_without_fix = OFF`
-- [ ] Enable, calibrate and check the compass in Betaflight
-- [ ] Calibrate the current sensor: compare mAh recharged (charger) with Betaflight mAh, adjust the current scale
-- [ ] Optional: angle strength 65, `set dyn_idle_min_rpm = 20`
-- [ ] New backup over USB: `diff all` → replace `config/betaflight-4.5.1-diff.txt`
-- [ ] Watch whether the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
+- [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
+- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](17-flight-math.md#7-current-sensor-calibration))
+- [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
+- [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
+- [ ] Fresh backup over USB: `diff all` → replace `config/betaflight-4.5.1-diff.txt`
+- [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
-## Later
+## 2 · Radio: two quads, five stages
 
-- [ ] Firmware update to Betaflight 2026.12 with Altitude Hold and Position Hold: [full guide](12-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt)
-- [ ] More power step by step: angle 30 → 40°, throttle 50 → 60 %
-- [ ] Practise Acro in the simulator, then turn Airmode back on
-- [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice and the AR game
-- [x] Object detection on the video feed on a laptop: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
-- [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](11-tuning-betaflight-vs-radio.md))
-- [ ] Export `MODELS/*.yml` into `config/edgetx/`
-- [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model
-- [ ] Mixed-reality FPV with the Meta Quest 2: test HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
+- [ ] Upload `MODELS/*.yml` and `RADIO/radio.yml`; check which buttons are free and whether the Pocket has a pot
+- [ ] Build the models `Velox 5in` and `Manta5 DC` with five stages each, locked while armed ([concept](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
+- [ ] Betaflight: throttle limit OFF, `thr_mid = 19` ([migration](11-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-way-b))
+- [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](04-radio.md#recommended-settings))
+- [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
+
+## 3 · Second quad
+
+- [ ] Set up the Axisflying Manta5 SE V2 DC: bind, Betaflight check, own `thr_mid` from its first blackbox log
+
+## 4 · Firmware and new modes
+
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](12-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt))
+
+## 5 · Flying skills
+
+- [ ] Raise the stages one by one, `angle_limit` alongside ([plan](07-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
+- [ ] Practise Acro in the simulator, then Airmode back on
+- [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
+
+## 6 · Extras
+
+- [ ] Mixed-reality FPV with the Meta Quest 2: HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
 - [ ] Print a receiver mount for the Quest head strap
-- [ ] Radio: two models (Velox 5in, Manta5 DC) with five stages each, button stepping locked while armed ([concept](11-tuning-betaflight-vs-radio.md#5-five-stages-per-model-stepped-with-a-button))
+- [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](17-flight-math.md))
+- [ ] Photos of the finished quad and a flight video for this README
 
+## Done
 
-- [ ] Calibrate the current sensor (`ibata_scale`) for the V70A: charge a pack, compare charged mAh with the OSD counter, adjust; see [Why these parts](19-why-these-parts.md)
+- [x] Build, wiring, Betaflight setup (2026-12-22)
+- [x] First flights and taming (2026-12-24)
+- [x] Object detection on the video feed: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
+- [x] Radio concept for two quads, deep-dive docs, weight and flight math (2026-12-26)
+
 ---
 
-<sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](15-manuals.md) →</sub>
+<sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](15-why-these-parts.md) →</sub>

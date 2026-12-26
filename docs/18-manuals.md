@@ -9,13 +9,13 @@ Prefer the manufacturer's own page; dealer copies (Rotorama, xcopter) are listed
 | Part | Manual / datasheet | Source |
 |---|---|---|
 | Flight controller T-Motor Velox F7 SE | [product page with specs and pinout](https://uav-en.tmotor.com/2024/ZZ_0313/1179.html) | T-Motor |
-| ESC T-Motor Velox V70A 8S 4in1 | – (to add) | |
-| Motors T-Motor F60 Pro IV 1950 KV | – (to add) | |
+| ESC T-Motor Velox V70A 8S 4in1 | [specs (stack page)](https://pyrodrone.com/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) | Pyrodrone (dealer) |
+| Motors T-Motor F60 Pro IV 1950 KV | [specs](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) | GetFPV (dealer) |
 | Frame Axisflying Manta 5 SE V2 X | [user manual (EN, PDF)](https://www.rotorama.com/assets/docs/69812a940f2ed8a17b93ede96dd475b7/55200-1/manual-en_6b24c51987675.pdf) | Rotorama (BNF manual, frame and setup) |
 | VTX TBS Unify Pro32 DP | [manual (PDF)](https://team-blacksheep.com/media/files/tbs-unify-pro32-manual.pdf) | Team BlackSheep |
 | VTX control protocol | [SmartAudio specification (PDF)](https://www.team-blacksheep.com/media/files/tbs_smartaudio_rev09.pdf) | Team BlackSheep |
 | GPS HGLRC M100-5883 | [instruction manual (wiring, Betaflight, INAV)](https://manuals.plus/ae/1005006160735318) | manuals.plus copy |
-| Camera HGLRC L2 | – (to add) | |
+| Camera HGLRC L2 | [specs](https://www.rotorama.com/product/hglrc-hglrc-l2-micro) | Rotorama (dealer) |
 | Receiver RadioMaster RP3 | [quick start guide (PDF)](https://xcopter.com/download/RP3_Quick_Start_Guide.pdf) | xcopter (dealer copy) |
 
 ## Radio and ground station
@@ -46,4 +46,4 @@ Missing links are marked "to add". If you have the official PDF link for one of 
 
 ---
 
-<sub>← [Roadmap and open items](14-roadmap.md) · [Overview](../README.md#how-this-repo-is-organised) · [Lessons learned](16-lessons-learned.md) →</sub>
+<sub>← [Flight math](17-flight-math.md) · [Overview](../README.md#how-this-repo-is-organised) · [Lessons learned](19-lessons-learned.md) →</sub>

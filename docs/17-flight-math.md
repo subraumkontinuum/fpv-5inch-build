@@ -137,4 +137,4 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 ---
 
-<sub>← [Signal flow](20-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>
+<sub>← [Signal flow](16-signal-flow.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](18-manuals.md) →</sub>

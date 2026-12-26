@@ -34,7 +34,7 @@ One model per quad with an identical switch layout, binding across models and ta
 - [ ] **Calibrate sticks:** SYS → Hardware → Calibration
 - [ ] **Back up the model:** SD card or EdgeTX Companion
 
-Set expo and rates in Betaflight only, not on the radio as well.
+Rates and expo live in Betaflight. The radio only adds the taming stages (throttle scale and stick travel), see [radio profiles](10-radio-profiles.md). Never limit the same thing in both places.
 
 ## Simulator (Liftoff, Uncrashed, Tryp)
 
