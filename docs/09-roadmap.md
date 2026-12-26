@@ -31,3 +31,5 @@ None of these block flying. The first three matter most.
 - [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](12-tuning-betaflight-vs-radio.md))
 - [ ] Export `MODELS/*.yml` into `config/edgetx/`
 - [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model
+- [ ] Mixed-reality FPV with the Meta Quest 2: test HDMI Link app, then sideloaded nExt Camera ([plan](13-mixed-reality-quest.md))
+- [ ] Print a receiver mount for the Quest head strap

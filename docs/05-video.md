@@ -44,3 +44,7 @@ ffplay -f dshow -fflags nobuffer -flags low_delay -i video="Skydroid"
 pip install opencv-python
 python tools/fpv_view.py --device 1
 ```
+
+## Meta Quest as goggles
+
+The Skydroid receiver also works with the app nExt Camera (tested on an Android phone). Plan for using a Meta Quest 2 as mixed-reality FPV goggles: [13-mixed-reality-quest.md](13-mixed-reality-quest.md).
