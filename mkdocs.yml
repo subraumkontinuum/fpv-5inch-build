@@ -67,3 +67,5 @@ nav:
       - Firmware update 2026.12: 12-firmware-update.md
       - Mixed reality (Meta Quest): 13-mixed-reality-quest.md
       - Roadmap: 14-roadmap.md
+  - Reference:
+      - Manuals and datasheets: 15-manuals.md

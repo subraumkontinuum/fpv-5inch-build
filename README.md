@@ -97,6 +97,12 @@ flowchart LR
 | [13 Mixed reality (Meta Quest)](docs/13-mixed-reality-quest.md) | the Skydroid feed in a Quest 2 |
 | [14 Roadmap](docs/14-roadmap.md) | open items |
 
+### Reference
+
+| Doc | What is in it |
+|---|---|
+| [15 Manuals and datasheets](docs/15-manuals.md) | links to the manual of every part, both quads |
+
 ### Tools
 
 | Tool | Use |

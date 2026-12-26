@@ -32,4 +32,4 @@ None of these block flying. The first three matter most.
 
 ---
 
-<sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised)</sub>
+<sub>← [Mixed-reality FPV with a Meta Quest](13-mixed-reality-quest.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](15-manuals.md) →</sub>

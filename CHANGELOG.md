@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Reference: links to the manuals of all parts and the second quad |
 | 2026-12-26 | Repo restructured as a flow: docs renumbered in build order (build → first flights → radio and tuning → next steps), flow diagram, grouped contents, prev/next links on every doc |
 | 2026-12-26 | Concept: five taming stages per radio model for both quads, stepped with buttons, locked while armed |
 | 2026-12-26 | Docs website (MkDocs Material, GitHub Pages), issue templates, badges |
