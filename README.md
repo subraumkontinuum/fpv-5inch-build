@@ -16,7 +16,30 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 | GPS | HGLRC M100-5883 with compass (I2C) |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog 5.8 GHz |
 | Ground station | Skydroid 5.8G OTG (UVC) for phone and PC |
-| Firmware | Betaflight 4.5.1 |
+| Firmware | Betaflight 4.5.1 (update to 2026.12 planned) |
+
+![Wiring schematic](docs/images/wiring-schematic.png)
+
+*Full schematic with connection list: [hardware/wiring-diagram.html](hardware/wiring-diagram.html) (open in a browser).*
+
+## Build journey
+
+| Date | Milestone |
+|---|---|
+| 2026-11-29 | Motors, ESC, FC and camera soldered |
+| 2026-12-22 | Everything wired, Betaflight set up (modes, failsafe, GPS Rescue, VTX) |
+| 2026-12-24 | First flight: far too wild. Tamed with beginner settings, calm hover the same day |
+| 2026-12-24 | Published as this repo |
+| 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
+| 2026-12-26 | Radio profiles for several quads, tuning on the radio, Meta Quest plan |
+
+## Use this for your own build
+
+1. Check the [parts list](docs/01-parts.md) and the [wiring](docs/02-wiring.md) against your own parts; pad names differ between flight controllers.
+2. Do not paste the [CLI backup](config/betaflight-4.5.1-diff.txt) blindly: it is for this exact board and wiring. Use it as a reference for single settings.
+3. Start tamed: [Taming the beast](docs/10-taming-the-beast.md) has the beginner values and the plan to raise them.
+4. Before the first flight: [preflight checklist](docs/06-checklist.md) and [regulations](docs/08-regulations.md).
+5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` for a blackbox summary or `python tools/fpv_view.py` for the analog feed on a PC.
 
 ## Contents
 
@@ -35,7 +58,10 @@ Complete build log of a 5" freestyle/racing quad: parts, wiring, Betaflight conf
 | Radio model profiles (one radio, several quads) | [docs/11-radio-profiles.md](docs/11-radio-profiles.md) |
 | Tuning: in Betaflight or on the radio? | [docs/12-tuning-betaflight-vs-radio.md](docs/12-tuning-betaflight-vs-radio.md) |
 | Mixed-reality FPV with a Meta Quest (plan) | [docs/13-mixed-reality-quest.md](docs/13-mixed-reality-quest.md) |
-| CLI backup | [config/betaflight-4.5.1-diff.txt](config/betaflight-4.5.1-diff.txt) |
+| Firmware update to Betaflight 2026.12 (guide) | [docs/14-firmware-update.md](docs/14-firmware-update.md) |
+| CLI backup (4.5.1) | [config/betaflight-4.5.1-diff.txt](config/betaflight-4.5.1-diff.txt) |
+| CLI setup for 2026.12 | [config/betaflight-2026.12-setup.txt](config/betaflight-2026.12-setup.txt) |
+| Radio model files (EdgeTX) | [config/edgetx/](config/edgetx/) |
 | Wiring diagram (open in a browser) | [hardware/wiring-diagram.html](hardware/wiring-diagram.html) |
 | Pad photos | [hardware/images/](hardware/images/) |
 | Blackbox log summary | [tools/bbl_summary.py](tools/bbl_summary.py) |

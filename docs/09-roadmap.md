@@ -18,16 +18,11 @@ None of these block flying. The first three matter most.
 
 ## Later
 
-- [ ] Firmware update to Betaflight 2025.12 or newer with ALTITUDE_HOLD and POSITION_HOLD
-  1. Check USB stability (save and reboot several times, blue LED comes back every time)
-  2. Save a `diff all`
-  3. Test DFU detection: Device Manager must show "STM32 BOOTLOADER" without errors
-  4. Flash with build options CRSF, GPS, OSD (analog), VTX, telemetry, magnetometer, Altitude Hold, Position Hold
-  5. Reconfigure everything, calibrate the compass, set hover throttle
+- [ ] Firmware update to Betaflight 2026.12 with Altitude Hold and Position Hold: [full guide](14-firmware-update.md), [setup file](../config/betaflight-2026.12-setup.txt)
 - [ ] More power step by step: angle 30 → 40°, throttle 50 → 60 %
 - [ ] Practise Acro in the simulator, then turn Airmode back on
-- [ ] Maybe a tiny whoop with an AIO camera for indoor practice
-- [ ] OpenCV object detection on the video feed on a laptop
+- [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice and the AR game
+- [x] Object detection on the video feed on a laptop: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
 - [ ] Move taming stages to the radio (EdgeTX flight modes + GVs), Betaflight throttle limit OFF ([plan](12-tuning-betaflight-vs-radio.md))
 - [ ] Export `MODELS/*.yml` into `config/edgetx/`
 - [ ] Set up the second quad (Axisflying Manta5 SE V2 DC) with its own radio model
