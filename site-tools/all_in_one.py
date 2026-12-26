@@ -22,7 +22,7 @@ def build():
     titles = [(ROOT / 'docs' / f).read_text(encoding='utf-8').splitlines()[0].lstrip('# ').strip() for f in order]
     toc = '\n'.join(f'{i:02d}. [{t}](#{slug(t)})' if False else f'- [{f[:2]} {t}](#{slug(t)})' for i, (f, t) in enumerate(zip(order, titles)))
     out = ['# The whole project on one page\n\n'
-           'Every doc in menu order, from the A to Z path to the hangar. Scroll straight through, or jump from the list. '
+           'Every doc in menu order, from tools and regulations to the hangar. Scroll straight through, or jump from the list. '
            'Generated from `docs/` with `python site-tools/all_in_one.py`; edit the single docs, not this page.\n\n' + toc + '\n']
     for f in order:
         md = (ROOT / 'docs' / f).read_text(encoding='utf-8')

@@ -111,4 +111,4 @@ The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** int
 
 ---
 
-<sub>← [A to Z: the whole project in one path](00-a-to-z.md) · [Overview](../README.md#how-this-repo-is-organised) · [Regulations (Germany/EU)](02-regulations.md) →</sub>
+<sub>[Overview](../README.md#how-this-repo-is-organised) · [Regulations (Germany/EU)](02-regulations.md) →</sub>

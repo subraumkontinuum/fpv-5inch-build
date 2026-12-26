@@ -49,7 +49,6 @@ hooks:
 
 nav:
   - Home: index.md
-  - A to Z: 00-a-to-z.md
   - Whole project on one page: all-in-one.md
   - 0 · Before you start:
       - Tools, materials, screws: 01-tools-and-materials.md

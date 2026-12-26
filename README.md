@@ -34,7 +34,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same five 
 
 *Control coral, video teal, sensors and data purple, power amber; dashed = telemetry and logs ([signal flow](docs/23-signal-flow.md)). More pictures: [OSD](docs/05-velox-betaflight.md#osd), [switches](docs/15-radio.md#switches-target-layout-every-model), [stages](docs/16-tuning-betaflight-vs-radio.md#summary-and-decision), [frame top view](docs/04-velox-wiring.md#power), [video chain](docs/17-video.md#signal-chain), [hangar](docs/29-hangar.md).*
 
-**New here? [A to Z](docs/00-a-to-z.md): the whole project in one path, from the rules to the second quad.** Or scroll through **[the whole project on one page](docs/all-in-one.md)**, every doc from top to bottom.
+**New here? Scroll through [the whole project on one page](docs/all-in-one.md)**, every doc from top to bottom.
 
 ## Journey
 
@@ -60,7 +60,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 
 | Part | Docs |
 |---|---|
-| **Start** | [00 A to Z](docs/00-a-to-z.md): the whole project in one path · [all docs on one page](docs/all-in-one.md) |
+| **Start** | [All docs on one page](docs/all-in-one.md) |
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
@@ -74,7 +74,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 ### Repository layout
 
 ```
-docs/                 the guide (00 A to Z, 01–29, all-in-one.md), also the website
+docs/                 the guide (01–29, all-in-one.md), also the website
 config/
   shared/             base-both-quads.txt (Betaflight, both quads), osd-layout.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
