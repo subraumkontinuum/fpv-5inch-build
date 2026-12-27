@@ -18,7 +18,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [14 Argus 5in: lessons learned](#argus-5in-lessons-learned)
 - [15 Radio: one Pocket for both quads](#radio-one-pocket-for-both-quads)
 - [16 Tuning: in Betaflight or on the radio?](#tuning-in-betaflight-or-on-the-radio)
-- [17 Video and ground station](#video-and-ground-station)
+- [17 Video](#video)
 - [18 Mixed-reality FPV with a Meta Quest](#mixed-reality-fpv-with-a-meta-quest)
 - [19 Preflight checklist](#preflight-checklist)
 - [20 Field cheat sheet](#field-cheat-sheet)
@@ -1780,9 +1780,9 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 
 ---
 
-## Video and ground station
+## Video
 
-The quad transmits analog video on 5.8 GHz. A Skydroid 5.8G OTG receiver acts as a USB webcam (UVC) on phones, tablets and PCs.
+The quad transmits analog video on 5.8 GHz. A Skydroid 5.8G OTG receiver acts as a USB webcam (UVC) on phones, tablets and PCs. Live telemetry and manoeuvre control on the PC are on the [ground station](30-ground-station.md) page.
 
 ### Signal chain
 
@@ -2081,6 +2081,8 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
+
+**Manoeuvres (TELE screen):** ENTER = group / manoeuvre / size, scroll = change. Hover at 3–5 m, centre the sticks, **SB down** = start ("start"). Stop: SB up or any stick. Throttle stays yours. With the PC page connected: SB down = ready, start on the page.
 
 **SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **"Position hold on"**, dial = height (right climb, left sink). Press again = **"Position hold off"**, stick near hover first.
 
@@ -2465,6 +2467,35 @@ For every flight in the log it writes a folder `…-tuning/` with `report.md` an
 ![Example step response from the self-test](images/tuning-report-step.png)
 
 *Example from the self-test ([`site-tools/tuning_report_test.py`](../site-tools/tuning_report_test.py)): a known system with 16 % overshoot is found again. DRIFT and WINDROSE are read from the GPS track on the map instead (wind).*
+
+### Sounds and screen
+
+| You hear | Meaning |
+|---|---|
+| "start" | manoeuvre runs |
+| "stop" | manoeuvre finished, or stopped with SB / from the PC |
+| low beep | refused: sticks not centred, SB not down, no recording yet, or aborted by a stick |
+| short high beep | macro recording starts or ends |
+
+The screen (TELE page) shows the group top left, size top right, the manoeuvre in the second line with its place in the group, a one-line description, then the state: elapsed time and commands while running, the last message while idle. **PC** in the top line means the PC page is connected; then SB down only arms, the start comes from the page.
+
+| Without PC | With PC page (USB-VCP = LUA) |
+|---|---|
+| SB down starts the selected manoeuvre at once | SB down = ready; **Start** on the page |
+| choose on the radio | choose on the radio or the page |
+| SB up / stick = stop | SB up / stick / page **Stop** / Space / Esc = stop; page closed = stop after 0.5 s |
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| No Manoeuvres screen, or "Script error" | `mnvr.lua` exactly in `SCRIPTS/TELEMETRY/`; model from this repo (it has the telemetry screen); restart the radio |
+| SB down does nothing | sticks not centred (low beep), PC connected (**PC** shown: start on the page), or a run already ended: SB up and down again |
+| Manoeuvre stops at once | a stick is off-centre (more than 10 %): check the trims and stick calibration |
+| Quad moves the wrong way | check the channel monitor: CH1/CH2/CH4 must move in the same direction as the sticks would |
+| Turns too short or too long | change `YAW90` at the top of the script |
+| Page shows "radio script not connected" | radio USB-VCP must be **LUA**, the Manoeuvres screen model must be active, tool started with the right port |
+| In the simulator it flips or spins | set the simulator to Angle (self-level); leave CH6 unassigned |
 
 ### Simulator first
 
@@ -2961,21 +2992,25 @@ None of these block flying. Ordered by priority.
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
-### 3 · Argus 5in
+### 3 · Ground station, manoeuvres, tuning
 
-- [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
-- [ ] Try [live telemetry on the PC](30-ground-station.md) during the hover test (radio USB-VCP = Telemetry Mirror)
-- [ ] Scripted manoeuvres: copy `mnvr.lua` + models, try them in the simulator, then STEP on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
-- [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
+- [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
+- [ ] Manoeuvres: copy `mnvr.lua` and the models, try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
+- [ ] Start a manoeuvre from the PC page (USB-VCP = LUA) in the simulator
+- [ ] First [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
+
+### 4 · Argus 5in
+
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
+- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), ports, VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](11-argus-betaflight.md))
+- [ ] First hover, then the **3-minute hover test** like the Velox (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
+- [ ] **Hold button SE:** set `ap_hover_throttle` from the hover test, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 
-- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
+### 5 · Velox firmware (optional)
 
-### 4 · Firmware and new modes
+- [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
-
-### 5 · Flying skills
+### 6 · Flying skills
 
 - [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
@@ -2983,7 +3018,7 @@ None of these block flying. Ordered by priority.
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
 - [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](25-noise-and-filters.md))
 
-### 6 · Extras
+### 7 · Extras
 
 - [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](18-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
@@ -2993,9 +3028,10 @@ None of these block flying. Ordered by priority.
 - [ ] Weigh the battery alone
 - [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
 
-### 7 · Software tools (ideas)
+### 8 · Software tools (ideas)
 
-- [ ] EdgeTX model generator: both models with the taming dial from a small config file, instead of clicking
+- [x] EdgeTX model generator: [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py)
+- [x] Tuning report from the blackbox: [`tools/tuning_report.py`](../tools/tuning_report.py)
 - [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
 - [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)

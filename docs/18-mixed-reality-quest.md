@@ -182,4 +182,4 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ---
 
-<sub>← [Video and ground station](17-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](19-preflight-checklist.md) →</sub>
+<sub>← [Video](17-video.md) · [Overview](../README.md#how-this-repo-is-organised) · [Preflight checklist](19-preflight-checklist.md) →</sub>

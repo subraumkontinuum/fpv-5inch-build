@@ -11,6 +11,8 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
+**Manoeuvres (TELE screen):** ENTER = group / manoeuvre / size, scroll = change. Hover at 3–5 m, centre the sticks, **SB down** = start ("start"). Stop: SB up or any stick. Throttle stays yours. With the PC page connected: SB down = ready, start on the page.
+
 **SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **"Position hold on"**, dial = height (right climb, left sink). Press again = **"Position hold off"**, stick near hover first.
 
 ## Taming dial S1 (also in flight)

@@ -138,6 +138,35 @@ For every flight in the log it writes a folder `…-tuning/` with `report.md` an
 
 *Example from the self-test ([`site-tools/tuning_report_test.py`](../site-tools/tuning_report_test.py)): a known system with 16 % overshoot is found again. DRIFT and WINDROSE are read from the GPS track on the map instead (wind).*
 
+## Sounds and screen
+
+| You hear | Meaning |
+|---|---|
+| "start" | manoeuvre runs |
+| "stop" | manoeuvre finished, or stopped with SB / from the PC |
+| low beep | refused: sticks not centred, SB not down, no recording yet, or aborted by a stick |
+| short high beep | macro recording starts or ends |
+
+The screen (TELE page) shows the group top left, size top right, the manoeuvre in the second line with its place in the group, a one-line description, then the state: elapsed time and commands while running, the last message while idle. **PC** in the top line means the PC page is connected; then SB down only arms, the start comes from the page.
+
+| Without PC | With PC page (USB-VCP = LUA) |
+|---|---|
+| SB down starts the selected manoeuvre at once | SB down = ready; **Start** on the page |
+| choose on the radio | choose on the radio or the page |
+| SB up / stick = stop | SB up / stick / page **Stop** / Space / Esc = stop; page closed = stop after 0.5 s |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| No Manoeuvres screen, or "Script error" | `mnvr.lua` exactly in `SCRIPTS/TELEMETRY/`; model from this repo (it has the telemetry screen); restart the radio |
+| SB down does nothing | sticks not centred (low beep), PC connected (**PC** shown: start on the page), or a run already ended: SB up and down again |
+| Manoeuvre stops at once | a stick is off-centre (more than 10 %): check the trims and stick calibration |
+| Quad moves the wrong way | check the channel monitor: CH1/CH2/CH4 must move in the same direction as the sticks would |
+| Turns too short or too long | change `YAW90` at the top of the script |
+| Page shows "radio script not connected" | radio USB-VCP must be **LUA**, the Manoeuvres screen model must be active, tool started with the right port |
+| In the simulator it flips or spins | set the simulator to Angle (self-level); leave CH6 unassigned |
+
 ## Simulator first
 
 The `Sim` model has the same script and switches. In Liftoff, Velocidrone or similar: arm, take off, try each manoeuvre and every way to stop (SB up, stick, time). Only then on the Velox.

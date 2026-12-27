@@ -1,8 +1,19 @@
 # 5" FPV hangar: Velox 5in and Argus 5in, two self-built quads
 
-![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1-yellow) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
+![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts. Both share the same Manta 5 SE V2 DC frame and are named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**: wiring and Betaflight, taming a far too wild first setup, a step-by-step RadioMaster Pocket setup, analog video on laptop, phone and Meta Quest, deep dives with flight math and blackbox analysis.
+Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts on the same Manta 5 SE V2 DC frame and named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**.
+
+What you find here:
+
+- **Build:** parts with prices, wiring schematics, Betaflight setup and troubleshooting for both quads
+- **Taming:** a very tame base config and a stepless **taming dial** on the radio (50 → 100 %), also in flight
+- **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, alarms and callouts, nothing to click together
+- **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
+- **Ground station:** live telemetry, map and manoeuvre control in the browser ([`tools/live_telemetry.py`](tools/live_telemetry.py))
+- **Tuning:** blackbox test settings and a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py))
+- **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
+- **Deep dives:** signal flow, flight math, noise and filters
 
 ## The two quads
 
@@ -24,7 +35,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-26):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Next: calibrate the current sensor and test GPS Rescue, set up the taming dial S1 on the radio, set up the Argus when it arrives, update to Betaflight 2026.12 with Position Hold, fly with the Meta Quest 2 as goggles.
+**Status (2026-12-27):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial are on the Pocket and tested in the simulator. Next: 3-minute hover test with the blackbox test settings, the taming dial on the real quad, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
@@ -32,7 +43,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 | Wiring | ![Velox wiring schematic](docs/images/velox-wiring-schematic.png) | ![Argus wiring schematic, planned](docs/images/argus-wiring-schematic.png) |
 | Schematic with connection list | [velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) | [argus-5in/wiring-diagram.html](hardware/argus-5in/wiring-diagram.html) (planned) |
 
-*Control coral, video teal, sensors and data purple, power amber; dashed = telemetry and logs ([signal flow](docs/23-signal-flow.md)). More pictures: [OSD](docs/05-velox-betaflight.md#osd), [switches](docs/15-radio.md#switches-target-layout-every-model), [stages](docs/16-tuning-betaflight-vs-radio.md#summary-and-decision), [frame top view](docs/04-velox-wiring.md#power), [video chain](docs/17-video.md#signal-chain), [hangar](docs/29-hangar.md).*
+*Control coral, video teal, sensors and data purple, power amber; dashed = telemetry and logs ([signal flow](docs/23-signal-flow.md)). More pictures: [OSD](docs/05-velox-betaflight.md#osd), [switches](docs/15-radio.md#switches-target-layout-every-model), [taming dial](docs/16-tuning-betaflight-vs-radio.md#summary-and-decision), [frame top view](docs/04-velox-wiring.md#power), [video chain](docs/17-video.md#signal-chain), [hangar](docs/29-hangar.md).*
 
 **New here? Scroll through [the whole project on one page](docs/all-in-one.md)**, every doc from top to bottom.
 
@@ -45,6 +56,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 | 2026-12-24 | Velox: first flight far too wild, tamed the same day. Published as this repo |
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
+| 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
 
 ## Use this for your own quad
 
@@ -52,7 +64,8 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 2. **Build:** both quads have the same six docs, parts → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox 03–08](docs/03-velox-parts.md) or [Argus 09–14](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
 3. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [taming dial](docs/15-radio.md#step-7-the-taming-dial-s1).
 4. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
-5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC), `python tools/live_telemetry.py --port COM5` (live telemetry from the radio).
+5. Radio: copy the [EdgeTX files](config/edgetx/README.md) to the Pocket's SD card; try the [manoeuvres](docs/31-scripted-manoeuvres.md) in the simulator first.
+6. Tools: `pip install -r tools/requirements.txt`, then see the [tools table](#tools) below.
 
 **Everything in one picture:**
 

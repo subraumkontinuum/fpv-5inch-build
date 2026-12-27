@@ -27,21 +27,25 @@ None of these block flying. Ordered by priority.
 - [ ] Switch warning, armed/disarmed callout, timer and alarms in every model ([radio](15-radio.md#step-6-telemetry-alarms-and-callouts))
 - [ ] Export the finished models into [`config/edgetx/`](../config/edgetx/)
 
-## 3 · Argus 5in
+## 3 · Ground station, manoeuvres, tuning
 
-- [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
-- [ ] Try [live telemetry on the PC](30-ground-station.md) during the hover test (radio USB-VCP = Telemetry Mirror)
-- [ ] Scripted manoeuvres: copy `mnvr.lua` + models, try them in the simulator, then STEP on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
-- [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
+- [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
+- [ ] Manoeuvres: copy `mnvr.lua` and the models, try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
+- [ ] Start a manoeuvre from the PC page (USB-VCP = LUA) in the simulator
+- [ ] First [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
+
+## 4 · Argus 5in
+
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
+- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), ports, VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](11-argus-betaflight.md))
+- [ ] First hover, then the **3-minute hover test** like the Velox (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
+- [ ] **Hold button SE:** set `ap_hover_throttle` from the hover test, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 
-- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
+## 5 · Velox firmware (optional)
 
-## 4 · Firmware and new modes
+- [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
-
-## 5 · Flying skills
+## 6 · Flying skills
 
 - [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
@@ -49,7 +53,7 @@ None of these block flying. Ordered by priority.
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
 - [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](25-noise-and-filters.md))
 
-## 6 · Extras
+## 7 · Extras
 
 - [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](18-mixed-reality-quest.md#test-plan-step-by-step))
 - [ ] Print a receiver mount for the Quest head strap
@@ -59,9 +63,10 @@ None of these block flying. Ordered by priority.
 - [ ] Weigh the battery alone
 - [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
 
-## 7 · Software tools (ideas)
+## 8 · Software tools (ideas)
 
-- [ ] EdgeTX model generator: both models with the taming dial from a small config file, instead of clicking
+- [x] EdgeTX model generator: [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py)
+- [x] Tuning report from the blackbox: [`tools/tuning_report.py`](../tools/tuning_report.py)
 - [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
 - [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)

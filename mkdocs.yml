@@ -1,5 +1,5 @@
 site_name: 5" FPV hangar
-site_description: Two 5" 6S FPV quads - two self-built quads, Velox 5in and Argus 5in, - with shared radio, taming stages, analog video, Meta Quest and deep dives
+site_description: Two self-built 5" 6S FPV quads, Velox 5in and Argus 5in, with one shared radio, a taming dial, scripted manoeuvres, a browser ground station, analog video, Meta Quest and deep dives
 site_url: https://subraumkontinuum.github.io/fpv-5inch-build/
 repo_url: https://github.com/subraumkontinuum/fpv-5inch-build
 repo_name: subraumkontinuum/fpv-5inch-build
@@ -64,13 +64,13 @@ nav:
       - Parts and build: 09-argus-parts.md
       - Wiring: 10-argus-wiring.md
       - Betaflight: 11-argus-betaflight.md
-      - First flight and stages: 12-argus-first-flight.md
+      - First flight and taming dial: 12-argus-first-flight.md
       - Troubleshooting: 13-argus-troubleshooting.md
       - Lessons learned: 14-argus-lessons-learned.md
   - 3 · Shared radio and video:
       - Radio (Pocket, both quads): 15-radio.md
       - Taming dial (radio): 16-tuning-betaflight-vs-radio.md
-      - Video and ground station: 17-video.md
+      - Video: 17-video.md
       - Mixed reality (Meta Quest): 18-mixed-reality-quest.md
   - 4 · Flying:
       - Preflight checklist: 19-preflight-checklist.md
