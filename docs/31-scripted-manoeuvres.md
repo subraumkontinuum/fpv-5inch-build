@@ -4,6 +4,18 @@ A Lua script on the Pocket flies 31 short, repeatable manoeuvres: 15 tuning test
 
 > **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). Not yet run on the Pocket. **Try everything in the simulator first** (model `Sim`).
 
+## Two ways to start
+
+| | From the radio | From the PC page |
+|---|---|---|
+| Needs | the Pocket only | Pocket on USB with **USB-VCP = LUA**, `tools/live_telemetry.py`, browser |
+| Choose | TELE screen: group, manoeuvre, size | radio screen or the Manoeuvres card on the page |
+| Start | centre the sticks, **SB down** = runs at once | centre the sticks, **SB down** = ready, then **Start** on the page |
+| Stop | SB up, or move a stick | SB up, move a stick, **Stop** / Space / Esc, or close the page (0.5 s) |
+| Radio shows | state top right | **PC** + state top right |
+
+The radio decides by itself: while the PC page is connected, SB down only gives permission and the start comes from the page; without the PC, SB down starts directly. Details: [start from the radio](#start-from-the-radio), [start from the PC page](#start-from-the-pc-page).
+
 ## Safety first
 
 | Rule | How it is enforced |
@@ -90,7 +102,7 @@ Spin, circle and the 90° turns of NOSESQ depend on the yaw rate: change `YAW90`
 2. Copy the current models `model10.yml`–`model12.yml` from [`config/edgetx/MODELS/`](../config/edgetx/MODELS/) (they contain the mixes, switches and the telemetry screen).
 3. On the radio: main screen → **TELE** (page key) shows the "Manoeuvres" screen. No error message = script loaded.
 
-## Use
+## Start from the radio
 
 1. **Select:** on the Manoeuvres screen, **ENTER** moves between the three fields *group* (top left), *manoeuvre* (second line) and *size* (top right); scroll changes the selected one. Groups: TUNING, FIGURES, TRAINING, FUN, MACRO. Only while idle.
 2. **Fly** in Angle to 3–5 m, hover, **centre roll, pitch and yaw** (throttle stays yours).
