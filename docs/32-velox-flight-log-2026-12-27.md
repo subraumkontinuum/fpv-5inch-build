@@ -10,7 +10,7 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 | Hover throttle | stick ≈ 18 %, motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
 | Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
 | Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
-| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | `ibata_scale = 200 × 343 ÷ charged mAh` |
+| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |
 | First take-off try | props were mounted on the wrong motors: no lift, roll I-term wound up to −280, right motors ran away | fixed on site; check prop direction before every first flight |
 | "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
 
@@ -23,7 +23,7 @@ The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The shor
 - **21.6 V (3.6 V/cell) for 3 s:** "Battery low" and the voltage every 15 s, "BATTERY LOW" on the manoeuvre screen – start heading home.
 - **21.0 V (3.5 V/cell) for 2 s:** "Please land", the voltage and vibration every 10 s, flashing "PLEASE LAND" on the screen – land now.
 
-The current trace is far too low; the calibration needs the mAh the charger put back in.
+The current trace is far too low. The charger put **734 mAh** back in, the log counted 343 mAh, so the sensor read about half: `ibata_scale` goes from 200 to 200 × 343 ÷ 734 ≈ **94**. That means about 5 A average in hover and roughly 60 % of the pack used in 8.5 minutes, although the voltage already said 3.6 V per cell.
 
 ## Motor balance
 
@@ -55,7 +55,7 @@ This is what swapped props look like in a log: throttle up, no movement on the g
 
 ## Next
 
-- [ ] Calibrate the current sensor once the charged mAh are known
+- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94` (verify: next log mAh ≈ next charger mAh)
 - [ ] Battery ≈ 1 cm back, then check motor balance in the next log
 - [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
 

@@ -2578,7 +2578,7 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 | Hover throttle | stick ≈ 18 %, motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
 | Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
 | Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
-| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | `ibata_scale = 200 × 343 ÷ charged mAh` |
+| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |
 | First take-off try | props were mounted on the wrong motors: no lift, roll I-term wound up to −280, right motors ran away | fixed on site; check prop direction before every first flight |
 | "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
 
@@ -2591,7 +2591,7 @@ The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The shor
 - **21.6 V (3.6 V/cell) for 3 s:** "Battery low" and the voltage every 15 s, "BATTERY LOW" on the manoeuvre screen – start heading home.
 - **21.0 V (3.5 V/cell) for 2 s:** "Please land", the voltage and vibration every 10 s, flashing "PLEASE LAND" on the screen – land now.
 
-The current trace is far too low; the calibration needs the mAh the charger put back in.
+The current trace is far too low. The charger put **734 mAh** back in, the log counted 343 mAh, so the sensor read about half: `ibata_scale` goes from 200 to 200 × 343 ÷ 734 ≈ **94**. That means about 5 A average in hover and roughly 60 % of the pack used in 8.5 minutes, although the voltage already said 3.6 V per cell.
 
 ### Motor balance
 
@@ -2623,7 +2623,7 @@ This is what swapped props look like in a log: throttle up, no movement on the g
 
 ### Next
 
-- [ ] Calibrate the current sensor once the charged mAh are known
+- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94` (verify: next log mAh ≈ next charger mAh)
 - [ ] Battery ≈ 1 cm back, then check motor balance in the next log
 - [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
 
@@ -3071,7 +3071,7 @@ None of these block flying. Ordered by priority.
 - [x] **3-minute hover test, Velox** (done 2026-12-27, 8.5 min, [log analysis](32-velox-flight-log-2026-12-27.md)): fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
-- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
+- [x] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD (Velox 2026-12-27: 734 mAh recharged vs 343 logged → `ibata_scale = 94`; check once more with the next pack) ([flight math](24-flight-math.md#7-current-sensor-calibration))
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
@@ -3094,7 +3094,7 @@ None of these block flying. Ordered by priority.
 
 ### 3 · Ground station, manoeuvres, tuning
 
-- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
+- [ ] Velox follow-ups from the log: battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
 - [ ] Ground station without Python on the real Pocket: first try on 2026-12-27 failed with "Failed to open serial port" on COM8 (port held by another program or an old Chrome window); retry after closing Chrome completely, or in Edge ([how](30-ground-station.md#without-python-open-the-page-directly))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)

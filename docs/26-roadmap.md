@@ -7,7 +7,7 @@ None of these block flying. Ordered by priority.
 - [x] **3-minute hover test, Velox** (done 2026-12-27, 8.5 min, [log analysis](32-velox-flight-log-2026-12-27.md)): fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
-- [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
+- [x] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD (Velox 2026-12-27: 734 mAh recharged vs 343 logged → `ibata_scale = 94`; check once more with the next pack) ([flight math](24-flight-math.md#7-current-sensor-calibration))
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
@@ -30,7 +30,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Ground station, manoeuvres, tuning
 
-- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
+- [ ] Velox follow-ups from the log: battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
 - [ ] Ground station without Python on the real Pocket: first try on 2026-12-27 failed with "Failed to open serial port" on COM8 (port held by another program or an old Chrome window); retry after closing Chrome completely, or in Edge ([how](30-ground-station.md#without-python-open-the-page-directly))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
