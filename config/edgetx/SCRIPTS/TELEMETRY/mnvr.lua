@@ -390,7 +390,7 @@ local function run(event)
     lcd.drawText(1, 42, string.format('REC %.1f s', #rec * 0.05), BLINK)
   else
     lcd.drawText(1, 42, msg)
-    lcd.drawText(1, 54, 'SB down = start, SB up = stop', SMLSIZE)
+    lcd.drawText(1, 54, 'SB down=start  up=stop', SMLSIZE)
   end
   return 0
 end
