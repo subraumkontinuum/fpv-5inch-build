@@ -22,7 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
-| 2026-12-27 | Velox weighed without battery: 470 g (battery ≈ 206 g); flight math gets the measured hover current 5.2 A / 117 W and ≈ 12 min pure hover |
+| 2026-12-27 | Flight math redone with the 2026-12-27 data: 470 g without battery, hover 9,900 rpm, motor output against voltage, measured 5.2 A / 117 W, ≈ 12 min pure hover, voltage-under-load note with the two radio warnings; current calibration section corrected (larger scale = smaller current; the old 530 estimate was the wrong direction and never set); `flight_calc.py` defaults and the flight-time chart updated |
 | 2026-12-27 | Velox current sensor calibrated: 734 mAh recharged vs 343 mAh logged → `ibata_scale = 94` (was 200) |
 | 2026-12-27 | Ground station map: satellite (Esri) and street map (CARTO) with a switch; OpenStreetMap's own tile servers refused the page when opened as a file |
 | 2026-12-27 | Ground station runs without Python: in Chrome/Edge `live_telemetry.html` (opened as a file or on the docs website) connects to the Pocket over Web Serial (CRSF and LUA lines, manoeuvre commands with heartbeat, Save CSV); the page also works offline without the map library |

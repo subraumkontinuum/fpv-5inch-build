@@ -2,9 +2,10 @@
 """Back-of-the-envelope flight math for a multirotor.
 
 Defaults are this build (Velox 5", 6S, 1950 KV, 51466 props, 1300 mAh).
-Measured: weight 676 g, hover rpm and current from the 2026-12-24 blackbox log.
+Measured: weight 676 g (470 g without battery), hover rpm from the blackbox logs of 2026-12-24
+and 2026-12-27, hover current 5.2 A from the 2026-12-27 pack (charger mAh, calibrated sensor).
 
-Usage:  python tools/flight_calc.py --mass 676 --hover-rpm 9800
+Usage:  python tools/flight_calc.py --mass 676 --hover-rpm 9900
 """
 import argparse, math
 
@@ -17,9 +18,9 @@ p.add_argument("--prop-pitch", type=float, default=4.66, help="inch")
 p.add_argument("--capacity", type=float, default=1300, help="mAh")
 p.add_argument("--c-rating", type=float, default=100)
 p.add_argument("--usable", type=float, default=0.8, help="usable share of capacity (land at ~3.5 V/cell)")
-p.add_argument("--hover-rpm", type=float, default=9800, help="measured hover rpm (blackbox eRPM x100 / pole pairs)")
+p.add_argument("--hover-rpm", type=float, default=9900, help="measured hover rpm (blackbox eRPM x100 / pole pairs)")
 p.add_argument("--load-factor", type=float, default=0.67, help="loaded rpm / no-load rpm at full throttle")
-p.add_argument("--hover-current", type=float, default=6.5, help="A, measured or estimated")
+p.add_argument("--hover-current", type=float, default=5.2, help="A, measured (pure hover, 2026-12-27)")
 p.add_argument("--cruise-current", type=float, default=15, help="A, average when flying freestyle")
 p.add_argument("--speed-efficiency", type=float, default=0.65, help="real top speed / pitch speed")
 a = p.parse_args()

@@ -57,20 +57,20 @@ ax[0].set_xticklabels(['fully left\n50 %', '¼\n≈ 62 %', 'middle\n75 %', '¾\n
 ax[0].set_ylabel('km/h', color=SEC, fontsize=9)
 ax[0].set_ylim(0, 170)
 ax[0].set_title('Velox top speed per dial position (estimate)', loc='left', color=TXT, fontsize=11, fontweight='bold')
-styles = ['Hover, calm', 'Relaxed\nfreestyle', 'Hard\nfreestyle']
-amps = [6.5, 15, 25]
-mins = [9.5, 4, 2.5]
-ax[1].bar(range(3), mins, 0.55, color=['#0F6E56', '#854F0B', VELOX])
+styles = ['Pure hover\n(measured)', 'Hover +\ncruising', 'Relaxed\nfreestyle', 'Hard\nfreestyle']
+amps = [5.2, 6.5, 15, 25]
+mins = [12, 9.5, 4, 2.5]
+ax[1].bar(range(4), mins, 0.55, color=['#0F6E56', '#0F6E56', '#854F0B', VELOX])
 for i, (m, a_) in enumerate(zip(mins, amps)):
     ax[1].text(i, m + 0.25, f'≈ {m} min\n{a_} A', ha='center', color=TXT, fontsize=8)
-ax[1].set_xticks(range(3))
+ax[1].set_xticks(range(4))
 ax[1].set_xticklabels(styles)
 ax[1].set_ylabel('minutes (1300 mAh, 80 % usable)', color=SEC, fontsize=9)
-ax[1].set_ylim(0, 12)
+ax[1].set_ylim(0, 14.5)
 ax[1].set_title('Velox flight time by flying style', loc='left', color=TXT, fontsize=11, fontweight='bold')
 for a in ax:
     style(a)
-fig.suptitle('Flight math, Velox 5in (676 g, 6S 1300 mAh, 1950 KV); the Argus will be measured the same way', x=0.01, ha='left', color=TXT, fontsize=12)
+fig.suptitle('Flight math, Velox 5in (676 g, 470 g dry, 6S 1300 mAh, 1950 KV); the Argus will be measured the same way', x=0.01, ha='left', color=TXT, fontsize=12)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(OUT + 'flight-math.png', facecolor='white')
 plt.close()

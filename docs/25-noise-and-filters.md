@@ -25,7 +25,7 @@ How to read it:
 
 | Peak | Cause |
 |---|---|
-| **≈ 163 Hz (1× motor)** | each motor turns ≈ 9,800 rpm in hover; small imbalance of motor or prop shows up at the rotation frequency |
+| **≈ 163–165 Hz (1× motor)** | each motor turns ≈ 9,800–9,900 rpm in hover (logs of 2026-12-24 and 2026-12-27); small imbalance of motor or prop shows up at the rotation frequency |
 | **≈ 490 Hz (3× motor)** | the **blade-pass frequency**: a 3-blade prop passes the arm three times per turn. This is normally the biggest peak on 3-blade quads |
 | below 20 Hz | real movement of the quad (the pilot's stick inputs), not noise; the filters must leave it alone, and they do |
 

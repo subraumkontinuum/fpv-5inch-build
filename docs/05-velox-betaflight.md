@@ -91,7 +91,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Capacity | 1300 mAh |
 | OSD capacity alarm | 1000 mAh |
 | Voltage scale | 110 |
-| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
+| Current scale | **94** since 2026-12-27 (was 200 and read about half; calibrated with the charger, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
 
 ## Blackbox: record, download, evaluate
 

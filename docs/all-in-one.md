@@ -472,7 +472,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 | Capacity | 1300 mAh |
 | OSD capacity alarm | 1000 mAh |
 | Voltage scale | 110 |
-| Current scale | 200 (reads about 2.6× too low; first estimate 530, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
+| Current scale | **94** since 2026-12-27 (was 200 and read about half; calibrated with the charger, see [flight math](24-flight-math.md#7-current-sensor-calibration)) |
 
 ### Blackbox: record, download, evaluate
 
@@ -2843,12 +2843,12 @@ Analog transmission itself has almost no delay. The USB digitising in the Skydro
 
 ## Flight math
 
-Flight time, top speed, thrust and power for this quad, calculated step by step. The weight is **measured**, hover speed and current come from the blackbox log of 2026-12-24, the rest are physics and rules of thumb. Every result is still an estimate.
+Flight time, top speed, thrust and power for this quad, calculated step by step. The weights are **measured**, hover speed comes from the blackbox logs of 2026-12-24 and 2026-12-27, hover current from a full pack on 2026-12-27 (charger mAh, calibrated current sensor). The rest are physics and rules of thumb. Every result is still an estimate.
 
 Run the numbers for your own build with the calculator:
 
 ```bash
-python tools/flight_calc.py --mass 676 --hover-rpm 9800
+python tools/flight_calc.py --mass 676 --hover-rpm 9900
 python tools/flight_calc.py --help
 ```
 
@@ -2861,8 +2861,9 @@ python tools/flight_calc.py --help
 | Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
-| Hover speed | **≈ 9,800 rpm** | **measured**: blackbox eRPM |
-| Hover current | **≈ 6.5 A** | **derived** from the voltage drop (the current sensor is not calibrated) |
+| Hover speed | **≈ 9,900 rpm** | **measured**: blackbox eRPM (9,800 on 2026-12-24, 9,840–9,950 on 2026-12-27) |
+| Hover throttle | stick ≈ 17–18 %, motors ≈ 21–23 % | **measured** 2026-12-27 (`thr_mid = 19`, throttle limit off) |
+| Hover current | **≈ 5.2 A** | **measured** 2026-12-27: 734 mAh recharged after 8.5 min hover |
 
 ### 1. Voltage and energy
 
@@ -2881,7 +2882,19 @@ python tools/flight_calc.py --help
 
 **Measured in hover:** Betaflight logs `eRPM / 100`. The motor has 14 poles = 7 pole pairs:
 
-> rpm = eRPM × 100 / 7 = 686 × 100 / 7 ≈ **9,800 rpm**
+> rpm = eRPM × 100 / 7 = 690 × 100 / 7 ≈ **9,900 rpm**
+
+Both hover logs agree: 9,800 rpm on 2026-12-24, 9,840–9,950 rpm in the three hovers of 2026-12-27. The speed depends only on the weight, not on the battery voltage.
+
+**Motor output against voltage:** to keep these 9,900 rpm, the motors need more output as the pack sags. Output × voltage stays nearly the same:
+
+| Hover (2026-12-27) | Pack voltage | Motor output | Output × voltage |
+|---|---|---|---|
+| 1st | 23.9 V | 21.5 % | 5.13 |
+| 2nd | 23.0 V | 22.1 % | 5.08 |
+| 3rd | 22.0 V | 23.0 % | 5.06 |
+
+That is why the throttle stick has to creep up a little during a pack.
 
 ### 3. Thrust and thrust-to-weight
 
@@ -2891,7 +2904,7 @@ In hover the four motors carry the whole quad:
 
 Prop thrust grows with the **square** of the speed. So full throttle compared with hover:
 
-> thrust-to-weight = (33,000 / 9,800)² ≈ **11 : 1**
+> thrust-to-weight = (33,000 / 9,900)² ≈ **11 : 1**
 >
 > max thrust per motor ≈ 169 g × 11 ≈ **1.9 kg**
 
@@ -2929,21 +2942,15 @@ With the [taming dial](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-ch
 
 ### 5. Hover current and power
 
-The pack in the tamed flight started at **storage charge** (22.98 V = 3.83 V per cell ≈ 50 %) and ended at 3.18 V per cell (≈ empty). It delivered about half its capacity, ≈ 650 mAh, in 6 minutes of flight:
-
-> average current ≈ 0.65 Ah / 0.1 h ≈ **6.5 A**
->
-> hover power ≈ 6.5 A × 22.2 V ≈ **145 W** (≈ 215 W per kg)
-
-**Second measurement, 2026-12-27, full pack:** 8.5 minutes of calm hover took **734 mAh** (charger) at about 22.5 V average:
+**Full pack, pure hover, 2026-12-27** (the reference): 8.5 minutes of calm hover, then the charger put back **734 mAh**. Average voltage under load ≈ 22.5 V:
 
 > average current ≈ 0.734 Ah / 0.142 h ≈ **5.2 A**
 >
 > hover power ≈ 5.2 A × 22.5 V ≈ **117 W** (≈ 173 W per kg)
 
-Lower than on 2026-12-24 because this was a pure hover without cruising. The same log calibrated the current sensor (`ibata_scale = 94`, [log](32-velox-flight-log-2026-12-27.md)).
+**Earlier estimate, 2026-12-24:** a storage-charged pack (3.83 V per cell) flown down to 3.18 V per cell in 6 minutes with some cruising, ≈ 650 mAh from the voltage curve: ≈ 6.5 A, ≈ 145 W. Higher because the quad also flew around, and less exact because the mAh were guessed from the voltage.
 
-Cross-check with prop theory: the ideal power to hold 169 g with a 5.1" prop is about 12 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 30 W per motor, ≈ 120–150 W total. The measured value fits.
+Cross-check with prop theory: the ideal power to hold 169 g with a 5.1" prop is about 12 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 30 W per motor, ≈ 120 W total. The measured 117 W fits well.
 
 ### 6. Flight time
 
@@ -2956,19 +2963,34 @@ Usable capacity: land at 3.5 V per cell, which leaves about 20 % in the pack.
 | Flying style | Average current | Flight time |
 |---|---|---|
 | Pure hover (measured 2026-12-27) | ≈ 5.2 A | **≈ 12 min** |
-| Hover, calm cruising | ≈ 6.5 A | **≈ 9.5 min** |
+| Hover with calm cruising | ≈ 6.5 A | **≈ 9.5 min** |
 | Relaxed freestyle | ≈ 15 A | **≈ 4 min** |
 | Hard freestyle, punch-outs | ≈ 25 A | **≈ 2.5 min** |
 
 Start with a **full** pack (4.2 V per cell). The flight on 2026-12-24 started at storage charge, so it was only about half as long as possible.
 
+**Voltage under load says less than it seems.** On 2026-12-27 the pack read 3.60 V per cell under hover load after 8.5 minutes, which sounds nearly empty, but only 734 of 1300 mAh (56 %) were used. At rest it came back to 3.64 V. Under hover load a 6S pack sits ≈ 0.1–0.2 V per cell below its resting voltage, more under punches. So the radio warns twice ([battery warnings](../config/edgetx/README.md)):
+
+| Warning | Under load | Meaning |
+|---|---|---|
+| "Battery low" | 21.6 V (3.6 V per cell) for 3 s | about half the pack used in hover: head back |
+| "Please land" | 21.0 V (3.5 V per cell) for 2 s | land now |
+
+With the calibrated current sensor the used mAh (`Capa` on the radio) are now the more exact gauge: land at ≈ 1000 mAh.
+
 ### 7. Current sensor calibration
 
-The log counted only 246 mAh for the ≈ 650 mAh flight. The scale is off by about 650 / 246 ≈ 2.6:
+Betaflight computes the current as sensor voltage ÷ `ibata_scale`. A **larger** scale gives a **smaller** current. If the log shows too few mAh, the scale has to go **down**:
 
-> new `ibata_scale` = old × (real mAh / logged mAh) = 200 × 2.6 ≈ **530**
+> new `ibata_scale` = old × (logged mAh / real mAh)
 
-This is a first estimate. The proper way: fly a pack, charge it, and use the mAh the charger reports as "real mAh". Repeat once.
+**Velox, 2026-12-27:** the log counted 343 mAh, the charger put back 734 mAh:
+
+> new `ibata_scale` = 200 × 343 / 734 ≈ **94**
+
+Set and checked on the flight controller (`get ibata_scale` → 94). Check it once more after the next pack: the mAh on the radio (`Capa`) should match the charger within ≈ 5 %. If not, repeat the formula with the new numbers.
+
+> **Correction:** an earlier version of this page estimated 530 from the 2026-12-24 flight. That was the wrong direction (scale up instead of down) and was never set on the quad.
 
 ### 8. Range limits (rule of thumb)
 
@@ -2982,12 +3004,14 @@ This is a first estimate. The proper way: fly a pack, charge it, and use the mAh
 
 | Value | Result |
 |---|---|
-| Weight | 676 g |
+| Weight | 676 g (470 g without battery) |
 | Thrust-to-weight | ≈ 9–11 : 1 |
 | Max thrust per motor | ≈ 1.6–1.9 kg |
 | Top speed | ≈ 150 km/h (dial fully left: ≈ 75 km/h) |
-| Hover power | ≈ 145 W |
-| Flight time | ≈ 9.5 min hover, ≈ 4 min freestyle |
+| Hover current and power | ≈ 5.2 A, ≈ 117 W (measured) |
+| Flight time | ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle |
+| Hover throttle | stick ≈ 18 %, motors ≈ 22 % |
+| Current sensor | `ibata_scale = 94` (calibrated) |
 | Energy | 28.9 Wh |
 
 
@@ -3022,7 +3046,7 @@ How to read it:
 
 | Peak | Cause |
 |---|---|
-| **≈ 163 Hz (1× motor)** | each motor turns ≈ 9,800 rpm in hover; small imbalance of motor or prop shows up at the rotation frequency |
+| **≈ 163–165 Hz (1× motor)** | each motor turns ≈ 9,800–9,900 rpm in hover (logs of 2026-12-24 and 2026-12-27); small imbalance of motor or prop shows up at the rotation frequency |
 | **≈ 490 Hz (3× motor)** | the **blade-pass frequency**: a 3-blade prop passes the arm three times per turn. This is normally the biggest peak on 3-blade quads |
 | below 20 Hz | real movement of the quad (the pilot's stick inputs), not noise; the filters must leave it alone, and they do |
 
