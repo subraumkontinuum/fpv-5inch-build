@@ -278,7 +278,7 @@ const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO', 'TRI'
 //  3. until then (or in browsers without Web Serial) -> demo with a simulated quad
 const SERVED = !new URLSearchParams(location.search).has('demo') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
   && location.protocol.startsWith('http');
-let DEMO = !SERVED && !(location.protocol === 'file:' && 'serial' in navigator);
+let DEMO = new URLSearchParams(location.search).has('demo') || (!SERVED && !(location.protocol === 'file:' && 'serial' in navigator));
 const DEMO_TOTAL = [0, 1750, 1550, 750, 1010, 1810, 0, 1110, 1500, 1500, 2070, 800, 800, 950, 2150, 610, 950, 1150, 330, 330, 330, 0,
   870, 970, 1870, 1350, 1850, 750, 1750, 1950, 1350, 2350];
 const demo = {t0: Date.now(), frames: 0, mah: 0, track: [], m: {state: 'idle', sel: 1, size: 20, elapsed: 0, total: 0, sb: 1, msg: 'demo: simulated quad', t: 0}, start: 0};
