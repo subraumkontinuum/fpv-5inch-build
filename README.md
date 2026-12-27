@@ -66,7 +66,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **5 · Upgrades** | [21 Firmware 2026.12](docs/21-firmware-update.md) |
+| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) |
 | **6 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
 | **7 · Outlook** | [26 Roadmap](docs/26-roadmap.md) |
 | **Reference** | [27 Manuals](docs/27-manuals.md) · [28 Glossary](docs/28-glossary.md) · [29 Hangar](docs/29-hangar.md) |
@@ -74,16 +74,16 @@ The docs follow the project from the workbench to the air. Each part also has it
 ### Repository layout
 
 ```
-docs/                 the guide (01–29, all-in-one.md), also the website
+docs/                 the guide (01–31, all-in-one.md), also the website
 config/
-  shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt
+  shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt, blackbox-test.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
-  argus-5in/          planned ports, stock and final diff (after the build)
-  edgetx/             Pocket models and radio settings
+  argus-5in/          planned ports (2026.12), hold modes, stock and final diff (after the build)
+  edgetx/             Pocket models (MODELS/), manoeuvre script (SCRIPTS/TELEMETRY/mnvr.lua)
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
-tools/                bbl_summary.py, flight_calc.py, fpv_view.py, live_telemetry.py
-site-tools/           website build hook, plot and diagram scripts
+tools/                bbl_summary.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html
+site-tools/           website build hook, EdgeTX model generator, footers, plot and diagram scripts
 ```
 
 ### Tools
@@ -93,7 +93,7 @@ site-tools/           website build hook, plot and diagram scripts
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
-| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/15-radio.md#live-telemetry-on-the-pc)) |
+| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/30-ground-station.md)) |
 
 ## Contributing
 

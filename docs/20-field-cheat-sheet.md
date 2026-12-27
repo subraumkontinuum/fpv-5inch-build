@@ -7,7 +7,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | Switch | Up | Middle | Down |
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
-| **SB** | Angle | Angle | Angle |
+| **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 

@@ -23,6 +23,8 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [19 Preflight checklist](#preflight-checklist)
 - [20 Field cheat sheet](#field-cheat-sheet)
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
+- [30 Ground station: live telemetry and video on the PC](#ground-station-live-telemetry-and-video-on-the-pc)
+- [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
 - [24 Flight math](#flight-math)
@@ -1227,7 +1229,7 @@ The steps below explain every setting and are the way to build or fix the models
 | Switch | Channel | Betaflight | Position → function |
 |---|---|---|---|
 | SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
-| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | free |
+| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | down = start [manoeuvre](31-scripted-manoeuvres.md) (sticks centred), middle = record macro |
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
 | dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
@@ -1441,26 +1443,9 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 **Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
 
-### Live telemetry on the PC
+### Live telemetry and manoeuvres
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB. [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes and logs it to a CSV file, 5 rows per second.
-
-![Live telemetry page](images/live-telemetry.png)
-
-*Live page with replayed test data (map tiles load from OpenStreetMap when online).*
-
-1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
-2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
-3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
-4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
-
-Good to know:
-
-- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
-- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
-- **FPV video (optional):** button **Video** in the top bar shows the Skydroid image (USB OTG / UVC camera) on the same page; pick the camera in the list, the browser asks once for permission. Close other apps using the receiver first (e.g. `fpv_view.py`).
-- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
-- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+Live telemetry, FPV video and map on the PC: [ground station](30-ground-station.md). Scripted manoeuvres (step test, square, spin, circle, eight, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
 
 ### Step 9: Final checks and backup
 
@@ -1790,6 +1775,7 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 - **Change the throttle limit in flight only slowly and with height.** The same stick position suddenly means more or less power, so the quad climbs or sinks. With ways A and B change stages only on the ground.
 - After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.
 
+
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](16-tuning-betaflight-vs-radio.md)</sub>
 
 ---
@@ -2092,7 +2078,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | Switch | Up | Middle | Down |
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
-| **SB** | Angle | Angle | Angle |
+| **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
@@ -2294,6 +2280,135 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](21-firmware-update.md)</sub>
+
+---
+
+## Ground station: live telemetry and video on the PC
+
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB; the Skydroid receiver adds the FPV picture. One page in the browser shows both, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
+
+### Live telemetry
+
+[`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+
+![Live telemetry page](images/live-telemetry.png)
+
+*Live page with replayed test data (map tiles load from OpenStreetMap when online).*
+
+1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
+2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
+3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
+4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
+
+### FPV video on the same page
+
+Button **Video** in the top bar shows the Skydroid picture (USB OTG, it is a normal USB camera, UVC) above the horizon. Pick the camera in the list; the browser asks once for permission and remembers the choice. **Fullscreen** for the spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+
+### Good to know
+
+- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
+- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
+- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
+- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+
+### Files
+
+| File | Content |
+|---|---|
+| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio, serves the page, writes the CSV log |
+| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
+| [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
+
+Related: [video chain](17-video.md), [telemetry alarms on the radio](15-radio.md#step-6-telemetry-alarms-and-callouts), [scripted manoeuvres](31-scripted-manoeuvres.md).
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](30-ground-station.md)</sub>
+
+---
+
+## Scripted manoeuvres from the radio
+
+A Lua script on the Pocket flies short, repeatable manoeuvres: tuning steps for the blackbox, a square, a slow spin, a circle, a figure eight, or a recorded stick macro. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
+
+> **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). Not yet run on the Pocket. **Try everything in the simulator first** (model `Sim`).
+
+### Safety first
+
+| Rule | How it is enforced |
+|---|---|
+| Throttle stays with the pilot | the script has no throttle output at all |
+| Arming stays with the pilot | SA only, the script cannot arm |
+| Angle mode only | Angle is always on in Betaflight ([base config](../config/shared/base-both-quads.txt)) |
+| Small commands | size 10–40 % stick, hard limit 60 % in the script |
+| Stop at once | **SB up** or **any stick moved** (roll, pitch or yaw > 10 %) |
+| Stop even if the script hangs | the radio itself checks SB and the sticks (logical switches L11–L15), not only the script |
+| Time limit | L15 switches off after 25 s whatever the script does; manoeuvres are at most 24 s |
+
+In the open category (A3) the pilot must be able to take over at any time; these manoeuvres are pilot-supervised, not autonomous. Fly them with height (3–5 m), in open space, line of sight.
+
+### Manoeuvres
+
+| # | Name | What it does | Time | Good for |
+|---|---|---|---|---|
+| 1 | **STEP** | 4 roll steps (±size, 0.3 s each), then 4 pitch steps | 18 s | PID tuning: step response in the blackbox, with [`blackbox-test.txt`](../config/shared/blackbox-test.txt) |
+| 2 | **SQUARE** | 2 s forward, brake, 2 s right, brake, back, left | 16 s | drift and braking, video |
+| 3 | **SPIN** | slow yaw right for 6 s | 7.5 s | compass check, panorama, noise in yaw |
+| 4 | **CIRCLE** | forward + yaw right for 8 s, brake | 10 s | smooth video orbit |
+| 5 | **EIGHT** | circle right, then circle left, brake | 18 s | figure eight |
+| 6 | **MACRO** | replays up to 20 s of your own sticks | as recorded | repeat a move exactly |
+
+Each manoeuvre starts with 1 s settle time. In Angle mode the stick sets the tilt angle (size 20 % = a fifth of `angle_limit`), so wind moves the quad: the square will not be perfect. On the Argus with [Position Hold](15-radio.md#hold-button-se-argus-only) the sticks mean speed instead of tilt, which makes the shapes much cleaner.
+
+The spin and circle times depend on the yaw rate; change the durations at the top of each case in the script if one turn is too short or too long.
+
+### Install
+
+1. Copy [`config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) to **`SCRIPTS/TELEMETRY/`** on the Pocket's SD card.
+2. Copy the current models `model10.yml`–`model12.yml` from [`config/edgetx/MODELS/`](../config/edgetx/MODELS/) (they contain the mixes, switches and the telemetry screen).
+3. On the radio: main screen → **TELE** (page key) shows the "Manoeuvres" screen. No error message = script loaded.
+
+### Use
+
+1. **Select:** on the Manoeuvres screen, scroll to change the value, **ENTER** switches between *Mnvr* and *Size*. Only while idle.
+2. **Fly** in Angle to 3–5 m, hover, **centre roll, pitch and yaw** (throttle stays yours).
+3. **SB down:** "start", the manoeuvre runs. Keep the throttle steady.
+4. It ends by itself ("stop"), or flip **SB up**, or move a stick: you have the quad back at once.
+5. To run it again: SB up, then down.
+
+**Macro:** select MACRO, SB from up to **middle** = recording starts (beep), fly the move with roll, pitch and yaw, SB **up** = recording ends (up to 20 s). Then centre the sticks and **SB down** = replay. Throttle is not recorded; hold it as during the recording.
+
+### Simulator first
+
+The `Sim` model has the same script and switches. In Liftoff, Velocidrone or similar: arm, take off, try each manoeuvre and every way to stop (SB up, stick, time). Only then on the Velox.
+
+### How it works
+
+```mermaid
+flowchart LR
+  S[mnvr.lua<br>telemetry script] -->|GV4 roll · GV5 pitch · GV6 yaw · GV7 active| L{L15<br>SB down · GV7 > 0<br>sticks centred · max 25 s}
+  L -->|on| M[Mixes CH1 / CH2 / CH4<br>replaced by GV4-6]
+  L -->|off| P[pilot sticks]
+  M --> E[ELRS] --> Q[Betaflight, Angle]
+  P --> E
+```
+
+| Part | Content |
+|---|---|
+| Global variables | GV4 `Rol`, GV5 `Pit`, GV6 `Yaw` (percent stick), GV7 `Act` (1 = running) |
+| L11–L13 | roll, pitch, yaw stick within ±10 % (chained) |
+| L14 | GV7 > 0 and sticks centred |
+| L15 | SB down and L14, **duration 25 s** |
+| Mixes | CH1, CH2, CH4 each get a `REPL` line "Mnvr" with weight GV4/5/6, active on L15 |
+
+Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); the script is plain Lua and can be read and changed in any editor.
+
+### Ideas for later
+
+- **Punch test** (1 s full throttle) for [flight math](24-flight-math.md): needs throttle, so only with explicit throttle limits and on the Argus.
+- Manoeuvres driven by the [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) on the PC (follow an object): the PC would talk to the radio over USB.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](31-scripted-manoeuvres.md)</sub>
 
 ---
 
@@ -2755,7 +2870,8 @@ None of these block flying. Ordered by priority.
 ### 3 · Argus 5in
 
 - [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
-- [ ] Try [live telemetry on the PC](15-radio.md#live-telemetry-on-the-pc) during the hover test (radio USB-VCP = Telemetry Mirror)
+- [ ] Try [live telemetry on the PC](30-ground-station.md) during the hover test (radio USB-VCP = Telemetry Mirror)
+- [ ] Scripted manoeuvres: copy `mnvr.lua` + models, try all six in the simulator, then STEP on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 

@@ -75,8 +75,10 @@ nav:
   - 4 · Flying:
       - Preflight checklist: 19-preflight-checklist.md
       - Field cheat sheet: 20-field-cheat-sheet.md
-  - 5 · Upgrades:
+  - 5 · Upgrades and extras:
       - Firmware update 2026.12: 21-firmware-update.md
+      - Ground station (PC): 30-ground-station.md
+      - Scripted manoeuvres: 31-scripted-manoeuvres.md
   - 6 · Deep dive:
       - Why these parts: 22-why-these-parts.md
       - Signal flow: 23-signal-flow.md

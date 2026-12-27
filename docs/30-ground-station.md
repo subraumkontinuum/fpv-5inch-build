@@ -1,0 +1,41 @@
+# Ground station: live telemetry and video on the PC
+
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB; the Skydroid receiver adds the FPV picture. One page in the browser shows both, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
+
+## Live telemetry
+
+[`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+
+![Live telemetry page](images/live-telemetry.png)
+
+*Live page with replayed test data (map tiles load from OpenStreetMap when online).*
+
+1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
+2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
+3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
+4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
+
+## FPV video on the same page
+
+Button **Video** in the top bar shows the Skydroid picture (USB OTG, it is a normal USB camera, UVC) above the horizon. Pick the camera in the list; the browser asks once for permission and remembers the choice. **Fullscreen** for the spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+
+## Good to know
+
+- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
+- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
+- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
+- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+
+## Files
+
+| File | Content |
+|---|---|
+| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio, serves the page, writes the CSV log |
+| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
+| [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
+
+Related: [video chain](17-video.md), [telemetry alarms on the radio](15-radio.md#step-6-telemetry-alarms-and-callouts), [scripted manoeuvres](31-scripted-manoeuvres.md).
+
+---
+
+<sub>← [Firmware update to Betaflight 2026.12](21-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) →</sub>

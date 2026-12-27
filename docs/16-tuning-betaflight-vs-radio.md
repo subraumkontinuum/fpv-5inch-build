@@ -309,3 +309,7 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 
 - **Change the throttle limit in flight only slowly and with height.** The same stick position suddenly means more or less power, so the quad climbs or sinks. With ways A and B change stages only on the ground.
 - After every change: props off, check the Receiver tab and the Modes tab, then a short hover at low height.
+
+---
+
+<sub>← [Radio: one Pocket for both quads](15-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video and ground station](17-video.md) →</sub>

@@ -121,7 +121,7 @@ def pocket():
     o.append(pa('M 560 135 L 610 135 L 610 345 L 105 345 L 105 358'))
     # switches on top
     sw = [('SA', 210, '2-pos · CH5 / AUX1', 'ARM: down = armed', 'coral'),
-          ('SB', 290, '3-pos · CH6 / AUX2', 'ANGLE, always on', 'teal'),
+          ('SB', 290, '3-pos · CH6 / AUX2', 'down = manoeuvre', 'teal'),
           ('SC', 410, '3-pos · CH7 / AUX3', 'mid turtle · down beeper', 'purple'),
           ('SD', 490, '2-pos · CH8 / AUX4', 'down = GPS Rescue', 'amber')]
     bx = [10, 185, 360, 535]

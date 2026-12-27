@@ -106,4 +106,4 @@ M10 chip (many satellite systems at once, faster fix) plus a QMC5883 compass. Th
 
 ---
 
-<sub>← [Firmware update to Betaflight 2026.12](21-firmware-update.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>
+<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>

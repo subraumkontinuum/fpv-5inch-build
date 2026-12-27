@@ -24,4 +24,4 @@ Problems to expect with these parts, with the fix, plus what the review found. R
 
 ---
 
-<sub>← [Argus 5in: first flight and stages](12-argus-first-flight.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: lessons learned](14-argus-lessons-learned.md) →</sub>
+<sub>← [Argus 5in: first flight and taming dial](12-argus-first-flight.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: lessons learned](14-argus-lessons-learned.md) →</sub>

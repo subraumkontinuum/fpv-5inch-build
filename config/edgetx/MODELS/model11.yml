@@ -38,6 +38,14 @@ flightModeData:
         val: 60
       2:
         val: 0
+      3:
+        val: 0
+      4:
+        val: 0
+      5:
+        val: 0
+      6:
+        val: 0
 gvars:
   0:
     name: "Thr"
@@ -55,6 +63,34 @@ gvars:
     unit: 1
   2:
     name: "Hld"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  3:
+    name: "Rol"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  4:
+    name: "Pit"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  5:
+    name: "Yaw"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  6:
+    name: "Act"
     min: 0
     max: 0
     popup: 0
@@ -158,6 +194,24 @@ mixData:
     flightModes: 000000000
     offset: 0
     name: "Ail"
+  - destCh: 0
+    srcRaw: MAX
+    weight: GV4
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: REPL
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
   - destCh: 1
     srcRaw: I1
     weight: 100
@@ -176,6 +230,24 @@ mixData:
     flightModes: 000000000
     offset: 0
     name: "Ele"
+  - destCh: 1
+    srcRaw: MAX
+    weight: GV5
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: REPL
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
   - destCh: 2
     srcRaw: I2
     weight: 100
@@ -266,6 +338,24 @@ mixData:
     flightModes: 000000000
     offset: 0
     name: "Rud"
+  - destCh: 3
+    srcRaw: MAX
+    weight: GV6
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: REPL
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
   - destCh: 4
     srcRaw: SA
     weight: 100
@@ -423,6 +513,36 @@ logicalSw:
     delay: 0
     duration: 0
     andsw: NONE
+  10:
+    func: FUNC_ANEG
+    def: Ail,10
+    delay: 0
+    duration: 0
+    andsw: NONE
+  11:
+    func: FUNC_ANEG
+    def: Ele,10
+    delay: 0
+    duration: 0
+    andsw: L11
+  12:
+    func: FUNC_ANEG
+    def: Rud,10
+    delay: 0
+    duration: 0
+    andsw: L12
+  13:
+    func: FUNC_VPOS
+    def: gv(6),0
+    delay: 0
+    duration: 0
+    andsw: L13
+  14:
+    func: FUNC_AND
+    def: SB2,L14
+    delay: 0
+    duration: 250
+    andsw: NONE
   17:
     func: FUNC_ADIFFEGREATER
     def: gv(0),5
@@ -466,6 +586,12 @@ customFn:
     swtch: L3
     func: HAPTIC
     def: 1,1,1x
+screens:
+  0:
+    type: SCRIPT
+    u:
+      script:
+        file: "mnvr"
 moduleData:
   0:
     type: TYPE_CROSSFIRE

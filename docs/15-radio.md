@@ -69,7 +69,7 @@ The steps below explain every setting and are the way to build or fix the models
 | Switch | Channel | Betaflight | Position → function |
 |---|---|---|---|
 | SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
-| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | free |
+| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | down = start [manoeuvre](31-scripted-manoeuvres.md) (sticks centred), middle = record macro |
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
 | dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
@@ -283,26 +283,9 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 **Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
 
-## Live telemetry on the PC
+## Live telemetry and manoeuvres
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB. [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes and logs it to a CSV file, 5 rows per second.
-
-![Live telemetry page](images/live-telemetry.png)
-
-*Live page with replayed test data (map tiles load from OpenStreetMap when online).*
-
-1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
-2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
-3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
-4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
-
-Good to know:
-
-- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
-- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
-- **FPV video (optional):** button **Video** in the top bar shows the Skydroid image (USB OTG / UVC camera) on the same page; pick the camera in the list, the browser asks once for permission. Close other apps using the receiver first (e.g. `fpv_view.py`).
-- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
-- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+Live telemetry, FPV video and map on the PC: [ground station](30-ground-station.md). Scripted manoeuvres (step test, square, spin, circle, eight, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
 
 ## Step 9: Final checks and backup
 

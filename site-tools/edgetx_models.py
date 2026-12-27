@@ -8,6 +8,8 @@ taming dial S1 (pot P1): throttle scale GV1 and stick travel GV2, live in flight
 Hold button SE (Argus only; the Velox does not hold): press = Position Hold (+ Altitude Hold) on CH9/AUX5,
 the dial then sets height (middle = hold, right = climb, left = sink); press again or disarm = off.
 Locked until GV3 "Hld" = 1 (set on the radio after the firmware update), and only switches on with the dial in the middle.
+Scripted manoeuvres (all models): SCRIPTS/TELEMETRY/mnvr.lua writes GV4-6 (roll/pitch/yaw %) and GV7 (active);
+L15 = SB down AND GV7 > 0 AND sticks centred (L11-L14), max 25 s; then CH1/CH2/CH4 are replaced. Throttle is never touched.
 Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on this Pocket with ELRS + Betaflight);
 alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 """
@@ -64,10 +66,12 @@ def model(name, dial_w, dial_o, rf=True, hold=True):
     dial_cond = '"!L3"' if hold else 'ON'
     expos = (expo('Ail', 0, 'GV2', name='Ail') + expo('Ele', 1, 'GV2', name='Ele') + expo('Thr', 2, name='Thr')
              + expo('Rud', 3, name='Rud') + expo('P1', 4, dial_w, dial_o, 'Dial') + expo('P1', 5, 20, 80, 'DialS'))
-    mixes = (mix(0, 'I0', name='Ail') + mix(1, 'I1', name='Ele')
+    # Scripted manoeuvres (SCRIPTS/TELEMETRY/mnvr.lua): GV4-6 replace roll/pitch/yaw while L15 is on
+    mixes = (mix(0, 'I0', name='Ail') + mix(0, 'MAX', 'GV4', 0, 'REPL', 'Mnvr', 'L15')
+             + mix(1, 'I1', name='Ele') + mix(1, 'MAX', 'GV5', 0, 'REPL', 'Mnvr', 'L15')
              + mix(2, 'I2', 100, 100, 'ADD', 'Thr') + mix(2, 'MAX', 'GV1', 0, 'MUL', 'Scale') + mix(2, 'MAX', -100, 0, 'ADD', 'Low')
              + (mix(2, 'P1', HOLD_W, HOLD_O, 'REPL', 'Hold', 'L3') if hold else '')
-             + mix(3, 'I3', name='Rud') + mix(4, 'SA', name='Arm') + mix(5, 'SB', name='Angle')
+             + mix(3, 'I3', name='Rud') + mix(3, 'MAX', 'GV6', 0, 'REPL', 'Mnvr', 'L15') + mix(4, 'SA', name='Arm') + mix(5, 'SB', name='Angle')
              + mix(6, 'SC', name='Turtle') + mix(7, 'SD', name='Rescue'))
     if hold:
         mixes += mix(8, 'MAX', -100, 0, 'ADD', 'HoldOff') + mix(8, 'MAX', 100, 0, 'REPL', 'Hold', 'L3')
@@ -162,6 +166,14 @@ flightModeData:
         val: 60
       2:
         val: 0
+      3:
+        val: 0
+      4:
+        val: 0
+      5:
+        val: 0
+      6:
+        val: 0
 gvars:
   0:
     name: "Thr"
@@ -179,6 +191,34 @@ gvars:
     unit: 1
   2:
     name: "Hld"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  3:
+    name: "Rol"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  4:
+    name: "Pit"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  5:
+    name: "Yaw"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  6:
+    name: "Act"
     min: 0
     max: 0
     popup: 0
@@ -204,6 +244,36 @@ expoData:
     def: SA0,NONE
     delay: 0
     duration: 0
+    andsw: NONE
+  10:
+    func: FUNC_ANEG
+    def: Ail,10
+    delay: 0
+    duration: 0
+    andsw: NONE
+  11:
+    func: FUNC_ANEG
+    def: Ele,10
+    delay: 0
+    duration: 0
+    andsw: L11
+  12:
+    func: FUNC_ANEG
+    def: Rud,10
+    delay: 0
+    duration: 0
+    andsw: L12
+  13:
+    func: FUNC_VPOS
+    def: gv(6),0
+    delay: 0
+    duration: 0
+    andsw: L13
+  14:
+    func: FUNC_AND
+    def: SB2,L14
+    delay: 0
+    duration: 250
     andsw: NONE
   17:
     func: FUNC_ADIFFEGREATER
@@ -236,7 +306,13 @@ customFn:
     swtch: L2
     func: PLAY_VALUE
     def: tele(2),1,5
-{cfn_hold}{module}{SENSORS}'''
+{cfn_hold}screens:
+  0:
+    type: SCRIPT
+    u:
+      script:
+        file: "mnvr"
+{module}{SENSORS}'''
 
 
 if __name__ == '__main__':

@@ -86,4 +86,4 @@ Paste [`config/shared/base-both-quads.txt`](../config/shared/base-both-quads.txt
 
 ---
 
-<sub>← [Argus 5in: wiring](10-argus-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: first flight and stages](12-argus-first-flight.md) →</sub>
+<sub>← [Argus 5in: wiring](10-argus-wiring.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: first flight and taming dial](12-argus-first-flight.md) →</sub>
