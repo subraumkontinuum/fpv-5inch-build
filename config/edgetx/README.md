@@ -29,6 +29,9 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 
 ## Install
 
+**Radio setting first:** SYS → PAGE> to **HARDWARE** → Switches: **SA and SD must be 2POS** (latching), SB/SC 3POS, SE 2POS. With SA set to "Toggle" (this Pocket's old setting) the radio re-reads SA all the time: the arming callout repeats, and the arm channel is not reliable.
+
+
 1. **Back up first:** Pocket on, USB-C, **USB Storage (SD)**, copy the whole `MODELS/` folder and `RADIO/radio.yml` to the PC.
 2. Copy `model10.yml`, `model11.yml`, `model12.yml` into `MODELS/` and `mnvr.lua` into `SCRIPTS/TELEMETRY/` on the SD card, next to the existing `model00.yml`–`model03.yml` (POCKET, FPV DRONE, DELTA, HELI), eject, unplug.
 3. MDL → model select: the three models appear. Select `Velox 5in`.
