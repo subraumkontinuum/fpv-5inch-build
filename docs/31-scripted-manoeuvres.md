@@ -49,6 +49,21 @@ The spin and circle times depend on the yaw rate; change the durations at the to
 
 **Macro:** select MACRO, SB from up to **middle** = recording starts (beep), fly the move with roll, pitch and yaw, SB **up** = recording ends (up to 20 s). Then centre the sticks and **SB down** = replay. Throttle is not recorded; hold it as during the recording.
 
+## Start from the PC page
+
+The [ground station](30-ground-station.md) page has a **Manoeuvres** card: choose the manoeuvre and size, **Start**, **Stop**, **Record macro**, with progress and the SB state.
+
+1. Radio: SYS → Hardware → **USB-VCP = LUA** (instead of Telemetry Mirror). The script then also sends the telemetry to the page, so all values stay live.
+2. `python tools/live_telemetry.py --port COM5`, open http://localhost:8080. The footer shows "radio script (LUA)", the card shows "SB up".
+3. Fly, hover, centre the sticks, **SB down**: the card shows **SB ready**, the radio says nothing and waits (while the PC is connected, SB down does not start by itself).
+4. **Start** on the page. **Stop**: button, **Space** or **Esc** on the keyboard, SB up, or move a stick.
+
+Extra rules for the PC link:
+
+- No start without **SB down** and centred sticks; the radio refuses and beeps.
+- The page sends a heartbeat every 0.2 s while it is open. If it stops for 0.5 s (browser closed, tool stopped, cable pulled), a run started from the PC ends.
+- All radio-side limits stay: L15 with SB, stick check and 25 s.
+
 ## Simulator first
 
 The `Sim` model has the same script and switches. In Liftoff, Velocidrone or similar: arm, take off, try each manoeuvre and every way to stop (SB up, stick, time). Only then on the Velox.
@@ -71,13 +86,14 @@ flowchart LR
 | L14 | GV7 > 0 and sticks centred |
 | L15 | SB down and L14, **duration 25 s** |
 | Mixes | CH1, CH2, CH4 each get a `REPL` line "Mnvr" with weight GV4/5/6, active on L15 |
+| PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) and `M,state,sel,size,elapsed,total,sb,msg`. PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
 
 Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); the script is plain Lua and can be read and changed in any editor.
 
 ## Ideas for later
 
 - **Punch test** (1 s full throttle) for [flight math](24-flight-math.md): needs throttle, so only with explicit throttle limits and on the Argus.
-- Manoeuvres driven by the [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) on the PC (follow an object): the PC would talk to the radio over USB.
+- Manoeuvres driven by the [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) on the PC (follow an object): the USB link and the heartbeat are already there; it would send stick commands instead of a manoeuvre number.
 
 ---
 

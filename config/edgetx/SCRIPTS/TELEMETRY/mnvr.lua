@@ -9,6 +9,12 @@
 --
 -- Screen: Pocket TELE page. Scroll = change value, ENTER = next field. Changes only while idle.
 -- Start: centre the sticks, flip SB down. Stop: SB up or move a stick. MACRO: SB middle records, SB down replays.
+--
+-- PC link (optional, radio SYS -> Hardware -> USB-VCP = LUA, tools/live_telemetry.py):
+--   radio -> PC, 5 per second:  T,<telemetry fields>  and  M,<state>,<sel>,<size>,<elapsed>,<total>,<sb>,<msg>
+--   PC -> radio:  H (heartbeat, every 0.2 s)  S,<n>,<size> (start)  R (record macro)  X (stop)
+--   While the PC is connected, SB down only means "ready"; the start comes from the PC page.
+--   A run started from the PC stops when its heartbeat is missing for 0.5 s. SB and stick abort stay as above.
 
 local GV_ROL, GV_PIT, GV_YAW, GV_ACT = 3, 4, 5, 6  -- GV4..GV7 (0-based index)
 local TRIG = 'sb'                                    -- start switch
@@ -32,6 +38,10 @@ local seq, ends, total, t0 = nil, nil, 0, 0
 local rec, recLast = {}, 0
 local lastSB = nil
 local cmd = { 0, 0, 0 }
+local pcSeen, fromPC, recPC = -1000, false, false
+local lastTx, ids, idsT = 0, {}, -1000
+local SENS = { 'RxBt', 'Curr', 'Capa', 'Bat%', 'RQly', '1RSS', '2RSS', 'RSNR', 'TPWR', 'TQly',
+               'GPS', 'Sats', 'GSpd', 'Hdg', 'Alt', 'VSpd', 'Ptch', 'Roll', 'Yaw', 'FM' }
 
 local function clamp(v)
   if v > MAXCMD then return MAXCMD elseif v < -MAXCMD then return -MAXCMD end
@@ -89,7 +99,7 @@ local function build(n, s)
 end
 
 local function stop(text, tone)
-  state, seq, msg = 'idle', nil, text
+  state, seq, msg, fromPC, recPC = 'idle', nil, text, false, false
   out(0, 0, 0, 0)
   if tone then playTone(400, 300, 0, PLAY_NOW) end
 end
@@ -104,15 +114,70 @@ local function start()
   playFile('start.wav')
 end
 
+-- telemetry line for the PC; empty field = sensor not (yet) discovered
+local function telemetryLine()
+  local now = getTime()
+  if now - idsT > 200 then
+    idsT = now
+    for _, n in ipairs(SENS) do local f = getFieldInfo(n); ids[n] = f and f.id or nil end
+  end
+  local f = {}
+  for _, n in ipairs(SENS) do
+    local v = ids[n] and getValue(ids[n]) or nil
+    if n == 'GPS' then
+      if type(v) == 'table' and v.lat then f[#f + 1] = string.format('%.7f', v.lat); f[#f + 1] = string.format('%.7f', v.lon)
+      else f[#f + 1] = ''; f[#f + 1] = '' end
+    elseif v == nil or type(v) == 'table' then f[#f + 1] = ''
+    elseif type(v) == 'string' then f[#f + 1] = (string.gsub(v, ',', ' '))
+    elseif n == 'Ptch' or n == 'Roll' or n == 'Yaw' then f[#f + 1] = string.format('%.1f', math.deg(v))
+    else f[#f + 1] = tostring(v) end
+  end
+  return 'T,' .. table.concat(f, ',') .. '\n'
+end
+
+local function pcIO(now, sb)
+  for _ = 1, 5 do
+    local line = serialRead()
+    if not line or #line == 0 then break end
+    local c = string.sub(line, 1, 1)
+    pcSeen = now
+    if c == 'S' and state == 'idle' then
+      local n, sz = string.match(line, 'S,(%d+),(%d+)')
+      n, sz = tonumber(n), tonumber(sz)
+      if n and n >= 1 and n <= #NAMES then sel = n end
+      if sz then size = math.max(10, math.min(40, sz)) end
+      if sb <= 512 then msg = 'SB down first'; playTone(300, 200, 0, PLAY_NOW)
+      elseif not centred() then msg = 'centre the sticks'; playTone(300, 200, 0, PLAY_NOW)
+      else start(); fromPC = (state == 'run') end
+    elseif c == 'R' and state == 'idle' then
+      sel, rec, recLast, state, recPC, msg = 6, {}, 0, 'rec', true, ''
+      playTone(800, 100, 0, PLAY_NOW)
+    elseif c == 'X' then
+      if state == 'run' then stop('stopped (PC)', false); playFile('stop.wav')
+      elseif state == 'rec' then state, recPC, msg = 'idle', false, string.format('recorded %.1f s', #rec * 0.05) end
+    end
+  end
+  if now - lastTx >= 20 then
+    lastTx = now
+    local e = (state == 'run') and (now - t0) or 0
+    local sbp = sb > 512 and 1 or (sb > -512 and 0 or -1)
+    serialWrite(telemetryLine())
+    serialWrite(string.format('M,%s,%d,%d,%d,%d,%d,%s\n', state, sel, size, e, total or 0, sbp, (string.gsub(msg, ',', ' '))))
+  end
+end
+
 local function step()
   local sb, now = getValue(TRIG), getTime()
   local down, mid = sb > 512, sb > -512 and sb <= 512
   local wasDown = lastSB ~= nil and lastSB > 512
   local wasUp = lastSB ~= nil and lastSB <= -512
+  pcIO(now, sb)
+  local pc = now - pcSeen < 100
 
   if state == 'run' then
     if not down then stop('stopped (SB)', false); playFile('stop.wav')
     elseif not centred() then stop('aborted (stick)', true)
+    elseif fromPC and now - pcSeen > 50 then stop('PC link lost', true)
     else
       local e = now - t0
       if e >= total then stop('done', false); playFile('stop.wav')
@@ -124,11 +189,11 @@ local function step()
       end
     end
   elseif state == 'rec' then
-    if mid then
+    if mid or recPC then
       if now - recLast >= 5 then
         recLast = now
         rec[#rec + 1] = { getValue('ail') * 100 / 1024, getValue('ele') * 100 / 1024, getValue('rud') * 100 / 1024 }
-        if #rec >= 400 then state, msg = 'idle', 'recorded 20 s (full)'; playTone(800, 200, 0, PLAY_NOW) end
+        if #rec >= 400 then state, recPC, msg = 'idle', false, 'recorded 20 s (full)'; playTone(800, 200, 0, PLAY_NOW) end
       end
     else
       state, msg = 'idle', string.format('recorded %.1f s', #rec * 0.05)
@@ -136,7 +201,8 @@ local function step()
     end
   else
     if down and lastSB ~= nil and not wasDown then
-      if centred() then start() else msg = 'centre the sticks'; playTone(300, 200, 0, PLAY_NOW) end
+      if pc then msg = 'ready, start on PC'
+      elseif centred() then start() else msg = 'centre the sticks'; playTone(300, 200, 0, PLAY_NOW) end
     elseif mid and wasUp and sel == 6 then
       rec, recLast, state, msg = {}, 0, 'rec', ''
       playTone(800, 100, 0, PLAY_NOW)
@@ -165,7 +231,7 @@ local function run(event)
   end
   lcd.clear()
   lcd.drawText(1, 0, 'Manoeuvres', INVERS)
-  lcd.drawText(LCD_W - 1, 0, string.upper(state), RIGHT)
+  lcd.drawText(LCD_W - 1, 0, (getTime() - pcSeen < 100 and 'PC ' or '') .. string.upper(state), RIGHT)
   lcd.drawText(1, 12, 'Mnvr')
   lcd.drawText(32, 12, NAMES[sel], field == 1 and INVERS or 0)
   lcd.drawText(1, 22, 'Size')

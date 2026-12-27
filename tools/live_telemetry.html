@@ -36,6 +36,10 @@ footer{padding:0 14px 12px;color:var(--mute);font-size:12px}
 #vid{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;display:block;object-fit:contain}
 .vbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vbar h2{margin:0;flex:1}
 select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+#mn .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#mn input[type=range]{flex:1;accent-color:var(--acc)}
+#mn button.go{background:#173d2c;color:var(--ok);border-color:#1f5a3f}#mn button.st{background:#46201f;color:var(--bad);border-color:#6a2c2a}
+#mn button:disabled{opacity:.4;cursor:default}#mnmsg{min-height:18px}
 #nodata{display:none;position:fixed;inset:auto 0 0 0;background:var(--bad);color:#fff;text-align:center;padding:8px;font-weight:600}
 </style>
 </head>
@@ -85,6 +89,16 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
     </div>
   </section>
   <section class="col">
+    <div class="card" id="mn"><h2>Manoeuvres</h2>
+      <div class="ctl"><select id="mnsel"><option value="1">STEP</option><option value="2">SQUARE</option><option value="3">SPIN</option>
+        <option value="4">CIRCLE</option><option value="5">EIGHT</option><option value="6">MACRO (replay)</option></select>
+        <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
+      <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
+        <span class="spacer"></span><span class="pill" id="mnsb">SB –</span></div>
+      <div class="bar"><i id="mnbar"></i></div>
+      <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
+      <div class="row" id="mnmsg"></div>
+    </div>
     <div class="card"><h2>Last 2 minutes</h2>
       <div class="ch"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
       <div class="ch"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
@@ -203,7 +217,7 @@ function update(d) {
   $('lqbar').style.width = (d.rqly || 0) + '%'; $('lqbar').style.background = `var(--${lc || 'ok'})`;
   $('rssi').textContent = d.rssi1 == null ? '–' : d.rssi1 + ' / ' + d.rssi2 + ' dBm';
   $('rsnr').textContent = d.rsnr == null ? '–' : d.rsnr + ' dB';
-  $('tpwr').textContent = d.tpwr_idx == null ? '–' : (TPWR[d.tpwr_idx] ?? '?') + ' mW';
+  $('tpwr').textContent = d.tpwr_mw != null ? d.tpwr_mw + ' mW' : d.tpwr_idx == null ? '–' : (TPWR[d.tpwr_idx] ?? '?') + ' mW';
   $('tqly').textContent = d.tqly == null ? '–' : d.tqly + ' %';
 
   // height
@@ -242,7 +256,8 @@ function update(d) {
   $('c_rqly').textContent = d.rqly == null ? '–' : d.rqly + ' %';
   $('c_alt').textContent = d.alt == null ? '–' : fmt(d.alt, 1) + ' m';
 
-  $('foot').textContent = `frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
+  manoeuvres(d.mnvr);
+  $('foot').textContent = `${d.link ? (d.link === 'lua' ? 'radio script (LUA)' : 'telemetry mirror (CRSF)') + ' · ' : ''}frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
 }
 
 // Optional FPV video: the Skydroid receiver is a USB camera (UVC); the browser may use it on localhost
@@ -276,6 +291,39 @@ $('vbtn').onclick = async () => {
 $('vsel').onchange = startVideo;
 $('vfull').onclick = () => $('vid').requestFullscreen && $('vid').requestFullscreen();
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
+
+// Manoeuvres: commands go to live_telemetry.py, which writes them to the radio script over USB
+const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO'];
+async function cmd(body) {
+  try {
+    const r = await (await fetch('/cmd', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+    if (!r.ok) $('mnmsg').textContent = 'not sent: ' + r.error;
+  } catch (e) { $('mnmsg').textContent = 'not sent: tool stopped'; }
+}
+$('mnsize').oninput = () => $('mnsizev').textContent = $('mnsize').value + ' %';
+$('mnstart').onclick = () => cmd({cmd: 'start', n: +$('mnsel').value, size: +$('mnsize').value});
+$('mnstop').onclick = () => cmd({cmd: 'stop'});
+$('mnrec').onclick = () => cmd({cmd: $('mnrec').dataset.rec ? 'stop' : 'record'});
+document.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); cmd({cmd: 'stop'}); } });
+function manoeuvres(m) {
+  const on = m && (Date.now() / 1000 - m.t) < 2;
+  const st = on ? m.state : null;
+  ['mnstart', 'mnrec', 'mnsel', 'mnsize'].forEach(id => $(id).disabled = !on || st !== 'idle' && !(id === 'mnrec' && st === 'rec'));
+  $('mnstop').disabled = !on;
+  $('mnrec').textContent = st === 'rec' ? 'Stop recording' : 'Record macro';
+  $('mnrec').dataset.rec = st === 'rec' ? '1' : '';
+  if (!on) {
+    $('mnstate').textContent = 'radio script not connected (USB-VCP = LUA)';
+    pill($('mnsb'), 'SB –', ''); $('mnbar').style.width = '0'; $('mntime').textContent = ''; return;
+  }
+  pill($('mnsb'), m.sb === 1 ? 'SB ready' : m.sb === 0 ? 'SB middle' : 'SB up', m.sb === 1 ? 'ok' : '');
+  $('mnstate').textContent = st === 'run' ? 'running ' + mnNames[m.sel] + ' · ' + m.size + ' %' : st === 'rec' ? 'recording macro' : 'idle';
+  cls($('mnstate'), st === 'run' ? 'warn' : st === 'rec' ? 'bad' : '');
+  const pct = st === 'run' && m.total ? Math.min(100, m.elapsed / m.total * 100) : 0;
+  $('mnbar').style.width = pct + '%'; $('mnbar').style.background = 'var(--warn)';
+  $('mntime').textContent = st === 'run' ? (m.elapsed / 100).toFixed(1) + ' / ' + (m.total / 100).toFixed(1) + ' s' : '';
+  $('mnmsg').textContent = st === 'run' ? 'Space / Esc = stop · SB up or a stick = stop' : m.msg || (m.sb !== 1 ? 'flip SB down to allow a start' : 'sticks centred, then Start');
+}
 
 async function tick() {
   try { update(await (await fetch('/data.json')).json()); }

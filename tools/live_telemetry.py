@@ -1,7 +1,9 @@
 """Live telemetry on the PC: reads CRSF telemetry mirrored by the RadioMaster Pocket over USB.
 
-Radio: SYS -> Hardware -> USB-VCP = Telemetry Mirror (EdgeTX). Plug the Pocket into the PC, choose
-"USB Serial (VCP)" when it asks for the USB mode.
+Radio: SYS -> Hardware -> USB-VCP, then plug the Pocket into the PC and choose "USB Serial (VCP)":
+  - Telemetry Mirror: raw CRSF telemetry, read-only.
+  - LUA: the manoeuvre script (config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) sends telemetry as text lines and
+    accepts manoeuvre commands from the page (start / stop / record). Both formats are detected automatically.
 
 Usage:
   python tools/live_telemetry.py --port COM5              # Windows (see Device Manager -> Ports)
@@ -20,7 +22,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SYNC = (0xC8, 0xEA, 0xEE, 0xEC)
-FIELDS = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tqly', 'tpwr_idx', 'rf_mode',
+FIELDS = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tqly', 'tpwr_idx', 'tpwr_mw', 'rf_mode',
           'lat', 'lon', 'sats', 'gspd_kmh', 'hdg', 'gps_alt', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode']
 
 state = {k: None for k in FIELDS}
@@ -29,7 +31,15 @@ state['bad_crc'] = 0
 state['last'] = None        # time of the last good frame
 state['cells'] = 6
 state['track'] = []          # GPS track for the map
+state['mnvr'] = None         # manoeuvre status from the radio script (USB-VCP = LUA)
+state['link'] = None         # 'crsf' or 'lua'
 lock = threading.Lock()
+ser = None                   # open serial port, for commands to the radio
+ser_lock = threading.Lock()
+last_poll = 0.0              # last time the page asked for data; heartbeat only while the page is open
+
+TFIELDS = ['volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tpwr_mw', 'tqly', 'lat', 'lon',
+           'sats', 'gspd_kmh', 'hdg', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode']
 
 
 def crc8(data):
@@ -79,10 +89,50 @@ def parse(ftype, p):
                 del state['track'][:-2000]
 
 
+def num(x):
+    try:
+        v = float(x)
+        return int(v) if v.is_integer() else v
+    except ValueError:
+        return None
+
+
+def parse_line(line):
+    # Text lines from mnvr.lua (USB-VCP = LUA)
+    f = line.split(',')
+    if f[0] == 'T' and len(f) >= len(TFIELDS) + 1:
+        u = {k: (v.strip() or None) if k == 'mode' else (num(v) if v else None) for k, v in zip(TFIELDS, f[1:])}
+        u = {k: v for k, v in u.items() if v is not None}
+        with lock:
+            state.update(u)
+            state['frames'] += 1
+            state['last'] = time.time()
+            state['link'] = 'lua'
+            if u.get('lat') and (state['sats'] or 0) >= 4:
+                if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
+                    state['track'].append([u['lat'], u['lon']])
+                    del state['track'][:-2000]
+    elif f[0] == 'M' and len(f) >= 8:
+        with lock:
+            state['mnvr'] = {'state': f[1], 'sel': num(f[2]), 'size': num(f[3]), 'elapsed': num(f[4]),
+                             'total': num(f[5]), 'sb': num(f[6]), 'msg': ','.join(f[7:]).strip(), 't': time.time()}
+            state['last'] = time.time()
+
+
 def feed(buf):
-    # Consume complete frames from a bytearray; keeps an incomplete tail
+    # Consume complete CRSF frames or text lines from a bytearray; keeps an incomplete tail
     i = 0
     while len(buf) - i >= 4:
+        if buf[i] in (0x54, 0x4D) and buf[i + 1] == 0x2C:      # 'T,' or 'M,'
+            j = buf.find(b'\n', i)
+            if j < 0:
+                if len(buf) - i > 512:
+                    i += 1
+                    continue
+                break
+            parse_line(buf[i:j].decode('ascii', 'replace').strip())
+            i = j + 1
+            continue
         if buf[i] not in SYNC or not 2 <= buf[i + 1] <= 62:
             i += 1
             continue
@@ -92,6 +142,8 @@ def feed(buf):
         frame = buf[i + 2:i + 2 + n]
         if crc8(frame[:-1]) == frame[-1]:
             parse(frame[0], bytes(frame[1:-1]))
+            with lock:
+                state['link'] = 'crsf'
             i += n + 2
         else:
             with lock:
@@ -112,8 +164,29 @@ PAGE = Path(__file__).with_name('live_telemetry.html')
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        # Manoeuvre commands for the radio script: {"cmd": "start", "n": 2, "size": 20} | stop | record
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}')
+            c = body.get('cmd')
+            line = {'start': 'S,%d,%d\n' % (int(body.get('n', 1)), int(body.get('size', 20))),
+                    'stop': 'X\n', 'record': 'R\n'}.get(c)
+            if self.path != '/cmd' or not line:
+                raise ValueError('unknown command')
+            ok = send(line)
+            res = {'ok': ok, 'error': None if ok else 'no serial port (replay?)'}
+        except Exception as e:
+            res = {'ok': False, 'error': str(e)}
+        out = json.dumps(res).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(out)
+
     def do_GET(self):
+        global last_poll
         if self.path.startswith('/data.json'):
+            last_poll = time.time()
             with lock:
                 d = dict(state)
             d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
@@ -128,6 +201,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+
+def send(line):
+    with ser_lock:
+        if ser is None:
+            return False
+        ser.write(line.encode('ascii'))
+        return True
+
+
+def heartbeat(stop):
+    # Tells the radio script that the page is open; a run started from the page stops 0.5 s after this ends
+    while not stop.is_set():
+        time.sleep(0.2)
+        if time.time() - last_poll < 1.0:
+            try:
+                send('H\n')
+            except Exception:
+                pass
 
 
 def logger(path, stop):
@@ -190,7 +282,9 @@ def main():
             print(f"frames {state['frames']}, CRC errors {state['bad_crc']}")
             return
         import serial
+        global ser
         ser = serial.Serial(a.port, a.baud, timeout=0.1)
+        threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
         t = 0
         while True:
             chunk = ser.read(256)

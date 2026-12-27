@@ -12,6 +12,16 @@ function playTone() log[#log+1] = T .. ' tone' end
 PLAY_NOW, INVERS, RIGHT, SMLSIZE, BLINK, LCD_W = 0, 0, 0, 0, 0, 128
 EVT_VIRTUAL_ENTER, EVT_VIRTUAL_NEXT, EVT_VIRTUAL_PREV = 1, 2, 3
 lcd = { clear = function() end, drawText = function() end }
+local inq, outq = {}, {}
+function serialRead() return table.remove(inq, 1) or '' end
+function serialWrite(x) outq[#outq + 1] = x end
+local fields = { RxBt = { id = 1, v = 23.4 }, RQly = { id = 2, v = 99 }, Ptch = { id = 3, v = 0.1 }, FM = { id = 4, v = 'ANGL' },
+                 GPS = { id = 5, v = { lat = 51.6, lon = 7.2 } } }
+function getFieldInfo(n) return fields[n] and { id = fields[n].id } or nil end
+local byid = {} for _, f in pairs(fields) do byid[f.id] = f.v end
+local _gv = getValue
+function getValue(k) if type(k) == 'number' then return byid[k] end return _gv(k) end
+BLINK = 0
 local s = dofile(arg[1] or "config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua")
 s.init()
 local function tick(n, ev) for _ = 1, n do T = T + 3; s.run(ev) end end  -- 30 ms cycle
@@ -33,3 +43,16 @@ tick(200); show('macro end')
 for _, l in ipairs(log) do print(l) end
 -- 4: start with stick off-centre
 vals.sb = -1024; tick(2); vals.rud = 500; vals.sb = 1024; tick(2); show('start with stick held')
+
+-- 5: PC link: telemetry lines, start from PC, heartbeat loss
+print('--- PC link')
+vals.sb, vals.rud = -1024, 0; tick(30)
+print(outq[#outq - 1]:gsub('\n', '')); print(outq[#outq]:gsub('\n', ''))
+inq[#inq + 1] = 'H\n'; tick(1); vals.sb = 1024; tick(2)
+print(outq[#outq]:gsub('\n', ''))           -- ready, start on PC (no auto start)
+inq[#inq + 1] = 'S,2,25\n'; tick(1); show('PC start square size 25')
+for _ = 1, 10 do inq[#inq + 1] = 'H\n'; tick(5) end; show('PC run with heartbeat 1.5s')
+tick(30); show('heartbeat missing 0.9s')
+inq[#inq + 1] = 'H\n'; vals.sb = 0; tick(2); inq[#inq + 1] = 'S,1,20\n'; tick(1); show('PC start with SB mid (refused)')
+inq[#inq + 1] = 'R\n'; vals.ele = 300; tick(20); inq[#inq + 1] = 'X\n'; vals.ele = 0; tick(1)
+print(outq[#outq]:gsub('\n', ''))

@@ -10,10 +10,14 @@ The Pocket passes the ELRS telemetry from the quad on to the PC over USB; the Sk
 
 *Live page with replayed test data (map tiles load from OpenStreetMap when online).*
 
-1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
+1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror** (telemetry only) or **LUA** (telemetry through the [manoeuvre script](31-scripted-manoeuvres.md), plus starting manoeuvres from the page). The tool detects which one.
 2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
 3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
 4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
+
+## Manoeuvres from the page
+
+With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
 
 ## FPV video on the same page
 
