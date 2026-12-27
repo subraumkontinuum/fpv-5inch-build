@@ -15,6 +15,18 @@ What you find here:
 - **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
 - **Deep dives:** signal flow, flight math, noise and filters
 
+## Screenshots
+
+**Ground station in the browser** ([how](docs/30-ground-station.md)): live values, artificial horizon, GPS map, 2-minute charts and the manoeuvre card, here with a PRBS tuning manoeuvre running.
+
+![Ground station: live telemetry page in the browser](docs/images/live-telemetry.png)
+
+| Same page on a phone | Tuning report from the blackbox ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
+|---|---|
+| ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
+
+*Screenshots made with recorded test data; on the field the map shows OpenStreetMap.*
+
 ## The two quads
 
 | | **Velox 5in** | **Argus 5in** |

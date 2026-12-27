@@ -10,6 +10,8 @@ The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One pa
 
 *Live page with replayed test data (map tiles load from OpenStreetMap when online).*
 
+![The same page on a phone: values on top, manoeuvre card further down](images/live-telemetry-mobile.png)
+
 1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror** (telemetry only) or **LUA** (telemetry through the [manoeuvre script](31-scripted-manoeuvres.md), plus starting manoeuvres from the page). The tool detects which one.
 2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
 3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Screenshots on the main page: ground station (desktop and phone) and tuning report |
 | 2026-12-27 | Project streamlined: README feature list and status, EdgeTX README with what is in each model (GVs, logical switches), roadmap regrouped (ground station / manoeuvres / Argus), manoeuvre doc with sounds, screen and troubleshooting, cheat sheet manoeuvre block, video page renamed |
 | 2026-12-27 | 10 more tuning manoeuvres (31 in total): DOUBLET, 3-2-1-1, PRBS, MULTISTEP, RAMP, SNAP, FFTEST, CROSS, YAWSWEEP, WINDROSE; radio menu by group; `tools/tuning_report.py` (step and frequency response, coupling, noise, hints) with self-test |
 | 2026-12-27 | Diagram of all hardware and software (`docs/images/full-system.png`, `site-tools/diagrams/full_system.py`) in README, signal flow and hangar |
