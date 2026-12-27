@@ -3017,7 +3017,8 @@ None of these block flying. Ordered by priority.
 ### 3 · Ground station, manoeuvres, tuning
 
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
-- [ ] Manoeuvres: copy `mnvr.lua` and the models, try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
+- [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
+- [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
 - [ ] Start a manoeuvre from the PC page (USB-VCP = LUA) in the simulator
 - [ ] First [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
 
