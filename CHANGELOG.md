@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Fix from the Pocket: play functions written as `param,repeat` (e.g. `gv(0),1x`); the 3-part form was read by EdgeTX 2.10.0 as "repeat every 1 s", so the arming callout repeated every second |
 | 2026-12-27 | Pocket hardware setting: SA and SD were "Toggle" (momentary), set to 2POS; repeated arming callout fixed; noted in the EdgeTX README |
 | 2026-12-27 | Fix from the first test on the Pocket: `mnvr.lua` no longer uses the `table` library (missing on black-and-white EdgeTX radios, "attempt to index field 'table'"); test harness hides it too. Battery and link alarms only while telemetry arrives (L16/L17) |
 | 2026-12-27 | Manoeuvre doc: both ways to start (radio, PC page) side by side at the top |

@@ -15,6 +15,8 @@ alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 """
 from pathlib import Path
 
+# Play functions use 'param,repeat' (1x = once, !1x = once but not at start-up, N = every N s):
+# EdgeTX 2.10.0 on the Pocket reads a 3-part 'param,1,repeat' as repeat = 1 s (callout every second).
 # Hold mix (Argus): dial middle = hover throttle, offset = (ap_hover_throttle - 1500) / 5;
 # -26 = 1370 us, the Velox hover point, until the Argus has its own. Weight keeps dial left above min_check.
 HOLD_W, HOLD_O = 60, -26
@@ -109,15 +111,15 @@ def model(name, dial_w, dial_o, rf=True, hold=True):
     cfn_hold = '''  6:
     swtch: L3
     func: PLAY_TRACK
-    def: poshon,1,1x
+    def: poshon,1x
   7:
     swtch: "!L3"
     func: PLAY_TRACK
-    def: "poshof,1,!1x"
+    def: "poshof,!1x"
   8:
     swtch: L3
     func: HAPTIC
-    def: 1,1,1x
+    def: 1,1x
 ''' if hold else ''
     module = '''moduleData:
   0:
@@ -305,19 +307,19 @@ customFn:
   2:
     swtch: L18
     func: PLAY_VALUE
-    def: gv(0),1,1x
+    def: gv(0),1x
   3:
     swtch: SA2
     func: PLAY_VALUE
-    def: gv(0),1,1x
+    def: gv(0),1x
   4:
     swtch: L1
     func: PLAY_VALUE
-    def: tele(10),1,10
+    def: tele(10),10
   5:
     swtch: L2
     func: PLAY_VALUE
-    def: tele(2),1,5
+    def: tele(2),5
 {cfn_hold}screens:
   0:
     type: SCRIPT

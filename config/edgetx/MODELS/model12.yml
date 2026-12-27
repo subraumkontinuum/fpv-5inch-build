@@ -489,19 +489,19 @@ customFn:
   2:
     swtch: L18
     func: PLAY_VALUE
-    def: gv(0),1,1x
+    def: gv(0),1x
   3:
     swtch: SA2
     func: PLAY_VALUE
-    def: gv(0),1,1x
+    def: gv(0),1x
   4:
     swtch: L1
     func: PLAY_VALUE
-    def: tele(10),1,10
+    def: tele(10),10
   5:
     swtch: L2
     func: PLAY_VALUE
-    def: tele(2),1,5
+    def: tele(2),5
 screens:
   0:
     type: SCRIPT
