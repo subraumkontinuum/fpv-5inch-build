@@ -17,7 +17,7 @@ What you find here:
 
 ## Screenshots
 
-**Ground station in the browser** ([how](docs/30-ground-station.md)): live values, artificial horizon, GPS map, 2-minute charts and the manoeuvre card, here with a PRBS tuning manoeuvre running.
+**Ground station in the browser** ([how](docs/30-ground-station.md)): FPV video from the Skydroid, live values, artificial horizon, GPS map, 2-minute charts and the manoeuvre card, here with the SQUARE manoeuvre running.
 
 ![Ground station: live telemetry page in the browser](docs/images/live-telemetry.png)
 
@@ -25,7 +25,7 @@ What you find here:
 |---|---|
 | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
 
-*Screenshots made with recorded test data; on the field the map shows OpenStreetMap.*
+*Screenshots made with test data and a test picture instead of the real camera; on the field the map shows OpenStreetMap.*
 
 ## The two quads
 

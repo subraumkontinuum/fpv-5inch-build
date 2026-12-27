@@ -33,6 +33,9 @@ main{display:grid;grid-template-columns:300px 1fr 320px;gap:12px;padding:12px}
 .ch{margin-bottom:10px}.ch .row{margin:0 0 2px}
 footer{padding:0 14px 12px;color:var(--mute);font-size:12px}
 select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+#vidcard{display:none}#vidcard.on{display:block}
+#vid{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;display:block;object-fit:contain}
+.vbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vbar h2{margin:0;flex:1}
 #mn .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 #mn input[type=range]{flex:1;accent-color:var(--acc)}
 #mn button.go{background:#173d2c;color:var(--ok);border-color:#1f5a3f}#mn button.st{background:#46201f;color:var(--bad);border-color:#6a2c2a}
@@ -48,6 +51,7 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   <span class="pill" id="p_mode">–</span>
   <span class="pill" id="p_gps">GPS –</span>
   <span class="spacer"></span>
+  <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button>
   <span class="mute">armed</span><span id="timer">00:00</span>
 </header>
 <main>
@@ -75,6 +79,8 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
     </div>
   </section>
   <section class="col" id="mid">
+    <div class="card" id="vidcard"><div class="vbar"><h2>FPV video</h2><select id="vsel"></select><button id="vbig">Bigger</button></div>
+      <video id="vid" autoplay muted playsinline></video><div class="row" id="vinfo"></div></div>
     <div class="card"><h2>Attitude</h2><canvas id="hz" width="720" height="360"></canvas></div>
     <div class="card"><h2>Map</h2><div id="map"></div>
       <div class="row">distance to home <b id="dist">–</b></div>
@@ -287,6 +293,48 @@ function manoeuvres(m) {
   $('mntime').textContent = st === 'run' ? (m.elapsed / 100).toFixed(1) + ' / ' + (m.total / 100).toFixed(1) + ' s' : '';
   $('mnmsg').textContent = st === 'run' ? 'Space / Esc = stop · SB up or a stick = stop' : m.msg || (m.sb !== 1 ? 'flip SB down to allow a start' : 'sticks centred, then Start');
 }
+
+// Optional FPV video: the Skydroid receiver is a USB camera (UVC); the browser may use it on localhost
+let stream = null;
+const store = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } };
+async function listCams() {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  const want = store('cam');
+  $('vsel').innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || 'camera ' + (i + 1)}</option>`).join('');
+  const pick = devs.find(d => d.deviceId === want) || devs.find(d => /skydroid|uvc|usb|video/i.test(d.label));
+  if (pick) $('vsel').value = pick.deviceId;
+}
+function stopVideo() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+async function startVideo() {
+  stopVideo();
+  try {
+    const id = $('vsel').value;
+    stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, width: {ideal: 1280}} : true, audio: false});
+    $('vid').srcObject = stream;
+    if (!id) await listCams();                       // labels appear only after the first permission
+    const st = stream.getVideoTracks()[0].getSettings();
+    $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
+    store('cam', st.deviceId || id); store('video', 'on');
+    $('vidcard').classList.add('on'); $('vbtn').textContent = 'Video on';
+  } catch (e) {
+    $('vidcard').classList.add('on');
+    $('vinfo').textContent = 'No camera: ' + e.message + ' (receiver plugged in? another app using it?)';
+  }
+}
+$('vbtn').onclick = async () => {
+  if ($('vidcard').classList.contains('on')) {
+    stopVideo(); $('vidcard').classList.remove('on'); $('vbtn').textContent = 'Video off'; store('video', 'off');
+  } else { if (!$('vsel').options.length) await listCams(); await startVideo(); }
+};
+$('vsel').onchange = startVideo;
+$('vbig').onclick = () => {                         // video across the whole page width
+  const big = $('mid').classList.toggle('bigvid');
+  $('vidcard').style.gridColumn = big ? '1 / -1' : '';
+  $('vbig').textContent = big ? 'Smaller' : 'Bigger';
+  $('vid').style.maxHeight = big ? '75vh' : '';
+  if (big) document.querySelector('main').prepend($('vidcard')); else $('mid').prepend($('vidcard'));
+};
+if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
 async function tick() {
   try { update(await (await fetch('/data.json')).json()); }
