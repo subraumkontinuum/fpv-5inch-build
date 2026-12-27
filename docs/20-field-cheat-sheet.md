@@ -11,7 +11,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
-**SE button (after Betaflight 2026.12, GV3 = 1):** dial to the middle ("75 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
+**SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
 
 ## Taming dial S1 (also in flight)
 

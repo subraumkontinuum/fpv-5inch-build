@@ -79,7 +79,15 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 **Hover throttle:** the setup file sets `ap_hover_throttle = 1370`, the hover stick value from the blackbox log of 2026-12-24. Fine-tuned in the first test.
 
-**Hold button:** the setup file puts **ALTHOLD and POS HOLD together on AUX5** (CH9, range 1700–2100), switched by the **SE button** on the radio. While hold is on, the dial S1 sets the height instead of the taming. Details and how to unlock it on the radio (GV3 = 1): [hold button SE](15-radio.md#hold-button-se-after-the-update-to-betaflight-202612).
+**Switch (Modes tab):** SB (AUX2, 3-position) is free since Angle is always on:
+
+| SB | Mode | Range |
+|---|---|---|
+| up | normal (Angle) | – |
+| middle | **ALTHOLD** | 1300–2100 |
+| down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
+
+If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tuning-betaflight-vs-radio.md)), the taming dial (S1) stays as it is; Alt Hold and Pos Hold go on SB.
 
 **Good to know**
 
@@ -90,18 +98,18 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 ## First test flights
 
-Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SE.
+Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SB.
 
-1. **Normal hover (no hold):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
+1. **Normal hover (SB up):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
 2. **Wait for a GPS fix:** at least 8 satellites and home set.
-3. **Unlock the button** (GV3 = 1), take off, hover at about 3 m, **dial to the middle**, press SE ("Position hold"):
+3. **Altitude Hold (SB middle)** at about 3 m, throttle stick at hover:
     - drops when switched on → `ap_hover_throttle` +25
     - climbs when switched on → −25
-    - repeat until switching is calm; if `ap_hover_throttle` changes a lot, also change the hold offset in `site-tools/edgetx_models.py` (offset = (hover − 1500) / 5)
-4. **Let go of the right stick** at 3–5 m:
+    - repeat until switching is calm
+4. **Position Hold (SB down)** at 3–5 m, let go of the right stick:
     - good: stays within about 1 m
-    - **tilts, circles or runs away: press SE at once**, take over, land. Almost always the compass.
-5. **Height with the dial:** a little right = climb, a little left = sink, middle = hold. Then **steering in hold:** move the right stick gently; brake before letting go.
+    - **tilts, circles or runs away: SB up at once**, take over, land. Almost always the compass.
+5. **Steering in Position Hold:** move the sticks gently; brake before letting go.
 6. **GPS Rescue** (only after 3–5 work): 30–50 m away at 20 m height, flip SD. It must climb, return and land. Take over any time with SD.
 
 ## Recovery
@@ -113,7 +121,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 | Board hangs in the bootloader on reboot | As on 2026-12-24: check the GND connection |
 | Many `###ERROR###` lines | Compare with the release notes, adjust the setup file |
 | Flies worse on the new firmware | Back to 4.5: flash **4.5.5**, paste the old `diff all` |
-| Position Hold runs away | press SE (hold off), recalibrate the compass, check its orientation |
+| Position Hold runs away | SB up, recalibrate the compass, check its orientation |
 
 ---
 

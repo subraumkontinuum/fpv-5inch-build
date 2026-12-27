@@ -230,24 +230,6 @@ mixData:
     flightModes: 000000000
     offset: 0
     name: "Low"
-  - destCh: 2
-    srcRaw: P1
-    weight: 60
-    swtch: L3
-    curve:
-      type: 0
-      value: 0
-    delayUp: 0
-    delayDown: 0
-    speedPrec: 0
-    speedUp: 0
-    speedDown: 0
-    carryTrim: 0
-    mltpx: REPL
-    mixWarn: 0
-    flightModes: 000000000
-    offset: -26
-    name: "Hold"
   - destCh: 3
     srcRaw: I3
     weight: 100
@@ -338,42 +320,6 @@ mixData:
     flightModes: 000000000
     offset: 0
     name: "Rescue"
-  - destCh: 8
-    srcRaw: MAX
-    weight: -100
-    swtch: NONE
-    curve:
-      type: 0
-      value: 0
-    delayUp: 0
-    delayDown: 0
-    speedPrec: 0
-    speedUp: 0
-    speedDown: 0
-    carryTrim: 0
-    mltpx: ADD
-    mixWarn: 0
-    flightModes: 000000000
-    offset: 0
-    name: "HoldOff"
-  - destCh: 8
-    srcRaw: MAX
-    weight: 100
-    swtch: L3
-    curve:
-      type: 0
-      value: 0
-    delayUp: 0
-    delayDown: 0
-    speedPrec: 0
-    speedUp: 0
-    speedDown: 0
-    carryTrim: 0
-    mltpx: REPL
-    mixWarn: 0
-    flightModes: 000000000
-    offset: 0
-    name: "Hold"
 logicalSw:
   0:
     func: FUNC_VNEG
@@ -384,36 +330,6 @@ logicalSw:
   1:
     func: FUNC_VNEG
     def: tele(2),70
-    delay: 0
-    duration: 0
-    andsw: NONE
-  2:
-    func: FUNC_STICKY
-    def: L4,L5
-    delay: 0
-    duration: 0
-    andsw: NONE
-  3:
-    func: FUNC_AND
-    def: SE2,SA2
-    delay: 0
-    duration: 0
-    andsw: L7
-  4:
-    func: FUNC_OR
-    def: SE2,SA0
-    delay: 0
-    duration: 0
-    andsw: NONE
-  6:
-    func: FUNC_ANEG
-    def: P1,15
-    delay: 0
-    duration: 0
-    andsw: L9
-  8:
-    func: FUNC_VPOS
-    def: gv(2),0
     delay: 0
     duration: 0
     andsw: NONE
@@ -431,11 +347,11 @@ logicalSw:
     andsw: NONE
 customFn:
   0:
-    swtch: "!L3"
+    swtch: ON
     func: ADJUST_GVAR
     def: 0,Src,I4,1
   1:
-    swtch: "!L3"
+    swtch: ON
     func: ADJUST_GVAR
     def: 1,Src,I5,1
   2:
@@ -454,18 +370,6 @@ customFn:
     swtch: L2
     func: PLAY_VALUE
     def: tele(2),1,5
-  6:
-    swtch: L3
-    func: PLAY_TRACK
-    def: poshld,1,1x
-  7:
-    swtch: "!L3"
-    func: PLAY_TRACK
-    def: "manual,1,!1x"
-  8:
-    swtch: L3
-    func: HAPTIC
-    def: 1,1,1x
 moduleData:
   0:
     type: TYPE_CROSSFIRE

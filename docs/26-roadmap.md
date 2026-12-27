@@ -31,13 +31,14 @@ None of these block flying. Ordered by priority.
 ## 3 · Argus 5in
 
 - [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above; compare both logs (hover throttle, current, flight time, noise)
+- [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
 - [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
 
 ## 4 · Firmware and new modes
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold, then unlock the hold button SE (GV3 = 1) and test it ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
 
 ## 5 · Flying skills
 

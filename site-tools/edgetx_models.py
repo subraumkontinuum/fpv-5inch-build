@@ -5,7 +5,7 @@ Output: config/edgetx/MODELS/model10.yml (Velox 5in), model11.yml (Argus 5in), m
 
 Layout (docs/15-radio.md): AETR, SA arm (CH5), SB angle (CH6), SC turtle/beeper (CH7), SD GPS Rescue (CH8),
 taming dial S1 (pot P1): throttle scale GV1 and stick travel GV2, live in flight, callout every 5 %.
-Hold button SE (Velox/Argus, Betaflight 2026.12+): press = Position Hold (+ Altitude Hold) on CH9/AUX5,
+Hold button SE (Argus only; the Velox does not hold): press = Position Hold (+ Altitude Hold) on CH9/AUX5,
 the dial then sets height (middle = hold, right = climb, left = sink); press again or disarm = off.
 Locked until GV3 "Hld" = 1 (set on the radio after the firmware update), and only switches on with the dial in the middle.
 Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on this Pocket with ELRS + Betaflight);
@@ -13,7 +13,8 @@ alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 """
 from pathlib import Path
 
-# Hold mix: dial middle = hover throttle (ap_hover_throttle 1370 us -> -26), range kept above min_check
+# Hold mix (Argus): dial middle = hover throttle, offset = (ap_hover_throttle - 1500) / 5;
+# -26 = 1370 us, the Velox hover point, until the Argus has its own. Weight keeps dial left above min_check.
 HOLD_W, HOLD_O = 60, -26
 
 OUT = Path(__file__).resolve().parent.parent / 'config' / 'edgetx' / 'MODELS'
@@ -240,7 +241,7 @@ customFn:
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for fn, args in {'model10.yml': ('Velox 5in', 25, 75), 'model11.yml': ('Argus 5in', 23, 77),
+    for fn, args in {'model10.yml': ('Velox 5in', 25, 75, True, False), 'model11.yml': ('Argus 5in', 23, 77),
                      'model12.yml': ('Sim', 25, 75, False, False)}.items():
         (OUT / fn).write_text(model(*args), encoding='utf-8')
         print('wrote', fn)

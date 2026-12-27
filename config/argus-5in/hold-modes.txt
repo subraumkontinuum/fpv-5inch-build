@@ -1,0 +1,15 @@
+# Argus 5in: hold button (SE on the radio = CH9 / AUX5)
+# Needs Betaflight 2025.12 or newer with GPS, Magnetometer, Altitude Hold and Position Hold in the build.
+# Paste in the CLI after the shared base configuration. Guide: docs/15-radio.md (hold button SE)
+
+# ALTHOLD and POS HOLD together on AUX5, high
+aux 5 3 4 1700 2100 0 0
+aux 6 11 4 1700 2100 0 0
+
+# Wide hold band around hover, because the dial has no centre detent
+set alt_hold_deadband = 30
+
+# Hover throttle in us: replace 1370 (Velox value) with the Argus hover point from the 3-minute hover test
+set ap_hover_throttle = 1370
+
+save

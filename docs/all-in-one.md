@@ -1047,6 +1047,16 @@ After the first short hover: fully charged pack, blackbox flash erased, dial ful
 
 Setup on the radio: [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1). Why the Argus starts higher: 1750 KV instead of 1950 KV, about 10 % less speed at the same throttle.
 
+### Hold button test
+
+Only after the 3-minute hover test, with GPS fix (8+ satellites), little wind, line of sight, spotter. Setup: [hold button SE](15-radio.md#hold-button-se-argus-only).
+
+1. Hover at about 3 m, **dial to the middle** ("77 percent"), throttle stick at hover, press SE ("Position hold").
+2. Drops when switched on → `ap_hover_throttle` +25; climbs → −25; repeat until switching is calm.
+3. Let go of the right stick: it should stay within about 1 m. **Tilts, circles or runs away: press SE at once**, take over, land; almost always the compass.
+4. Dial a little right = climb, a little left = sink, middle = hold.
+5. Before switching off: throttle stick near hover, then press SE ("Manual").
+
 ### Letting it out step by step
 
 Same rules as the Velox ([taming the beast](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)):
@@ -1207,7 +1217,7 @@ The steps below explain every setting and are the way to build or fix the models
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
 | dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
-| SE (button) | CH9 = AUX5 | ALTHOLD + POS HOLD (2026.12) | press = hold on, press again = off ([hold button](#hold-button-se-after-the-update-to-betaflight-202612)) |
+| SE (button) | CH9 = AUX5 | ALTHOLD + POS HOLD (Argus only) | press = hold on, press again = off ([hold button](#hold-button-se-argus-only)) |
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -1378,9 +1388,9 @@ save
 3. Turn the dial: CH3 at full stick follows it, and every 5 % the radio announces the value.
 4. Betaflight Receiver tab: stick down ≈ 1000 µs in every dial position.
 
-### Hold button SE (after the update to Betaflight 2026.12)
+### Hold button SE (Argus only)
 
-Already in the Velox and Argus models, **locked** until the quad runs Betaflight 2026.12 with the [setup file](../config/velox-5in/betaflight-2026.12-setup.txt) (ALTHOLD + POS HOLD on AUX5). On 4.5.1 the button does nothing.
+Only in the **Argus model**; the Velox does not hold, its model has no hold button. **Locked** until the Argus flies and has [`hold-modes.txt`](../config/argus-5in/hold-modes.txt) pasted (ALTHOLD + POS HOLD on AUX5, Betaflight 2025.12 or newer).
 
 | | SE not pressed (normal) | SE pressed once (hold) |
 |---|---|---|
@@ -1392,17 +1402,17 @@ Already in the Velox and Argus models, **locked** until the quad runs Betaflight
 
 **How it behaves**
 
-- **Switch on:** only while armed and with the **dial in the middle** (it says "75 percent" there). Dial elsewhere: nothing happens, so the quad cannot shoot up or drop the moment hold starts.
+- **Switch on:** only while armed and with the **dial in the middle** (it says about "77 percent" there). Dial elsewhere: nothing happens, so the quad cannot shoot up or drop the moment hold starts.
 - **Switch off:** press SE again, any time, dial anywhere. Disarming also switches it off, so the next arm is never blocked.
 - **After switching off,** throttle is the stick again and the taming jumps to where the dial stands (spoken). Have the throttle stick near hover before pressing.
 - **Without a GPS fix** only the height is held (OSD: `POS HOLD FAIL`); the quad drifts with the wind.
 - In hold the taming is frozen; it follows the dial again after switching off.
 
-**Unlock after the firmware update:** MDL → Global variables → **GV3 "Hld" = 1** (0 = button locked). Do this on the Velox model only after the first hold test flight below is planned.
+**Unlock:** after the 3-minute hover test, put the Argus hover point into `ap_hover_throttle` (and the hold offset, see below), paste `hold-modes.txt`, then on the radio MDL → Global variables → **GV3 "Hld" = 1** (0 = button locked). First test: [Argus first flight](12-argus-first-flight.md#hold-button-test).
 
 **Sounds:** put `poshld.wav` ("Position hold") and `manual.wav` ("Manual") into `SOUNDS/en/` on the SD card (16-bit mono WAV). Without them the radio only vibrates.
 
-**Technical:** sticky switch L03 (set by L04 = SE pressed + armed + dial middle L07 + unlocked L09, reset by L05 = SE pressed or disarmed) puts CH9 (AUX5) to +100 and replaces CH3 with the dial (weight 60, offset −26: middle = `ap_hover_throttle` 1370 µs, dial left stays above `min_check`). Betaflight holds within `alt_hold_deadband = 30` % around hover, so the dial middle does not have to be exact.
+**Technical:** sticky switch L03 (set by L04 = SE pressed + armed + dial middle L07 + unlocked L09, reset by L05 = SE pressed or disarmed) puts CH9 (AUX5) to +100 and replaces CH3 with the dial (weight 60, offset −26: middle = `ap_hover_throttle` 1370 µs, dial left stays above `min_check`; offset = (hover − 1500) / 5, set in `site-tools/edgetx_models.py`). Betaflight holds within `alt_hold_deadband = 30` % around hover, so the dial middle does not have to be exact.
 
 ### Step 8: Argus and simulator models
 
@@ -2051,7 +2061,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
-**SE button (after Betaflight 2026.12, GV3 = 1):** dial to the middle ("75 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
+**SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
 
 ### Taming dial S1 (also in flight)
 
@@ -2203,7 +2213,15 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 **Hover throttle:** the setup file sets `ap_hover_throttle = 1370`, the hover stick value from the blackbox log of 2026-12-24. Fine-tuned in the first test.
 
-**Hold button:** the setup file puts **ALTHOLD and POS HOLD together on AUX5** (CH9, range 1700–2100), switched by the **SE button** on the radio. While hold is on, the dial S1 sets the height instead of the taming. Details and how to unlock it on the radio (GV3 = 1): [hold button SE](15-radio.md#hold-button-se-after-the-update-to-betaflight-202612).
+**Switch (Modes tab):** SB (AUX2, 3-position) is free since Angle is always on:
+
+| SB | Mode | Range |
+|---|---|---|
+| up | normal (Angle) | – |
+| middle | **ALTHOLD** | 1300–2100 |
+| down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
+
+If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tuning-betaflight-vs-radio.md)), the taming dial (S1) stays as it is; Alt Hold and Pos Hold go on SB.
 
 **Good to know**
 
@@ -2214,18 +2232,18 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 ### First test flights
 
-Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SE.
+Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SB.
 
-1. **Normal hover (no hold):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
+1. **Normal hover (SB up):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
 2. **Wait for a GPS fix:** at least 8 satellites and home set.
-3. **Unlock the button** (GV3 = 1), take off, hover at about 3 m, **dial to the middle**, press SE ("Position hold"):
+3. **Altitude Hold (SB middle)** at about 3 m, throttle stick at hover:
     - drops when switched on → `ap_hover_throttle` +25
     - climbs when switched on → −25
-    - repeat until switching is calm; if `ap_hover_throttle` changes a lot, also change the hold offset in `site-tools/edgetx_models.py` (offset = (hover − 1500) / 5)
-4. **Let go of the right stick** at 3–5 m:
+    - repeat until switching is calm
+4. **Position Hold (SB down)** at 3–5 m, let go of the right stick:
     - good: stays within about 1 m
-    - **tilts, circles or runs away: press SE at once**, take over, land. Almost always the compass.
-5. **Height with the dial:** a little right = climb, a little left = sink, middle = hold. Then **steering in hold:** move the right stick gently; brake before letting go.
+    - **tilts, circles or runs away: SB up at once**, take over, land. Almost always the compass.
+5. **Steering in Position Hold:** move the sticks gently; brake before letting go.
 6. **GPS Rescue** (only after 3–5 work): 30–50 m away at 20 m height, flip SD. It must climb, return and land. Take over any time with SD.
 
 ### Recovery
@@ -2237,7 +2255,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 | Board hangs in the bootloader on reboot | As on 2026-12-24: check the GND connection |
 | Many `###ERROR###` lines | Compare with the release notes, adjust the setup file |
 | Flies worse on the new firmware | Back to 4.5: flash **4.5.5**, paste the old `diff all` |
-| Position Hold runs away | press SE (hold off), recalibrate the compass, check its orientation |
+| Position Hold runs away | SB up, recalibrate the compass, check its orientation |
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](21-firmware-update.md)</sub>
@@ -2703,13 +2721,14 @@ None of these block flying. Ordered by priority.
 ### 3 · Argus 5in
 
 - [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above; compare both logs (hover throttle, current, flight time, noise)
+- [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
 - [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
 
 ### 4 · Firmware and new modes
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold, then unlock the hold button SE (GV3 = 1) and test it ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
 
 ### 5 · Flying skills
 
