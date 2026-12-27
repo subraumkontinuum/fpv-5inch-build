@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-27 | Ground station: attitude indicator limited to 760 px wide, so it no longer fills a large screen; browser hint (Opera/Vivaldi/Brave can fail to open the port) |
 | 2026-12-27 | Ground station: "Radio connection" card with step-by-step guide and a status log (port, data type, quad telemetry, SB, manoeuvres, plain-language fixes for a busy port, no data, pulled cable); replaces the old error pop-up |
 | 2026-12-27 | **Safety fix, radio models:** after a manoeuvre only throttle worked, roll/pitch/yaw were dead for up to 25 s. Cause: L15 had a 25 s "duration" (in EdgeTX a minimum on-time) and the manoeuvre mixes replaced the sticks. Now the manoeuvre is added to the sticks, L15 has no duration, any stick movement cuts it at once; new check `site-tools/edgetx_models_test.py` |
 | 2026-12-27 | Screenshots renewed with the tabbed page (live desktop and phone, blackbox, config check, battery logbook), made reproducible by `site-tools/screenshots.py`; on phones the values now come first |
