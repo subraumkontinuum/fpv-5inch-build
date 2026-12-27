@@ -2310,7 +2310,7 @@ With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it li
 
 ![Live telemetry page](images/live-telemetry.png)
 
-*Live page with test data and a test picture as video (map tiles load from OpenStreetMap when online).*
+*Live page with test data and a test picture as video (map: satellite or street map, switchable, loads when online).*
 
 ![The same page on a phone: values on top, manoeuvre card further down](images/live-telemetry-mobile.png)
 

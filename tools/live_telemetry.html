@@ -126,7 +126,17 @@ const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (
 // The map library comes from the internet; without it (offline at the field) everything else still works
 const HAS_MAP = typeof L !== 'undefined';
 const map = HAS_MAP ? L.map('map', {zoomControl: true}).setView([50.0, 10.0], 15) : null;
-if (HAS_MAP) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+// OpenStreetMap's own tile servers refuse pages opened as a file (no referrer), so use providers that allow it
+if (HAS_MAP) {
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'});
+  const street = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    {maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO'});
+  const pick = (() => { try { return localStorage.getItem('maplayer'); } catch (e) { return null; } })();
+  (pick === 'Map' ? street : sat).addTo(map);
+  L.control.layers({Satellite: sat, Map: street}, null, {position: 'topright'}).addTo(map);
+  map.on('baselayerchange', e => { try { localStorage.setItem('maplayer', e.name); } catch (er) {} });
+}
 else $('map').innerHTML = '<p class="mute" style="padding:12px">Map needs internet (offline). Distance to home still works.</p>';
 const track = HAS_MAP ? L.polyline([], {color: '#4aa8ff', weight: 3}).addTo(map) : null;
 let quad = null, homeMk = null, centred = false;

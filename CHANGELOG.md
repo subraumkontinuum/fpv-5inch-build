@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-27 | Ground station map: satellite (Esri) and street map (CARTO) with a switch; OpenStreetMap's own tile servers refused the page when opened as a file |
 | 2026-12-27 | Ground station runs without Python: in Chrome/Edge `live_telemetry.html` (opened as a file or on the docs website) connects to the Pocket over Web Serial (CRSF and LUA lines, manoeuvre commands with heartbeat, Save CSV); the page also works offline without the map library |
 | 2026-12-27 | Telemetry checked on the Pocket with the Velox (RxBt, Curr, Capa, Bat%, RQly arrive); EdgeTX status updated |
 | 2026-12-27 | Velox hover test evaluated: [flight log page](docs/32-velox-flight-log-2026-12-27.md) with charts (battery, motor balance, noise, tracking, first take-off); radio models get a second battery warning at 21.6 V for 3 s ("Battery low") and "Please land" + vibration at 21.0 V; `mnvr.lua` shows BATTERY LOW / PLEASE LAND |
