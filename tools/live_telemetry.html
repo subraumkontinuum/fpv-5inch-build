@@ -52,6 +52,8 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   <span class="pill" id="p_mode">–</span>
   <span class="pill" id="p_gps">GPS –</span>
   <span class="spacer"></span>
+  <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
+  <button id="csvbtn" title="Download the telemetry recorded in this browser as CSV" style="display:none">Save CSV</button>
   <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button>
   <span class="mute">armed</span><span id="timer">00:00</span>
 </header>
@@ -108,7 +110,7 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   </section>
 </main>
 <footer id="foot">–</footer>
-<div id="nodata">No telemetry for more than 2 s: quad off, out of range or radio not in Telemetry Mirror</div>
+<div id="nodata">No telemetry for more than 2 s: quad off, out of range or radio not in Telemetry Mirror / LUA</div>
 <script>
 const $ = id => document.getElementById(id);
 const TPWR = [0, 10, 25, 100, 500, 1000, 2000, 250, 50];   // ELRS power index -> mW
@@ -121,9 +123,12 @@ const cls = (el, c) => { el.classList.remove('ok', 'warn', 'bad'); if (c) el.cla
 const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (c ? ' ' + c : ''); };
 
 // Map
-const map = L.map('map', {zoomControl: true}).setView([50.0, 10.0], 15);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
-const track = L.polyline([], {color: '#4aa8ff', weight: 3}).addTo(map);
+// The map library comes from the internet; without it (offline at the field) everything else still works
+const HAS_MAP = typeof L !== 'undefined';
+const map = HAS_MAP ? L.map('map', {zoomControl: true}).setView([50.0, 10.0], 15) : null;
+if (HAS_MAP) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+else $('map').innerHTML = '<p class="mute" style="padding:12px">Map needs internet (offline). Distance to home still works.</p>';
+const track = HAS_MAP ? L.polyline([], {color: '#4aa8ff', weight: 3}).addTo(map) : null;
 let quad = null, homeMk = null, centred = false;
 
 function haversine(a, b) {
@@ -234,11 +239,13 @@ function update(d) {
   $('maxspd').textContent = maxSpd == null ? '–' : fmt(maxSpd, 0) + ' km/h';
   if (d.track && d.track.length) {
     const p = d.track[d.track.length - 1];
-    if (!home && sats >= 6) { home = d.track[0]; homeMk = L.marker(home, {title: 'home'}).addTo(map); }
-    track.setLatLngs(d.track);
-    if (!quad) quad = L.circleMarker(p, {radius: 8, color: '#f5a623', fillOpacity: .9}).addTo(map); else quad.setLatLng(p);
-    if (!centred) { map.setView(p, 17); centred = true; }
-    else if (!map.getBounds().pad(-0.15).contains(p)) map.panTo(p);   // keep the quad in view
+    if (!home && sats >= 6) { home = d.track[0]; if (HAS_MAP) homeMk = L.marker(home, {title: 'home'}).addTo(map); }
+    if (HAS_MAP) {
+      track.setLatLngs(d.track);
+      if (!quad) quad = L.circleMarker(p, {radius: 8, color: '#f5a623', fillOpacity: .9}).addTo(map); else quad.setLatLng(p);
+      if (!centred) { map.setView(p, 17); centred = true; }
+      else if (!map.getBounds().pad(-0.15).contains(p)) map.panTo(p);   // keep the quad in view
+    }
     if (home) $('dist').textContent = fmt(haversine(home, p), 0) + ' m';
   }
 
@@ -265,7 +272,13 @@ const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO', 'TRI'
   'PENDUL', 'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R',
   'DOUBLET', '3-2-1-1', 'PRBS', 'MULTISTEP', 'RAMP', 'SNAP', 'FF TEST', 'CROSS', 'YAW SWEEP', 'WINDROSE'];
 // Demo mode: opened from the docs website (or with ?demo), the page simulates a quad instead of asking live_telemetry.py
-const DEMO = new URLSearchParams(location.search).has('demo') || !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+// Three ways to get data:
+//  1. served by live_telemetry.py on localhost -> fetch /data.json (unchanged)
+//  2. any other way (file opened by double-click, docs website) + Chrome/Edge -> "Connect radio" talks to the Pocket over Web Serial
+//  3. until then (or in browsers without Web Serial) -> demo with a simulated quad
+const SERVED = !new URLSearchParams(location.search).has('demo') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  && location.protocol.startsWith('http');
+let DEMO = !SERVED && !(location.protocol === 'file:' && 'serial' in navigator);
 const DEMO_TOTAL = [0, 1750, 1550, 750, 1010, 1810, 0, 1110, 1500, 1500, 2070, 800, 800, 950, 2150, 610, 950, 1150, 330, 330, 330, 0,
   870, 970, 1870, 1350, 1850, 750, 1750, 1950, 1350, 2350];
 const demo = {t0: Date.now(), frames: 0, mah: 0, track: [], m: {state: 'idle', sel: 1, size: 20, elapsed: 0, total: 0, sb: 1, msg: 'demo: simulated quad', t: 0}, start: 0};
@@ -289,7 +302,126 @@ function demoData() {
     mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000})};
 }
 
+// ---- Web Serial: the same parser as live_telemetry.py, in the browser ----
+const WS = {port: null, writer: null, buf: new Uint8Array(0), rows: [], started: null,
+  st: {frames: 0, bad_crc: 0, last: null, cells: 6, track: [], mnvr: null, link: null, log: 'in this browser (Save CSV)'}};
+const TF = ['volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tpwr_mw', 'tqly', 'lat', 'lon',
+  'sats', 'gspd_kmh', 'hdg', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode'];
+const CSVF = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tqly', 'tpwr_mw', 'lat', 'lon', 'sats',
+  'gspd_kmh', 'hdg', 'gps_alt', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode'];
+function crc8(a) { let c = 0; for (const b of a) { c ^= b; for (let i = 0; i < 8; i++) c = c & 0x80 ? ((c << 1) ^ 0xD5) & 0xFF : (c << 1) & 0xFF; } return c; }
+function wsTrack(u) {
+  const st = WS.st;
+  if (u.lat && (st.sats || 0) >= 4) {
+    const t = st.track[st.track.length - 1];
+    if (!t || t[0] !== u.lat || t[1] !== u.lon) { st.track.push([u.lat, u.lon]); if (st.track.length > 2000) st.track.shift(); }
+  }
+}
+function wsApply(u, link) { Object.assign(WS.st, u); WS.st.frames++; WS.st.last = Date.now(); WS.st.link = link; wsTrack(u); }
+function crsf(t, p) {
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength), u = {}, deg = r => Math.round(r / 1e4 * 1800 / Math.PI) / 10;
+  if (t === 0x08 && p.length >= 8) Object.assign(u, {volt: v.getUint16(0) / 10, amp: v.getUint16(2) / 10, mah: (p[4] << 16) | (p[5] << 8) | p[6], bat_pct: p[7]});
+  else if (t === 0x14 && p.length >= 10) Object.assign(u, {rssi1: -p[0], rssi2: -p[1], rqly: p[2], rsnr: v.getInt8(3), rf_mode: p[5], tpwr_idx: p[6], tqly: p[8]});
+  else if (t === 0x02 && p.length >= 15) Object.assign(u, {lat: v.getInt32(0) / 1e7, lon: v.getInt32(4) / 1e7, gspd_kmh: v.getUint16(8) / 10,
+    hdg: v.getUint16(10) / 100, gps_alt: v.getUint16(12) - 1000, sats: p[14]});
+  else if (t === 0x09 && p.length >= 2) { const r = v.getUint16(0); u.alt = r & 0x8000 ? r & 0x7FFF : (r - 10000) / 10; if (p.length >= 4) u.vspd = v.getInt16(2) / 100; }
+  else if (t === 0x07 && p.length >= 2) u.vspd = v.getInt16(0) / 100;
+  else if (t === 0x1E && p.length >= 6) Object.assign(u, {pitch: deg(v.getInt16(0)), roll: deg(v.getInt16(2)), yaw: deg(v.getInt16(4))});
+  else if (t === 0x21) { const z = p.indexOf(0); u.mode = String.fromCharCode(...(z < 0 ? p : p.subarray(0, z))); }
+  if (Object.keys(u).length) wsApply(u, 'crsf');
+}
+function textLine(line) {
+  const f = line.split(','), n = x => (x === '' || isNaN(+x)) ? null : +x;
+  if (f[0] === 'T' && f.length >= TF.length + 1) {
+    const u = {};
+    TF.forEach((k, i) => { const x = f[i + 1].trim(); const val = k === 'mode' ? (x || null) : n(x); if (val !== null) u[k] = val; });
+    wsApply(u, 'lua');
+  } else if (f[0] === 'M' && f.length >= 8) {
+    WS.st.mnvr = {state: f[1], sel: n(f[2]), size: n(f[3]), elapsed: n(f[4]), total: n(f[5]), sb: n(f[6]), msg: f.slice(7).join(',').trim(), t: Date.now() / 1000};
+    WS.st.last = Date.now();
+  }
+}
+function feed(chunk) {
+  const b = new Uint8Array(WS.buf.length + chunk.length); b.set(WS.buf); b.set(chunk, WS.buf.length);
+  let i = 0;
+  while (b.length - i >= 4) {
+    if ((b[i] === 0x54 || b[i] === 0x4D) && b[i + 1] === 0x2C) {          // 'T,' or 'M,'
+      const j = b.indexOf(10, i);
+      if (j < 0) { if (b.length - i > 512) { i++; continue; } break; }
+      textLine(String.fromCharCode(...b.subarray(i, j)).trim()); i = j + 1; continue;
+    }
+    if (![0xC8, 0xEA, 0xEE, 0xEC].includes(b[i]) || b[i + 1] < 2 || b[i + 1] > 62) { i++; continue; }
+    const len = b[i + 1];
+    if (b.length - i < len + 2) break;
+    const fr = b.subarray(i + 2, i + 2 + len);
+    if (crc8(fr.subarray(0, len - 1)) === fr[len - 1]) { crsf(fr[0], fr.slice(1, len - 1)); i += len + 2; }
+    else { WS.st.bad_crc++; i++; }
+  }
+  WS.buf = b.slice(i);
+}
+async function wsSend(line) {
+  if (!WS.writer) return false;
+  try { await WS.writer.write(new TextEncoder().encode(line)); return true; } catch (e) { return false; }
+}
+function wsData() {
+  const d = Object.assign({}, WS.st);
+  d.age = d.last == null ? null : (Date.now() - d.last) / 1000;
+  return d;
+}
+let csvLast = -1;
+setInterval(() => {                                   // heartbeat for PC-started manoeuvres + CSV rows, 5 per second
+  if (!WS.port) return;
+  wsSend('H\n');
+  if (WS.st.frames !== csvLast) {
+    csvLast = WS.st.frames;
+    const r = Object.assign({time: new Date().toISOString()}, WS.st);
+    WS.rows.push(CSVF.map(k => r[k] == null ? '' : String(r[k]).replace(/,/g, ' ')).join(','));
+  }
+}, 200);
+async function wsOpen(port) {
+  try {
+    await port.open({baudRate: 115200});
+    WS.port = port; WS.writer = port.writable.getWriter(); WS.started = new Date();
+    DEMO = false; $('p_demo').style.display = 'none';
+    $('usbbtn').textContent = 'Radio connected'; $('usbbtn').disabled = true; $('csvbtn').style.display = '';
+    port.addEventListener('disconnect', () => { WS.port = null; WS.writer = null; $('usbbtn').textContent = 'Reconnect radio'; $('usbbtn').disabled = false; });
+    const reader = port.readable.getReader();
+    while (true) { const {value, done} = await reader.read(); if (done) break; if (value) feed(value); }
+  } catch (e) {
+    alert('Radio not connected: ' + e.message + '\n\nPocket on, USB cable in, "USB Serial (VCP)" chosen on the radio, USB-VCP = LUA or Telemetry Mirror?');
+  }
+}
+async function wsConnect() {
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (e) { return; }      // dialog cancelled
+  if (DEMO) {                       // start clean: reload without the demo values, then reopen the port just allowed
+    try { sessionStorage.setItem('radio', '1'); } catch (e) {}
+    location.reload(); return;
+  }
+  wsOpen(port);
+}
+let wantRadio = false;
+try { wantRadio = sessionStorage.getItem('radio') === '1'; sessionStorage.removeItem('radio'); } catch (e) {}
+if (!SERVED && 'serial' in navigator && wantRadio) {
+  DEMO = false;
+  navigator.serial.getPorts().then(ps => { if (ps.length) wsOpen(ps[ps.length - 1]); });
+}
+if (!SERVED && 'serial' in navigator) $('usbbtn').style.display = '';
+$('usbbtn').onclick = wsConnect;
+$('csvbtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([CSVF.join(',') + '\n' + WS.rows.join('\n') + '\n'], {type: 'text/csv'}));
+  const t = WS.started || new Date(), z = x => String(x).padStart(2, '0');
+  a.download = `telemetry-${t.getFullYear()}${z(t.getMonth() + 1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.csv`;
+  a.click();
+};
+
 async function cmd(body) {
+  if (WS.port) {
+    const line = {start: `S,${body.n},${body.size}\n`, stop: 'X\n', record: 'R\n'}[body.cmd];
+    if (!line || !await wsSend(line)) $('mnmsg').textContent = 'not sent: radio not connected';
+    return;
+  }
   if (DEMO) {
     const m = demo.m;
     if (body.cmd === 'start' && m.state === 'idle') {
@@ -373,6 +505,7 @@ $('vbig').onclick = () => {                         // video across the whole pa
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
 async function tick() {
+  if (WS.port || (!SERVED && !DEMO)) { update(wsData()); return; }
   if (DEMO) { update(demoData()); return; }
   try { update(await (await fetch('/data.json')).json()); }
   catch (e) { pill($('p_link'), 'TOOL STOPPED', 'bad'); }

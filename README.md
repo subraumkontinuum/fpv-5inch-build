@@ -21,7 +21,7 @@ What you find here:
 
 ![Ground station: live telemetry page in the browser](docs/images/live-telemetry.png)
 
-**Try it without a quad:** [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) on the docs website simulates a quad (values, map, manoeuvres; the Video button uses your own webcam). For the real thing: `python tools/live_telemetry.py --port COM5` with the radio on USB ([ground station](docs/30-ground-station.md)).
+**Try it without a quad:** [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) on the docs website simulates a quad (values, map, manoeuvres; the Video button uses your own webcam). For the real thing in Chrome or Edge: open [`tools/live_telemetry.html`](tools/live_telemetry.html) (or the demo page) and press **Connect radio** with the Pocket on USB, no Python needed; or `python tools/live_telemetry.py --port COM5` ([ground station](docs/30-ground-station.md)).
 
 | Same page on a phone | Tuning report from the blackbox ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
 |---|---|
@@ -125,6 +125,7 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 | [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
+| [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket by itself (Web Serial), on the website it starts as a demo |
 | [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/30-ground-station.md)) |
 
 ## Contributing

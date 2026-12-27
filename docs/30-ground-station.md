@@ -2,11 +2,21 @@
 
 The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
 
-**Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). It switches to demo mode by itself when it is not opened from `live_telemetry.py` (or with `?demo` in the address).
+**Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). On the website it starts in demo mode; **Connect radio** switches it to the real Pocket (Chrome or Edge).
+
+## Without Python: open the page directly
+
+In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial). No Python, no web server:
+
+1. **Radio:** SYS → Hardware → **USB-VCP = LUA** (or Telemetry Mirror), Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
+2. **Open the page:** double-click [`tools/live_telemetry.html`](../tools/live_telemetry.html), or use the [docs website version](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html).
+3. **Connect radio** in the top bar, pick the Pocket in the list (usually "USB Serial Device (COMx)"). The browser remembers the permission.
+
+Everything works as with the Python tool: values, horizon, charts, manoeuvres from the page (with heartbeat), video. **Save CSV** downloads what was recorded since connecting; the Python tool writes the CSV continuously instead. Firefox and Safari have no Web Serial, so there only the demo runs. Offline at the field everything works except the map tiles (distance to home still shows).
 
 ## Live telemetry
 
-[`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
 
 ![Live telemetry page](images/live-telemetry.png)
 
