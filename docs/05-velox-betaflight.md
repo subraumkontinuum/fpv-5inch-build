@@ -100,7 +100,7 @@ Same on both quads (Velox 128 MB flash, Argus 16 MB). Log rate 1/4 (2 kHz), set 
 1. **Before the session:** battery on, USB. For a test flight paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) in the CLI first (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, `save`): 4 kHz with the raw gyro, for the [noise analysis](25-noise-and-filters.md). Then Blackbox tab → **Erase flash**, so the flash holds only the new flights.
 2. **Fly.** Each arm–disarm becomes its own log inside the file.
 3. **Download:** battery on, USB, Blackbox tab → **Activate Mass Storage Device**. The FC shows up as a USB drive; copy the `.BBL` file(s) to the PC, then eject the drive (the FC reboots). Fallback if the drive does not appear: **Save flash to file** (slower).
-4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header).
+4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header). After [tuning manoeuvres](31-scripted-manoeuvres.md): `python tools/tuning_report.py LOG00001.BBL` for step response, frequency response and hints.
 5. **Look at it:** open the file in the [Betaflight Blackbox Explorer](https://blackbox.betaflight.com/) (in the browser), or send it for evaluation together with start voltage, landing voltage and the mAh the charger put back.
 6. **Erase flash** again once the file is safe on the PC.
 

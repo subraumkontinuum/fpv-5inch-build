@@ -479,7 +479,7 @@ Same on both quads (Velox 128 MB flash, Argus 16 MB). Log rate 1/4 (2 kHz), set 
 1. **Before the session:** battery on, USB. For a test flight paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) in the CLI first (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, `save`): 4 kHz with the raw gyro, for the [noise analysis](25-noise-and-filters.md). Then Blackbox tab → **Erase flash**, so the flash holds only the new flights.
 2. **Fly.** Each arm–disarm becomes its own log inside the file.
 3. **Download:** battery on, USB, Blackbox tab → **Activate Mass Storage Device**. The FC shows up as a USB drive; copy the `.BBL` file(s) to the PC, then eject the drive (the FC reboots). Fallback if the drive does not appear: **Save flash to file** (slower).
-4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header).
+4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header). After [tuning manoeuvres](31-scripted-manoeuvres.md): `python tools/tuning_report.py LOG00001.BBL` for step response, frequency response and hints.
 5. **Look at it:** open the file in the [Betaflight Blackbox Explorer](https://blackbox.betaflight.com/) (in the browser), or send it for evaluation together with start voltage, landing voltage and the mAh the charger put back.
 6. **Erase flash** again once the file is safe on the PC.
 
@@ -1445,7 +1445,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 ### Live telemetry and manoeuvres
 
-Live telemetry and map on the PC: [ground station](30-ground-station.md). 21 scripted manoeuvres (tuning tests, figures, training, fun, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
+Live telemetry and map on the PC: [ground station](30-ground-station.md). 31 scripted manoeuvres (tuning tests, figures, training, fun, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
 
 ### Step 9: Final checks and backup
 
@@ -2328,7 +2328,7 @@ Related: [video chain](17-video.md), [telemetry alarms on the radio](15-radio.md
 
 ## Scripted manoeuvres from the radio
 
-A Lua script on the Pocket flies 21 short, repeatable manoeuvres: tuning tests for the blackbox, figures, training patterns, a few fun moves and a recorded stick macro. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
+A Lua script on the Pocket flies 31 short, repeatable manoeuvres: 15 tuning tests for the blackbox, figures, training patterns, a few fun moves and a recorded stick macro. [`tools/tuning_report.py`](../tools/tuning_report.py) turns the blackbox log of the tuning tests into a report. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
 
 > **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). Not yet run on the Pocket. **Try everything in the simulator first** (model `Sim`).
 
@@ -2348,7 +2348,7 @@ In the open category (A3) the pilot must be able to take over at any time; these
 
 ### Manoeuvres
 
-Numbers are the order on the radio screen; the PC page groups them. Times include the 1 s settle at the start.
+Numbers are the manoeuvre ids (used by the PC link); the radio and the PC page show them by group. Times include the 1 s settle at the start.
 
 **Tuning (with the [blackbox test settings](../config/shared/blackbox-test.txt))**
 
@@ -2359,6 +2359,16 @@ Numbers are the order on the radio screen; the PC page groups them. Times includ
 | 15 | **BRAKE** | 2 s forward, hard brake (double size, max 60 %), 2 s to settle: braking and bounce-back | 6 s |
 | 16 | **YAWSTEP** | 4 yaw steps each way | 9.5 s |
 | 17 | **DRIFT** | 10 s hands off (sticks held centred by the script): with GPS the track shows the wind | 11.5 s |
+| 22 | **DOUBLET** | 0.2 s + then 0.2 s −, 3 times per axis (roll, pitch): overshoot and ringing | 9 s |
+| 23 | **3-2-1-1** | pulses of 0.45 / 0.3 / 0.15 / 0.15 s with changing sign, twice per axis: system identification | 10 s |
+| 24 | **PRBS** | pseudo-random ± pattern, 0.1 s per bit, 8 s per axis, the same every time: frequency response | 19 s |
+| 25 | **MULTISTEP** | steps at ¼, ¾ and 1½ × size: does it react the same to small and large inputs? | 13.5 s |
+| 26 | **RAMP** | tilt slowly 0 → size → 0 → −size → 0, 2 s each: does the angle follow smoothly (I-term)? | 18.5 s |
+| 27 | **SNAP** | +size to −size directly, 0.5 s each: bounce-back, D-term | 7.5 s |
+| 28 | **FFTEST** | same tilt reached in 0.1 s and in 0.5 s, twice per axis: feedforward | 17.5 s |
+| 29 | **CROSS** | 0.6 s steps on roll, then pitch, then yaw: how much the other axes move (coupling) | 19.5 s |
+| 30 | **YAWSWEEP** | yaw swings faster and faster, 0.3 → 3 Hz in 12 s | 13.5 s |
+| 31 | **WINDROSE** | turn 90°, 4 s still, four times: wind direction and strength from the GPS track | 23.5 s |
 
 **Figures**
 
@@ -2410,7 +2420,7 @@ Spin, circle and the 90° turns of NOSESQ depend on the yaw rate: change `YAW90`
 
 ### Use
 
-1. **Select:** on the Manoeuvres screen, scroll to change the value, **ENTER** switches between *Mnvr* and *Size*. Only while idle.
+1. **Select:** on the Manoeuvres screen, **ENTER** moves between the three fields *group* (top left), *manoeuvre* (second line) and *size* (top right); scroll changes the selected one. Groups: TUNING, FIGURES, TRAINING, FUN, MACRO. Only while idle.
 2. **Fly** in Angle to 3–5 m, hover, **centre roll, pitch and yaw** (throttle stays yours).
 3. **SB down:** "start", the manoeuvre runs. Keep the throttle steady.
 4. It ends by itself ("stop"), or flip **SB up**, or move a stick: you have the quad back at once.
@@ -2432,6 +2442,29 @@ Extra rules for the PC link:
 - No start without **SB down** and centred sticks; the radio refuses and beeps.
 - The page sends a heartbeat every 0.2 s while it is open. If it stops for 0.5 s (browser closed, tool stopped, cable pulled), a run started from the PC ends.
 - All radio-side limits stay: L15 with SB, stick check and 25 s.
+
+### Tuning report from the blackbox
+
+After a session with the tuning manoeuvres (paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) first):
+
+```
+python tools/tuning_report.py LOG00001.BBL
+```
+
+For every flight in the log it writes a folder `…-tuning/` with `report.md` and three plots:
+
+| Part | What it shows | Best manoeuvres |
+|---|---|---|
+| Step response | rise time, overshoot, settling per axis (deconvolution of gyro against setpoint) | STEP, DOUBLET, 3-2-1-1, MULTISTEP, SNAP, CROSS |
+| Frequency response | bandwidth (−3 dB) and phase delay, setpoint → gyro | SWEEP, YAWSWEEP, PRBS, 3-2-1-1 |
+| Tracking | error and lag of gyro behind setpoint while manoeuvres run | all, RAMP and FFTEST in particular |
+| Coupling | how much the other axes move while one is driven | CROSS |
+| Noise | gyro spectrum in calm hover, filtered and unfiltered (GYRO_SCALED) | DRIFT, WINDROSE, any hover |
+| Hints | rules of thumb (P, D, feedforward, filters, coupling); change one thing at a time | – |
+
+![Example step response from the self-test](images/tuning-report-step.png)
+
+*Example from the self-test ([`site-tools/tuning_report_test.py`](../site-tools/tuning_report_test.py)): a known system with 16 % overshoot is found again. DRIFT and WINDROSE are read from the GPS track on the map instead (wind).*
 
 ### Simulator first
 

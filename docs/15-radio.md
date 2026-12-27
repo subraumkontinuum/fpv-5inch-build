@@ -285,7 +285,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 ## Live telemetry and manoeuvres
 
-Live telemetry and map on the PC: [ground station](30-ground-station.md). 21 scripted manoeuvres (tuning tests, figures, training, fun, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
+Live telemetry and map on the PC: [ground station](30-ground-station.md). 31 scripted manoeuvres (tuning tests, figures, training, fun, macro) from the radio: [scripted manoeuvres](31-scripted-manoeuvres.md).
 
 ## Step 9: Final checks and backup
 

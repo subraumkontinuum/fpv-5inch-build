@@ -62,7 +62,7 @@ for _, SZ in ipairs({ 10, 40 }) do
 print('--- all manoeuvres (size ' .. SZ .. ')')
 vals.sb, vals.ele = -1024, 0; tick(2)
 inq[#inq + 1] = 'X\n'; tick(1)
-for n = 1, 21 do
+for n = 1, 31 do
   vals.sb = -1024; tick(2)
   inq[#inq + 1] = 'H\n'; vals.sb = 1024; tick(1)
   inq[#inq + 1] = 'S,' .. n .. ',' .. SZ .. '\n'; tick(1)
@@ -77,3 +77,13 @@ for n = 1, 21 do
   print(string.format('%2d ran=%s max=%d %s', n, tostring(seen), mx, (last:gsub('\n', ''))))
 end
 end
+
+-- 7: menu: groups and manoeuvres on the radio screen
+print('--- menu')
+vals.sb = -1024; tick(2)
+local function sel() local l = outq[#outq] or ''; return l end
+s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_ENTER)   -- back to field 2 (manoeuvre)
+s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_ENTER)                              -- field 1 (group)
+s.run(EVT_VIRTUAL_NEXT); tick(25); print('group +1 ->', (sel():gsub('\n', '')))
+s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_NEXT); tick(25); print('mnvr +1  ->', (sel():gsub('\n', '')))
+s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_PREV); tick(25); print('size -5  ->', (sel():gsub('\n', '')))

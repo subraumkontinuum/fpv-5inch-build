@@ -23,7 +23,8 @@ local MAXCMD = 60                                    -- hard limit for any comma
 
 local NAMES = { 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO',
                 'TRI', 'PENTA', 'STAR', 'NOSESQ', 'SLALOM', 'ZIGZAG', 'PENDUL',
-                'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R' }
+                'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R',
+                'DOUBLET', '3-2-1-1', 'PRBS', 'MULTSTP', 'RAMP', 'SNAP', 'FFTEST', 'CROSS', 'YAWSWP', 'WINDROS' }
 local HELP = {
   'roll/pitch steps, tuning',
   '4 legs, brake each leg',
@@ -46,10 +47,33 @@ local HELP = {
   'nod: 3x pitch',
   'shake head: 3x yaw',
   'macro backwards (rough)',
+  'quick +/- pulse, overshoot',
+  '3-2-1-1 pulses, system ID',
+  'pseudo-random roll/pitch',
+  'steps at 3 sizes',
+  'slow tilt ramps, I-term',
+  'direct +/- flip, bounce',
+  'fast vs slow stick, FF',
+  'roll/pitch/yaw, coupling',
+  'yaw 0.3-3 Hz sweep',
+  '4 x turn 90 + 4 s still',
 }
+local GROUPS = {
+  { 'TUNING', { 1, 22, 23, 24, 25, 26, 27, 28, 29, 14, 30, 15, 16, 17, 31 } },
+  { 'FIGURES', { 2, 7, 8, 9, 10, 3, 4, 5 } },
+  { 'TRAINING', { 11, 12, 13 } },
+  { 'FUN', { 18, 19, 20 } },
+  { 'MACRO', { 6, 21 } },
+}
+local function where(n)            -- group index and position of manoeuvre n
+  for g, gr in ipairs(GROUPS) do
+    for i, m in ipairs(gr[2]) do if m == n then return g, i end end
+  end
+  return 1, 1
+end
 local YAW90 = 150   -- ticks of yaw at 30 % stick for about 90 deg (NOSESQ); tune to your yaw rate
 
-local sel, size, field = 1, 20, 1   -- manoeuvre, size in % stick, selected field (1 = manoeuvre, 2 = size)
+local sel, size, field = 1, 20, 2   -- manoeuvre, size in % stick, selected field (1 = group, 2 = manoeuvre, 3 = size)
 local state = 'idle'                -- idle | run | rec
 local msg = ''
 local seq, ends, total, t0 = nil, nil, 0, 0
@@ -160,6 +184,57 @@ local function build(n, s)
   elseif n == 21 then                                -- MACRO-R: recording backwards, sticks inverted
     if #rec == 0 then return nil end
     for i = #rec, 1, -1 do local v = rec[i]; add(t, 5, -v[1], -v[2], -v[3]) end
+  elseif n >= 22 and n <= 28 then                    -- tuning inputs, first roll then pitch
+    for axis = 1, 2 do
+      local function ax(d, v) add(t, d, axis == 1 and v or 0, axis == 2 and v or 0, 0) end
+      if n == 22 then                                -- DOUBLET: 0.2 s + then 0.2 s -, 3 times
+        for _ = 1, 3 do ax(20, s); ax(20, -s); ax(80, 0) end
+      elseif n == 23 then                            -- 3-2-1-1: pulses of 0.45, 0.3, 0.15, 0.15 s, twice
+        for _ = 1, 2 do ax(45, s); ax(30, -s); ax(15, s); ax(15, -s); ax(100, 0) end
+      elseif n == 24 then                            -- PRBS: 7-bit LFSR, 0.1 s per bit, 80 bits
+        local lfsr = 0x5A
+        for _ = 1, 80 do
+          local bit = (math.floor(lfsr / 64) + math.floor(lfsr / 32)) % 2   -- x^7 + x^6 + 1, no bit ops in Lua 5.2
+          lfsr = (lfsr * 2 + bit) % 128
+          ax(10, (lfsr % 2 == 1) and s or -s)
+        end
+        ax(60, 0)
+      elseif n == 25 then                            -- MULTISTEP: 1/4, 3/4, 3/2 of size
+        for _, k in ipairs({ 0.25, 0.75, 1.5 }) do
+          local v = math.min(s * k, MAXCMD)
+          ax(30, v); ax(70, 0); ax(30, -v); ax(70, 0)
+        end
+      elseif n == 26 then                            -- RAMP: 0 -> s -> 0 -> -s -> 0, 2 s each, 50 ms steps
+        for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } }) do
+          for k = 1, 40 do ax(5, s * (d[1] + (d[2] - d[1]) * k / 40)) end
+        end
+        ax(50, 0)
+      elseif n == 27 then                            -- SNAP: +s / -s directly, 0.5 s each
+        ax(50, s); ax(50, -s); ax(50, s); ax(50, -s); ax(100, 0)
+      elseif n == 28 then                            -- FFTEST: same tilt, fast (0.1 s) and slow (0.5 s) stick
+        for _ = 1, 2 do
+          for k = 1, 2 do ax(5, s * k / 2) end; ax(90, s); for k = 1, 2 do ax(5, s * (2 - k) / 2) end; ax(90, 0)
+          for k = 1, 10 do ax(5, s * k / 10) end; ax(50, s); for k = 1, 10 do ax(5, s * (10 - k) / 10) end; ax(50, 0)
+        end
+      end
+    end
+  elseif n == 29 then                                -- CROSS: 0.6 s steps on one axis at a time
+    for axis = 1, 3 do
+      local v = { 0, 0, 0 }
+      for _ = 1, 2 do
+        v[axis] = s; add(t, 60, v[1], v[2], v[3]); add(t, 90, 0, 0, 0)
+        v[axis] = -s; add(t, 60, v[1], v[2], v[3]); add(t, 90, 0, 0, 0)
+      end
+    end
+  elseif n == 30 then                                -- YAWSWEEP: chirp 0.3 -> 3 Hz, 12 s
+    local ph = 0
+    for k = 0, 399 do
+      local f = 0.3 + 2.7 * k / 399
+      ph = ph + 2 * math.pi * f * 0.03
+      add(t, 3, 0, 0, s * math.sin(ph))
+    end
+  elseif n == 31 then                                -- WINDROSE: turn 90 deg, 4 s still, four times
+    for _ = 1, 4 do add(t, YAW90, 0, 0, 30); add(t, 400, 0, 0, 0) end
   end
   add(t, 50, 0, 0, 0)
   return t
@@ -289,21 +364,23 @@ end
 local function run(event)
   step()
   if state == 'idle' then
-    if event == EVT_VIRTUAL_ENTER then field = (field == 1) and 2 or 1
-    elseif event == EVT_VIRTUAL_NEXT then
-      if field == 1 then sel = sel % #NAMES + 1 else size = math.min(40, size + 5) end
-    elseif event == EVT_VIRTUAL_PREV then
-      if field == 1 then sel = (sel - 2) % #NAMES + 1 else size = math.max(10, size - 5) end
+    local g, i = where(sel)
+    local d = (event == EVT_VIRTUAL_NEXT) and 1 or ((event == EVT_VIRTUAL_PREV) and -1 or 0)
+    if event == EVT_VIRTUAL_ENTER then field = field % 3 + 1
+    elseif d ~= 0 then
+      if field == 1 then g = (g - 1 + d) % #GROUPS + 1; sel = GROUPS[g][2][1]
+      elseif field == 2 then local it = GROUPS[g][2]; sel = it[(i - 1 + d) % #it + 1]
+      else size = math.max(10, math.min(40, size + 5 * d)) end
     end
   end
   lcd.clear()
   lcd.drawText(1, 0, 'Manoeuvres', INVERS)
   lcd.drawText(LCD_W - 1, 0, (getTime() - pcSeen < 100 and 'PC ' or '') .. string.upper(state), RIGHT)
-  lcd.drawText(1, 12, 'Mnvr')
-  lcd.drawText(32, 12, NAMES[sel], field == 1 and INVERS or 0)
-  lcd.drawText(LCD_W - 1, 12, sel .. '/' .. #NAMES, RIGHT + SMLSIZE)
-  lcd.drawText(1, 22, 'Size')
-  lcd.drawText(32, 22, size .. ' %', field == 2 and INVERS or 0)
+  local g, i = where(sel)
+  lcd.drawText(1, 11, GROUPS[g][1], field == 1 and INVERS or 0)
+  lcd.drawText(LCD_W - 1, 11, size .. ' %', RIGHT + (field == 3 and INVERS or 0))
+  lcd.drawText(1, 21, NAMES[sel], field == 2 and INVERS or 0)
+  lcd.drawText(LCD_W - 1, 21, i .. '/' .. #GROUPS[g][2], RIGHT + SMLSIZE)
   lcd.drawText(1, 32, HELP[sel], SMLSIZE)
   if state == 'run' then
     lcd.drawText(1, 42, string.format('%.1f / %.1f s', (getTime() - t0) / 100, total / 100))

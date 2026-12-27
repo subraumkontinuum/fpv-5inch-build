@@ -86,7 +86,7 @@ config/
   edgetx/             Pocket models (MODELS/), manoeuvre script (SCRIPTS/TELEMETRY/mnvr.lua)
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
-tools/                bbl_summary.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html
+tools/                bbl_summary.py, tuning_report.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html
 site-tools/           website build hook, EdgeTX model generator, footers, plot and diagram scripts
 ```
 
@@ -97,6 +97,7 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
+| [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
 | [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/30-ground-station.md)) |
 
 ## Contributing

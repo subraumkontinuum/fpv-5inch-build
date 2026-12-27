@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 10 more tuning manoeuvres (31 in total): DOUBLET, 3-2-1-1, PRBS, MULTISTEP, RAMP, SNAP, FFTEST, CROSS, YAWSWEEP, WINDROSE; radio menu by group; `tools/tuning_report.py` (step and frequency response, coupling, noise, hints) with self-test |
 | 2026-12-27 | Diagram of all hardware and software (`docs/images/full-system.png`, `site-tools/diagrams/full_system.py`) in README, signal flow and hangar |
 | 2026-12-27 | 15 more manoeuvres (21 in total): SWEEP, BRAKE, YAWSTEP, DRIFT, TRI, PENTA, STAR, NOSESQ, SLALOM, ZIGZAG, PENDUL, WAVE, YES, NO, MACRO-R; PC page groups them |
 | 2026-12-27 | Live page: FPV video panel removed again (video stays in goggles, Quest or `fpv_view.py`) |
