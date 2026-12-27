@@ -3131,6 +3131,8 @@ None of these block flying. Ordered by priority.
 ### 3 · Ground station, manoeuvres, tuning
 
 - [ ] Velox follow-ups from the log: battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
+- [x] Docs website online: GitHub Pages switched to GitHub Actions on 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
+- [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] Ground station without Python on the real Pocket: first try on 2026-12-27 failed with "Failed to open serial port" on COM8 (port held by another program or an old Chrome window); retry after closing Chrome completely, or in Edge ([how](30-ground-station.md#without-python-open-the-page-directly))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
@@ -3331,8 +3333,8 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Item | Note |
 |---|---|
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
-| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus |
-| ISDT 608PD charger | 6S balance charging, storage mode |
+| CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus; 206 g measured; ≈ 12 min pure hover, ≈ 734 mAh after 8.5 min hover |
+| ISDT 608PD charger | CHARGE, LiPo, 6S, 4.20 V per cell, 1.0–1.3 A (1.3 A = 1C), always with the balance lead; STORAGE (3.85 V per cell) when the pack rests for days; note the recharged mAh, they calibrate the current sensor |
 | Vifly ShortSaver (smoke stopper) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
 | Anycubic i3 Mega S (3D printer) | printed parts, e.g. the receiver mount for the Quest |
