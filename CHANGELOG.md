@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Velox: base config, taming unlock and blackbox test settings on the quad; new `diff all` saved as `config/velox-5in/betaflight-4.5.1-diff.txt` |
 | 2026-12-27 | Radio check on the Pocket passed: models, manoeuvre screen and callouts work |
 | 2026-12-27 | Fix from the Pocket: play functions written as `param,repeat` (e.g. `gv(0),1x`); the 3-part form was read by EdgeTX 2.10.0 as "repeat every 1 s", so the arming callout repeated every second |
 | 2026-12-27 | Pocket hardware setting: SA and SD were "Toggle" (momentary), set to 2POS; repeated arming callout fixed; noted in the EdgeTX README |

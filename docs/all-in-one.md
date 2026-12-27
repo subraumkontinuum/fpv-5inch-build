@@ -381,7 +381,7 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 
 Firmware: Betaflight 4.5.1 (target TMOTORVELOXF7SE). Configurator: Betaflight App 2026.6 (desktop or app.betaflight.com in Chrome/Edge).
 
-The setup is tuned for a beginner: always Angle, 50 % throttle, 30° tilt, no Airmode. The throttle limit is moving from Betaflight to the radio ([way B](16-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/velox-5in/betaflight-4.5.1-diff.txt](../config/velox-5in/betaflight-4.5.1-diff.txt).
+The setup is tuned for a beginner: always Angle, 30° tilt, no Airmode. Since 2026-12-27 the throttle and stick taming is on the radio's taming dial ([way C](16-tuning-betaflight-vs-radio.md)); everything else on this page stays in Betaflight. Why, the exact values and how to raise them step by step: [Taming the beast](06-velox-taming-the-beast.md). The full CLI backup is in [config/velox-5in/betaflight-4.5.1-diff.txt](../config/velox-5in/betaflight-4.5.1-diff.txt).
 
 ### Ports
 
@@ -3001,7 +3001,8 @@ None of these block flying. Ordered by priority.
 - [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
 - [ ] RP3 antennas at 90° to each other, away from the carbon frame
 - [ ] Paste OSD layout v2 ([`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt)), tick the post-flight statistics
-- [ ] Fresh backup over USB: `diff all` → replace `config/velox-5in/betaflight-4.5.1-diff.txt`
+- [x] Fresh backup over USB: `diff all` → `config/velox-5in/betaflight-4.5.1-diff.txt` (2026-12-27)
+- [x] Velox: base configuration, taming unlock and blackbox test settings pasted (2026-12-27)
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
 ### 2 · Radio: two quads, one taming dial
