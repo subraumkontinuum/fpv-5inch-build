@@ -254,7 +254,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 | Throttle stick | throttle, scaled by the dial | ignored |
 | Dial S1 | taming 50 → 100 % | **height:** middle = hold, right = climb, left = sink |
 | Right stick | flies | moves the quad; let go = it stays |
-| Callout | "Manual" | "Position hold" + vibration |
+| Callout | "Position hold off" | "Position hold on" + vibration |
 
 **How it behaves**
 
@@ -266,7 +266,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 **Unlock:** after the 3-minute hover test, put the Argus hover point into `ap_hover_throttle` (and the hold offset, see below), paste `hold-modes.txt`, then on the radio MDL → Global variables → **GV3 "Hld" = 1** (0 = button locked). First test: [Argus first flight](12-argus-first-flight.md#hold-button-test).
 
-**Sounds:** put `poshld.wav` ("Position hold") and `manual.wav` ("Manual") into `SOUNDS/en/` on the SD card (16-bit mono WAV). Without them the radio only vibrates.
+**Sounds:** `poshon.wav` and `poshof.wav` from the standard EdgeTX English voice pack, already on the Pocket's SD card.
 
 **Technical:** sticky switch L03 (set by L04 = SE pressed + armed + dial middle L07 + unlocked L09, reset by L05 = SE pressed or disarmed) puts CH9 (AUX5) to +100 and replaces CH3 with the dial (weight 60, offset −26: middle = `ap_hover_throttle` 1370 µs, dial left stays above `min_check`; offset = (hover − 1500) / 5, set in `site-tools/edgetx_models.py`). Betaflight holds within `alt_hold_deadband = 30` % around hover, so the dial middle does not have to be exact.
 

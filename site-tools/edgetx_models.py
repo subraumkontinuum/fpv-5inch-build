@@ -105,11 +105,11 @@ def model(name, dial_w, dial_o, rf=True, hold=True):
     cfn_hold = '''  6:
     swtch: L3
     func: PLAY_TRACK
-    def: poshld,1,1x
+    def: poshon,1,1x
   7:
     swtch: "!L3"
     func: PLAY_TRACK
-    def: "manual,1,!1x"
+    def: "poshof,1,!1x"
   8:
     swtch: L3
     func: HAPTIC

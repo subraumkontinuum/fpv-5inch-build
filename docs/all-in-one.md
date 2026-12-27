@@ -1051,11 +1051,11 @@ Setup on the radio: [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1)
 
 Only after the 3-minute hover test, with GPS fix (8+ satellites), little wind, line of sight, spotter. Setup: [hold button SE](15-radio.md#hold-button-se-argus-only).
 
-1. Hover at about 3 m, **dial to the middle** ("77 percent"), throttle stick at hover, press SE ("Position hold").
+1. Hover at about 3 m, **dial to the middle** ("77 percent"), throttle stick at hover, press SE ("Position hold on").
 2. Drops when switched on → `ap_hover_throttle` +25; climbs → −25; repeat until switching is calm.
 3. Let go of the right stick: it should stay within about 1 m. **Tilts, circles or runs away: press SE at once**, take over, land; almost always the compass.
 4. Dial a little right = climb, a little left = sink, middle = hold.
-5. Before switching off: throttle stick near hover, then press SE ("Manual").
+5. Before switching off: throttle stick near hover, then press SE ("Position hold off").
 
 ### Letting it out step by step
 
@@ -1398,7 +1398,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 | Throttle stick | throttle, scaled by the dial | ignored |
 | Dial S1 | taming 50 → 100 % | **height:** middle = hold, right = climb, left = sink |
 | Right stick | flies | moves the quad; let go = it stays |
-| Callout | "Manual" | "Position hold" + vibration |
+| Callout | "Position hold off" | "Position hold on" + vibration |
 
 **How it behaves**
 
@@ -1410,7 +1410,7 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 **Unlock:** after the 3-minute hover test, put the Argus hover point into `ap_hover_throttle` (and the hold offset, see below), paste `hold-modes.txt`, then on the radio MDL → Global variables → **GV3 "Hld" = 1** (0 = button locked). First test: [Argus first flight](12-argus-first-flight.md#hold-button-test).
 
-**Sounds:** put `poshld.wav` ("Position hold") and `manual.wav` ("Manual") into `SOUNDS/en/` on the SD card (16-bit mono WAV). Without them the radio only vibrates.
+**Sounds:** `poshon.wav` and `poshof.wav` from the standard EdgeTX English voice pack, already on the Pocket's SD card.
 
 **Technical:** sticky switch L03 (set by L04 = SE pressed + armed + dial middle L07 + unlocked L09, reset by L05 = SE pressed or disarmed) puts CH9 (AUX5) to +100 and replaces CH3 with the dial (weight 60, offset −26: middle = `ap_hover_throttle` 1370 µs, dial left stays above `min_check`; offset = (hover − 1500) / 5, set in `site-tools/edgetx_models.py`). Betaflight holds within `alt_hold_deadband = 30` % around hover, so the dial middle does not have to be exact.
 
@@ -2061,7 +2061,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
-**SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
+**SE button (Argus only, once unlocked):** dial to the middle ("77 percent"), press = **"Position hold on"**, dial = height (right climb, left sink). Press again = **"Position hold off"**, stick near hover first.
 
 ### Taming dial S1 (also in flight)
 

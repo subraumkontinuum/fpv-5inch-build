@@ -29,11 +29,11 @@ Setup on the radio: [radio setup, step 7](15-radio.md#step-7-the-taming-dial-s1)
 
 Only after the 3-minute hover test, with GPS fix (8+ satellites), little wind, line of sight, spotter. Setup: [hold button SE](15-radio.md#hold-button-se-argus-only).
 
-1. Hover at about 3 m, **dial to the middle** ("77 percent"), throttle stick at hover, press SE ("Position hold").
+1. Hover at about 3 m, **dial to the middle** ("77 percent"), throttle stick at hover, press SE ("Position hold on").
 2. Drops when switched on → `ap_hover_throttle` +25; climbs → −25; repeat until switching is calm.
 3. Let go of the right stick: it should stay within about 1 m. **Tilts, circles or runs away: press SE at once**, take over, land; almost always the compass.
 4. Dial a little right = climb, a little left = sink, middle = hold.
-5. Before switching off: throttle stick near hover, then press SE ("Manual").
+5. Before switching off: throttle stick near hover, then press SE ("Position hold off").
 
 ## Letting it out step by step
 
