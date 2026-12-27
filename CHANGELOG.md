@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-27 | Telemetry checked on the Pocket with the Velox (RxBt, Curr, Capa, Bat%, RQly arrive); EdgeTX status updated |
 | 2026-12-27 | Velox hover test evaluated: [flight log page](docs/32-velox-flight-log-2026-12-27.md) with charts (battery, motor balance, noise, tracking, first take-off); radio models get a second battery warning at 21.6 V for 3 s ("Battery low") and "Please land" + vibration at 21.0 V; `mnvr.lua` shows BATTERY LOW / PLEASE LAND |
 | 2026-12-27 | `config/shared/blackbox-test.txt` (blackbox 1/2, `debug_mode = GYRO_SCALED`) planned before every test flight, then erase the flash; in both hover tests and the blackbox guide |
 | 2026-12-27 | Argus: flash the latest Betaflight (2026.12.2) with all features incl. Altitude/Position Hold; `ports-planned.txt` in the 2026.12 port format (`rx_uart`, `gps_uart`, `vtx_type = TRAMP`) |
