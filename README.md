@@ -10,7 +10,7 @@ What you find here:
 - **Taming:** a very tame base config and a stepless **taming dial** on the radio (50 → 100 %), also in flight
 - **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, two-stage battery warning ("Battery low", "Please land"), callouts, nothing to click together
 - **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
-- **Ground station:** live telemetry, map and manoeuvre control in the browser, straight from the Pocket in Chrome/Edge or via [`tools/live_telemetry.py`](tools/live_telemetry.py)
+- **Ground station:** live telemetry, map and manoeuvre control in the browser, straight from the Pocket in Chrome/Edge or via [`tools/live_telemetry.py`](tools/live_telemetry.py); plus tabs for **blackbox analysis**, a **config checker**, a **battery logbook** and a **video latency meter** ([tools](docs/30-ground-station.md#more-tools-in-the-same-page))
 - **Tuning:** blackbox test settings, a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py)) and analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md)
 - **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
 - **Deep dives:** signal flow, flight math with measured hover current and flight time, noise and filters
@@ -125,7 +125,7 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 | [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
-| [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket by itself (Web Serial), on the website it starts as a demo |
+| [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket by itself (Web Serial), on the website it starts as a demo; tabs: blackbox analysis (.BBL decoded in the browser), config check (`diff all`), battery logbook, video latency |
 | [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/30-ground-station.md)) |
 
 ## Contributing

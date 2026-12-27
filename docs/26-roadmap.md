@@ -73,11 +73,12 @@ None of these block flying. Ordered by priority.
 
 - [x] EdgeTX model generator: [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py)
 - [x] Tuning report from the blackbox: [`tools/tuning_report.py`](../tools/tuning_report.py)
-- [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
+- [x] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings (Blackbox tab of the [ground station](30-ground-station.md#more-tools-in-the-same-page), 2026-12-27)
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
-- [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)
-- [ ] Latency meter: millisecond counter on the PC, filmed by the quad camera, read back from the Skydroid
-- [ ] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack
+- [x] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe) (Config check tab)
+- [ ] Measure the video latency with the Latency tab (quad camera at the screen, Skydroid on the PC)
+- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab; still to try with the real quad)
+- [x] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack (Batteries tab)
 - [ ] Object detection with GPS position per detection
 
 ## Done

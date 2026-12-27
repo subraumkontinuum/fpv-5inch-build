@@ -23,7 +23,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [19 Preflight checklist](#preflight-checklist)
 - [20 Field cheat sheet](#field-cheat-sheet)
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
-- [30 Ground station: live telemetry and video on the PC](#ground-station-live-telemetry-and-video-on-the-pc)
+- [30 Ground station: live telemetry, video and log tools on the PC](#ground-station-live-telemetry-video-and-log-tools-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
 - [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [22 Why these parts](#why-these-parts)
@@ -2303,7 +2303,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ---
 
-## Ground station: live telemetry and video on the PC
+## Ground station: live telemetry, video and log tools on the PC
 
 The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
 
@@ -2337,6 +2337,25 @@ With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it li
 ### Manoeuvres from the page
 
 With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
+
+### More tools in the same page
+
+The tabs at the top add four tools. They need no radio and no internet; everything stays in the browser.
+
+| Tab | What it does |
+|---|---|
+| **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
+| **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
+| **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
+| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20. **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+
+![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
+
+*Blackbox tab with the hover log of 2026-12-27 (before the current calibration), the same findings as the [log page](32-velox-flight-log-2026-12-27.md).*
+
+![Config check with the Velox diff](images/ground-station-config-check.png)
+
+The decoder was checked against `blackbox_decode`: identical values on the three main logs of 2026-12-27 (1 million frames each way). A 5-minute log takes about 2 seconds.
 
 ### FPV video on the same page
 
@@ -3187,11 +3206,12 @@ None of these block flying. Ordered by priority.
 
 - [x] EdgeTX model generator: [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py)
 - [x] Tuning report from the blackbox: [`tools/tuning_report.py`](../tools/tuning_report.py)
-- [ ] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings
+- [x] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings (Blackbox tab of the [ground station](30-ground-station.md#more-tools-in-the-same-page), 2026-12-27)
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
-- [ ] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe)
-- [ ] Latency meter: millisecond counter on the PC, filmed by the quad camera, read back from the Skydroid
-- [ ] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack
+- [x] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe) (Config check tab)
+- [ ] Measure the video latency with the Latency tab (quad camera at the screen, Skydroid on the PC)
+- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab; still to try with the real quad)
+- [x] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack (Batteries tab)
 - [ ] Object detection with GPS position per detection
 
 ### Done

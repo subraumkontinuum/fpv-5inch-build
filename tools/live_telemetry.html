@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FPV live telemetry</title>
+<title>FPV ground station</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -41,11 +41,37 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
 #mn button.go{background:#173d2c;color:var(--ok);border-color:#1f5a3f}#mn button.st{background:#46201f;color:var(--bad);border-color:#6a2c2a}
 #mn button:disabled{opacity:.4;cursor:default}#mnmsg{min-height:18px}
 #nodata{display:none;position:fixed;inset:auto 0 0 0;background:var(--bad);color:#fff;text-align:center;padding:8px;font-weight:600}
+nav.tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mute);font-size:13px;font-weight:600}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.tab{padding:12px;display:flex;flex-direction:column;gap:12px}.tab[hidden]{display:none}
+#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbtitle{text-transform:none;font-size:14px;color:var(--ink);letter-spacing:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1100px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}
+@media(max-width:700px){.grid2,.grid4{grid-template-columns:1fr}}
+.cv{width:100%;display:block;background:#0b0d10;border-radius:8px}.cv.wide{margin-top:8px}
+.drop.over{outline:2px dashed var(--acc)}
+.fbtn{color:var(--acc);cursor:pointer;text-decoration:underline}
+.warns{margin:0;padding-left:18px}.warns li{margin:4px 0}.warns li.bad{color:var(--bad)}.warns li.warn{color:var(--warn)}.warns li.ok{color:var(--ok)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mute{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+tr.sel{background:#1d2a3a}tr.click{cursor:pointer}tr.click:hover{background:#1a1f26}
+.tblwrap{overflow-x:auto}
+textarea{width:100%;min-height:260px;background:#0b0d10;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace}
+code{background:var(--line);padding:1px 5px;border-radius:4px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px}.form .full{grid-column:1/-1}
+input{background:#0b0d10;color:var(--ink);border:1px solid #333a44;border-radius:6px;padding:5px 8px;font:inherit}
+.steps{margin:0 0 6px;padding-left:18px;color:var(--mute)}.steps li{margin:3px 0}
+.lres{font:600 44px/1.1 ui-monospace,Consolas,monospace;margin:10px 0 4px}
+.latwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+#ltarget{aspect-ratio:1;background:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 34px ui-monospace,Consolas,monospace;color:#fff}
+#lvid{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;object-fit:contain}
 </style>
 </head>
 <body>
 <header>
-  <h1>FPV live telemetry</h1>
+  <h1>FPV ground station</h1>
   <span class="pill warn" id="p_demo" style="display:none">DEMO</span>
   <span class="pill" id="p_link">NO DATA</span>
   <span class="pill" id="p_arm">–</span>
@@ -57,6 +83,7 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button>
   <span class="mute">armed</span><span id="timer">00:00</span>
 </header>
+<nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
 <main>
   <section class="col">
     <div class="card"><h2>Battery</h2>
@@ -110,6 +137,81 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   </section>
 </main>
 <footer id="foot">–</footer>
+<section class="tab" id="t_bb" hidden>
+  <div class="card drop" id="bbdrop">
+    <h2>Blackbox analysis</h2>
+    <p>Drop a <b>.BBL</b> / <b>.BFL</b> file here or <label class="fbtn">choose a file<input type="file" id="bbfile" accept=".bbl,.bfl,.BBL,.BFL,.txt" hidden></label>. Everything runs in this browser; nothing is uploaded.</p>
+    <div id="bblist"></div>
+  </div>
+  <div id="bbout" hidden>
+    <div class="card"><h2 id="bbtitle">Log</h2><ul class="warns" id="bbwarn"></ul>
+      <div class="ctl"><button id="bbtobat">Add to battery log</button><span class="mute" id="bbnote"></span></div></div>
+    <div class="grid4">
+      <div class="card"><h2>Flight</h2><div id="bbflight"></div></div>
+      <div class="card"><h2>Battery</h2><div id="bbbat"></div></div>
+      <div class="card"><h2>Balance (hover, top view)</h2><canvas id="bbcg" width="320" height="220" class="cv"></canvas><div id="bbcgtxt"></div></div>
+      <div class="card"><h2>Control</h2><div id="bbctl"></div></div>
+    </div>
+    <div class="card"><h2>Voltage per cell, current and throttle</h2><canvas id="bbp1" class="cv wide" height="170"></canvas><canvas id="bbp2" class="cv wide" height="120"></canvas><canvas id="bbp3" class="cv wide" height="120"></canvas></div>
+    <div class="card"><h2>Motor output (smoothed)</h2><canvas id="bbp4" class="cv wide" height="200"></canvas></div>
+    <div class="card"><h2>Gyro noise in flight: raw (grey) and filtered (blue), dashed = motor speed</h2><div class="grid3"><canvas id="bbn0" class="cv" height="200"></canvas><canvas id="bbn1" class="cv" height="200"></canvas><canvas id="bbn2" class="cv" height="200"></canvas></div></div>
+    <div class="card"><h2>Stick input (grey) against what the quad did, 4 s with the most stick movement</h2><canvas id="bbp5" class="cv wide" height="150"></canvas><canvas id="bbp6" class="cv wide" height="150"></canvas></div>
+  </div>
+</section>
+
+<section class="tab" id="t_cfg" hidden>
+  <div class="grid2">
+    <div class="card"><h2>Config check</h2>
+      <p>In Betaflight → CLI type <code>diff all</code>, copy the output and paste it here (or drop the saved .txt).</p>
+      <textarea id="cfgin" spellcheck="false" placeholder="# diff all&#10;# version&#10;# Betaflight / ...&#10;set ..."></textarea>
+      <div class="ctl"><button class="go" id="cfgrun">Check</button><label class="fbtn">open .txt<input type="file" id="cfgfile" accept=".txt" hidden></label><span class="mute" id="cfgmeta"></span></div>
+    </div>
+    <div class="card"><h2>Findings</h2><ul class="warns" id="cfgwarn"><li class="mute">Paste a diff and press Check.</li></ul></div>
+  </div>
+  <div class="grid3" id="cfgtables"></div>
+</section>
+
+<section class="tab" id="t_bat" hidden>
+  <div class="grid2">
+    <div class="card"><h2>New entry</h2>
+      <div class="form">
+        <label>Pack <input id="bpack" list="bpacks" placeholder="e.g. CNHL 1"><datalist id="bpacks"></datalist></label>
+        <label>Date <input id="bdate" type="date"></label>
+        <label>Quad <input id="bquad" placeholder="Velox"></label>
+        <label>Flight time (min) <input id="bmin" type="number" step="0.1"></label>
+        <label>Start V per cell <input id="bvs" type="number" step="0.01"></label>
+        <label>End V per cell, at rest <input id="bve" type="number" step="0.01"></label>
+        <label>mAh charged back <input id="bmah" type="number" step="1"></label>
+        <label>IR per cell, mΩ (charger) <input id="bir" type="number" step="0.1" placeholder="optional"></label>
+        <label class="full">Notes <input id="bnote" placeholder="hover test, cold, punchy ..."></label>
+      </div>
+      <div class="ctl"><button class="go" id="bsave">Save entry</button><span class="mute" id="bmsg"></span></div>
+    </div>
+    <div class="card"><h2>Packs</h2><div id="bsum" class="mute">No entries yet.</div>
+      <div class="ctl"><button id="bexp">Export CSV</button><button id="bjson">Backup (JSON)</button><label class="fbtn">Restore<input type="file" id="bimp" accept=".json" hidden></label></div></div>
+  </div>
+  <div class="card"><h2>All entries</h2><div class="tblwrap"><table id="btab"></table></div></div>
+</section>
+
+<section class="tab" id="t_lat" hidden>
+  <div class="grid2">
+    <div class="card"><h2>Video latency</h2>
+      <ol class="steps">
+        <li>Quad on, camera pointed at this screen (≈ 30 cm), Skydroid on the PC.</li>
+        <li>Pick the Skydroid below and press <b>Start</b>. The square flashes; the page watches the same square in the video and times the delay.</li>
+        <li>Keep the square in the middle of the camera picture. 20 flashes take about 15 s.</li>
+      </ol>
+      <div class="ctl"><select id="lcam"></select><button class="go" id="lstart">Start</button><button id="lstop">Stop</button><button id="lmode">Counter mode</button></div>
+      <div id="lres" class="lres">–</div><div class="mute" id="linfo">Measures the whole loop: screen → camera → video transmitter → receiver → USB → browser. Screen lag (≈ 5–20 ms) is included, so the real glass-to-glass value is a bit lower.</div>
+      <canvas id="lhist" class="cv wide" height="110"></canvas>
+    </div>
+    <div class="card"><h2>Target and video</h2>
+      <div class="latwrap"><div id="ltarget"><span id="lcount"></span></div><video id="lvid" autoplay muted playsinline></video></div>
+      <div class="row">brightness in the video <b id="lbright">–</b></div>
+    </div>
+  </div>
+</section>
+
 <div id="nodata">No telemetry for more than 2 s: quad off, out of range or radio not in Telemetry Mirror / LUA</div>
 <script>
 const $ = id => document.getElementById(id);
@@ -522,6 +624,752 @@ async function tick() {
 }
 if (DEMO) $('p_demo').style.display = '';
 setInterval(tick, 200); tick();
+</script>
+<script id="bbl-decoder">
+// Betaflight blackbox (.BBL / .BFL) decoder, written for this page (no libraries).
+// Follows the format of blackbox_decode (betaflight/blackbox-tools): header lines, then I/P/S/G/H/E frames.
+const BBL = (() => {
+  const MARK = 'H Product:Blackbox flight data recorder by Nicholas Sherlock';
+  const EV = {0: 'sync beep', 13: 'inflight adjustment', 14: 'logging resume', 15: 'disarm', 30: 'flight mode', 40: 'IMU failure', 255: 'log end'};
+  const DISARM = ['arming disabled', 'failsafe', 'throttle timeout', 'sticks', 'switch', 'crash protection', 'runaway takeoff',
+    'GPS rescue', 'serial command'];
+
+  // split a file into logs (byte offsets)
+  function split(u8) {
+    const m = Array.from(MARK, c => c.charCodeAt(0)), starts = [];
+    outer: for (let i = 0; i <= u8.length - m.length; i++) {
+      if (u8[i] !== 72) continue;
+      for (let j = 1; j < m.length; j++) if (u8[i + j] !== m[j]) continue outer;
+      starts.push(i); i += m.length;
+    }
+    return starts.map((s, k) => [s, k + 1 < starts.length ? starts[k + 1] : u8.length]);
+  }
+
+  // header only (fast), for the log list
+  function header(u8, start, end) {
+    const h = {}, fieldDefs = {};
+    let p = start;
+    while (p < end && u8[p] === 72 && u8[p + 1] === 32) {               // "H "
+      let q = p; while (q < end && u8[q] !== 10) q++;
+      const line = String.fromCharCode.apply(null, u8.subarray(p + 2, q));
+      const c = line.indexOf(':');
+      if (c > 0) {
+        const k = line.slice(0, c), v = line.slice(c + 1);
+        const f = k.match(/^Field (\w) (\w+)$/);
+        if (f) (fieldDefs[f[1]] = fieldDefs[f[1]] || {})[f[2]] = v.split(',');
+        else h[k] = v;
+      }
+      p = q + 1;
+    }
+    return {h, defs: fieldDefs, dataStart: p};
+  }
+
+  function decode(u8, start, end, opts = {}) {
+    const {h, defs, dataStart} = header(u8, start, end);
+    const num = (k, d) => (h[k] !== undefined && h[k] !== '' ? parseInt(h[k]) : d);
+    const iInt = num('I interval', 32);
+    let pNum = 1, pDen = 1;
+    if (h['P interval']) { const m = h['P interval'].match(/(\d+)\/(\d+)/); if (m) { pNum = +m[1]; pDen = +m[2]; } else pDen = parseInt(h['P interval']) || 1; }
+    const minthrottle = num('minthrottle', 1070), vbatref = num('vbatref', 4095);
+    const motorOutput = (h['motorOutput'] || '').split(',').map(Number);
+    const minmotor = isNaN(motorOutput[0]) ? minthrottle : motorOutput[0];
+    const dataVersion = num('Data version', 2);
+
+    const mk = t => {
+      const d = defs[t]; if (!d || !d.name) return null;
+      const n = d.name.length, z = new Array(n).fill(0);
+      return {names: d.name, signed: (d.signed || z).map(Number), pred: (d.predictor || z).map(Number), enc: (d.encoding || z).map(Number)};
+    };
+    const I = mk('I'), S = mk('S'), G = mk('G'), Hh = mk('H');
+    if (!I) throw new Error('no field definitions in this log');
+    if (I.pred.length !== I.names.length || I.enc.length !== I.names.length) throw new Error('damaged header (field list does not match)');
+    const P = {names: I.names, signed: I.signed, pred: (defs.P && defs.P.predictor || I.pred).map(Number), enc: (defs.P && defs.P.encoding || I.enc).map(Number)};
+    const nI = I.names.length, idx = {}; I.names.forEach((n, i) => idx[n] = i);
+    const sIdx = {}; if (S) S.names.forEach((n, i) => sIdx[n] = i);
+    const gIdx = {}; if (G) G.names.forEach((n, i) => gIdx[n] = i);
+    const iMotor0 = idx['motor[0]'] ?? -1, iTime = idx['time'] ?? 1, iIter = idx['loopIteration'] ?? 0;
+
+    // ---- byte reading
+    let p = dataStart;
+    const rb = () => (p < end ? u8[p++] : (p++, -1));
+    function ruvb() { let r = 0, s = 0; for (let i = 0; i < 5; i++) { const b = rb(); if (b < 0) return 0; r += (b & 0x7f) * Math.pow(2, s); if (!(b & 0x80)) return r >>> 0; s += 7; } return 0; }
+    const rsvb = () => { const u = ruvb(); return (u % 2 ? -((u + 1) / 2) : u / 2) | 0; };
+    const sx = (v, bits) => (v & (1 << (bits - 1))) ? v - (1 << bits) : v;
+    function tag2_3s32(out) {
+      let l = rb();
+      switch (l >> 6) {
+        case 0: out[0] = sx((l >> 4) & 3, 2); out[1] = sx((l >> 2) & 3, 2); out[2] = sx(l & 3, 2); break;
+        case 1: out[0] = sx(l & 15, 4); l = rb(); out[1] = sx(l >> 4, 4); out[2] = sx(l & 15, 4); break;
+        case 2: out[0] = sx(l & 63, 6); l = rb(); out[1] = sx(l & 63, 6); l = rb(); out[2] = sx(l & 63, 6); break;
+        case 3: for (let i = 0; i < 3; i++) {
+          switch (l & 3) {
+            case 0: out[i] = sx(rb(), 8); break;
+            case 1: { const a = rb(), b = rb(); out[i] = sx(a | (b << 8), 16); break; }
+            case 2: { const a = rb(), b = rb(), c = rb(); out[i] = sx(a | (b << 8) | (c << 16), 24); break; }
+            case 3: { const a = rb(), b = rb(), c = rb(), d = rb(); out[i] = (a | (b << 8) | (c << 16) | (d << 24)) | 0; break; }
+          }
+          l >>= 2;
+        }
+      }
+    }
+    function tag2_3svar(out) {
+      let l = rb();
+      switch (l >> 6) {
+        case 0: out[0] = sx((l >> 4) & 3, 2); out[1] = sx((l >> 2) & 3, 2); out[2] = sx(l & 3, 2); break;
+        case 1: { const b = rb(); out[0] = sx((l & 0x3e) >> 1, 5); out[1] = sx(((l & 1) << 4) | ((b & 0xf0) >> 4), 5); out[2] = sx(b & 15, 4); break; }
+        case 2: { const b = rb(), c = rb(); out[0] = sx(((l & 0x3f) << 2) | ((b & 0xc0) >> 6), 8); out[1] = sx(((b & 0x3f) << 1) | ((c & 0x80) >> 7), 7); out[2] = sx(c & 0x7f, 7); break; }
+        case 3: for (let i = 0; i < 3; i++) {
+          switch (l & 3) {
+            case 0: out[i] = sx(rb(), 8); break;
+            case 1: { const a = rb(), b = rb(); out[i] = sx(a | (b << 8), 16); break; }
+            case 2: { const a = rb(), b = rb(), c = rb(); out[i] = sx(a | (b << 8) | (c << 16), 24); break; }
+            case 3: { const a = rb(), b = rb(), c = rb(), d = rb(); out[i] = (a | (b << 8) | (c << 16) | (d << 24)) | 0; break; }
+          }
+          l >>= 2;
+        }
+      }
+    }
+    function tag8_4s16(out) {
+      let sel = rb(), nib = 0, buf = 0;
+      for (let i = 0; i < 4; i++) {
+        switch (sel & 3) {
+          case 0: out[i] = 0; break;
+          case 1: if (nib === 0) { buf = rb(); out[i] = sx(buf >> 4, 4); nib = 1; } else { out[i] = sx(buf & 15, 4); nib = 0; } break;
+          case 2: if (nib === 0) out[i] = sx(rb(), 8); else { let c = (buf & 15) << 4; buf = rb(); c |= buf >> 4; out[i] = sx(c, 8); } break;
+          case 3: if (nib === 0) { const a = rb(), b = rb(); out[i] = sx((a << 8) | b, 16); }
+            else { const a = rb(), b = rb(); out[i] = sx(((buf & 15) << 12) | (a << 4) | (b >> 4), 16); buf = b; } break;
+        }
+        sel >>= 2;
+      }
+    }
+    function tag8_8svb(out, n) {
+      if (n === 1) { out[0] = rsvb(); return; }
+      const hdr = rb();
+      for (let i = 0; i < 8; i++) out[i] = (hdr & (1 << i)) ? rsvb() : 0;
+    }
+
+    // read raw (unpredicted) values for one frame definition
+    const tmp = new Array(8).fill(0);
+    function readRaw(def, raw) {
+      const n = def.names.length;
+      for (let i = 0; i < n;) {
+        const e = def.enc[i];
+        if (e === 0) { raw[i++] = rsvb(); }
+        else if (e === 1) { raw[i++] = ruvb(); }
+        else if (e === 3) { raw[i++] = -sx(ruvb() & 0x3fff, 14); }
+        else if (e === 9) { raw[i++] = 0; }
+        else if (e === 6) { let c = 1; while (i + c < n && c < 8 && def.enc[i + c] === 6) c++; tag8_8svb(tmp, c); for (let k = 0; k < c; k++) raw[i + k] = tmp[k]; i += c; }
+        else if (e === 7) { tag2_3s32(tmp); for (let k = 0; k < 3 && i < n; k++) raw[i++] = tmp[k]; }
+        else if (e === 10) { tag2_3svar(tmp); for (let k = 0; k < 3 && i < n; k++) raw[i++] = tmp[k]; }
+        else if (e === 8) { if (dataVersion < 2) throw new Error('old TAG8_4S16'); tag8_4s16(tmp); for (let k = 0; k < 4 && i < n; k++) raw[i++] = tmp[k]; }
+        else throw new Error('unknown encoding ' + e);
+      }
+    }
+
+    // ---- state
+    const shouldHave = f => ((f % iInt) + pNum - 1) % pDen < pNum;
+    let prev = null, prev2 = null, lastIter = -1, lastTime = 0, home = [0, 0], slow = S ? new Array(S.names.length).fill(0) : null;
+    let gpsPrev = G ? new Array(G.names.length).fill(0) : null;
+    const slowRows = [], gps = [], events = [];
+    // store only the wanted fields, as columns (keeps a 5-minute log at ~100 MB instead of ~1 GB)
+    const want = (opts.cols || I.names).filter(n => n in idx);
+    let cap = Math.max(1024, Math.round((end - dataStart) / 30)), n = 0;
+    const colIdx = want.map(nm => idx[nm]);
+    let cols = want.map(() => new Float32Array(cap));
+    let tcol = new Float64Array(cap);
+    const push = cur => {
+      if (n === cap) {
+        cap *= 2;
+        cols = cols.map(c => { const x = new Float32Array(cap); x.set(c); return x; });
+        const t2 = new Float64Array(cap); t2.set(tcol); tcol = t2;
+      }
+      for (let k = 0; k < colIdx.length; k++) cols[k][n] = cur[colIdx[k]];
+      tcol[n++] = cur[iTime];
+    };
+    let frameNo = 0, corrupt = 0;
+    const raw = new Array(nI).fill(0);
+
+    function applyMain(def, isI, skipped) {
+      const cur = new Array(nI);
+      for (let i = 0; i < nI; i++) {
+        let v = raw[i];
+        const pr = def.pred[i];
+        if (pr === 6) { cur[i] = prev[i] + skipped + 1; continue; }
+        switch (pr) {
+          case 0: break;
+          case 1: v += prev ? prev[i] : 0; break;
+          case 2: v += prev ? 2 * prev[i] - prev2[i] : 0; break;
+          case 3: v += prev ? Math.trunc((prev[i] + prev2[i]) / 2) : 0; break;
+          case 4: v += minthrottle; break;
+          case 5: v += cur[iMotor0]; break;
+          case 8: v += 1500; break;
+          case 9: v += vbatref; break;
+          case 11: v += minmotor; break;
+        }
+        cur[i] = def.signed[i] ? v | 0 : v >>> 0;
+      }
+      return cur;
+    }
+
+    while (p < end) {
+      const t = u8[p];
+      const at = p;
+      p++;
+      try {
+        if (t === 73 || t === 80) {                         // I / P
+          if (t === 80 && !prev) { corrupt++; continue; }
+          readRaw(t === 73 ? I : P, raw);
+          let skipped = 0;
+          if (t === 80) { for (let f = lastIter + 1; !shouldHave(f) && skipped < 1e5; f++) skipped++; }
+          const cur = applyMain(t === 73 ? I : P, t === 73, skipped);
+          // sanity: time and iteration must move forward
+          if (prev && (cur[iTime] < prev[iTime] || cur[iTime] - prev[iTime] > 1e7 || cur[iIter] < prev[iIter])) {
+            prev = prev2 = null; corrupt++; continue;
+          }
+          if (t === 73) { prev2 = cur; } else { prev2 = prev; }
+          prev = cur; lastIter = cur[iIter]; lastTime = cur[iTime];
+          frameNo++; push(cur);
+        } else if (t === 83 && S) {                         // S
+          readRaw(S, slow); slowRows.push([lastTime].concat(slow));
+        } else if (t === 72 && Hh) {                        // H (GPS home)
+          const r = new Array(Hh.names.length); readRaw(Hh, r); home = [r[0], r[1]];
+        } else if (t === 71 && G) {                         // G
+          const r = new Array(G.names.length); readRaw(G, r);
+          const out = r.map((v, i) => {
+            switch (G.pred[i]) {
+              case 7: return v + home[G.names[i] === 'GPS_coord[1]' ? 1 : 0];
+              case 10: return v + lastTime;
+              case 1: return v + gpsPrev[i];
+              default: return v;
+            }
+          });
+          gpsPrev = out; gps.push(out);
+        } else if (t === 69) {                              // E
+          const type = rb(), e = {type, name: EV[type] || 'event ' + type, time: lastTime};
+          if (type === 0) e.data = {time: ruvb()};
+          else if (type === 13) { const f = rb(); e.data = {func: f & 127, value: (f & 128) ? (rb(), rb(), rb(), rb(), 0) : rsvb()}; }
+          else if (type === 14) e.data = {iter: ruvb(), time: ruvb()};
+          else if (type === 15) { const r = ruvb(); e.data = {reason: r, text: DISARM[r] || String(r)}; }
+          else if (type === 30) e.data = {flags: ruvb(), last: ruvb()};
+          else if (type === 40) e.data = {code: ruvb()};
+          else if (type === 255) { events.push(e); break; }
+          else { corrupt++; p = at + 1; continue; }
+          events.push(e);
+        } else {
+          corrupt++;                                        // resync on the next byte
+        }
+      } catch (err) { corrupt++; p = at + 1; prev = prev2 = null; }
+    }
+    const out = {}; want.forEach((nm, k) => out[nm] = cols[k].subarray(0, n));
+    return {h, defs, I, S, G, idx, sIdx, gIdx, n, time: tcol.subarray(0, n), col: out, slowRows, gps, events, corrupt, iInt, pNum, pDen};
+  }
+  return {split, header, decode, DISARM};
+})();
+</script>
+<script id="bbl-analysis">
+// Blackbox analysis: the numbers that docs/32-velox-flight-log-2026-12-27.md was written from, done in the browser.
+const BBA = (() => {
+  const COLS = ['rcCommand[0]', 'rcCommand[1]', 'rcCommand[2]', 'rcCommand[3]', 'setpoint[0]', 'setpoint[1]', 'setpoint[2]',
+    'gyroADC[0]', 'gyroADC[1]', 'gyroADC[2]', 'gyroUnfilt[0]', 'gyroUnfilt[1]', 'gyroUnfilt[2]',
+    'axisI[0]', 'axisI[1]', 'axisI[2]', 'vbatLatest', 'amperageLatest',
+    'motor[0]', 'motor[1]', 'motor[2]', 'motor[3]', 'eRPM[0]', 'eRPM[1]', 'eRPM[2]', 'eRPM[3]'];
+  const MOTOR = ['rear right', 'front right', 'rear left', 'front left'];   // Betaflight quad X numbering
+
+  const median = a => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); return s[s.length >> 1]; };
+  const pct = (a, q) => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+  const mean = a => { let s = 0; for (const v of a) s += v; return a.length ? s / a.length : NaN; };
+  const pick = (col, mask) => { const o = []; for (let i = 0; i < col.length; i++) if (mask[i]) o.push(col[i]); return o; };
+
+  // in-place radix-2 FFT, returns power spectrum
+  function fftPower(re) {
+    const n = re.length, im = new Float64Array(n);
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+      if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+          const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+        }
+      }
+    }
+    const p = new Float64Array(n / 2);
+    for (let i = 0; i < n / 2; i++) p[i] = re[i] * re[i] + im[i] * im[i];
+    return p;
+  }
+  // Welch spectrum over the flying part, at most `maxSeg` windows
+  function welch(col, mask, fs, N = 2048, maxSeg = 120) {
+    const starts = [];
+    for (let i = 0; i + N < col.length; i += N / 2) {
+      let ok = true; for (let k = 0; k < N; k += 64) if (!mask[i + k]) { ok = false; break; }
+      if (ok && mask[i + N - 1]) starts.push(i);
+    }
+    const step = Math.max(1, Math.floor(starts.length / maxSeg)), win = new Float64Array(N);
+    for (let k = 0; k < N; k++) win[k] = 0.5 - 0.5 * Math.cos(2 * Math.PI * k / (N - 1));
+    const acc = new Float64Array(N / 2); let cnt = 0;
+    for (let s = 0; s < starts.length; s += step) {
+      const i0 = starts[s], buf = new Float64Array(N); let m = 0;
+      for (let k = 0; k < N; k++) m += col[i0 + k]; m /= N;
+      for (let k = 0; k < N; k++) buf[k] = (col[i0 + k] - m) * win[k];
+      const p = fftPower(buf); for (let k = 0; k < N / 2; k++) acc[k] += p[k]; cnt++;
+    }
+    for (let k = 0; k < N / 2; k++) acc[k] /= Math.max(1, cnt);
+    return {f: Array.from({length: N / 2}, (_, k) => k * fs / N), p: acc, segments: cnt};
+  }
+
+  function analyse(d, opts = {}) {
+    const c = d.col, n = d.n, h = d.h, out = {warn: [], info: []};
+    if (n < 50) { out.empty = true; out.duration = n ? (d.time[n - 1] - d.time[0]) / 1e6 : 0; return out; }
+    const t = new Float64Array(n); for (let i = 0; i < n; i++) t[i] = (d.time[i] - d.time[0]) / 1e6;
+    out.t = t; out.duration = t[n - 1];
+    const dts = []; for (let i = 1; i < Math.min(n, 5000); i++) dts.push(d.time[i] - d.time[i - 1]);
+    const fs = 1e6 / median(dts); out.fs = fs;
+    const mot = [0, 1, 2, 3].map(k => c['motor[' + k + ']']).filter(Boolean);
+    const mo = (h.motorOutput || '48,2047').split(',').map(Number);
+    const dshot = mo[1] >= 2000, mlo = dshot ? 48 : 1000, mhi = dshot ? 2047 : 2000;
+    const mPct = v => (v - mlo) / (mhi - mlo) * 100;
+    const thr = c['rcCommand[3]'];
+    const fly = new Uint8Array(n); let flyN = 0;
+    for (let i = 0; i < n; i++) if (thr[i] > 1100) { fly[i] = 1; flyN++; }
+    out.flyTime = flyN / fs; out.fly = fly;
+
+    // throttle and motors
+    if (flyN) {
+      out.hoverThr = (median(pick(thr, fly)) - 1000) / 10;
+      out.motorMed = mot.map(m => mPct(median(pick(m, fly))));
+      out.motorMax = mot.map(m => { let x = -Infinity; for (let i = 0; i < n; i++) if (fly[i] && m[i] > x) x = m[i]; return mPct(x); });
+      let sat = 0; for (let i = 0; i < n; i++) if (fly[i]) for (const m of mot) if (m[i] >= mhi - 5) { sat++; break; }
+      out.saturation = sat / flyN * 100;
+      if (out.motorMed.length === 4 && out.flyTime > 5) {
+        const [rr, fr, rl, fl] = out.motorMed, front = (fr + fl) / 2, rear = (rr + rl) / 2, right = (rr + fr) / 2, left = (rl + fl) / 2;
+        out.cg = {front, rear, left, right, fb: (front - rear) / ((front + rear) / 2) * 100, lr: (right - left) / ((right + left) / 2) * 100,
+          yaw: ((rr + fl) - (fr + rl)) / ((rr + fl + fr + rl) / 2) * 100};
+        if (Math.abs(out.cg.fb) > 8) out.warn.push(['warn', `${out.cg.fb > 0 ? 'Nose' : 'Tail'}-heavy: the ${out.cg.fb > 0 ? 'front' : 'rear'} motors work ${Math.abs(out.cg.fb).toFixed(0)} % harder. Move the battery a little ${out.cg.fb > 0 ? 'back' : 'forward'} and compare the next log.`]);
+        if (Math.abs(out.cg.lr) > 8) out.warn.push(['warn', `${out.cg.lr > 0 ? 'Right' : 'Left'} side works ${Math.abs(out.cg.lr).toFixed(0)} % harder: battery or camera off-centre, or a weak motor/prop on that side.`]);
+      }
+      if (out.saturation > 1) out.warn.push(['warn', `Motors at full output ${out.saturation.toFixed(1)} % of the flying time (saturation): too aggressive, or a motor/prop problem.`]);
+      ['axisI[0]', 'axisI[1]'].forEach((k, a) => { if (c[k]) out['iMed' + a] = median(pick(c[k], fly)); });
+    }
+
+    // battery
+    if (c.vbatLatest) {
+      const V = c.vbatLatest, vmax = pct(Array.from(V.subarray(0, Math.min(n, 2000))), 0.9) / 100;
+      const cells = opts.cells || Math.max(1, Math.round(vmax / 4.0 + 0.15));
+      out.cells = cells;
+      const vf = flyN ? pick(V, fly) : Array.from(V);
+      out.vStart = median(Array.from(V.subarray(0, Math.min(n, 2000)))) / 100 / cells;
+      out.vEnd = median(vf.slice(-2000)) / 100 / cells;
+      out.vMin = pct(vf, 0.005) / 100 / cells;
+      out.vHoverStart = flyN ? median(vf.slice(0, 4000)) / 100 / cells : NaN;
+      if (out.vMin < 3.3) out.warn.push(['bad', `Pack went down to ${out.vMin.toFixed(2)} V per cell under load: too deep, it ages the pack. Land at 3.5 V.`]);
+      else if (out.vMin < 3.5) out.warn.push(['warn', `Pack reached ${out.vMin.toFixed(2)} V per cell under load (land at 3.5 V).`]);
+    }
+    if (c.amperageLatest) {
+      const A = c.amperageLatest; let mah = 0;
+      for (let i = 1; i < n; i++) mah += A[i] / 100 * (d.time[i] - d.time[i - 1]) / 3.6e6;
+      out.mah = mah;
+      out.aFly = flyN ? mean(pick(A, fly)) / 100 : NaN;
+      out.aMax = pct(Array.from(A), 0.999) / 100;
+      out.scale = (h.currentSensor || '').split(',')[1];
+      const cells = out.cells || 6;
+      if (flyN && out.aFly < 1.2 * cells * 0.5 && out.hoverThr > 10)
+        out.warn.push(['warn', `Hover current only ${out.aFly.toFixed(1)} A: the current sensor probably reads too low (ibata_scale ${out.scale}). Calibrate: new scale = old × logged mAh ÷ charger mAh.`]);
+    }
+
+    // motor speed
+    const er = [0, 1, 2, 3].map(k => c['eRPM[' + k + ']']).filter(Boolean);
+    if (er.length && flyN) {
+      const poles = +(h.motor_poles || 14), avg = [];
+      for (let i = 0; i < n; i += 4) if (fly[i]) avg.push(er.reduce((s, e) => s + e[i], 0) / er.length);
+      out.hoverRpm = median(avg) * 100 / (poles / 2); out.motorHz = out.hoverRpm / 60;
+    }
+
+    // take-off check: throttle up, quad still, I-term ramping = props swapped or a slow take-off
+    if (c['axisI[0]'] && c['gyroADC[0]']) {
+      let run = 0, worst = 0;
+      for (let i = 0; i < n; i++) {
+        const still = Math.abs(c['gyroADC[0]'][i]) < 40 && Math.abs(c['gyroADC[1]'][i]) < 40;
+        const wind = Math.max(Math.abs(c['axisI[0]'][i]), Math.abs(c['axisI[1]'][i]));
+        if (thr[i] > 1080 && still && wind > 150) { run++; worst = Math.max(worst, wind); } else run = 0;
+        if (run > fs * 0.5) { out.windup = {at: t[i], iterm: worst}; break; }
+      }
+      if (out.windup) out.warn.push(['bad', `At ${out.windup.at.toFixed(1)} s the quad stayed still with throttle up while the I-term wound up to ${out.windup.iterm.toFixed(0)}: props on the wrong motors, or it sat on the ground at half throttle. Check the props, take off briskly.`]);
+    }
+
+    // noise
+    out.noise = [];
+    if (flyN > fs * 4) {
+      for (let a = 0; a < 3; a++) {
+        const u = c['gyroUnfilt[' + a + ']'], g = c['gyroADC[' + a + ']'];
+        if (!u || !g) continue;
+        const su = welch(u, fly, fs), sg = welch(g, fly, fs);
+        let pk = 0, pf = 0, eu = 0, eg = 0;
+        for (let k = 0; k < su.f.length; k++) {
+          if (su.f[k] > 60 && su.p[k] > pk) { pk = su.p[k]; pf = su.f[k]; }
+          if (su.f[k] > 60) { eu += su.p[k]; eg += sg.p[k]; }
+        }
+        out.noise.push({axis: a, f: su.f, pu: su.p, pg: sg.p, peakHz: pf, reductionDb: 10 * Math.log10(eu / Math.max(eg, 1e-12))});
+      }
+      const red = out.noise.map(x => x.reductionDb);
+      if (red.length && Math.min(...red) < 15) out.warn.push(['warn', `Filters take out only ${Math.min(...red).toFixed(0)} dB of the noise above 60 Hz on one axis: check props, motor bearings and frame screws.`]);
+      else if (red.length) out.info.push(`Filters remove ${Math.min(...red).toFixed(0)}–${Math.max(...red).toFixed(0)} dB of the noise above 60 Hz${out.motorHz ? `; motors turn at ≈ ${out.motorHz.toFixed(0)} Hz in hover` : ''}.`);
+    }
+
+    // tracking: lag between setpoint and gyro (roll, pitch)
+    out.track = [];
+    for (let a = 0; a < 2 && out.flyTime > 5; a++) {
+      const sp = c['setpoint[' + a + ']'], g = c['gyroADC[' + a + ']'];
+      if (!sp || !g || !flyN) continue;
+      const step = Math.max(1, Math.round(fs / 1000)), maxLag = Math.round(0.08 * fs / step);
+      const ss = [], gg = []; for (let i = 0; i < n; i += step) if (fly[i]) { ss.push(sp[i]); gg.push(g[i]); }
+      if (ss.length < 2000) continue;
+      const ms = mean(ss), mg = mean(gg);
+      let best = -1, bestL = 0;
+      for (let L = 0; L <= maxLag; L++) { let s = 0; for (let i = 0; i + L < ss.length; i++) s += (ss[i] - ms) * (gg[i + L] - mg); if (s > best) { best = s; bestL = L; } }
+      let e = 0, p = 0; for (let i = 0; i + bestL < ss.length; i++) { e += (gg[i + bestL] - ss[i]) ** 2; p += ss[i] ** 2; }
+      out.track.push({axis: a, lagMs: bestL * step / fs * 1000, err: Math.sqrt(e / Math.max(p, 1e-9)) * 100});
+    }
+
+    // events
+    out.disarm = d.events.filter(e => e.type === 15).map(e => e.data.text);
+    if (d.corrupt > 10) out.info.push(`${d.corrupt} damaged bytes skipped (normal at the end of a full flash).`);
+    return out;
+  }
+  return {COLS, MOTOR, analyse, median, pct, welch};
+})();
+</script>
+<script id="tabs">
+// ---- Tabs: Live / Blackbox / Config check / Batteries / Latency
+const TABS = {live: 'main', bb: 't_bb', cfg: 't_cfg', bat: 't_bat', lat: 't_lat'};
+function showTab(k) {
+  Object.entries(TABS).forEach(([key, id]) => {
+    const el = id === 'main' ? document.querySelector('main') : $(id);
+    const on = key === k;
+    if (id === 'main') { el.style.display = on ? '' : 'none'; $('foot').style.display = on ? '' : 'none'; }
+    else el.hidden = !on;
+  });
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  try { localStorage.setItem('tab', k); } catch (e) {}
+  if (k === 'bat') batRender();
+  if (k === 'live' && typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 50);
+  if (k === 'bb' && BBV.a) setTimeout(bbCharts, 30);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+// ---- small canvas plot helper (no libraries, so it works offline)
+const PC = ['#4aa8ff', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+function plot(cv, o) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.height / (cv._dpr || 1);
+  cv._dpr = dpr; cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const L = 46, R = 10, T = 18, B = o.xlabel ? 26 : 16, pw = W - L - R, ph = H - T - B;
+  let x0 = o.xmin ?? Infinity, x1 = o.xmax ?? -Infinity, y0 = o.ymin ?? Infinity, y1 = o.ymax ?? -Infinity;
+  const ly = v => o.logy ? Math.log10(Math.max(v, 1e-12)) : v;
+  o.series.forEach(s => { for (let i = 0; i < s.x.length; i++) {
+    if (o.xmin === undefined) x0 = Math.min(x0, s.x[i]); if (o.xmax === undefined) x1 = Math.max(x1, s.x[i]);
+    const v = ly(s.y[i]); if (!isFinite(v)) continue;
+    if (o.ymin === undefined) y0 = Math.min(y0, v); if (o.ymax === undefined) y1 = Math.max(y1, v);
+  } });
+  if (o.ymin !== undefined) y0 = ly(o.ymin); if (o.ymax !== undefined) y1 = ly(o.ymax);
+  if (!(x1 > x0)) x1 = x0 + 1; if (!(y1 > y0)) { y1 = y0 + 1; }
+  const pad = (y1 - y0) * 0.05; if (o.ymin === undefined) y0 -= pad; if (o.ymax === undefined) y1 += pad;
+  const X = x => L + (x - x0) / (x1 - x0) * pw, Y = v => T + (1 - (ly(v) - y0) / (y1 - y0)) * ph;
+  g.font = '11px system-ui'; g.fillStyle = '#8a919c'; g.strokeStyle = '#262a31'; g.lineWidth = 1;
+  const nice = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), m = [1, 2, 5, 10].find(k => (b - a) / (st * k) <= n) * st; const r = []; for (let v = Math.ceil(a / m) * m; v <= b; v += m) r.push(+v.toFixed(10)); return r; };
+  const yt = o.logy ? nice(Math.floor(y0), Math.ceil(y1), 5).filter(v => Number.isInteger(v)) : nice(y0, y1, 4);
+  yt.forEach(v => { const yy = T + (1 - (v - y0) / (y1 - y0)) * ph; if (yy < T - 1 || yy > T + ph + 1) return;
+    g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.textAlign = 'right'; g.fillText(o.logy ? '1e' + v : (Math.abs(v) >= 1000 ? v.toFixed(0) : +v.toFixed(2)), L - 5, yy + 4); });
+  g.textAlign = 'center'; nice(x0, x1, Math.max(3, Math.floor(pw / 80))).forEach(v => g.fillText(+v.toFixed(2), X(v), T + ph + 14));
+  if (o.xlabel) { g.textAlign = 'right'; g.fillText(o.xlabel, L + pw, H - 2); }
+  if (o.title) { g.textAlign = 'left'; g.fillStyle = '#e8eaed'; g.fillText(o.title, L, 12); }
+  (o.hlines || []).forEach(([v, lab]) => { const yy = Y(v); g.setLineDash([4, 4]); g.strokeStyle = '#8a919c'; g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.setLineDash([]); g.fillStyle = '#8a919c'; g.textAlign = 'right'; g.fillText(lab, L + pw - 2, yy - 3); });
+  (o.vlines || []).forEach(([v, lab, col]) => { const xx = X(v); g.setLineDash([4, 4]); g.strokeStyle = col || '#f47230'; g.beginPath(); g.moveTo(xx, T); g.lineTo(xx, T + ph); g.stroke(); g.setLineDash([]); g.fillStyle = col || '#f47230'; g.textAlign = 'left'; g.fillText(lab, xx + 3, T + 10); });
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  o.series.forEach((s, k) => { g.strokeStyle = s.color || PC[k % PC.length]; g.lineWidth = s.w || 1.5; g.beginPath(); let started = false;
+    for (let i = 0; i < s.x.length; i++) { const yy = Y(s.y[i]); if (!isFinite(yy)) { started = false; continue; } if (!started) { g.moveTo(X(s.x[i]), yy); started = true; } else g.lineTo(X(s.x[i]), yy); }
+    g.stroke(); });
+  g.restore();
+  let lx = L + 6; const legend = o.series.filter(s => s.label);
+  if (legend.length > 1 || o.legend) legend.forEach((s, k) => { g.fillStyle = s.color || PC[k % PC.length]; g.fillRect(lx + (o.title ? 200 : 0), 4, 10, 3); g.fillStyle = '#e8eaed'; g.textAlign = 'left'; g.fillText(s.label, lx + 14 + (o.title ? 200 : 0), 9); lx += g.measureText(s.label).width + 30; });
+}
+// bin a long column to ~npts points (mean per bin)
+function binned(t, y, npts = 1500, mask) {
+  const n = y.length, step = Math.max(1, Math.floor(n / npts)), xs = [], ys = [];
+  for (let i = 0; i < n; i += step) { let s = 0, c = 0; for (let k = i; k < Math.min(n, i + step); k++) if (!mask || mask[k]) { s += y[k]; c++; } xs.push(t[Math.min(n - 1, i + (step >> 1))]); ys.push(c ? s / c : NaN); }
+  return {x: xs, y: ys};
+}
+
+// ---- Blackbox tab
+const BBV = {u8: null, logs: [], name: '', sel: -1, d: null, a: null};
+const bbdrop = $('bbdrop');
+['dragover', 'dragenter'].forEach(e => bbdrop.addEventListener(e, ev => { ev.preventDefault(); bbdrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(e => bbdrop.addEventListener(e, ev => { ev.preventDefault(); bbdrop.classList.remove('over'); }));
+bbdrop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) bbLoad(f); });
+$('bbfile').onchange = e => { const f = e.target.files[0]; if (f) bbLoad(f); };
+async function bbLoad(f) {
+  $('bblist').innerHTML = '<p class="mute">Reading ' + f.name + ' …</p>';
+  BBV.u8 = new Uint8Array(await f.arrayBuffer()); BBV.name = f.name;
+  const parts = BBL.split(BBV.u8);
+  if (!parts.length) { $('bblist').innerHTML = '<p class="bad">No Betaflight blackbox log in this file.</p>'; return; }
+  BBV.logs = parts.map(([s, e], i) => {
+    let hd = {}; try { hd = BBL.header(BBV.u8, s, e).h; } catch (x) {}
+    const dt = (hd['Log start datetime'] || '').replace('T', ' ').slice(0, 19);
+    return {i, s, e, size: e - s, date: dt.startsWith('0000') ? '' : dt, craft: hd['Craft name'] || '', fw: (hd['Firmware revision'] || '').split(' ').slice(0, 2).join(' ')};
+  });
+  const short = BBV.logs.filter(l => l.size < 120e3).length;
+  const big = BBV.logs.reduce((m, l) => l.size > m.size ? l : m, BBV.logs[0]);
+  $('bblist').innerHTML = `<p><b>${f.name}</b>: ${parts.length} logs${short ? `, ${short} of them very short (armed for about a second or less)` : ''}. Click a log.</p>
+    <div class="tblwrap"><table><tr><th>#</th><th>start</th><th>size</th><th>≈ length</th><th>craft</th><th>firmware</th></tr>${BBV.logs.slice().reverse().map(l => `<tr class="click" data-i="${l.i}"><td>${l.i + 1}</td><td>${l.date || '–'}</td><td>${(l.size / 1024).toFixed(0)} KB</td><td>${l.size < 120e3 ? 'short' : '≈ ' + Math.round(l.size / 145e3) + ' s'}</td><td>${l.craft}</td><td>${l.fw}</td></tr>`).join('')}</table></div>`;
+  document.querySelectorAll('#bblist tr.click').forEach(tr => tr.onclick = () => bbAnalyse(+tr.dataset.i));
+  bbAnalyse(big.i);
+}
+async function bbAnalyse(i) {
+  BBV.sel = i; const l = BBV.logs[i];
+  document.querySelectorAll('#bblist tr.click').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i === i));
+  $('bbout').hidden = false; $('bbtitle').textContent = `Log ${i + 1}: decoding …`; $('bbwarn').innerHTML = '';
+  await new Promise(r => setTimeout(r, 30));
+  try { BBV.d = BBL.decode(BBV.u8, l.s, l.e, {cols: BBA.COLS}); BBV.a = BBA.analyse(BBV.d); }
+  catch (e) { $('bbtitle').textContent = `Log ${i + 1}: cannot be read (${e.message})`; BBV.a = null; return; }
+  bbRender();
+}
+const f1 = (v, d = 1) => v == null || !isFinite(v) ? '–' : (+v).toFixed(d);
+const rowh = (k, v) => `<div class="row">${k} <b>${v}</b></div>`;
+function bbRender() {
+  const a = BBV.a, d = BBV.d, h = d.h, l = BBV.logs[BBV.sel];
+  $('bbtitle').textContent = `Log ${BBV.sel + 1}${l.date ? ' · ' + l.date : ''}${h['Craft name'] ? ' · ' + h['Craft name'] : ''} · ${f1(a.duration, 0)} s`;
+  if (a.empty) { $('bbwarn').innerHTML = '<li class="mute">Too short to analyse (armed only briefly).</li>'; return; }
+  const w = a.warn.map(([c, t]) => `<li class="${c}">${t}</li>`).concat(a.info.map(t => `<li class="ok">${t}</li>`));
+  if (!a.warn.length) w.unshift('<li class="ok">Nothing unusual found.</li>');
+  $('bbwarn').innerHTML = w.join('');
+  $('bbnote').textContent = a.scale && a.scale !== '200' ? `current scale ${a.scale}` : (a.scale ? 'current scale 200 (default, probably not calibrated)' : '');
+  $('bbflight').innerHTML = rowh('armed', f1(a.duration, 0) + ' s') + rowh('in the air (throttle up)', f1(a.flyTime / 60, 1) + ' min') +
+    rowh('hover throttle at the FC', f1(a.hoverThr, 0) + ' %') + rowh('motor speed in hover', a.hoverRpm ? f1(a.hoverRpm, 0) + ' rpm' : '–') +
+    rowh('disarm', a.disarm.join(', ') || '–') + rowh('log rate', f1(a.fs / 1000, 2) + ' kHz');
+  $('bbbat').innerHTML = rowh('cells (guessed)', (a.cells || '–') + 'S') + rowh('start per cell', f1(a.vStart, 2) + ' V') +
+    rowh('lowest under load', f1(a.vMin, 2) + ' V') + rowh('end of flight', f1(a.vEnd, 2) + ' V') +
+    rowh('used (logged)', f1(a.mah, 0) + ' mAh') + rowh('current in flight, avg / max', f1(a.aFly, 1) + ' / ' + f1(a.aMax, 0) + ' A');
+  $('bbctl').innerHTML = rowh('I-term roll / pitch in hover', f1(a.iMed0, 0) + ' / ' + f1(a.iMed1, 0)) +
+    a.track.map(t => rowh(['roll', 'pitch'][t.axis] + ' lag / tracking error', f1(t.lagMs, 0) + ' ms / ' + f1(t.err, 0) + ' %')).join('') +
+    a.noise.map(x => rowh(['roll', 'pitch', 'yaw'][x.axis] + ' noise removed', f1(x.reductionDb, 0) + ' dB')).join('') +
+    rowh('max motor output', a.motorMax ? f1(Math.max(...a.motorMax), 0) + ' %' : '–');
+  bbCharts();
+}
+function bbCharts() {
+  const a = BBV.a, d = BBV.d; if (!a || a.empty) return;
+  const c = d.col, t = a.t, cells = a.cells || 6;
+  // balance
+  const cv = $('bbcg'), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  if (a.motorMed && a.motorMed.length === 4) {
+    const pos = [[230, 160], [230, 60], [90, 160], [90, 60]], mx = Math.max(...a.motorMed);
+    g.strokeStyle = '#333a44'; g.lineWidth = 6; g.beginPath(); g.moveTo(90, 60); g.lineTo(230, 160); g.moveTo(230, 60); g.lineTo(90, 160); g.stroke();
+    g.fillStyle = '#8a919c'; g.font = '11px system-ui'; g.textAlign = 'center'; g.fillText('▲ front', 160, 14);
+    a.motorMed.forEach((m, k) => { const [x, y] = pos[k], r = 14 + 22 * m / mx; g.fillStyle = PC[k]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.fillStyle = '#e8eaed'; g.font = '600 12px system-ui'; g.fillText('M' + (k + 1) + ' ' + m.toFixed(1) + ' %', x, y + (y < 100 ? -r - 6 : r + 14)); });
+    $('bbcgtxt').innerHTML = a.cg ? rowh('front / rear', f1(a.cg.front, 1) + ' / ' + f1(a.cg.rear, 1) + ' %') + rowh('left / right', f1(a.cg.left, 1) + ' / ' + f1(a.cg.right, 1) + ' %') : '<div class="mute">Needs at least 5 s in the air.</div>';
+  }
+  const V = Float32Array.from(c.vbatLatest || [], v => v / 100 / cells), A = Float32Array.from(c.amperageLatest || [], v => v / 100);
+  const T = Float32Array.from(c['rcCommand[3]'], v => (v - 1000) / 10);
+  const vb = binned(t, V); const vv = vb.y.filter(isFinite);
+  plot($('bbp1'), {series: [{...vb, color: PC[0]}], title: 'V per cell', ymin: Math.max(3.0, Math.min(...vv) - 0.1), ymax: Math.min(4.35, Math.max(...vv) + 0.05), hlines: [[3.6, '3.6 V battery low'], [3.5, '3.5 V land']]});
+  plot($('bbp2'), {series: [{...binned(t, A), color: PC[1]}], title: 'current A (as logged)', ymin: 0});
+  plot($('bbp3'), {series: [{...binned(t, T), color: PC[2]}], title: 'throttle at the FC %', ymin: 0, xlabel: 's'});
+  const ms = [0, 1, 2, 3].filter(k => c['motor[' + k + ']']).map(k => ({...binned(t, c['motor[' + k + ']'].map(v => (v - 48) / 19.99)), label: 'M' + (k + 1) + ' ' + BBA.MOTOR[k], color: PC[k], w: 1.2}));
+  plot($('bbp4'), {series: ms, ymin: 0, xlabel: 's', legend: true});
+  a.noise.forEach(x => {
+    const lim = Math.min(a.fs / 2, 700), keep = x.f.map(f => f <= lim);
+    const fx = x.f.filter((_, k) => keep[k]);
+    plot($('bbn' + x.axis), {series: [{x: fx, y: Array.from(x.pu).filter((_, k) => keep[k]), color: '#8a919c', w: 1, label: 'raw'}, {x: fx, y: Array.from(x.pg).filter((_, k) => keep[k]), color: PC[0], w: 1.3, label: 'filtered'}],
+      logy: true, title: ['Roll', 'Pitch', 'Yaw'][x.axis], xlabel: 'Hz', xmin: 0, xmax: lim, vlines: a.motorHz ? [[a.motorHz, (a.motorHz).toFixed(0) + ' Hz']] : []});
+  });
+  // 4 s window with the most stick movement
+  const sp0 = c['setpoint[0]'], sp1 = c['setpoint[1]'];
+  if (sp0 && a.flyTime > 5) {
+    const win = Math.round(4 * a.fs), stp = Math.round(a.fs / 4); let best = 0, bi = 0;
+    for (let i = 0; i + win < d.n; i += stp) { if (!a.fly[i] || !a.fly[i + win - 1]) continue; let s = 0; for (let k = i; k < i + win; k += 16) s += Math.abs(sp0[k]) + Math.abs(sp1[k]); if (s > best) { best = s; bi = i; } }
+    [0, 1].forEach(ax => { const tt = [], s1 = [], g1 = []; for (let k = bi; k < bi + win; k += 2) { tt.push(t[k] - t[bi]); s1.push(c['setpoint[' + ax + ']'][k]); g1.push(c['gyroADC[' + ax + ']'][k]); }
+      plot($('bbp' + (5 + ax)), {series: [{x: tt, y: s1, color: '#8a919c', label: 'stick (setpoint)'}, {x: tt, y: g1, color: PC[ax], label: 'gyro'}], title: ['Roll °/s', 'Pitch °/s'][ax], xlabel: ax ? 's' : ''}); });
+  }
+}
+$('bbtobat').onclick = () => {
+  const a = BBV.a, l = BBV.logs[BBV.sel]; if (!a) return;
+  showTab('bat');
+  $('bdate').value = (l.date || new Date().toISOString()).slice(0, 10); $('bquad').value = BBV.d.h['Craft name'] || '';
+  $('bmin').value = f1(a.flyTime / 60, 1); $('bvs').value = f1(a.vStart, 2); $('bve').value = ''; $('bnote').value = `log ${BBV.sel + 1}, end under load ${f1(a.vEnd, 2)} V/cell, logged ${f1(a.mah, 0)} mAh`;
+  $('bmsg').textContent = 'Filled from the log: add the pack name, resting voltage and charger mAh.';
+};
+
+// ---- Config check tab
+const MODES = {0: 'ARM', 1: 'ANGLE', 2: 'HORIZON', 3: 'ALTHOLD (2025+) / BARO', 5: 'MAG', 6: 'HEADFREE', 7: 'HEADADJ', 8: 'CAMSTAB', 11: 'POSHOLD (2025+)', 12: 'PASSTHRU',
+  13: 'BEEPER', 15: 'LEDLOW', 17: 'CALIB', 19: 'OSD OFF', 20: 'TELEMETRY', 26: 'BLACKBOX', 27: 'FAILSAFE', 28: 'AIRMODE', 29: '3D', 30: 'FPV ANGLE MIX',
+  31: 'BLACKBOX ERASE', 32: 'CAMERA 1', 33: 'CAMERA 2', 34: 'CAMERA 3', 35: 'TURTLE (flip over after crash)', 36: 'PREARM', 37: 'BEEP GPS COUNT', 39: 'VTX PIT MODE',
+  40: 'USER1', 41: 'USER2', 42: 'USER3', 43: 'USER4', 44: 'PID AUDIO', 45: 'PARALYZE', 46: 'GPS RESCUE', 47: 'ACRO TRAINER', 48: 'VTX CONTROL DISABLE',
+  49: 'LAUNCH CONTROL', 50: 'MSP OVERRIDE', 51: 'STICK COMMAND DISABLE', 52: 'BEEPER MUTE', 53: 'READY', 54: 'LAP TIMER RESET'};
+const SERFN = [[1, 'MSP'], [2, 'GPS'], [4, 'FrSky telemetry'], [32, 'SmartPort'], [64, 'Serial RX'], [128, 'Blackbox'], [1024, 'ESC sensor'], [2048, 'SmartAudio'], [8192, 'Tramp'], [16384, 'RunCam'], [65536, 'FrSky OSD'], [131072, 'VTX (MSP)'], [262144, 'MSP DisplayPort']];
+const portName = id => id === 20 ? 'USB' : id >= 30 && id < 40 ? 'SoftSerial ' + (id - 29) : id >= 40 && id < 50 ? 'LPUART ' + (id - 39) : 'UART' + (id + 1);
+function cfgCheck(txt) {
+  const set = {}, feat = {on: [], off: []}, aux = [], serial = [], W = [];
+  let fw = '', craft = '';
+  txt.split(/\r?\n/).forEach(line => {
+    const s = line.trim(); let m;
+    if ((m = s.match(/^# Betaflight \/ (\S+) .*? (\d+\.\d+\.\d+)/))) fw = m[2] + ' (' + m[1] + ')';
+    else if ((m = s.match(/^set (\S+) = (.*)$/))) set[m[1]] = m[2].trim();
+    else if ((m = s.match(/^feature (-?)(\S+)/))) (m[1] ? feat.off : feat.on).push(m[2]);
+    else if ((m = s.match(/^aux (\d+) (\d+) (\d+) (\d+) (\d+)/))) aux.push({i: +m[1], mode: +m[2], ch: +m[3], lo: +m[4], hi: +m[5]});
+    else if ((m = s.match(/^serial (\d+) (\d+)/))) serial.push({id: +m[1], fn: +m[2]});
+    else if ((m = s.match(/^name (.+)/))) craft = m[1];
+  });
+  if (set.craft_name) craft = set.craft_name;
+  if (!fw && !Object.keys(set).length) return {W: [['bad', 'This does not look like Betaflight CLI output.']]};
+  const add = (c, t) => W.push([c, t]), on = k => (set[k] || '').toUpperCase() === 'ON', act = aux.filter(a => a.hi > a.lo && !(a.lo === 900 && a.hi === 900));
+  const has = id => act.some(a => a.mode === id);
+  if (!has(0)) add('bad', 'No ARM switch (aux mode 0) set up.');
+  if (!has(1) && !has(2)) add('warn', 'No ANGLE or HORIZON mode: the quad flies only in Acro. Fine for experienced pilots, hard for beginners.');
+  else if (act.some(a => a.mode === 1 && a.lo <= 900 && a.hi >= 2100)) add('ok', 'ANGLE mode is always on (whole channel range): self-levelling beginner setup.');
+  const seen = {}; act.forEach(a => { const k = a.mode; if (seen[k] && JSON.stringify([seen[k].ch, seen[k].lo, seen[k].hi]) === JSON.stringify([a.ch, a.lo, a.hi])) add('warn', `Mode ${MODES[k] || k} is set twice with the same range (aux ${seen[k].i} and aux ${a.i}): a leftover, delete one with "aux ${a.i} 0 0 900 900 0 0".`); seen[k] = seen[k] || a; });
+  const tlt = (set.throttle_limit_type || 'OFF').toUpperCase(), tlp = +(set.throttle_limit_percent || 100);
+  if (tlt !== 'OFF' && tlp < 100) add('ok', `Throttle limited to ${tlp} % (${tlt}). If the radio also limits it (taming dial), the limits multiply.`);
+  if (set.thr_mid) add('ok', `Throttle curve middle (thr_mid) = ${set.thr_mid} %. It should sit at the hover point the blackbox shows.`);
+  if (feat.off.includes('AIRMODE')) add('ok', 'Airmode off: the quad settles on landing; turn it on once you fly Acro.');
+  if ((set.failsafe_procedure || '').toUpperCase() === 'GPS-RESCUE') {
+    if (!feat.on.includes('GPS') && !serial.some(p => p.fn & 2)) add('bad', 'Failsafe is GPS rescue, but no GPS port or feature is set up.');
+    if (on('gps_rescue_allow_arming_without_fix')) add('warn', 'GPS rescue is the failsafe but arming without a GPS fix is allowed: without a fix there is no home point. Set gps_rescue_allow_arming_without_fix = OFF once rescue is tested.');
+    else add('ok', 'Failsafe: GPS rescue, arming needs a GPS fix.');
+  }
+  if (!('ibata_scale' in set)) add('warn', 'Current sensor scale is the default (ibata_scale 200): the mAh counter is probably wrong. Calibrate with the charger: new = old × logged mAh ÷ charged mAh.');
+  else add('ok', `Current sensor calibrated (ibata_scale ${set.ibata_scale}).`);
+  if (set.blackbox_sample_rate || set.debug_mode) add('ok', `Blackbox: rate ${set.blackbox_sample_rate || 'default'}, debug ${set.debug_mode || 'NONE'}.`);
+  if ((set.blackbox_device || '').toUpperCase() === 'NONE') add('warn', 'Blackbox is off (blackbox_device = NONE).');
+  ['SERVO_TILT', 'CHANNEL_FORWARDING'].forEach(f => { if (feat.on.includes(f)) add('warn', `Feature ${f} is on: not needed on a quad (leftover). "feature -${f}".`); });
+  if ((set.dshot_bidir || '').toUpperCase() === 'OFF') add('warn', 'Bidirectional DShot is off: no RPM filter and no eRPM in the log.');
+  if (set.small_angle && +set.small_angle < 180) add('ok', `Arming only below ${set.small_angle}° tilt (small_angle).`);
+  if (set.motor_poles && set.motor_poles !== '14') add('ok', `motor_poles = ${set.motor_poles} (check against the motor).`);
+  if (set.vbat_warning_cell_voltage) add('ok', `Battery warning at ${(+set.vbat_warning_cell_voltage / 100).toFixed(2)} V per cell.`);
+  if (set.bat_capacity && set.osd_cap_alarm && +set.osd_cap_alarm > +set.bat_capacity * 0.85) add('warn', `OSD mAh alarm ${set.osd_cap_alarm} is above 85 % of the pack (${set.bat_capacity} mAh).`);
+  if (!serial.some(p => p.fn & 64) && !set.serialrx_provider && !set.rx_uart) add('warn', 'No port has Serial RX: is the receiver wired to a UART?');
+  if (set.rc_rate || set.roll_rc_rate) add('ok', `Rates: rc rate ${set.roll_rc_rate || set.rc_rate}, super rate ${set.roll_srate || set.roll_super_rate || 'default'}, expo ${set.roll_expo || set.rc_expo || 'default'}.`);
+  if (set.angle_limit) add('ok', `Angle mode tilt limit ${set.angle_limit}°.`);
+  const tbl = (title, head, rows) => `<div class="card"><h2>${title}</h2><div class="tblwrap"><table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('') || `<tr><td class="mute" colspan="${head.length}">none</td></tr>`}</table></div></div>`;
+  const tables = tbl('Modes (switches)', ['aux', 'mode', 'channel', 'range'], act.map(a => [a.i, MODES[a.mode] || 'mode ' + a.mode, 'AUX' + (a.ch + 1) + ' = CH' + (a.ch + 5), a.lo + '–' + a.hi])) +
+    tbl('Ports', ['port', 'functions'], serial.filter(p => p.fn).map(p => [portName(p.id), SERFN.filter(([b]) => p.fn & b).map(x => x[1]).join(', ') || p.fn]).concat(Object.keys(set).filter(k => /_uart$/.test(k)).map(k => [set[k], k.replace('_uart', '')]))) +
+    tbl('Features and key settings', ['setting', 'value'], [['features on', feat.on.join(', ') || '–'], ['features off', feat.off.join(', ') || '–']].concat(['throttle_limit_type', 'throttle_limit_percent', 'thr_mid', 'thr_expo', 'failsafe_procedure', 'ibata_scale', 'vbat_scale', 'bat_capacity', 'blackbox_sample_rate', 'debug_mode', 'angle_limit', 'small_angle'].filter(k => k in set).map(k => [k, set[k]])));
+  return {W, tables, meta: [fw, craft].filter(Boolean).join(' · ')};
+}
+$('cfgrun').onclick = () => {
+  const r = cfgCheck($('cfgin').value);
+  $('cfgwarn').innerHTML = r.W.map(([c, t]) => `<li class="${c}">${t}</li>`).join(''); $('cfgtables').innerHTML = r.tables || ''; $('cfgmeta').textContent = r.meta || '';
+};
+$('cfgfile').onchange = async e => { const f = e.target.files[0]; if (f) { $('cfgin').value = await f.text(); $('cfgrun').click(); } };
+$('cfgin').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); $('cfgin').value = await f.text(); $('cfgrun').click(); } });
+
+// ---- Batteries tab (stored in this browser; export/backup as files)
+const BKEY = 'packlog';
+const bload = () => { try { return JSON.parse(localStorage.getItem(BKEY) || '[]'); } catch (e) { return []; } };
+const bstore = l => { try { localStorage.setItem(BKEY, JSON.stringify(l)); return true; } catch (e) { return false; } };
+let BLOG = bload();
+$('bdate').value = new Date().toISOString().slice(0, 10);
+$('bsave').onclick = () => {
+  const e = {pack: $('bpack').value.trim(), date: $('bdate').value, quad: $('bquad').value.trim(), min: +$('bmin').value || null, vs: +$('bvs').value || null,
+    ve: +$('bve').value || null, mah: +$('bmah').value || null, ir: +$('bir').value || null, note: $('bnote').value.trim()};
+  if (!e.pack) { $('bmsg').textContent = 'Give the pack a name first.'; return; }
+  BLOG.push(e); const ok = bstore(BLOG);
+  $('bmsg').textContent = ok ? 'Saved.' : 'Saved for this session only (this browser does not allow storage here); use Backup.';
+  ['bmin', 'bvs', 'bve', 'bmah', 'bir', 'bnote'].forEach(id => $(id) && ($(id).value = ''));
+  batRender();
+};
+function batRender() {
+  const packs = [...new Set(BLOG.map(e => e.pack))];
+  $('bpacks').innerHTML = packs.map(p => `<option value="${p}">`).join('');
+  if (!BLOG.length) { $('bsum').innerHTML = 'No entries yet.'; $('btab').innerHTML = ''; return; }
+  $('bsum').innerHTML = `<table><tr><th>pack</th><th>cycles</th><th>flight time</th><th>mAh per min</th><th>last IR/cell</th><th>last</th></tr>${packs.map(p => {
+    const l = BLOG.filter(e => e.pack === p), tm = l.reduce((s, e) => s + (e.min || 0), 0), rate = l.filter(e => e.min && e.mah).map(e => e.mah / e.min);
+    const irs = l.filter(e => e.ir), ir = irs.length ? irs[irs.length - 1].ir : null, ir0 = irs.length > 1 ? irs[0].ir : null;
+    const trend = ir && ir0 ? (ir > ir0 * 1.3 ? ' <span class="warn">▲ rising</span>' : '') : '';
+    return `<tr><td><b>${p}</b></td><td>${l.length}</td><td>${tm.toFixed(1)} min</td><td>${rate.length ? (rate.reduce((s, v) => s + v, 0) / rate.length).toFixed(0) : '–'}</td><td>${ir ? ir.toFixed(1) + ' mΩ' + trend : '–'}</td><td>${l[l.length - 1].date}</td></tr>`;
+  }).join('')}</table>`;
+  $('btab').innerHTML = `<tr><th>date</th><th>pack</th><th>quad</th><th>min</th><th>start V</th><th>end V (rest)</th><th>mAh in</th><th>IR mΩ</th><th>notes</th><th></th></tr>` +
+    BLOG.map((e, k) => [k, e]).reverse().map(([k, e]) => `<tr><td>${e.date}</td><td>${e.pack}</td><td>${e.quad || ''}</td><td>${e.min ?? ''}</td><td>${e.vs ?? ''}</td><td>${e.ve ?? ''}</td><td>${e.mah ?? ''}</td><td>${e.ir ?? ''}</td><td>${e.note || ''}</td><td><button data-del="${k}">×</button></td></tr>`).join('');
+  document.querySelectorAll('#btab button[data-del]').forEach(b => b.onclick = () => { if (confirmDel(b)) { BLOG.splice(+b.dataset.del, 1); bstore(BLOG); batRender(); } });
+}
+function confirmDel(b) { if (b.dataset.armed) return true; b.dataset.armed = '1'; b.textContent = 'delete?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '×'; }, 2500); return false; }
+const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); };
+$('bexp').onclick = () => { const k = ['date', 'pack', 'quad', 'min', 'vs', 've', 'mah', 'ir', 'note']; download('battery-log.csv', ['date,pack,quad,flight_min,start_v_cell,end_v_cell_rest,mah_charged,ir_mohm_cell,notes'].concat(BLOG.map(e => k.map(x => String(e[x] ?? '').replace(/,/g, ' ')).join(','))).join('\n') + '\n', 'text/csv'); };
+$('bjson').onclick = () => download('battery-log.json', JSON.stringify(BLOG, null, 1), 'application/json');
+$('bimp').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const l = JSON.parse(await f.text()); if (Array.isArray(l)) { BLOG = l; bstore(BLOG); batRender(); $('bmsg').textContent = `Restored ${l.length} entries.`; } } catch (x) { $('bmsg').textContent = 'Not a battery-log backup.'; } };
+
+// ---- Latency tab: the square flashes, the page finds the flash in the camera picture
+const LAT = {skip: 0, on: false, stream: null, samples: [], white: false, flipAt: 0, waiting: false, lo: null, hi: null, counter: false, timer: null};
+async function latCams() {
+  try { const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    $('lcam').innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || 'camera ' + (i + 1)}</option>`).join('');
+    const p = devs.find(d => /skydroid|uvc|usb|video/i.test(d.label)); if (p) $('lcam').value = p.deviceId; } catch (e) {}
+}
+const lcv = document.createElement('canvas'); lcv.width = 48; lcv.height = 36; const lg = lcv.getContext('2d', {willReadFrequently: true});
+function latBright() {
+  const v = $('lvid'); if (!v.videoWidth) return null;
+  const w = v.videoWidth, h = v.videoHeight, s = Math.min(w, h) * 0.3;
+  lg.drawImage(v, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 48, 36);
+  const px = lg.getImageData(0, 0, 48, 36).data; let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+  return sum / (px.length / 4) / 3;
+}
+function latFrame(now, meta) {
+  if (!LAT.on) return;
+  const b = latBright(); const t = meta && meta.presentationTime ? meta.presentationTime : performance.now();
+  if (b != null) {
+    $('lbright').textContent = b.toFixed(0);
+    if (LAT.lo != null && LAT.hi != null && LAT.waiting) {
+      const mid = (LAT.lo + LAT.hi) / 2;
+      if (LAT.white ? b > mid : b < mid) { LAT.samples.push(t - LAT.flipAt); LAT.waiting = false; latShow(); }
+    }
+    if (!LAT.waiting && LAT.skip > 0) LAT.skip--;
+    else if (!LAT.waiting) { if (LAT.white) LAT.hi = LAT.hi == null ? b : 0.8 * LAT.hi + 0.2 * b; else LAT.lo = LAT.lo == null ? b : 0.8 * LAT.lo + 0.2 * b; }
+  }
+  const v = $('lvid');
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(latFrame); else requestAnimationFrame(latFrame);
+}
+function latFlip() {
+  if (!LAT.on) return;
+  requestAnimationFrame(() => {
+    LAT.white = !LAT.white; $('ltarget').style.background = LAT.white ? '#fff' : '#000';
+    LAT.flipAt = performance.now(); LAT.waiting = LAT.lo != null && LAT.hi != null && Math.abs(LAT.hi - LAT.lo) > 25;
+    if (!LAT.waiting) LAT.skip = 3;                 // learning: ignore the first frames after a flip
+  });
+  if (LAT.samples.length >= 20) { latStop(); $('linfo').textContent = 'Done: 20 flashes measured.'; return; }
+  LAT.timer = setTimeout(latFlip, 500 + Math.random() * 300);
+}
+function latShow() {
+  const s = LAT.samples.slice().sort((a, b) => a - b), med = s[s.length >> 1];
+  $('lres').textContent = `${med.toFixed(0)} ms`; $('linfo').textContent = `median of ${s.length} flashes · min ${s[0].toFixed(0)} · max ${s[s.length - 1].toFixed(0)} ms`;
+  const x = s.map((_, i) => i + 1); plot($('lhist'), {series: [{x, y: s, color: PC[0], label: 'sorted samples (ms)'}], ymin: 0, title: 'samples, sorted (ms)'});
+}
+async function latStart() {
+  latStop(); LAT.samples = []; LAT.lo = LAT.hi = null; LAT.white = false; $('lres').textContent = '…';
+  try {
+    const id = $('lcam').value;
+    LAT.stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, frameRate: {ideal: 60}} : true, audio: false});
+    $('lvid').srcObject = LAT.stream; if (!id) await latCams();
+  } catch (e) { $('linfo').textContent = 'No camera: ' + e.message; return; }
+  LAT.on = true; $('linfo').textContent = 'Learning black and white, then measuring …';
+  const v = $('lvid'); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(latFrame); else requestAnimationFrame(latFrame);
+  LAT.timer = setTimeout(latFlip, 800);
+}
+function latStop() { LAT.on = false; clearTimeout(LAT.timer); if (LAT.stream) LAT.stream.getTracks().forEach(t => t.stop()); LAT.stream = null; }
+$('lstart').onclick = latStart; $('lstop').onclick = () => { latStop(); $('linfo').textContent = 'Stopped.'; };
+$('lmode').onclick = () => {   // millisecond counter: photograph screen and goggles/receiver together, the difference is the delay
+  LAT.counter = !LAT.counter; $('lmode').textContent = LAT.counter ? 'Flash mode' : 'Counter mode';
+  $('ltarget').style.background = '#000';
+  const tick = () => { if (!LAT.counter) { $('lcount').textContent = ''; return; } $('lcount').textContent = (performance.now() % 100000).toFixed(0).padStart(5, '0'); requestAnimationFrame(tick); };
+  tick();
+  if (LAT.counter) $('linfo').textContent = 'Counter mode: point the camera at the counter, show the video next to it, take a photo of both; the difference between the two numbers is the delay.';
+};
+if (navigator.mediaDevices) latCams();
+
+// start on the last used tab
+try { const t = localStorage.getItem('tab'); if (t && TABS[t]) showTab(t); } catch (e) {}
 </script>
 </body>
 </html>
