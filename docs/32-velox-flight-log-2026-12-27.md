@@ -7,7 +7,7 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 | Topic | Finding | Action |
 |---|---|---|
 | Stability | calm hover, no oscillation, filtered gyro noise very low | nothing |
-| Hover throttle | stick ≈ 18 %, motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
+| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
 | Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
 | Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
 | Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |

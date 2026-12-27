@@ -65,9 +65,9 @@ Headroom in the ESC is the cheapest insurance. A burned ESC usually takes the FC
 
 **Discharge rate (C):** the pack can deliver *capacity × C* continuously. Check the label of your pack. Example: 1300 mAh × 100 C = 130 A. Four motors at full throttle draw roughly 100–150 A for short bursts, so a 5" 6S pack should be rated 100 C or more.
 
-**Flight time:** about 9 minutes of calm hovering or 4 minutes of freestyle with a full pack. The calculation is in [Flight math](24-flight-math.md).
+**Flight time:** about 12 minutes of pure hover (measured), 9.5 with some cruising, or 4 minutes of freestyle with a full pack. The calculation is in [Flight math](24-flight-math.md).
 
-> **Note on current readings.** The logs show only about 2.3 A average in hover and 246 mAh for the whole flight. That is not plausible for a 6S pack that dropped to 3.2 V per cell (starting from storage charge, it must have delivered roughly 650 mAh). The current sensor runs on the default scale (`ibata_scale = 200`, offset 0) and is not calibrated for the V70A. Until it is calibrated, trust the **voltage**, not the mAh counter. See the [roadmap](26-roadmap.md).
+> **Note on current readings.** The first logs showed only about 2.3 A in hover and 246 mAh for a whole flight, not plausible for a pack that dropped to 3.2 V per cell. The sensor ran on the default scale (`ibata_scale = 200`). It was calibrated on 2026-12-27 with the charger: 734 mAh recharged against 343 logged gave `ibata_scale = 94`. Real hover current: ≈ 5.2 A ([flight math](24-flight-math.md#5-hover-current-and-power)).
 
 ## Radio link: ExpressLRS 2.4 GHz at 250 Hz
 

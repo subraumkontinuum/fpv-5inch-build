@@ -19,12 +19,16 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
 | SmartAudio "Device ready: off" | green wire on T2 probably wrong | VTX set by button for now; fix: [step by step](#fixing-smartaudio-vtx-control-from-the-fc) |
 | Drift while hovering | no position hold; indoor recirculation | Fly outdoors; calibrate accelerometer on a level surface |
+| Does not lift off, motors drift far apart, roll I-term climbs in a straight line | props on the wrong motors (2026-12-27) | Disarm, check props against motor direction ([below](#checking-prop-direction)) |
+| Arming callout, but motors do not spin | Betaflight refused to arm; the radio speaks on SA regardless | Look at the reason: Setup tab "Arming disable flags", or `FM` = `!ERR` in the radio telemetry; refused arms leave no blackbox log |
+| mAh counter far too low | current scale 200 not matched to the V70A | Fixed 2026-12-27: `ibata_scale = 94` ([calibration](24-flight-math.md#7-current-sensor-calibration)) |
+| Ground station page: "Failed to open serial port" | COM port held by another program or an old Chrome window | Close Chrome completely (or use Edge), Betaflight App, Companion, slicer; replug the radio |
 
 ## Blackbox logs from 2026-12-24
 
 Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-beast.md).
 
-**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor uncalibrated), voltage sag to 3.1 V per cell.
+**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor not yet calibrated then), voltage sag to 3.1 V per cell.
 
 **Second session (beginner settings):** 6.7 minutes continuously in Angle.
 
@@ -36,7 +40,7 @@ Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-b
 | Battery at end | down to 17.5 V under load (2.9 V/cell, too low) |
 | GPS | 7–9 satellites |
 | Vibration | unremarkable |
-| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor reads ≈ 2.6× too low |
+| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor read far too low (calibrated on 2026-12-27) |
 
 Analysed with [tools/bbl_summary.py](../tools/bbl_summary.py).
 

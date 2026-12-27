@@ -8,12 +8,12 @@ What you find here:
 
 - **Build:** parts with prices, wiring schematics, Betaflight setup and troubleshooting for both quads
 - **Taming:** a very tame base config and a stepless **taming dial** on the radio (50 → 100 %), also in flight
-- **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, alarms and callouts, nothing to click together
+- **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, two-stage battery warning ("Battery low", "Please land"), callouts, nothing to click together
 - **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
-- **Ground station:** live telemetry, map and manoeuvre control in the browser ([`tools/live_telemetry.py`](tools/live_telemetry.py))
-- **Tuning:** blackbox test settings and a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py))
+- **Ground station:** live telemetry, map and manoeuvre control in the browser, straight from the Pocket in Chrome/Edge or via [`tools/live_telemetry.py`](tools/live_telemetry.py)
+- **Tuning:** blackbox test settings, a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py)) and analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md)
 - **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
-- **Deep dives:** signal flow, flight math, noise and filters
+- **Deep dives:** signal flow, flight math with measured hover current and flight time, noise and filters
 
 ## Screenshots
 
@@ -27,7 +27,7 @@ What you find here:
 |---|---|
 | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
 
-*Screenshots made with test data and a test picture instead of the real camera; on the field the map shows OpenStreetMap.*
+*Screenshots made with test data and a test picture instead of the real camera; on the field the map shows satellite imagery or a street map.*
 
 ## The two quads
 
@@ -39,17 +39,17 @@ What you find here:
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog |
 | GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) |
-| Weight | **676 g** with battery, measured | 448 g without battery (spec) |
-| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h | ≈ 140–150 km/h (review) |
+| Weight | **676 g** with battery, 470 g without, measured | 448 g without battery (spec) |
+| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured) | ≈ 140–150 km/h (review) |
 | Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) |
-| Status | **flying**, tamed | parts arriving soon |
+| Status | **flying**, tamed, hover test done | parts arriving soon |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) |
 
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-27):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial are on the Pocket. First hover test flown: 8.5 min on one pack, calm and stable ([log analysis](docs/32-velox-flight-log-2026-12-27.md)). Next: current calibration and battery position, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
+**Status (2026-12-27):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Next: two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
 
 | | Velox 5in | Argus 5in |
 |---|---|---|

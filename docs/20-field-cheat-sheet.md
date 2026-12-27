@@ -33,10 +33,11 @@ In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (r
 |---|---|---|
 | Full | 25.2 V | 4.20 V |
 | Storage | 22.8 V | 3.80 V |
-| **Land** | **21.0 V** | **3.50 V** |
+| "Battery low" (radio) | 21.6 V under load | 3.60 V |
+| **Land** ("Please land") | **21.0 V** | **3.50 V** |
 | Never below | 19.8 V | 3.30 V |
 
-Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust the voltage, not the mAh counter (not calibrated yet).
+Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
 
 ## Before takeoff
 
@@ -49,8 +50,9 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hove
 
 ## In the air
 
-- Arm with throttle fully down. Hover at stick ≈ 37 % (dial fully left).
-- Start at 0.5–1 m, then small moves.
+- Arm with throttle fully down (any dial position). **Motors must spin at idle**; if not, it is not armed, the radio callout alone does not mean armed.
+- Hover at stick ≈ 37 % with the dial fully left (≈ 18 % throttle at the flight controller).
+- Take off **briskly** to 0.5–1 m; do not sit on the ground at half throttle. Then small moves.
 - Land: throttle down slowly, touch down, **disarm at once**.
 
 ## Emergency

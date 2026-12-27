@@ -656,12 +656,16 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Odd transition hover/descend | hover at ~37 % stick, curve center at 50 % | Throttle mid 0.37 |
 | SmartAudio "Device ready: off" | green wire on T2 probably wrong | VTX set by button for now; fix: [step by step](#fixing-smartaudio-vtx-control-from-the-fc) |
 | Drift while hovering | no position hold; indoor recirculation | Fly outdoors; calibrate accelerometer on a level surface |
+| Does not lift off, motors drift far apart, roll I-term climbs in a straight line | props on the wrong motors (2026-12-27) | Disarm, check props against motor direction ([below](#checking-prop-direction)) |
+| Arming callout, but motors do not spin | Betaflight refused to arm; the radio speaks on SA regardless | Look at the reason: Setup tab "Arming disable flags", or `FM` = `!ERR` in the radio telemetry; refused arms leave no blackbox log |
+| mAh counter far too low | current scale 200 not matched to the V70A | Fixed 2026-12-27: `ibata_scale = 94` ([calibration](24-flight-math.md#7-current-sensor-calibration)) |
+| Ground station page: "Failed to open serial port" | COM port held by another program or an old Chrome window | Close Chrome completely (or use Edge), Betaflight App, Companion, slicer; replug the radio |
 
 ### Blackbox logs from 2026-12-24
 
 Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-beast.md).
 
-**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor uncalibrated), voltage sag to 3.1 V per cell.
+**First flights (old settings):** four flights partly or fully in Acro, current peaks up to 139 A logged (sensor not yet calibrated then), voltage sag to 3.1 V per cell.
 
 **Second session (beginner settings):** 6.7 minutes continuously in Angle.
 
@@ -673,7 +677,7 @@ Before/after comparison as a chart: see [Taming the beast](06-velox-taming-the-b
 | Battery at end | down to 17.5 V under load (2.9 V/cell, too low) |
 | GPS | 7–9 satellites |
 | Vibration | unremarkable |
-| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor reads ≈ 2.6× too low |
+| mAh counter | 246 mAh logged for ≈ 650 mAh used: current sensor read far too low (calibrated on 2026-12-27) |
 
 Analysed with [tools/bbl_summary.py](../tools/bbl_summary.py).
 
@@ -738,7 +742,11 @@ Everything that went wrong or surprised us during the build and the first flight
 | **Airmode makes it hop on landing** | The quad bounced instead of settling | Airmode off until Acro is learned |
 | **Set `thr_mid` to the real hover point** | The switch from hover to descent felt odd | Read the hover stick from a blackbox log (`tools/bbl_summary.py`) and set `thr_mid` to it (37 here) |
 | **Land at 3.5 V per cell** | The first session flew a pack down to 2.9 V per cell | Flight timer on the radio (3:30) and a voltage alarm |
-| **Don't trust an uncalibrated current sensor** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell | Calibrate `ibata_scale`; until then judge by voltage |
+| **Calibrate the current sensor with the charger** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell; on 2026-12-27 it counted 343 mAh where the charger put back 734 | `ibata_scale` = old × logged / charged (200 → 94); a larger scale means a smaller current |
+| **Voltage under load looks emptier than the pack is** | 3.60 V per cell in hover after 8.5 min, but only 56 % of the pack used | Two-stage warning on the radio; with a calibrated sensor land by mAh (≈ 1000) |
+| **Check the props before every first flight** | Props on the wrong motors: the quad would not lift, motors drifted apart, the I-term ramped | Prop direction check on the preflight list; the log shows the signature |
+| **The radio callout is not "armed"** | Arming was sometimes refused while the radio still spoke the dial value | Armed = motors spin at idle; otherwise read the arming flags |
+| **Weigh everything once** | 470 g + 206 g battery = 676 g, matched the scale | Real weights make the flight math trustworthy |
 | **Fly the blackbox** | One log showed hover point, Acro phases and current peaks better than any feeling | Log every session and look at it |
 
 ### Process
@@ -1149,7 +1157,7 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 | A 6S 5" is not a trainer | starts tamed: shared base, Angle always on, taming dial fully left |
 | Set `thr_mid` to the real hover point | very tame base (`thr_mid` 37 at 50 %, 19 after the radio unlock); hover checked in the first log |
 | Land at 3.5 V per cell | same alarms and OSD as the Velox |
-| Don't trust an uncalibrated current sensor | judge by voltage until `ibata_scale` is calibrated |
+| Calibrate the current sensor after the first pack | `ibata_scale` = 200 × logged mAh / charger mAh; the Velox went from 200 to 94. Until then judge by voltage |
 
 ### Argus findings
 
@@ -2041,6 +2049,8 @@ Short version for the field, with switches, taming dial and emergency actions on
 - [ ] Props undamaged; spare props and 8 mm wrench packed
 - [ ] Radio charged, correct model selected
 - [ ] Skydroid and phone charged
+- [ ] Blackbox flash erased (Betaflight → Blackbox → Erase flash) for a test flight
+- [ ] Battery position as last time (Velox: ≈ 1 cm further back than on 2026-12-27)
 
 ### At the field
 
@@ -2055,17 +2065,19 @@ Short version for the field, with switches, taming dial and emergency actions on
 
 ### Flying
 
-1. Throttle fully down, flip SA (armed).
-2. Raise throttle slowly to the hover point (stick middle or slightly below).
+1. Throttle fully down, flip SA. **Motors spin at idle** = armed; if not, SA back and check the arming flags.
+2. Raise throttle **briskly** to just above the hover point (stick ≈ 37 % with the dial fully left), so the quad leaves the ground at once.
 3. Hover at 0.5–1 m first, then make small movements.
 4. Landing: lower throttle slowly, hold a little just above the ground, touch down, **disarm immediately**.
 5. Crash: **disarm immediately**. Upside down: SC middle (turtle).
 
 ### After the flight
 
-- [ ] Land at about 3.5 V per cell or when the timer (3:30) runs out
+- [ ] Land when the radio says "Battery low" (3.6 V per cell) at the latest, at once on "Please land" (3.5 V per cell), or at ≈ 1000 mAh
 - [ ] Unplug the battery
 - [ ] Touch the motors: warm is fine, hot means a problem
+- [ ] Note the mAh the charger puts back (checks the current sensor)
+- [ ] Download the blackbox log if it was a test flight
 - [ ] Storage-charge batteries if you are not flying again soon
 
 
@@ -2108,10 +2120,11 @@ In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (r
 |---|---|---|
 | Full | 25.2 V | 4.20 V |
 | Storage | 22.8 V | 3.80 V |
-| **Land** | **21.0 V** | **3.50 V** |
+| "Battery low" (radio) | 21.6 V under load | 3.60 V |
+| **Land** ("Please land") | **21.0 V** | **3.50 V** |
 | Never below | 19.8 V | 3.30 V |
 
-Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hover, ≈ 4 min freestyle with a full pack. Trust the voltage, not the mAh counter (not calibrated yet).
+Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
 
 ### Before takeoff
 
@@ -2124,8 +2137,9 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 9 min hove
 
 ### In the air
 
-- Arm with throttle fully down. Hover at stick ≈ 37 % (dial fully left).
-- Start at 0.5–1 m, then small moves.
+- Arm with throttle fully down (any dial position). **Motors must spin at idle**; if not, it is not armed, the radio callout alone does not mean armed.
+- Hover at stick ≈ 37 % with the dial fully left (≈ 18 % throttle at the flight controller).
+- Take off **briskly** to 0.5–1 m; do not sit on the ground at half throttle. Then small moves.
 - Land: throttle down slowly, touch down, **disarm at once**.
 
 ### Emergency
@@ -2576,7 +2590,7 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 | Topic | Finding | Action |
 |---|---|---|
 | Stability | calm hover, no oscillation, filtered gyro noise very low | nothing |
-| Hover throttle | stick ≈ 18 %, motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
+| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
 | Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
 | Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
 | Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |
@@ -2700,9 +2714,9 @@ Headroom in the ESC is the cheapest insurance. A burned ESC usually takes the FC
 
 **Discharge rate (C):** the pack can deliver *capacity × C* continuously. Check the label of your pack. Example: 1300 mAh × 100 C = 130 A. Four motors at full throttle draw roughly 100–150 A for short bursts, so a 5" 6S pack should be rated 100 C or more.
 
-**Flight time:** about 9 minutes of calm hovering or 4 minutes of freestyle with a full pack. The calculation is in [Flight math](24-flight-math.md).
+**Flight time:** about 12 minutes of pure hover (measured), 9.5 with some cruising, or 4 minutes of freestyle with a full pack. The calculation is in [Flight math](24-flight-math.md).
 
-> **Note on current readings.** The logs show only about 2.3 A average in hover and 246 mAh for the whole flight. That is not plausible for a 6S pack that dropped to 3.2 V per cell (starting from storage charge, it must have delivered roughly 650 mAh). The current sensor runs on the default scale (`ibata_scale = 200`, offset 0) and is not calibrated for the V70A. Until it is calibrated, trust the **voltage**, not the mAh counter. See the [roadmap](26-roadmap.md).
+> **Note on current readings.** The first logs showed only about 2.3 A in hover and 246 mAh for a whole flight, not plausible for a pack that dropped to 3.2 V per cell. The sensor ran on the default scale (`ibata_scale = 200`). It was calibrated on 2026-12-27 with the charger: 734 mAh recharged against 343 logged gave `ibata_scale = 94`. Real hover current: ≈ 5.2 A ([flight math](24-flight-math.md#5-hover-current-and-power)).
 
 ### Radio link: ExpressLRS 2.4 GHz at 250 Hz
 
@@ -2863,7 +2877,7 @@ python tools/flight_calc.py --help
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
 | Hover speed | **≈ 9,900 rpm** | **measured**: blackbox eRPM (9,800 on 2026-12-24, 9,840–9,950 on 2026-12-27) |
-| Hover throttle | stick ≈ 17–18 %, motors ≈ 21–23 % | **measured** 2026-12-27 (`thr_mid = 19`, throttle limit off) |
+| Hover throttle | ≈ 17–18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 21–23 % | **measured** 2026-12-27 (`thr_mid = 19`, throttle limit off) |
 | Hover current | **≈ 5.2 A** | **measured** 2026-12-27: 734 mAh recharged after 8.5 min hover |
 
 ### 1. Voltage and energy
@@ -3011,7 +3025,7 @@ Set and checked on the flight controller (`get ibata_scale` → 94). Check it on
 | Top speed | ≈ 150 km/h (dial fully left: ≈ 75 km/h) |
 | Hover current and power | ≈ 5.2 A, ≈ 117 W (measured) |
 | Flight time | ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle |
-| Hover throttle | stick ≈ 18 %, motors ≈ 22 % |
+| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % dial fully left), motors ≈ 22 % |
 | Current sensor | `ibata_scale = 94` (calibrated) |
 | Energy | 28.9 Wh |
 
@@ -3134,7 +3148,7 @@ None of these block flying. Ordered by priority.
 - [x] Docs website online: GitHub Pages switched to GitHub Actions on 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] Ground station without Python on the real Pocket: first try on 2026-12-27 failed with "Failed to open serial port" on COM8 (port held by another program or an old Chrome window); retry after closing Chrome completely, or in Edge ([how](30-ground-station.md#without-python-open-the-page-directly))
-- [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
+- [ ] Try the [live telemetry](30-ground-station.md) during a Velox flight (radio USB-VCP = LUA, page in Chrome/Edge or via Python)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
 - [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
 - [ ] Start a manoeuvre from the PC page (USB-VCP = LUA) in the simulator

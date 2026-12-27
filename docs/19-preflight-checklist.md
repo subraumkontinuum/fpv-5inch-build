@@ -8,6 +8,8 @@ Short version for the field, with switches, taming dial and emergency actions on
 - [ ] Props undamaged; spare props and 8 mm wrench packed
 - [ ] Radio charged, correct model selected
 - [ ] Skydroid and phone charged
+- [ ] Blackbox flash erased (Betaflight → Blackbox → Erase flash) for a test flight
+- [ ] Battery position as last time (Velox: ≈ 1 cm further back than on 2026-12-27)
 
 ## At the field
 
@@ -22,17 +24,19 @@ Short version for the field, with switches, taming dial and emergency actions on
 
 ## Flying
 
-1. Throttle fully down, flip SA (armed).
-2. Raise throttle slowly to the hover point (stick middle or slightly below).
+1. Throttle fully down, flip SA. **Motors spin at idle** = armed; if not, SA back and check the arming flags.
+2. Raise throttle **briskly** to just above the hover point (stick ≈ 37 % with the dial fully left), so the quad leaves the ground at once.
 3. Hover at 0.5–1 m first, then make small movements.
 4. Landing: lower throttle slowly, hold a little just above the ground, touch down, **disarm immediately**.
 5. Crash: **disarm immediately**. Upside down: SC middle (turtle).
 
 ## After the flight
 
-- [ ] Land at about 3.5 V per cell or when the timer (3:30) runs out
+- [ ] Land when the radio says "Battery low" (3.6 V per cell) at the latest, at once on "Please land" (3.5 V per cell), or at ≈ 1000 mAh
 - [ ] Unplug the battery
 - [ ] Touch the motors: warm is fine, hot means a problem
+- [ ] Note the mAh the charger puts back (checks the current sensor)
+- [ ] Download the blackbox log if it was a test flight
 - [ ] Storage-charge batteries if you are not flying again soon
 
 ---

@@ -30,7 +30,11 @@ Everything that went wrong or surprised us during the build and the first flight
 | **Airmode makes it hop on landing** | The quad bounced instead of settling | Airmode off until Acro is learned |
 | **Set `thr_mid` to the real hover point** | The switch from hover to descent felt odd | Read the hover stick from a blackbox log (`tools/bbl_summary.py`) and set `thr_mid` to it (37 here) |
 | **Land at 3.5 V per cell** | The first session flew a pack down to 2.9 V per cell | Flight timer on the radio (3:30) and a voltage alarm |
-| **Don't trust an uncalibrated current sensor** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell | Calibrate `ibata_scale`; until then judge by voltage |
+| **Calibrate the current sensor with the charger** | The log showed 246 mAh for a flight that took the pack to 3.2 V per cell; on 2026-12-27 it counted 343 mAh where the charger put back 734 | `ibata_scale` = old × logged / charged (200 → 94); a larger scale means a smaller current |
+| **Voltage under load looks emptier than the pack is** | 3.60 V per cell in hover after 8.5 min, but only 56 % of the pack used | Two-stage warning on the radio; with a calibrated sensor land by mAh (≈ 1000) |
+| **Check the props before every first flight** | Props on the wrong motors: the quad would not lift, motors drifted apart, the I-term ramped | Prop direction check on the preflight list; the log shows the signature |
+| **The radio callout is not "armed"** | Arming was sometimes refused while the radio still spoke the dial value | Armed = motors spin at idle; otherwise read the arming flags |
+| **Weigh everything once** | 470 g + 206 g battery = 676 g, matched the scale | Real weights make the flight math trustworthy |
 | **Fly the blackbox** | One log showed hover point, Acro phases and current peaks better than any feeling | Log every session and look at it |
 
 ## Process

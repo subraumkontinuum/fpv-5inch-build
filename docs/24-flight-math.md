@@ -20,7 +20,7 @@ python tools/flight_calc.py --help
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
 | Hover speed | **≈ 9,900 rpm** | **measured**: blackbox eRPM (9,800 on 2026-12-24, 9,840–9,950 on 2026-12-27) |
-| Hover throttle | stick ≈ 17–18 %, motors ≈ 21–23 % | **measured** 2026-12-27 (`thr_mid = 19`, throttle limit off) |
+| Hover throttle | ≈ 17–18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 21–23 % | **measured** 2026-12-27 (`thr_mid = 19`, throttle limit off) |
 | Hover current | **≈ 5.2 A** | **measured** 2026-12-27: 734 mAh recharged after 8.5 min hover |
 
 ## 1. Voltage and energy
@@ -168,7 +168,7 @@ Set and checked on the flight controller (`get ibata_scale` → 94). Check it on
 | Top speed | ≈ 150 km/h (dial fully left: ≈ 75 km/h) |
 | Hover current and power | ≈ 5.2 A, ≈ 117 W (measured) |
 | Flight time | ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle |
-| Hover throttle | stick ≈ 18 %, motors ≈ 22 % |
+| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % dial fully left), motors ≈ 22 % |
 | Current sensor | `ibata_scale = 94` (calibrated) |
 | Energy | 28.9 Wh |
 

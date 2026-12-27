@@ -27,7 +27,7 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 | A 6S 5" is not a trainer | starts tamed: shared base, Angle always on, taming dial fully left |
 | Set `thr_mid` to the real hover point | very tame base (`thr_mid` 37 at 50 %, 19 after the radio unlock); hover checked in the first log |
 | Land at 3.5 V per cell | same alarms and OSD as the Velox |
-| Don't trust an uncalibrated current sensor | judge by voltage until `ibata_scale` is calibrated |
+| Calibrate the current sensor after the first pack | `ibata_scale` = 200 × logged mAh / charger mAh; the Velox went from 200 to 94. Until then judge by voltage |
 
 ## Argus findings
 
