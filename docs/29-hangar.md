@@ -4,6 +4,10 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 ![Hangar: three aircraft at a glance](images/hangar-comparison.png)
 
+![All hardware and software in one picture](images/full-system.png)
+
+*How the gear connects: details in [signal flow](23-signal-flow.md).*
+
 ## Aircraft
 
 | Aircraft | Type | Control | Video | Status | Docs |

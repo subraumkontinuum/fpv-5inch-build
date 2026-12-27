@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1920" viewBox="0 0 690 960" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#727272" stroke-width="1.5"/></marker></defs>
+<rect width="690" height="960" fill="#FFFFFF"/>
+<text x="20" y="22" text-anchor="start" dominant-baseline="central" font-size="15" font-weight="600" fill="#2C2C2C">From the motors to the script and the screen: all hardware and software</text>
+<rect x="20" y="56" width="190" height="376" rx="16" fill="none" stroke="#727272" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="34" y="78" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="600" fill="#2C2C2C">PC</text>
+<rect x="30" y="96" width="170" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="115.0" y="115" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">Browser page</text>
+<text x="115.0" y="135" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">values, manoeuvres</text>
+<rect x="30" y="186" width="170" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="115.0" y="205" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">live_telemetry.py</text>
+<text x="115.0" y="225" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">USB serial, CSV</text>
+<rect x="30" y="276" width="170" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="115.0" y="295" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">Betaflight App</text>
+<text x="115.0" y="315" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">USB-C to the FC</text>
+<rect x="30" y="366" width="170" height="56" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1"/>
+<text x="115.0" y="385" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#444444">Simulator</text>
+<text x="115.0" y="405" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">Pocket as joystick</text>
+<line x1="115" y1="154" x2="115" y2="184" stroke="#727272" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="240" y="56" width="200" height="466" rx="16" fill="#EEEDFE" fill-opacity="0.45" stroke="#534AB7" stroke-width="1"/>
+<text x="254" y="78" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">RadioMaster Pocket</text>
+<rect x="252" y="96" width="176" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="340.0" y="115" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">Gimbals, switches</text>
+<text x="340.0" y="135" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">sticks, SA-SE, S1</text>
+<rect x="252" y="186" width="176" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="340.0" y="205" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">EdgeTX 2.10</text>
+<text x="340.0" y="225" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">SD: models, mnvr.lua</text>
+<rect x="252" y="276" width="176" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="340.0" y="295" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">ELRS module</text>
+<text x="340.0" y="315" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">internal, 2.4 GHz</text>
+<rect x="252" y="366" width="176" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="340.0" y="385" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">Speaker, haptic</text>
+<text x="340.0" y="405" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">callouts, alarms</text>
+<rect x="252" y="456" width="176" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="340.0" y="475" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#3C3489">Radio battery</text>
+<text x="340.0" y="495" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#534AB7">USB-C charging</text>
+<line x1="340" y1="154" x2="340" y2="184" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="340" y1="244" x2="340" y2="274" stroke="#727272" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="202" y1="214" x2="250" y2="214" stroke="#727272" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="226" y="202" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">USB</text>
+<path d="M 430 304 L 451 304 L 451 124 L 482 124" fill="none" stroke="#727272" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="462" y="56" width="218" height="836" rx="16" fill="#E1F5EE" fill-opacity="0.45" stroke="#0F6E56" stroke-width="1"/>
+<text x="476" y="78" text-anchor="start" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Quad: Velox, Argus</text>
+<rect x="484" y="96" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="115" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">RP3 receiver</text>
+<text x="569.0" y="135" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">ELRS, CRSF UART</text>
+<rect x="484" y="186" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="205" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Flight controller</text>
+<text x="569.0" y="225" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">F7 SE / ECO F722</text>
+<rect x="484" y="276" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="295" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">On-board sensors</text>
+<text x="569.0" y="315" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">gyro, baro, blackbox</text>
+<rect x="484" y="366" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="385" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">GPS + compass</text>
+<text x="569.0" y="405" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">M10, UART + I2C</text>
+<rect x="484" y="456" width="170" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="569.0" y="475" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">Camera</text>
+<text x="569.0" y="495" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">analog, into FC OSD</text>
+<rect x="484" y="546" width="170" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="569.0" y="565" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">VTX</text>
+<text x="569.0" y="585" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">25 mW, RHCP antenna</text>
+<rect x="484" y="636" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="655" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Battery 6S</text>
+<text x="569.0" y="675" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">1300 mAh, XT60</text>
+<rect x="484" y="726" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="745" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">ESC 4 in 1</text>
+<text x="569.0" y="765" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">V70A / 60A, DShot</text>
+<rect x="484" y="816" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="569.0" y="835" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#085041">Motors</text>
+<text x="569.0" y="855" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#0F6E56">4x, props-out</text>
+<line x1="569" y1="154" x2="569" y2="184" stroke="#727272" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="569" y1="694" x2="569" y2="724" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="569" y1="784" x2="569" y2="814" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 654 214 L 666 214 L 666 754 L 654 754" fill="none" stroke="#5E5E5E" stroke-width="1.5"/>
+<line x1="654" y1="304" x2="666" y2="304" stroke="#5E5E5E" stroke-width="1.5"/>
+<line x1="654" y1="394" x2="666" y2="394" stroke="#5E5E5E" stroke-width="1.5"/>
+<line x1="654" y1="484" x2="666" y2="484" stroke="#5E5E5E" stroke-width="1.5"/>
+<line x1="654" y1="574" x2="666" y2="574" stroke="#5E5E5E" stroke-width="1.5"/>
+<rect x="252" y="546" width="176" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="340.0" y="565" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">Skydroid receiver</text>
+<text x="340.0" y="585" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">5.8 GHz, USB OTG</text>
+<rect x="252" y="636" width="176" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="340.0" y="655" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">Quest 2, phone</text>
+<text x="340.0" y="675" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">same receiver, OTG</text>
+<rect x="30" y="546" width="170" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+<text x="115.0" y="565" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#712B13">fpv_view.py</text>
+<text x="115.0" y="585" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#993C1D">video on the PC</text>
+<line x1="482" y1="574" x2="432" y2="574" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="445" y="562" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">5.8G</text>
+<line x1="340" y1="604" x2="340" y2="634" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="250" y1="574" x2="204" y2="574" stroke="#727272" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="226" y="562" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">OTG</text>
+<rect x="20" y="912" width="12" height="12" rx="2" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="38" y="918" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">radio</text>
+<rect x="86" y="912" width="12" height="12" rx="2" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="104" y="918" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">quad</text>
+<rect x="152" y="912" width="12" height="12" rx="2" fill="#FAECE7" stroke="#993C1D"/>
+<text x="170" y="918" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">video</text>
+<rect x="218" y="912" width="12" height="12" rx="2" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="236" y="918" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">PC</text>
+<text x="20" y="942" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="400" fill="#5E5E5E">Line on the right edge = wired to the flight controller. Two arrow heads = commands out, telemetry back.</text>
+</svg>

@@ -2586,6 +2586,10 @@ How a stick movement becomes motor speed, and how the picture gets back to your 
 
 ### Overview
 
+![All hardware and software, from the motors to the script and the screen](images/full-system.png)
+
+*Everything in one picture: PC tools, the Pocket with EdgeTX and the [manoeuvre script](31-scripted-manoeuvres.md), the quad from receiver to motors, and the analog video path. Source: [`site-tools/diagrams/full_system.py`](../site-tools/diagrams/full_system.py).*
+
 ![System overview](images/system-overview.png)
 
 *Coral = control, teal = video, purple = sensors and data, amber = power, gray = flight controller; dashed = telemetry and blackbox logs. Vector version: [system-overview.svg](images/system-overview.svg).*
@@ -3085,6 +3089,10 @@ Short explanations of the FPV terms used in these docs.
 Everything in the inventory, what works with what, and which doc covers it.
 
 ![Hangar: three aircraft at a glance](images/hangar-comparison.png)
+
+![All hardware and software in one picture](images/full-system.png)
+
+*How the gear connects: details in [signal flow](23-signal-flow.md).*
 
 ### Aircraft
 

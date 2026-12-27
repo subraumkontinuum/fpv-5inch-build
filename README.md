@@ -54,6 +54,10 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 4. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
 5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC), `python tools/live_telemetry.py --port COM5` (live telemetry from the radio).
 
+**Everything in one picture:**
+
+![All hardware and software, from the motors to the script and the screen](docs/images/full-system.png)
+
 ## How this repo is organised
 
 The docs follow the project from the workbench to the air. Each part also has its own menu section on the [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/).
