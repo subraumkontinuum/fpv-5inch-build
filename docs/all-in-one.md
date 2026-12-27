@@ -1458,6 +1458,7 @@ Good to know:
 
 - While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
 - On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
+- **FPV video (optional):** button **Video** in the top bar shows the Skydroid image (USB OTG / UVC camera) on the same page; pick the camera in the list, the browser asks once for permission. Close other apps using the receiver first (e.g. `fpv_view.py`).
 - `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
 - Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
 
