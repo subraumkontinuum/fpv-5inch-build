@@ -226,7 +226,7 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 |---|---|
 | **Measured, with battery** | **676 g** |
 | **Measured, without battery** (2026-12-27) | **470 g** |
-| → battery with strap position as flown | ≈ 206 g |
+| **Measured, battery** (6S 1300 mAh, 2026-12-27) | **206 g** |
 | Expected from the parts | ≈ 650 g |
 
 Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
@@ -273,7 +273,7 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
 #### What the numbers show
 
-- **The battery is a third of the quad.** It is the biggest lever on agility and flight time.
+- **The battery is a third of the quad** (206 of 676 g, measured). It is the biggest lever on agility and flight time.
 - **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
 - **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
 - **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-parts.md#specs-and-comparison)).
@@ -2857,7 +2857,8 @@ python tools/flight_calc.py --help
 | Input | Value | Source |
 |---|---|---|
 | All-up weight (with battery) | **676 g** | **measured** on a scale |
-| Without battery | **470 g** | **measured** 2026-12-27 (battery ≈ 206 g) |
+| Without battery | **470 g** | **measured** 2026-12-27 |
+| Battery | **206 g** | **measured** 2026-12-27 (470 + 206 = 676 g, matches the scale) |
 | Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |

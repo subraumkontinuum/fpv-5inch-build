@@ -14,7 +14,8 @@ python tools/flight_calc.py --help
 | Input | Value | Source |
 |---|---|---|
 | All-up weight (with battery) | **676 g** | **measured** on a scale |
-| Without battery | **470 g** | **measured** 2026-12-27 (battery ≈ 206 g) |
+| Without battery | **470 g** | **measured** 2026-12-27 |
+| Battery | **206 g** | **measured** 2026-12-27 (470 + 206 = 676 g, matches the scale) |
 | Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
