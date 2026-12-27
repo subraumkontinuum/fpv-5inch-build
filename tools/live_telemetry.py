@@ -9,11 +9,13 @@ Usage:
   python tools/live_telemetry.py --list                   # list serial ports
   python tools/live_telemetry.py --replay capture.bin     # replay a raw capture (testing)
 
-Opens a live page on http://localhost:8080 (values + GPS map) and prints a status line in the terminal.
+Opens a live page on http://localhost:8080 (tools/live_telemetry.html: battery per cell, link, height,
+artificial horizon, GPS map with home and distance, 2-minute charts, armed timer) and prints a status line.
 Every session is logged to telemetry-YYYYMMDD-HHMMSS.csv (5 rows per second); --raw also saves the raw bytes.
 Needs: pip install pyserial
 """
 import argparse, csv, json, math, struct, sys, threading, time
+from pathlib import Path
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -24,6 +26,8 @@ FIELDS = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rs
 state = {k: None for k in FIELDS}
 state['frames'] = 0
 state['bad_crc'] = 0
+state['last'] = None        # time of the last good frame
+state['cells'] = 6
 state['track'] = []          # GPS track for the map
 lock = threading.Lock()
 
@@ -68,6 +72,7 @@ def parse(ftype, p):
     with lock:
         state.update(u)
         state['frames'] += 1
+        state['last'] = time.time()
         if 'lat' in u and u['lat'] and state['sats'] and state['sats'] >= 4:
             if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                 state['track'].append([u['lat'], u['lon']])
@@ -103,47 +108,18 @@ def status_line():
             f"sats {f('sats', '%d')}  {f('gspd_kmh', '%.0f')} km/h | {s['mode'] or '-'}   ")
 
 
-PAGE = '''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Live telemetry</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
-#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:8px}
-.t{background:#1d1d1d;border-radius:8px;padding:10px}.l{font-size:12px;color:#aaa}.v{font-size:28px;font-weight:600}
-.warn .v{color:#f5a623}.bad .v{color:#ff5a5a}#map{height:55vh;margin:0 8px 8px;border-radius:8px}
-#s{padding:0 8px 8px;color:#888;font-size:12px}</style></head><body>
-<div id="g"></div><div id="map"></div><div id="s"></div>
-<script>
-const T=[['volt','Battery','V',1,v=>v<21?'bad':v<22?'warn':''],['amp','Current','A',1],['mah','Used','mAh',0],
-['rqly','Link quality','%',0,v=>v<50?'bad':v<70?'warn':''],['rssi1','RSSI','dBm',0],['alt','Altitude','m',1],
-['vspd','Vertical speed','m/s',1],['gspd_kmh','Speed','km/h',0],['sats','Satellites','',0,v=>v<6?'bad':v<8?'warn':''],
-['mode','Flight mode','',null],['pitch','Pitch','°',0],['roll','Roll','°',0]];
-const g=document.getElementById('g');
-g.innerHTML=T.map(t=>`<div class="t" id="t_${t[0]}"><div class="l">${t[1]}</div><div class="v">-</div></div>`).join('');
-const map=L.map('map').setView([51.6,7.2],15);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-const line=L.polyline([],{color:'#4af'}).addTo(map);let mk=null,centred=false;
-async function tick(){try{const d=await (await fetch('/data.json')).json();
-for(const [k,,u,dp,cls] of T){const el=document.getElementById('t_'+k),v=d[k];
-el.className='t '+(v!=null&&cls?cls(v):'');
-el.querySelector('.v').textContent=v==null?'-':(dp==null?v:Number(v).toFixed(dp))+(u?' '+u:'');}
-if(d.track.length){line.setLatLngs(d.track);const p=d.track[d.track.length-1];
-if(!mk)mk=L.circleMarker(p,{radius:7,color:'#f5a623'}).addTo(map);else mk.setLatLng(p);
-if(!centred){map.setView(p,17);centred=true}}
-document.getElementById('s').textContent=`frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log}`;
-}catch(e){document.getElementById('s').textContent='no connection to live_telemetry.py'}}
-setInterval(tick,200);tick();
-</script></body></html>'''
+PAGE = Path(__file__).with_name('live_telemetry.html')
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/data.json'):
             with lock:
-                body = json.dumps(state).encode()
-            ctype = 'application/json'
+                d = dict(state)
+            d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
+            body, ctype = json.dumps(d).encode(), 'application/json'
         else:
-            body, ctype = PAGE.encode(), 'text/html; charset=utf-8'
+            body, ctype = PAGE.read_bytes(), 'text/html; charset=utf-8'
         self.send_response(200)
         self.send_header('Content-Type', ctype)
         self.send_header('Cache-Control', 'no-store')
@@ -179,6 +155,7 @@ def main():
     ap.add_argument('--replay', help='replay a raw capture instead of a port')
     ap.add_argument('--raw', action='store_true', help='also save the raw bytes (for --replay)')
     ap.add_argument('--http', type=int, default=8080, help='port of the live page (0 = off)')
+    ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
     a = ap.parse_args()
 
     if a.list:
@@ -189,6 +166,7 @@ def main():
     if not a.port and not a.replay:
         ap.error('--port or --replay needed (see --list)')
 
+    state['cells'] = a.cells
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     state['log'] = f'telemetry-{stamp}.csv'
     stop = threading.Event()

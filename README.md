@@ -93,7 +93,7 @@ site-tools/           website build hook, plot and diagram scripts
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
-| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: page with values and GPS map, CSV log ([how](docs/15-radio.md#live-telemetry-on-the-pc)) |
+| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/15-radio.md#live-telemetry-on-the-pc)) |
 
 ## Contributing
 
