@@ -15,7 +15,7 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 |---|---|---|---|
 | CH1–CH4 sticks (AETR), CH5 SA arm, CH6 SB, CH7 SC turtle/beeper, CH8 SD GPS Rescue | ✓ | ✓ | ✓ |
 | Taming dial S1: GV1 throttle scale, GV2 stick travel, live in flight, spoken every 5 % and on arming | ✓ | ✓ (frozen while holding) | ✓ |
-| Manoeuvres: GV4–GV7 from `mnvr.lua`, gate L11–L15 (SB down, sticks centred, max 25 s) | ✓ | ✓ | ✓ |
+| Manoeuvres: GV4–GV7 from `mnvr.lua`, added to the sticks only while L15 is on (SB down, sticks centred, GV7 > 0); any stick movement cuts it at once | ✓ | ✓ | ✓ |
 | Hold button SE: CH9 Position + Altitude Hold, dial sets height, GV3 = 1 to unlock | – | ✓ | – |
 | Alarms: battery `RxBt` < 21.6 V for 3 s → "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen; < 21.0 V for 2 s → "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND"; link `RQly` < 70, spoken | ✓ | ✓ | – |
 | Timer "Fly" while SA is down | ✓ | ✓ | ✓ |

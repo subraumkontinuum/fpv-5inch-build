@@ -69,11 +69,13 @@ def model(name, dial_w, dial_o, rf=True, hold=True):
     expos = (expo('Ail', 0, 'GV2', name='Ail') + expo('Ele', 1, 'GV2', name='Ele') + expo('Thr', 2, name='Thr')
              + expo('Rud', 3, name='Rud') + expo('P1', 4, dial_w, dial_o, 'Dial') + expo('P1', 5, 20, 80, 'DialS'))
     # Scripted manoeuvres (SCRIPTS/TELEMETRY/mnvr.lua): GV4-6 replace roll/pitch/yaw while L15 is on
-    mixes = (mix(0, 'I0', name='Ail') + mix(0, 'MAX', 'GV4', 0, 'REPL', 'Mnvr', 'L15')
-             + mix(1, 'I1', name='Ele') + mix(1, 'MAX', 'GV5', 0, 'REPL', 'Mnvr', 'L15')
+    # Manoeuvre lines ADD to the stick (never replace it), and only while L15 is on. L15 has no
+    # duration: in EdgeTX a duration keeps the switch ON for at least that time, which locked the sticks.
+    mixes = (mix(0, 'I0', name='Ail') + mix(0, 'MAX', 'GV4', 0, 'ADD', 'Mnvr', 'L15')
+             + mix(1, 'I1', name='Ele') + mix(1, 'MAX', 'GV5', 0, 'ADD', 'Mnvr', 'L15')
              + mix(2, 'I2', 100, 100, 'ADD', 'Thr') + mix(2, 'MAX', 'GV1', 0, 'MUL', 'Scale') + mix(2, 'MAX', -100, 0, 'ADD', 'Low')
              + (mix(2, 'P1', HOLD_W, HOLD_O, 'REPL', 'Hold', 'L3') if hold else '')
-             + mix(3, 'I3', name='Rud') + mix(3, 'MAX', 'GV6', 0, 'REPL', 'Mnvr', 'L15') + mix(4, 'SA', name='Arm') + mix(5, 'SB', name='Angle')
+             + mix(3, 'I3', name='Rud') + mix(3, 'MAX', 'GV6', 0, 'ADD', 'Mnvr', 'L15') + mix(4, 'SA', name='Arm') + mix(5, 'SB', name='Angle')
              + mix(6, 'SC', name='Turtle') + mix(7, 'SD', name='Rescue'))
     if hold:
         mixes += mix(8, 'MAX', -100, 0, 'ADD', 'HoldOff') + mix(8, 'MAX', 100, 0, 'REPL', 'Hold', 'L3')
@@ -275,7 +277,7 @@ expoData:
     func: FUNC_AND
     def: SB2,L14
     delay: 0
-    duration: 250
+    duration: 0
     andsw: NONE
   15:
     func: FUNC_VPOS

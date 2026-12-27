@@ -3,9 +3,10 @@
 --
 -- The script never touches throttle and never arms. It writes stick commands into global variables
 -- GV4 (roll), GV5 (pitch), GV6 (yaw) in percent and GV7 = 1 while a manoeuvre runs. The model's mixes
--- replace CH1/CH2/CH4 with these values only while logical switch L15 is on:
---   SB down AND GV7 > 0 AND roll, pitch and yaw sticks centred (radio side), for at most 25 s.
+-- ADD these values to CH1/CH2/CH4 (never replace the sticks) only while logical switch L15 is on:
+--   SB down AND GV7 > 0 AND roll, pitch and yaw sticks centred (radio side). L15 has no hold time.
 -- So the pilot always wins: SB up or any stick movement ends it at once, also if this script hangs.
+-- Runs are at most 24 s (checked in start()).
 --
 -- Screen: Pocket TELE page. Scroll = change value, ENTER = next field. Changes only while idle.
 -- Start: centre the sticks, flip SB down. Stop: SB up or move a stick. MACRO: SB middle records, SB down replays.

@@ -207,7 +207,7 @@ mixData:
     speedUp: 0
     speedDown: 0
     carryTrim: 0
-    mltpx: REPL
+    mltpx: ADD
     mixWarn: 0
     flightModes: 000000000
     offset: 0
@@ -243,7 +243,7 @@ mixData:
     speedUp: 0
     speedDown: 0
     carryTrim: 0
-    mltpx: REPL
+    mltpx: ADD
     mixWarn: 0
     flightModes: 000000000
     offset: 0
@@ -351,7 +351,7 @@ mixData:
     speedUp: 0
     speedDown: 0
     carryTrim: 0
-    mltpx: REPL
+    mltpx: ADD
     mixWarn: 0
     flightModes: 000000000
     offset: 0
@@ -541,7 +541,7 @@ logicalSw:
     func: FUNC_AND
     def: SB2,L14
     delay: 0
-    duration: 250
+    duration: 0
     andsw: NONE
   15:
     func: FUNC_VPOS

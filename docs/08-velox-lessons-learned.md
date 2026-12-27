@@ -34,6 +34,7 @@ Everything that went wrong or surprised us during the build and the first flight
 | **Voltage under load looks emptier than the pack is** | 3.60 V per cell in hover after 8.5 min, but only 56 % of the pack used | Two-stage warning on the radio; with a calibrated sensor land by mAh (≈ 1000) |
 | **Check the props before every first flight** | Props on the wrong motors: the quad would not lift, motors drifted apart, the I-term ramped | Prop direction check on the preflight list; the log shows the signature |
 | **The radio callout is not "armed"** | Arming was sometimes refused while the radio still spoke the dial value | Armed = motors spin at idle; otherwise read the arming flags |
+| **An EdgeTX logical switch "duration" is a minimum on-time, not a limit** | The manoeuvre gate had duration 25 s meant as a cap; it held the switch on, the mixes replaced the sticks, and roll/pitch/yaw were dead after a manoeuvre (found in the simulator) | Manoeuvre values are now added to the sticks, the gate has no duration, and a test checks every model |
 | **Weigh everything once** | 470 g + 206 g battery = 676 g, matched the scale | Real weights make the flight math trustworthy |
 | **Fly the blackbox** | One log showed hover point, Acro phases and current peaks better than any feeling | Log every session and look at it |
 

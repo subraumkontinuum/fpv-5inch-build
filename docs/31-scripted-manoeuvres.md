@@ -2,7 +2,7 @@
 
 A Lua script on the Pocket flies 31 short, repeatable manoeuvres: 15 tuning tests for the blackbox, figures, training patterns, a few fun moves and a recorded stick macro. [`tools/tuning_report.py`](../tools/tuning_report.py) turns the blackbox log of the tuning tests into a report. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
 
-> **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). Not yet run on the Pocket. **Try everything in the simulator first** (model `Sim`).
+> **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). First tried in the simulator on 2026-12-27: that found the stick lock-out after a manoeuvre, fixed the same evening (see troubleshooting). **Try everything in the simulator first** (model `Sim`).
 
 ## Two ways to start
 
@@ -26,7 +26,7 @@ The radio decides by itself: while the PC page is connected, SB down only gives 
 | Small commands | size 10–40 % stick, hard limit 60 % in the script |
 | Stop at once | **SB up** or **any stick moved** (roll, pitch or yaw > 10 %) |
 | Stop even if the script hangs | the radio itself checks SB and the sticks (logical switches L11–L15), not only the script |
-| Time limit | L15 switches off after 25 s whatever the script does; manoeuvres are at most 24 s |
+| Override | The manoeuvre is **added** to the sticks, never replaces them. Any stick out of the centre switches L15 off on the radio side, at once, also if the script hangs. Manoeuvres are at most 24 s. |
 
 In the open category (A3) the pilot must be able to take over at any time; these manoeuvres are pilot-supervised, not autonomous. Fly them with height (3–5 m), in open space, line of sight.
 
@@ -125,7 +125,7 @@ Extra rules for the PC link:
 
 - No start without **SB down** and centred sticks; the radio refuses and beeps.
 - The page sends a heartbeat every 0.2 s while it is open. If it stops for 0.5 s (browser closed, tool stopped, cable pulled), a run started from the PC ends.
-- All radio-side limits stay: L15 with SB, stick check and 25 s.
+- All radio-side limits stay: L15 with SB and the stick check.
 
 ## Tuning report from the blackbox
 
@@ -174,6 +174,7 @@ The screen (TELE page) shows the group top left, size top right, the manoeuvre i
 | No Manoeuvres screen, or "Script error" | `mnvr.lua` exactly in `SCRIPTS/TELEMETRY/`; model from this repo (it has the telemetry screen); restart the radio |
 | SB down does nothing | sticks not centred (low beep), PC connected (**PC** shown: start on the page), or a run already ended: SB up and down again |
 | Manoeuvre stops at once | a stick is off-centre (more than 10 %): check the trims and stick calibration |
+| Roll, pitch and yaw dead for up to 25 s after a manoeuvre, only throttle works | models before 2026-12-27 evening: L15 had a 25 s "duration", which in EdgeTX keeps the switch **on** for at least that time, and the mixes replaced the sticks. Copy the current models from `config/edgetx/MODELS/`; `site-tools/edgetx_models_test.py` checks this |
 | Quad moves the wrong way | check the channel monitor: CH1/CH2/CH4 must move in the same direction as the sticks would |
 | Turns too short or too long | change `YAW90` at the top of the script |
 | Page shows "radio script not connected" | radio USB-VCP must be **LUA**, the Manoeuvres screen model must be active, tool started with the right port |
@@ -187,8 +188,8 @@ The `Sim` model has the same script and switches. In Liftoff, Velocidrone or sim
 
 ```mermaid
 flowchart LR
-  S[mnvr.lua<br>telemetry script] -->|GV4 roll · GV5 pitch · GV6 yaw · GV7 active| L{L15<br>SB down · GV7 > 0<br>sticks centred · max 25 s}
-  L -->|on| M[Mixes CH1 / CH2 / CH4<br>replaced by GV4-6]
+  S[mnvr.lua<br>telemetry script] -->|GV4 roll · GV5 pitch · GV6 yaw · GV7 active| L{L15<br>SB down · GV7 > 0<br>sticks centred}
+  L -->|on| M[Mixes CH1 / CH2 / CH4<br>GV4-6 added to the sticks]
   L -->|off| P[pilot sticks]
   M --> E[ELRS] --> Q[Betaflight, Angle]
   P --> E
@@ -199,8 +200,8 @@ flowchart LR
 | Global variables | GV4 `Rol`, GV5 `Pit`, GV6 `Yaw` (percent stick), GV7 `Act` (1 = running) |
 | L11–L13 | roll, pitch, yaw stick within ±10 % (chained) |
 | L14 | GV7 > 0 and sticks centred |
-| L15 | SB down and L14, **duration 25 s** |
-| Mixes | CH1, CH2, CH4 each get a `REPL` line "Mnvr" with weight GV4/5/6, active on L15 |
+| L15 | SB down and L14, **no duration** (an EdgeTX duration keeps a switch on for at least that long) |
+| Mixes | CH1, CH2, CH4 each get an `ADD` line "Mnvr" with weight GV4/5/6, active on L15; the stick line stays |
 | PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) and `M,state,sel,size,elapsed,total,sb,msg`. PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
 
 Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); the script is plain Lua and can be read and changed in any editor.
