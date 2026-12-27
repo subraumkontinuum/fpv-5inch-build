@@ -263,18 +263,19 @@ local function telemetryLine()
     idsT = now
     for _, n in ipairs(SENS) do local f = getFieldInfo(n); ids[n] = f and f.id or nil end
   end
-  local f = {}
+  -- no table library on black-and-white radios: build the line as a string
+  local line = 'T'
   for _, n in ipairs(SENS) do
     local v = ids[n] and getValue(ids[n]) or nil
     if n == 'GPS' then
-      if type(v) == 'table' and v.lat then f[#f + 1] = string.format('%.7f', v.lat); f[#f + 1] = string.format('%.7f', v.lon)
-      else f[#f + 1] = ''; f[#f + 1] = '' end
-    elseif v == nil or type(v) == 'table' then f[#f + 1] = ''
-    elseif type(v) == 'string' then f[#f + 1] = (string.gsub(v, ',', ' '))
-    elseif n == 'Ptch' or n == 'Roll' or n == 'Yaw' then f[#f + 1] = string.format('%.1f', math.deg(v))
-    else f[#f + 1] = tostring(v) end
+      if type(v) == 'table' and v.lat then line = line .. string.format(',%.7f,%.7f', v.lat, v.lon)
+      else line = line .. ',,' end
+    elseif v == nil or type(v) == 'table' then line = line .. ','
+    elseif type(v) == 'string' then line = line .. ',' .. string.gsub(v, ',', ' ')
+    elseif n == 'Ptch' or n == 'Roll' or n == 'Yaw' then line = line .. string.format(',%.1f', v * 57.29578)
+    else line = line .. ',' .. tostring(v) end
   end
-  return 'T,' .. table.concat(f, ',') .. '\n'
+  return line .. '\n'
 end
 
 local function pcIO(now, sb)

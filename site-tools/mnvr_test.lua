@@ -12,8 +12,9 @@ function playTone() log[#log+1] = T .. ' tone' end
 PLAY_NOW, INVERS, RIGHT, SMLSIZE, BLINK, LCD_W = 0, 0, 0, 0, 0, 128
 EVT_VIRTUAL_ENTER, EVT_VIRTUAL_NEXT, EVT_VIRTUAL_PREV = 1, 2, 3
 lcd = { clear = function() end, drawText = function() end }
+local tremove = table.remove
 local inq, outq = {}, {}
-function serialRead() return table.remove(inq, 1) or '' end
+function serialRead() return tremove(inq, 1) or '' end
 function serialWrite(x) outq[#outq + 1] = x end
 local fields = { RxBt = { id = 1, v = 23.4 }, RQly = { id = 2, v = 99 }, Ptch = { id = 3, v = 0.1 }, FM = { id = 4, v = 'ANGL' },
                  GPS = { id = 5, v = { lat = 51.6, lon = 7.2 } } }
@@ -22,6 +23,8 @@ local byid = {} for _, f in pairs(fields) do byid[f.id] = f.v end
 local _gv = getValue
 function getValue(k) if type(k) == 'number' then return byid[k] end return _gv(k) end
 BLINK = 0
+-- the Pocket (black-and-white EdgeTX) has no table library: hide it from the script
+table = nil
 local s = dofile(arg[1] or "config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua")
 s.init()
 local function tick(n, ev) for _ = 1, n do T = T + 3; s.run(ev) end end  -- 30 ms cycle

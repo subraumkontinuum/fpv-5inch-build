@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Fix from the first test on the Pocket: `mnvr.lua` no longer uses the `table` library (missing on black-and-white EdgeTX radios, "attempt to index field 'table'"); test harness hides it too. Battery and link alarms only while telemetry arrives (L16/L17) |
 | 2026-12-27 | Manoeuvre doc: both ways to start (radio, PC page) side by side at the top |
 | 2026-12-27 | Taming doc: made clear that the dial never switches to Acro; the mode column is a training plan |
 | 2026-12-27 | Ground station demo on the docs website (`demo/ground-station.html`, simulated quad); default map position neutral |

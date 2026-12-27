@@ -470,13 +470,13 @@ logicalSw:
     def: tele(10),210
     delay: 20
     duration: 0
-    andsw: NONE
+    andsw: L16
   1:
     func: FUNC_VNEG
     def: tele(2),70
     delay: 0
     duration: 0
-    andsw: NONE
+    andsw: L17
   2:
     func: FUNC_STICKY
     def: L4,L5
@@ -542,6 +542,18 @@ logicalSw:
     def: SB2,L14
     delay: 0
     duration: 250
+    andsw: NONE
+  15:
+    func: FUNC_VPOS
+    def: tele(10),10
+    delay: 0
+    duration: 0
+    andsw: NONE
+  16:
+    func: FUNC_VPOS
+    def: tele(2),0
+    delay: 0
+    duration: 0
     andsw: NONE
   17:
     func: FUNC_ADIFFEGREATER
