@@ -2623,7 +2623,7 @@ This is what swapped props look like in a log: throttle up, no movement on the g
 
 ### Next
 
-- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94` (verify: next log mAh ≈ next charger mAh)
+- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94`, saved and checked with `get ibata_scale` (verify: next log mAh ≈ next charger mAh)
 - [ ] Battery ≈ 1 cm back, then check motor balance in the next log
 - [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
 

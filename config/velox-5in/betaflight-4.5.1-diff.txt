@@ -3,6 +3,7 @@
 # diff all
 
 # State: 2026-12-27 13:20, after base-both-quads.txt, radio-taming-unlock.txt and blackbox-test.txt.
+# 2026-12-27 16:36: ibata_scale 94 added after the current calibration (734 mAh recharged vs 343 logged), checked with get.
 # Taming is on the radio dial (throttle limit OFF, rates 7, thr_mid 19); blackbox 1/2 + GYRO_SCALED for the hover test.
 # Restore: paste the whole file into the Betaflight CLI and press Enter.
 
@@ -69,6 +70,7 @@ set blackbox_sample_rate = 1/2
 set dshot_bidir = ON
 set failsafe_procedure = GPS-RESCUE
 set bat_capacity = 1300
+set ibata_scale = 94
 set yaw_motors_reversed = ON
 set gps_ublox_use_galileo = ON
 set gps_rescue_allow_arming_without_fix = ON
