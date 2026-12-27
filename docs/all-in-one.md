@@ -2569,7 +2569,7 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 | Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
 | Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
 | Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | `ibata_scale = 200 × 343 ÷ charged mAh` |
-| First take-off try | slow throttle on the ground: roll I-term wound up to −280, right motors ran away | take off briskly; calibrate the accelerometer on a level surface |
+| First take-off try | props were mounted on the wrong motors: no lift, roll I-term wound up to −280, right motors ran away | fixed on site; check prop direction before every first flight |
 | "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
 
 ### Battery, current and throttle
@@ -2607,16 +2607,14 @@ The quad follows the small hover corrections closely with a few milliseconds of 
 
 ![Motors and roll I-term during the first take-off attempt](images/logs/velox-2026-12-27-5-first-takeoff.png)
 
-The quad sat still (roll gyro ≈ 0) while the throttle came up slowly. In angle mode the PID loop saw a small constant angle error and let the roll I-term grow in a straight line to −280. The right motors climbed to 70 %, the left ones dropped to 10 %, and the quad would have tipped to the left. It was disarmed in time. Two fixes:
+The props were mounted on the wrong motors for this first try, so the quad could not lift off. The motors pushed against each other, the quad sat still (roll gyro ≈ 0), and the PID loop kept trying to correct: the roll I-term grew in a straight line to −280, the right motors climbed to 70 % and the left ones dropped to 10 %. It was disarmed in time, the props were swapped, and every flight after that was normal.
 
-1. Take off briskly: throttle straight up to just above hover, so the quad leaves the ground before the I-term builds up.
-2. Calibrate the accelerometer on a level surface (Betaflight → Setup → Calibrate Accelerometer). A slope under the quad has the same effect.
+This is what swapped props look like in a log: throttle up, no movement on the gyro, motors drifting far apart, I-term in a straight line. Check the prop direction against the motor direction before every first flight ([pre-flight checklist](19-preflight-checklist.md)).
 
 ### Next
 
 - [ ] Calibrate the current sensor once the charged mAh are known
 - [ ] Battery ≈ 1 cm back, then check motor balance in the next log
-- [ ] Calibrate the accelerometer
 - [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
 
 
@@ -3086,7 +3084,7 @@ None of these block flying. Ordered by priority.
 
 ### 3 · Ground station, manoeuvres, tuning
 
-- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back, accelerometer calibration ([log](32-velox-flight-log-2026-12-27.md#next))
+- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
 - [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))

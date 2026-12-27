@@ -30,7 +30,7 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Ground station, manoeuvres, tuning
 
-- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back, accelerometer calibration ([log](32-velox-flight-log-2026-12-27.md#next))
+- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back ([log](32-velox-flight-log-2026-12-27.md#next))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
 - [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
