@@ -1,6 +1,6 @@
 # Scripted manoeuvres from the radio
 
-A Lua script on the Pocket flies short, repeatable manoeuvres: tuning steps for the blackbox, a square, a slow spin, a circle, a figure eight, or a recorded stick macro. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
+A Lua script on the Pocket flies 21 short, repeatable manoeuvres: tuning tests for the blackbox, figures, training patterns, a few fun moves and a recorded stick macro. **No PC and no firmware change**: the script runs on the radio and its commands go out over ELRS like normal stick movements.
 
 > **Status:** written and checked in a Lua test harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua): sequences, abort, record and replay). Not yet run on the Pocket. **Try everything in the simulator first** (model `Sim`).
 
@@ -20,18 +20,59 @@ In the open category (A3) the pilot must be able to take over at any time; these
 
 ## Manoeuvres
 
-| # | Name | What it does | Time | Good for |
-|---|---|---|---|---|
-| 1 | **STEP** | 4 roll steps (±size, 0.3 s each), then 4 pitch steps | 18 s | PID tuning: step response in the blackbox, with [`blackbox-test.txt`](../config/shared/blackbox-test.txt) |
-| 2 | **SQUARE** | 2 s forward, brake, 2 s right, brake, back, left | 16 s | drift and braking, video |
-| 3 | **SPIN** | slow yaw right for 6 s | 7.5 s | compass check, panorama, noise in yaw |
-| 4 | **CIRCLE** | forward + yaw right for 8 s, brake | 10 s | smooth video orbit |
-| 5 | **EIGHT** | circle right, then circle left, brake | 18 s | figure eight |
-| 6 | **MACRO** | replays up to 20 s of your own sticks | as recorded | repeat a move exactly |
+Numbers are the order on the radio screen; the PC page groups them. Times include the 1 s settle at the start.
 
-Each manoeuvre starts with 1 s settle time. In Angle mode the stick sets the tilt angle (size 20 % = a fifth of `angle_limit`), so wind moves the quad: the square will not be perfect. On the Argus with [Position Hold](15-radio.md#hold-button-se-argus-only) the sticks mean speed instead of tilt, which makes the shapes much cleaner.
+**Tuning (with the [blackbox test settings](../config/shared/blackbox-test.txt))**
 
-The spin and circle times depend on the yaw rate; change the durations at the top of each case in the script if one turn is too short or too long.
+| # | Name | What it does | Time |
+|---|---|---|---|
+| 1 | **STEP** | 4 roll steps (±size, 0.3 s each), then 4 pitch steps: step response | 18 s |
+| 14 | **SWEEP** | roll, then pitch, swings faster and faster, 0.5 → 5 Hz, 9 s each: frequency response for PID tuning | 21.5 s |
+| 15 | **BRAKE** | 2 s forward, hard brake (double size, max 60 %), 2 s to settle: braking and bounce-back | 6 s |
+| 16 | **YAWSTEP** | 4 yaw steps each way | 9.5 s |
+| 17 | **DRIFT** | 10 s hands off (sticks held centred by the script): with GPS the track shows the wind | 11.5 s |
+
+**Figures**
+
+| # | Name | What it does | Time |
+|---|---|---|---|
+| 2 | **SQUARE** | 2 s forward, brake, right, back, left | 15.5 s |
+| 7 | **TRI** | triangle, 3 legs of 2 s, brake after each | 11 s |
+| 8 | **PENTA** | pentagon, 5 legs of 1.5 s | 15 s |
+| 9 | **STAR** | five-point star (legs turn 144°) | 15 s |
+| 10 | **NOSESQ** | square nose first: forward, brake, turn right 90°, four times | 20.5 s |
+| 3 | **SPIN** | slow yaw right for 6 s | 7.5 s |
+| 4 | **CIRCLE** | forward + yaw right for 8 s, brake | 10 s |
+| 5 | **EIGHT** | circle right, then circle left, brake | 18 s |
+
+**Training**
+
+| # | Name | What it does | Time |
+|---|---|---|---|
+| 11 | **SLALOM** | forward with a smooth left/right roll, 3 swings | 8 s |
+| 12 | **ZIGZAG** | forward, roll switches hard left/right every 1.2 s | 8 s |
+| 13 | **PENDUL** | swings left/right in place, 4 times | 9.5 s |
+
+**Fun**
+
+| # | Name | What it does | Time |
+|---|---|---|---|
+| 18 | **WAVE** | 3 × quick roll left/right | 3.3 s |
+| 19 | **YES** | nods 3 × (pitch) | 3.3 s |
+| 20 | **NO** | shakes its head 3 × (yaw) | 3.3 s |
+
+**Macro**
+
+| # | Name | What it does | Time |
+|---|---|---|---|
+| 6 | **MACRO** | replays up to 20 s of your own sticks | as recorded |
+| 21 | **MACRO-R** | the recording backwards with inverted sticks, so the quad roughly flies back; wind makes it inexact | as recorded |
+
+Not included on purpose: flips and rolls (not possible in Angle, too risky automatically), anything with throttle (punch, climbs), cinematic moves (orbit, dronie, pan, spiral; maybe later).
+
+In Angle mode the stick sets the tilt angle (size 20 % = a fifth of `angle_limit`), so wind moves the quad: the square will not be perfect. On the Argus with [Position Hold](15-radio.md#hold-button-se-argus-only) the sticks mean speed instead of tilt, which makes the shapes much cleaner.
+
+Spin, circle and the 90° turns of NOSESQ depend on the yaw rate: change `YAW90` (NOSESQ) or the durations in the script if a turn is too short or too long. SWEEP and the fun moves are quick; start them with size 10–20.
 
 ## Install
 

@@ -56,3 +56,24 @@ tick(30); show('heartbeat missing 0.9s')
 inq[#inq + 1] = 'H\n'; vals.sb = 0; tick(2); inq[#inq + 1] = 'S,1,20\n'; tick(1); show('PC start with SB mid (refused)')
 inq[#inq + 1] = 'R\n'; vals.ele = 300; tick(20); inq[#inq + 1] = 'X\n'; vals.ele = 0; tick(1)
 print(outq[#outq]:gsub('\n', ''))
+
+-- 6: every manoeuvre builds and fits the 24 s limit
+for _, SZ in ipairs({ 10, 40 }) do
+print('--- all manoeuvres (size ' .. SZ .. ')')
+vals.sb, vals.ele = -1024, 0; tick(2)
+inq[#inq + 1] = 'X\n'; tick(1)
+for n = 1, 21 do
+  vals.sb = -1024; tick(2)
+  inq[#inq + 1] = 'H\n'; vals.sb = 1024; tick(1)
+  inq[#inq + 1] = 'S,' .. n .. ',' .. SZ .. '\n'; tick(1)
+  local mx, seen = 0, false
+  for _ = 1, 900 do
+    inq[#inq + 1] = 'H\n'; tick(1)
+    if GV[6] == 1 then seen = true end
+    for i = 3, 5 do mx = math.max(mx, math.abs(GV[i] or 0)) end
+    if seen and GV[6] == 0 then break end
+  end
+  local last = outq[#outq] or ''
+  print(string.format('%2d ran=%s max=%d %s', n, tostring(seen), mx, (last:gsub('\n', ''))))
+end
+end

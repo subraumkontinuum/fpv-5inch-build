@@ -21,7 +21,9 @@ local TRIG = 'sb'                                    -- start switch
 local CENTRE = 102                                   -- 10 % of 1024: stick counts as centred below this
 local MAXCMD = 60                                    -- hard limit for any command, percent
 
-local NAMES = { 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO' }
+local NAMES = { 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO',
+                'TRI', 'PENTA', 'STAR', 'NOSESQ', 'SLALOM', 'ZIGZAG', 'PENDUL',
+                'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R' }
 local HELP = {
   'roll/pitch steps, tuning',
   '4 legs, brake each leg',
@@ -29,7 +31,23 @@ local HELP = {
   'forward + yaw, one circle',
   'circle right, then left',
   'SB mid = record, down = play',
+  'triangle, 3 legs',
+  'pentagon, 5 legs',
+  'five-point star',
+  'square, nose first',
+  'forward, smooth left/right',
+  'forward, sharp left/right',
+  'swing left/right in place',
+  'roll+pitch 0.5-5 Hz, tuning',
+  'forward, then hard brake',
+  'yaw steps, tuning',
+  '10 s hands off, wind drift',
+  'wave: 3x quick roll',
+  'nod: 3x pitch',
+  'shake head: 3x yaw',
+  'macro backwards (rough)',
 }
+local YAW90 = 150   -- ticks of yaw at 30 % stick for about 90 deg (NOSESQ); tune to your yaw rate
 
 local sel, size, field = 1, 20, 1   -- manoeuvre, size in % stick, selected field (1 = manoeuvre, 2 = size)
 local state = 'idle'                -- idle | run | rec
@@ -93,6 +111,55 @@ local function build(n, s)
   elseif n == 6 then                                 -- MACRO: the recording, 50 ms per sample
     if #rec == 0 then return nil end
     for _, v in ipairs(rec) do add(t, 5, v[1], v[2], v[3]) end
+  elseif n >= 7 and n <= 9 then                      -- TRI, PENTA, STAR: legs at equal angles
+    local sides, turn = 3, 120
+    if n == 8 then sides, turn = 5, 72 elseif n == 9 then sides, turn = 5, 144 end
+    local leg = (n == 7) and 200 or 150
+    for k = 0, sides - 1 do
+      local a = math.rad(k * turn)
+      local r, p = s * math.sin(a), s * math.cos(a)
+      add(t, leg, r, p, 0); add(t, 40, -r, -p, 0); add(t, 80, 0, 0, 0)
+    end
+  elseif n == 10 then                                -- NOSESQ: forward, brake, turn right 90 deg
+    for _ = 1, 4 do
+      add(t, 180, 0, s, 0); add(t, 50, 0, -s, 0); add(t, 60, 0, 0, 0)
+      add(t, YAW90, 0, 0, 30); add(t, 40, 0, 0, 0)
+    end
+  elseif n == 11 then                                -- SLALOM: forward, roll as a sine, 3 periods of 2 s
+    for k = 0, 59 do add(t, 10, s * math.sin(k * math.pi / 10), s, 0) end
+    add(t, 50, 0, -s, 0)
+  elseif n == 12 then                                -- ZIGZAG: forward, roll switches hard every 1.2 s
+    for k = 0, 4 do add(t, 120, (k % 2 == 0) and s or -s, s, 0) end
+    add(t, 50, 0, -s, 0)
+  elseif n == 13 then                                -- PENDUL: roll sine in place, 4 periods of 2 s
+    for k = 0, 79 do add(t, 10, s * math.sin(k * math.pi / 10), 0, 0) end
+  elseif n == 14 then                                -- SWEEP: chirp 0.5 -> 5 Hz, roll then pitch, 9 s each
+    for axis = 1, 2 do
+      local ph = 0
+      for k = 0, 299 do                              -- 300 samples of 30 ms
+        local f = 0.5 + 4.5 * k / 299
+        ph = ph + 2 * math.pi * f * 0.03
+        local v = s * math.sin(ph)
+        add(t, 3, axis == 1 and v or 0, axis == 2 and v or 0, 0)
+      end
+      add(t, 100, 0, 0, 0)
+    end
+  elseif n == 15 then                                -- BRAKE: 2 s forward, hard brake, watch it settle
+    add(t, 200, 0, s, 0); add(t, 60, 0, -math.min(2 * s, MAXCMD), 0); add(t, 200, 0, 0, 0)
+  elseif n == 16 then                                -- YAWSTEP: 4 yaw steps each way
+    for _ = 1, 4 do add(t, 30, 0, 0, s); add(t, 70, 0, 0, 0); add(t, 30, 0, 0, -s); add(t, 70, 0, 0, 0) end
+  elseif n == 17 then                                -- DRIFT: 10 s centred, the log shows the wind
+    add(t, 1000, 0, 0, 0)
+  elseif n >= 18 and n <= 20 then                    -- WAVE (roll), YES (pitch), NO (yaw): 3 x quick
+    for _ = 1, 3 do
+      local v = { 0, 0, 0 }
+      v[n - 17] = s
+      add(t, 25, v[1], v[2], v[3]); add(t, 25, -v[1], -v[2], -v[3])
+    end
+    add(t, 30, 0, 0, 0)
+  elseif n == 21 then                                -- MACRO-R: recording backwards, sticks inverted
+    if #rec == 0 then return nil end
+    for i = #rec, 1, -1 do local v = rec[i]; add(t, 5, -v[1], -v[2], -v[3]) end
   end
   add(t, 50, 0, 0, 0)
   return t
@@ -234,6 +301,7 @@ local function run(event)
   lcd.drawText(LCD_W - 1, 0, (getTime() - pcSeen < 100 and 'PC ' or '') .. string.upper(state), RIGHT)
   lcd.drawText(1, 12, 'Mnvr')
   lcd.drawText(32, 12, NAMES[sel], field == 1 and INVERS or 0)
+  lcd.drawText(LCD_W - 1, 12, sel .. '/' .. #NAMES, RIGHT + SMLSIZE)
   lcd.drawText(1, 22, 'Size')
   lcd.drawText(32, 22, size .. ' %', field == 2 and INVERS or 0)
   lcd.drawText(1, 32, HELP[sel], SMLSIZE)

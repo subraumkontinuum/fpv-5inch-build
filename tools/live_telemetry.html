@@ -84,8 +84,7 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
   </section>
   <section class="col">
     <div class="card" id="mn"><h2>Manoeuvres</h2>
-      <div class="ctl"><select id="mnsel"><option value="1">STEP</option><option value="2">SQUARE</option><option value="3">SPIN</option>
-        <option value="4">CIRCLE</option><option value="5">EIGHT</option><option value="6">MACRO (replay)</option></select>
+      <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="14">SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
         <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
       <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
         <span class="spacer"></span><span class="pill" id="mnsb">SB –</span></div>
@@ -255,7 +254,8 @@ function update(d) {
 }
 
 // Manoeuvres: commands go to live_telemetry.py, which writes them to the radio script over USB
-const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO'];
+const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO', 'TRI', 'PENTA', 'STAR', 'NOSESQ', 'SLALOM', 'ZIGZAG',
+  'PENDUL', 'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R'];
 async function cmd(body) {
   try {
     const r = await (await fetch('/cmd', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
