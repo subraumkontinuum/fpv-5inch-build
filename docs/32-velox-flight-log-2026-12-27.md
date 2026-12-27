@@ -20,8 +20,8 @@ First hover test of the Velox after the radio refresh and the three CLI blocks (
 
 The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The short dips are throttle punches. Before this change the radio only spoke below 21.0 V (3.5 V/cell) for 2 s, which the hover never reached. It now has two stages (see [EdgeTX README](../config/edgetx/README.md)):
 
-- **21.6 V (3.6 V/cell) for 3 s:** the voltage is spoken every 15 s – start heading home.
-- **21.0 V (3.5 V/cell) for 2 s:** the voltage every 10 s plus vibration – land now.
+- **21.6 V (3.6 V/cell) for 3 s:** "Battery low" and the voltage every 15 s, "BATTERY LOW" on the manoeuvre screen – start heading home.
+- **21.0 V (3.5 V/cell) for 2 s:** "Please land", the voltage and vibration every 10 s, flashing "PLEASE LAND" on the screen – land now.
 
 The current trace is far too low; the calibration needs the mAh the charger put back in.
 

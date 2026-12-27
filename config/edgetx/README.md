@@ -17,13 +17,22 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 | Taming dial S1: GV1 throttle scale, GV2 stick travel, live in flight, spoken every 5 % and on arming | ✓ | ✓ (frozen while holding) | ✓ |
 | Manoeuvres: GV4–GV7 from `mnvr.lua`, gate L11–L15 (SB down, sticks centred, max 25 s) | ✓ | ✓ | ✓ |
 | Hold button SE: CH9 Position + Altitude Hold, dial sets height, GV3 = 1 to unlock | – | ✓ | – |
-| Alarms: battery `RxBt` < 21.6 V for 3 s (voltage every 15 s) and < 21.0 V for 2 s (voltage every 10 s + vibration), link `RQly` < 70, spoken | ✓ | ✓ | – |
+| Alarms: battery `RxBt` < 21.6 V for 3 s → "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen; < 21.0 V for 2 s → "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND"; link `RQly` < 70, spoken | ✓ | ✓ | – |
 | Timer "Fly" while SA is down | ✓ | ✓ | ✓ |
 
 **Global variables:** GV1 `Thr`, GV2 `Stk` (dial), GV3 `Hld` (hold unlock, Argus), GV4 `Rol`, GV5 `Pit`, GV6 `Yaw`, GV7 `Act` (manoeuvres).
-**Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %, L20 battery warning 21.6 V.
+**Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %, L20 battery warning 21.6 V (only while L01 is off, via L21).
 
-**Telemetry sensors** come from this Pocket's own model ([`telemetry-sensors.yml`](telemetry-sensors.yml), ELRS + Betaflight, 14 sensors). If a quad reports more (GPS, attitude, flight mode), run "Discover new sensors" once; the existing numbers stay the same. Callouts use the standard English voice pack (`poshon`, `poshof`, `start`, `stop`).
+**Telemetry sensors** come from this Pocket's own model ([`telemetry-sensors.yml`](telemetry-sensors.yml), ELRS + Betaflight, 14 sensors). If a quad reports more (GPS, attitude, flight mode), run "Discover new sensors" once; the existing numbers stay the same. Callouts use the standard English voice pack (`poshon`, `poshof`, `start`, `stop`). The two battery callouts `batwrn.wav` ("Battery low") and `plland.wav` ("Please land") are not in the voice pack and not in this repo; make them once and copy them to `SOUNDS/en/` on the SD card (EdgeTX wants 16-bit PCM mono, 32 kHz):
+
+```
+espeak-ng -v en-us+f3 -s 145 -w pl.wav "Please land"
+espeak-ng -v en-us+f3 -s 150 -w bl.wav "Battery low"
+ffmpeg -i pl.wav -af loudnorm=I=-14 -ar 32000 -ac 1 -c:a pcm_s16le plland.wav
+ffmpeg -i bl.wav -af loudnorm=I=-14 -ar 32000 -ac 1 -c:a pcm_s16le batwrn.wav
+```
+
+Without the files the radio still speaks the voltage and vibrates.
 
 **Old models:** once a quad has the Betaflight [unlock](../shared/radio-taming-unlock.txt), a model without the taming dial (here `POCKET`, `FPV DRONE`) flies it untamed at full power. Move `model00.yml`–`model03.yml` into `BACKUP/` after the new models work.
 

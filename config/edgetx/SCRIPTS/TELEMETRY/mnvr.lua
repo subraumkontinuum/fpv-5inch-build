@@ -392,6 +392,15 @@ local function run(event)
     lcd.drawText(1, 42, msg)
     lcd.drawText(1, 54, 'SB down=start  up=stop', SMLSIZE)
   end
+  -- battery warnings from the model's logical switches: L01 = 21.0 V, L20 = 21.6 V
+  local ls = getLogicalSwitchValue
+  if ls and ls(0) then
+    lcd.drawFilledRectangle(0, 40, LCD_W, 24, SOLID)
+    lcd.drawText(LCD_W / 2, 44, 'PLEASE LAND', MIDSIZE + CENTER + INVERS + BLINK)
+  elseif ls and ls(19) then
+    lcd.drawFilledRectangle(0, 52, LCD_W, 12, SOLID)
+    lcd.drawText(LCD_W / 2, 54, 'BATTERY LOW', SMLSIZE + CENTER + INVERS)
+  end
   return 0
 end
 

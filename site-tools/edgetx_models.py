@@ -300,7 +300,13 @@ expoData:
     def: tele(10),216
     delay: 30
     duration: 0
-    andsw: L16
+    andsw: L21
+  20:
+    func: FUNC_AND
+    def: L16,!L1
+    delay: 0
+    duration: 0
+    andsw: NONE
 customFn:
   0:
     swtch: {dial_cond}
@@ -320,17 +326,25 @@ customFn:
     def: gv(0),1x
   4:
     swtch: L1
-    func: PLAY_VALUE
-    def: tele(10),10
+    func: PLAY_TRACK
+    def: plland,10
   5:
     swtch: L2
     func: PLAY_VALUE
     def: tele(2),5
 {cfn_hold}  9:
     swtch: L20
+    func: PLAY_TRACK
+    def: batwrn,15
+  10:
+    swtch: L20
     func: PLAY_VALUE
     def: tele(10),15
-  10:
+  11:
+    swtch: L1
+    func: PLAY_VALUE
+    def: tele(10),10
+  12:
     swtch: L1
     func: HAPTIC
     def: 2,10

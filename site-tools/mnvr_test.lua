@@ -11,7 +11,12 @@ function playFile(f) log[#log+1] = T .. ' play ' .. f end
 function playTone() log[#log+1] = T .. ' tone' end
 PLAY_NOW, INVERS, RIGHT, SMLSIZE, BLINK, LCD_W = 0, 0, 0, 0, 0, 128
 EVT_VIRTUAL_ENTER, EVT_VIRTUAL_NEXT, EVT_VIRTUAL_PREV = 1, 2, 3
-lcd = { clear = function() end, drawText = function() end }
+MIDSIZE, CENTER, SOLID = 0, 0, 0
+drawn = {}
+lcd = { clear = function() drawn = {} end, drawText = function(x, y, t) drawn[#drawn + 1] = t end,
+        drawFilledRectangle = function() end }
+lsv = {}
+function getLogicalSwitchValue(i) return lsv[i] == true end
 local tremove = table.remove
 local inq, outq = {}, {}
 function serialRead() return tremove(inq, 1) or '' end
@@ -90,3 +95,9 @@ s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_ENTER)                              
 s.run(EVT_VIRTUAL_NEXT); tick(25); print('group +1 ->', (sel():gsub('\n', '')))
 s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_NEXT); tick(25); print('mnvr +1  ->', (sel():gsub('\n', '')))
 s.run(EVT_VIRTUAL_ENTER); s.run(EVT_VIRTUAL_PREV); tick(25); print('size -5  ->', (sel():gsub('\n', '')))
+
+-- 8: battery banners from L01 (land) and L20 (low)
+local function banner() s.run(0); for _, t in ipairs(drawn) do if t == 'PLEASE LAND' or t == 'BATTERY LOW' then return t end end return 'none' end
+lsv = {}; local b0 = banner(); lsv[19] = true; local b1 = banner(); lsv[0] = true; local b2 = banner()
+print('banner ->', b0, b1, b2)
+assert(b0 == 'none' and b1 == 'BATTERY LOW' and b2 == 'PLEASE LAND')
