@@ -1,5 +1,5 @@
 # Argus 5in: hold button (SE on the radio = CH9 / AUX5)
-# Needs Betaflight 2025.12 or newer with GPS, Magnetometer, Altitude Hold and Position Hold in the build.
+# Needs the 2026.12 build from docs/11-argus-betaflight.md (GPS, Magnetometer, Altitude Hold, Position Hold).
 # Paste in the CLI after the shared base configuration. Guide: docs/15-radio.md (hold button SE)
 
 # ALTHOLD and POS HOLD together on AUX5, high

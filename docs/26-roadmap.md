@@ -34,7 +34,7 @@ None of these block flying. Ordered by priority.
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
-- [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
+- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
 
 ## 4 · Firmware and new modes
 

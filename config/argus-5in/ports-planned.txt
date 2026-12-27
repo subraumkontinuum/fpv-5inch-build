@@ -1,20 +1,23 @@
-# Argus 5in: planned port setup (Argus ECO F722, target SPEDIXF722)
-# Paste AFTER `resource` confirms the pads, BEFORE config/shared/base-both-quads.txt.
-# Serial ids: 0 = UART1, 1 = UART2, 2 = UART3, 3 = UART4, 5 = UART6
-# Function masks: 1 = MSP, 2 = GPS, 64 = Serial RX, 8192 = VTX IRC Tramp
+# Argus 5in: planned port setup (Argus ECO F722, target SPEDIXF722), Betaflight 2026.12
+# Paste AFTER flashing 2026.12 and AFTER `resource` confirms the pads, BEFORE config/shared/base-both-quads.txt.
+# Since 2026.12 each function has its own port setting (no more `serial` lines). Check with `peripherals`.
 
-serial 0 1 115200 57600 0 115200
-serial 1 64 115200 57600 0 115200
-serial 2 2 115200 57600 0 115200
-serial 3 8192 115200 57600 0 115200
-
-# receiver
+# receiver RP3 (CRSF) on UART2
 set serialrx_provider = CRSF
+set rx_uart = UART2
 
-# GPS (baud preset; Galileo on)
+# GPS on UART3 (baud preset; Galileo on)
+set gps_uart = UART3
 set gps_provider = UBLOX
 set gps_auto_baud = ON
 set gps_ublox_use_galileo = ON
+
+# VTX Smurfs V2 over IRC Tramp on UART4
+set vtx_type = TRAMP
+set vtx_uart = UART4
+
+# MSP spare on UART1 (USB works without it)
+set msp_1_uart = UART1
 
 # compass in the GPS: uncomment once `status` shows a magnetometer
 # set mag_hardware = AUTO

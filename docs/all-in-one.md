@@ -965,6 +965,20 @@ Props **off** for every step until the first hover.
 
 Never change anything before this baseline exists.
 
+### 2a. Flash the latest Betaflight
+
+The Argus gets the newest stable firmware with all features, including **Altitude Hold** and **Position Hold** for the [hold button](15-radio.md#hold-button-se-argus-only).
+
+1. Check [betaflight.com/releases](https://betaflight.com/releases) for the latest stable version; on 2026-12-27 that is **2026.12.2**. Use the Betaflight App of the same version.
+2. Board unplugged, **no battery**. Open the app, plug in USB, do **not** click Connect.
+3. **Firmware Flasher:** board **SPEDIXF722** (the target from step 2), version **2026.12.2**, **Full chip erase** on.
+4. Build options in addition to the defaults: **GPS**, **Magnetometer**, **Altitude Hold**, **Position Hold**, **Flight Plan**, **LED Strip**; receiver **CRSF**, telemetry **CRSF**, VTX **IRC Tramp**. If the build is too big for the F722, leave out LED Strip first, then Flight Plan.
+5. **Load Firmware [Online]**, wait for the cloud build, **Flash Firmware**, until "Programming: SUCCESSFUL". No DFU device: [BOOT button and driver fix](21-firmware-update.md#flashing).
+6. Connect. **Setup tab:** tilt the quad by hand; the 3D model must follow exactly. If not: Configuration → Board Alignment, fix, save. Never fly with a wrong orientation.
+7. Ports: paste [`ports-planned.txt`](../config/argus-5in/ports-planned.txt) once `resource` confirms the pads, then check with `peripherals`.
+
+The stock `diff all` from step 2 is only a record: **never paste it** into 2026.12, its format is older.
+
 ### 3. Receiver: same radio as the Velox
 
 1. ExpressLRS **LBT** on the receiver (receivers often ship with FCC firmware, which cannot bind to the LBT Pocket). Check over the receiver's WiFi page; flash LBT if needed, same major version as the Pocket.
@@ -2724,7 +2738,7 @@ None of these block flying. Ordered by priority.
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
-- [ ] Set up the Argus: VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
+- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](09-argus-parts.md))
 
 ### 4 · Firmware and new modes
 
