@@ -287,6 +287,10 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 The Pocket passes the ELRS telemetry from the quad on to the PC over USB. [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (battery, current, mAh, link quality, RSSI, altitude, vertical speed, speed, satellites, flight mode, attitude, GPS track on a map) and logs it to a CSV file, 5 rows per second.
 
+![Live telemetry page](images/live-telemetry.png)
+
+*Live page with replayed test data (map tiles load from OpenStreetMap when online).*
+
 1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
 2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
 3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
