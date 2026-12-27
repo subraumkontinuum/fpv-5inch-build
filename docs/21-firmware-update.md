@@ -125,4 +125,4 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ---
 
-<sub>← [Field cheat sheet](20-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Ground station: live telemetry and video on the PC](30-ground-station.md) →</sub>
+<sub>← [Field cheat sheet](20-field-cheat-sheet.md) · [Overview](../README.md#how-this-repo-is-organised) · [Ground station: live telemetry on the PC](30-ground-station.md) →</sub>

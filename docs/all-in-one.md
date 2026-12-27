@@ -23,7 +23,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [19 Preflight checklist](#preflight-checklist)
 - [20 Field cheat sheet](#field-cheat-sheet)
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
-- [30 Ground station: live telemetry and video on the PC](#ground-station-live-telemetry-and-video-on-the-pc)
+- [30 Ground station: live telemetry on the PC](#ground-station-live-telemetry-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
@@ -2283,9 +2283,9 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ---
 
-## Ground station: live telemetry and video on the PC
+## Ground station: live telemetry on the PC
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB; the Skydroid receiver adds the FPV picture. One page in the browser shows both, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, for bench checks, hover tests and spotters; the FPV picture stays in the goggles, the Quest or [`fpv_view.py`](../tools/fpv_view.py). Works for the Velox and the Argus.
 
 ### Live telemetry
 
@@ -2303,10 +2303,6 @@ The Pocket passes the ELRS telemetry from the quad on to the PC over USB; the Sk
 ### Manoeuvres from the page
 
 With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
-
-### FPV video on the same page
-
-Button **Video** in the top bar shows the Skydroid picture (USB OTG, it is a normal USB camera, UVC) above the horizon. Pick the camera in the list; the browser asks once for permission and remembers the choice. **Fullscreen** for the spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
 
 ### Good to know
 

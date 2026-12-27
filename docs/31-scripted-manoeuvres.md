@@ -97,4 +97,4 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 
 ---
 
-<sub>← [Ground station: live telemetry and video on the PC](30-ground-station.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
+<sub>← [Ground station: live telemetry on the PC](30-ground-station.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
