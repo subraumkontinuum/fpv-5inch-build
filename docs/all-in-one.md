@@ -1203,10 +1203,11 @@ The steps below explain every setting and are the way to build or fix the models
 | Switch | Channel | Betaflight | Position → function |
 |---|---|---|---|
 | SA (2-pos) | CH5 = AUX1 | ARM | down = armed |
-| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | later: middle = Alt Hold, down = Pos Hold |
+| SB (3-pos) | CH6 = AUX2 | ANGLE (always on) | free |
 | SC (3-pos) | CH7 = AUX3 | TURTLE / BEEPER | up = nothing · middle = turtle · down = beeper |
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
-| dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight |
+| dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
+| SE (button) | CH9 = AUX5 | ALTHOLD + POS HOLD (2026.12) | press = hold on, press again = off ([hold button](#hold-button-se-after-the-update-to-betaflight-202612)) |
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -1252,7 +1253,7 @@ Rates and expo stay in **Betaflight**. The radio only adds the taming dial.
 | CH3 | [I] Thr | 100 | extended in step 7 |
 | CH4 | [I] Rud | 100 | |
 | CH5 | SA | 100 | ARM |
-| CH6 | SB | 100 | ANGLE, later Alt/Pos Hold |
+| CH6 | SB | 100 | ANGLE |
 | CH7 | SC | 100 | turtle / beeper |
 | CH8 | SD | 100 | GPS Rescue |
 
@@ -1376,6 +1377,32 @@ save
 2. Throttle stick fully up: CH3 = 0 with the dial fully left (50 %), +100 fully right.
 3. Turn the dial: CH3 at full stick follows it, and every 5 % the radio announces the value.
 4. Betaflight Receiver tab: stick down ≈ 1000 µs in every dial position.
+
+### Hold button SE (after the update to Betaflight 2026.12)
+
+Already in the Velox and Argus models, **locked** until the quad runs Betaflight 2026.12 with the [setup file](../config/velox-5in/betaflight-2026.12-setup.txt) (ALTHOLD + POS HOLD on AUX5). On 4.5.1 the button does nothing.
+
+| | SE not pressed (normal) | SE pressed once (hold) |
+|---|---|---|
+| Betaflight mode | Angle | **Position Hold + Altitude Hold** |
+| Throttle stick | throttle, scaled by the dial | ignored |
+| Dial S1 | taming 50 → 100 % | **height:** middle = hold, right = climb, left = sink |
+| Right stick | flies | moves the quad; let go = it stays |
+| Callout | "Manual" | "Position hold" + vibration |
+
+**How it behaves**
+
+- **Switch on:** only while armed and with the **dial in the middle** (it says "75 percent" there). Dial elsewhere: nothing happens, so the quad cannot shoot up or drop the moment hold starts.
+- **Switch off:** press SE again, any time, dial anywhere. Disarming also switches it off, so the next arm is never blocked.
+- **After switching off,** throttle is the stick again and the taming jumps to where the dial stands (spoken). Have the throttle stick near hover before pressing.
+- **Without a GPS fix** only the height is held (OSD: `POS HOLD FAIL`); the quad drifts with the wind.
+- In hold the taming is frozen; it follows the dial again after switching off.
+
+**Unlock after the firmware update:** MDL → Global variables → **GV3 "Hld" = 1** (0 = button locked). Do this on the Velox model only after the first hold test flight below is planned.
+
+**Sounds:** put `poshld.wav` ("Position hold") and `manual.wav` ("Manual") into `SOUNDS/en/` on the SD card (16-bit mono WAV). Without them the radio only vibrates.
+
+**Technical:** sticky switch L03 (set by L04 = SE pressed + armed + dial middle L07 + unlocked L09, reset by L05 = SE pressed or disarmed) puts CH9 (AUX5) to +100 and replaces CH3 with the dial (weight 60, offset −26: middle = `ap_hover_throttle` 1370 µs, dial left stays above `min_check`). Betaflight holds within `alt_hold_deadband = 30` % around hover, so the dial middle does not have to be exact.
 
 ### Step 8: Argus and simulator models
 
@@ -2020,9 +2047,11 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | Switch | Up | Middle | Down |
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
-| **SB** | Angle | Angle (later Alt Hold) | Angle (later Pos Hold) |
+| **SB** | Angle | Angle | Angle |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
+
+**SE button (after Betaflight 2026.12, GV3 = 1):** dial to the middle ("75 percent"), press = **Position hold**, dial = height (right climb, left sink). Press again = **Manual**, stick near hover first.
 
 ### Taming dial S1 (also in flight)
 
@@ -2174,15 +2203,7 @@ An aborted flash does not kill the board: the bootloader is fixed in the chip an
 
 **Hover throttle:** the setup file sets `ap_hover_throttle = 1370`, the hover stick value from the blackbox log of 2026-12-24. Fine-tuned in the first test.
 
-**Switch (Modes tab):** SB (AUX2, 3-position) is free since Angle is always on:
-
-| SB | Mode | Range |
-|---|---|---|
-| up | normal (Angle) | – |
-| middle | **ALTHOLD** | 1300–2100 |
-| down | **ALTHOLD + POS HOLD** | POS HOLD: 1700–2100 |
-
-If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tuning-betaflight-vs-radio.md)), the taming dial (S1) stays as it is; Alt Hold and Pos Hold go on SB.
+**Hold button:** the setup file puts **ALTHOLD and POS HOLD together on AUX5** (CH9, range 1700–2100), switched by the **SE button** on the radio. While hold is on, the dial S1 sets the height instead of the taming. Details and how to unlock it on the radio (GV3 = 1): [hold button SE](15-radio.md#hold-button-se-after-the-update-to-betaflight-202612).
 
 **Good to know**
 
@@ -2193,18 +2214,18 @@ If taming is managed on the radio (see [16-tuning-betaflight-vs-radio.md](16-tun
 
 ### First test flights
 
-Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SB.
+Open field, little wind, spotter. First tests **line of sight**, no goggles. Fingers on disarm and SE.
 
-1. **Normal hover (SB up):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
+1. **Normal hover (no hold):** 1–2 m, short moves. Must feel like before the update. If it shakes: land, stop, check the blackbox log.
 2. **Wait for a GPS fix:** at least 8 satellites and home set.
-3. **Altitude Hold (SB middle)** at about 3 m, throttle stick at hover:
+3. **Unlock the button** (GV3 = 1), take off, hover at about 3 m, **dial to the middle**, press SE ("Position hold"):
     - drops when switched on → `ap_hover_throttle` +25
     - climbs when switched on → −25
-    - repeat until switching is calm
-4. **Position Hold (SB down)** at 3–5 m, let go of the right stick:
+    - repeat until switching is calm; if `ap_hover_throttle` changes a lot, also change the hold offset in `site-tools/edgetx_models.py` (offset = (hover − 1500) / 5)
+4. **Let go of the right stick** at 3–5 m:
     - good: stays within about 1 m
-    - **tilts, circles or runs away: SB up at once**, take over, land. Almost always the compass.
-5. **Steering in Position Hold:** move the sticks gently; brake before letting go.
+    - **tilts, circles or runs away: press SE at once**, take over, land. Almost always the compass.
+5. **Height with the dial:** a little right = climb, a little left = sink, middle = hold. Then **steering in hold:** move the right stick gently; brake before letting go.
 6. **GPS Rescue** (only after 3–5 work): 30–50 m away at 20 m height, flip SD. It must climb, return and land. Take over any time with SD.
 
 ### Recovery
@@ -2216,7 +2237,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 | Board hangs in the bootloader on reboot | As on 2026-12-24: check the GND connection |
 | Many `###ERROR###` lines | Compare with the release notes, adjust the setup file |
 | Flies worse on the new firmware | Back to 4.5: flash **4.5.5**, paste the old `diff all` |
-| Position Hold runs away | SB up, recalibrate the compass, check its orientation |
+| Position Hold runs away | press SE (hold off), recalibrate the compass, check its orientation |
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](21-firmware-update.md)</sub>
@@ -2688,7 +2709,7 @@ None of these block flying. Ordered by priority.
 
 ### 4 · Firmware and new modes
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold, then unlock the hold button SE (GV3 = 1) and test it ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
 
 ### 5 · Flying skills
 

@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Hold button SE in the Velox and Argus models: press = Position + Altitude Hold (AUX5), dial sets the height; locked until Betaflight 2026.12 (GV3 = 1); AUX5 modes and `alt_hold_deadband` in the 2026.12 setup file |
 | 2026-12-27 | CLI files: comments moved to their own lines (Betaflight CLI does not accept comments after a value) |
 | 2026-12-26 | Review: warning about old radio models after the unlock; diagrams say taming dial instead of stages |
 | 2026-12-26 | EdgeTX models installed on the Pocket; taming dial S1 works in the simulator |

@@ -37,7 +37,7 @@ None of these block flying. Ordered by priority.
 
 ## 4 · Firmware and new modes
 
-- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
+- [ ] Update to Betaflight 2026.12 with Altitude Hold and Position Hold, then unlock the hold button SE (GV3 = 1) and test it ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt))
 
 ## 5 · Flying skills
 

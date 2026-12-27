@@ -28,12 +28,16 @@ beacon RX_SET
 
 # --- Switches (unchanged) ---
 # SA = ARM, ANGLE always on, SC down = beeper, SC middle = turtle, SD = GPS Rescue
-# Altitude Hold / Position Hold are added afterwards on the Modes tab.
 aux 0 0 0 1575 2100 0 0
 aux 1 1 1 900 2100 0 0
 aux 2 13 2 1825 2100 0 0
 aux 3 35 2 1300 1700 0 0
 aux 4 46 3 1625 2100 0 0
+# Hold button SE on the radio = CH9 (AUX5): ALTHOLD + POS HOLD together
+aux 5 3 4 1700 2100 0 0
+aux 6 11 4 1700 2100 0 0
+# Wide hold band around hover, because the dial has no centre detent
+set alt_hold_deadband = 30
 
 # --- VTX table (only 25 mW allowed) ---
 vtxtable bands 5

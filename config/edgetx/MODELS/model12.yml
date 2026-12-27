@@ -36,6 +36,8 @@ flightModeData:
         val: 50
       1:
         val: 60
+      2:
+        val: 0
 gvars:
   0:
     name: "Thr"
@@ -51,6 +53,13 @@ gvars:
     popup: 0
     prec: 0
     unit: 1
+  2:
+    name: "Hld"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
 expoData:
   - srcRaw: Ail
     scale: 0

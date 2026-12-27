@@ -135,9 +135,9 @@ def pocket():
         o.append(t(b + 77, 42, fn, 11, st))
         o.append(t(b + 77, 58, ch_.split(' · ')[0], 11, st))
         o.append(ln(b + 77, 70, x, 80, False, False))
-    o.extend(box(250, 360, 200, 'Same on both models', 'Velox and Argus, Model Match off', 'gray', 60))
-    o.extend(box(490, 360, 200, 'Voice', 'armed, dial %, battery, link', 'gray', 60))
-    o.append(t(350, 448, 'Schematic, not to scale. Dial S1 works in flight, callout every 5 %. Arm on CH5: ELRS sends it every packet.', 11))
+    o.extend(box(250, 360, 200, 'SE button (BF 2026.12)', 'hold on/off, dial = height', 'gray', 60))
+    o.extend(box(490, 360, 200, 'Voice', 'dial %, battery, link, hold', 'gray', 60))
+    o.append(t(350, 448, 'Schematic, not to scale. Same on Velox and Argus. Dial S1 works in flight (callout every 5 %); in hold it sets the height.', 11))
     svg('pocket-switches', W, H, '', o)
 
 
