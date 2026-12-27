@@ -608,13 +608,15 @@ save
 
 Turn the taming dial a little further only after a few relaxed packs at the current position. The dial S1 on the radio sets throttle and stick travel stepless ([setup](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen)); raise `angle_limit` in Betaflight alongside:
 
-| Dial S1 | Throttle | Stick travel | `angle_limit` (Betaflight) | Modes |
+| Dial S1 | Throttle | Stick travel | `angle_limit` (Betaflight) | Mode plan (you change it in Betaflight) |
 |---|---|---|---|---|
 | fully left (now) | 50 % | 60 % | 30° | Angle always |
 | a quarter | ≈ 62 % | 70 % | 40° | Angle always |
 | middle | 75 % | 80 % | 50° | Angle always |
-| three quarters | ≈ 88 % | 90 % | 60° | Angle on a switch, Acro practised in the simulator first |
-| fully right | 100 % | 100 % | – | Acro with Airmode on, for freestyle |
+| three quarters | ≈ 88 % | 90 % | 60° | when ready: Angle on a switch, Acro practised in the simulator first |
+| fully right | 100 % | 100 % | – | later: Acro with Airmode on, for freestyle |
+
+**The dial never changes the flight mode.** It only scales throttle and stick travel. The quad stays in Angle at every dial position, also fully right, because Angle is always on in the [base configuration](../config/shared/base-both-quads.txt). The last column is the training plan: moving Angle onto a switch and switching Airmode on are deliberate changes in Betaflight, made only when you are ready.
 
 `thr_expo` stays. `thr_mid` changes once, from 37 to **19**, when the throttle limit moves to the radio: Betaflight then sees the scaled signal ([why](16-tuning-betaflight-vs-radio.md#moving-from-the-current-setup-betaflight-limits-to-the-dial)).
 
