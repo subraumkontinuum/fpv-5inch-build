@@ -30,6 +30,7 @@ None of these block flying. Ordered by priority.
 ## 3 · Argus 5in
 
 - [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
+- [ ] Try [live telemetry on the PC](15-radio.md#live-telemetry-on-the-pc) during the hover test (radio USB-VCP = Telemetry Mirror)
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 

@@ -1441,6 +1441,22 @@ Only in the **Argus model**; the Velox does not hold, its model has no hold butt
 
 **Only one quad powered at a time:** with Model Match off, every bound quad that is switched on listens to the radio.
 
+### Live telemetry on the PC
+
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB. [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (battery, current, mAh, link quality, RSSI, altitude, vertical speed, speed, satellites, flight mode, attitude, GPS track on a map) and logs it to a CSV file, 5 rows per second.
+
+1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror**. Once is enough.
+2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
+3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
+4. Open **http://localhost:8080**. Values come in as soon as the quad is powered and bound; colours warn below 22 V / 21 V, LQ 70 / 50 % and 8 / 6 satellites.
+
+Good to know:
+
+- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
+- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
+- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
+- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+
 ### Step 9: Final checks and backup
 
 - [ ] Channel monitor: throttle down = −100 in every dial position, in every model
@@ -2734,6 +2750,7 @@ None of these block flying. Ordered by priority.
 ### 3 · Argus 5in
 
 - [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
+- [ ] Try [live telemetry on the PC](15-radio.md#live-telemetry-on-the-pc) during the hover test (radio USB-VCP = Telemetry Mirror)
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 

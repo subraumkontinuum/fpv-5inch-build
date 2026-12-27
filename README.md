@@ -52,7 +52,7 @@ Two 5" 6S FPV quads flown with **one radio, one switch layout and the same tamin
 2. **Build:** both quads have the same six docs, parts → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox 03–08](docs/03-velox-parts.md) or [Argus 09–14](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
 3. Start tamed: [taming the beast](docs/06-velox-taming-the-beast.md) and the [taming dial](docs/15-radio.md#step-7-the-taming-dial-s1).
 4. Before every flight: [preflight checklist](docs/19-preflight-checklist.md); in the field: the printable [cheat sheet](docs/20-field-cheat-sheet.md).
-5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC).
+5. Tools: `pip install -r tools/requirements.txt`, then `python tools/bbl_summary.py <log.bbl>` (blackbox summary), `python tools/flight_calc.py` (flight math), `python tools/fpv_view.py` (analog feed on a PC), `python tools/live_telemetry.py --port COM5` (live telemetry from the radio).
 
 ## How this repo is organised
 
@@ -82,7 +82,7 @@ config/
   edgetx/             Pocket models and radio settings
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
-tools/                bbl_summary.py, flight_calc.py, fpv_view.py
+tools/                bbl_summary.py, flight_calc.py, fpv_view.py, live_telemetry.py
 site-tools/           website build hook, plot and diagram scripts
 ```
 
@@ -93,6 +93,7 @@ site-tools/           website build hook, plot and diagram scripts
 | [tools/bbl_summary.py](tools/bbl_summary.py) | blackbox log summary (hover point, voltages, current) |
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
+| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: page with values and GPS map, CSV log ([how](docs/15-radio.md#live-telemetry-on-the-pc)) |
 
 ## Contributing
 

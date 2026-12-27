@@ -6,6 +6,8 @@
 *.gpx
 # Snapshots from fpv_view.py
 frame_*.png
+# Raw captures from live_telemetry.py --raw
+telemetry-*.bin
 __pycache__/
 docs/index.md
 site/
