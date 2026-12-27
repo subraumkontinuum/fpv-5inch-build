@@ -67,6 +67,9 @@ input{background:#0b0d10;color:var(--ink);border:1px solid #333a44;border-radius
 .latwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
 #ltarget{aspect-ratio:1;background:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 34px ui-monospace,Consolas,monospace;color:#fff}
 #lvid{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;object-fit:contain}
+.slog{background:#0b0d10;border-radius:8px;padding:6px 8px;height:170px;overflow-y:auto;font:11px/1.45 ui-monospace,Consolas,monospace;margin-top:8px}
+.slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}.slog .ok{color:var(--ok)}.slog .warn{color:var(--warn)}.slog .bad{color:var(--bad)}
+details summary{cursor:pointer;color:var(--acc);font-size:12px;margin:2px 0 4px}
 </style>
 </head>
 <body>
@@ -86,6 +89,20 @@ input{background:#0b0d10;color:var(--ink);border:1px solid #333a44;border-radius
 <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
 <main>
   <section class="col">
+    <div class="card" id="conncard"><h2>Radio connection</h2>
+      <details id="connhelp" open><summary>Step by step</summary>
+        <ol class="steps">
+          <li><b>Radio:</b> switch the Pocket on, pick the quad's model. Once: <b>SYS</b> → PAGE&gt; to <b>Hardware</b> → <b>USB-VCP = LUA</b> (values and manoeuvres) or <b>Telemetry Mirror</b> (values only).</li>
+          <li><b>Quad:</b> battery in. Without it the radio still connects, but there are no flight values.</li>
+          <li><b>Cable:</b> USB-C from the Pocket to the PC. On the radio choose <b>USB Serial (VCP)</b>, not Joystick, not Storage.</li>
+          <li><b>Browser:</b> Chrome or Edge. Press <b>Connect radio</b> and pick <b>Radiomaster Pocket Serial Port (COMx)</b>.</li>
+          <li><b>Check:</b> the log below says <i>radio script (LUA)</i> or <i>Telemetry Mirror</i>, the top shows <b>LIVE</b>. For manoeuvres flip <b>SB down</b>: the log shows <i>SB ready</i>.</li>
+        </ol>
+        <p class="mute">Port busy ("Failed to open serial port")? Close Betaflight App, EdgeTX Companion, slicer software and other tabs of this page, or close Chrome completely; then replug the radio.</p>
+      </details>
+      <div class="ctl"><button id="usbbtn2">Connect radio</button><button id="logsave">Save log</button><button id="logclear">Clear</button></div>
+      <div class="slog" id="slog"></div>
+    </div>
     <div class="card"><h2>Battery</h2>
       <div><span class="big" id="volt">–</span><span class="unit">V</span></div>
       <div class="row">per cell <b id="cell">–</b></div>
@@ -414,6 +431,29 @@ function demoData() {
     mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000})};
 }
 
+// ---- status log: what the connection is doing, in plain words
+const SLOG = [];
+function slog(msg, cls = '') {
+  const t = new Date().toTimeString().slice(0, 8);
+  SLOG.push(`${t} ${msg}`); if (SLOG.length > 300) SLOG.shift();
+  const box = $('slog'); if (!box) return;
+  const d = document.createElement('div'); d.className = cls; d.innerHTML = `<span class="t">${t}</span> ` + msg.replace(/</g, '&lt;');
+  box.appendChild(d); while (box.childNodes.length > 300) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+const MON = {first: null, crsf: false, lua: false, quad: false, nobattWarned: false, stall: false, sb: null, mstate: null, crc: 0, opened: 0};
+setInterval(() => {                                 // watch the link and explain problems
+  if (!WS.port) return;
+  const st = WS.st, now = Date.now();
+  if (!MON.first && now - MON.opened > 3000 && !MON.noData) { MON.noData = true; slog('No data from the radio after 3 s. On the radio: USB-VCP = LUA or Telemetry Mirror? Model with the manoeuvre script loaded?', 'warn'); }
+  if (MON.lua && !MON.quad && now - MON.opened > 6000 && !MON.nobattWarned) { MON.nobattWarned = true; slog('Radio connected, but no flight values: quad on (battery in) and bound?', 'warn'); }
+  if (st.last && now - st.last > 2000 && !MON.stall) { MON.stall = true; slog('Data stopped for more than 2 s (cable, radio menu or VCP mode changed?)', 'warn'); }
+  if (st.last && now - st.last < 1000 && MON.stall) { MON.stall = false; slog('Data flowing again', 'ok'); }
+  if (st.bad_crc > MON.crc + 20) { MON.crc = st.bad_crc; slog(`${st.bad_crc} damaged frames so far (loose cable or USB hub?)`, 'warn'); }
+}, 1000);
+$('logclear').onclick = () => { SLOG.length = 0; $('slog').innerHTML = ''; };
+$('logsave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SLOG.join('\n') + '\n'], {type: 'text/plain'})); a.download = 'ground-station-log.txt'; a.click(); };
+
 // ---- Web Serial: the same parser as live_telemetry.py, in the browser ----
 const WS = {port: null, writer: null, buf: new Uint8Array(0), rows: [], started: null,
   st: {frames: 0, bad_crc: 0, last: null, cells: 6, track: [], mnvr: null, link: null, log: 'in this browser (Save CSV)'}};
@@ -429,7 +469,12 @@ function wsTrack(u) {
     if (!t || t[0] !== u.lat || t[1] !== u.lon) { st.track.push([u.lat, u.lon]); if (st.track.length > 2000) st.track.shift(); }
   }
 }
-function wsApply(u, link) { Object.assign(WS.st, u); WS.st.frames++; WS.st.last = Date.now(); WS.st.link = link; wsTrack(u); }
+function wsApply(u, link) {
+  Object.assign(WS.st, u); WS.st.frames++; WS.st.last = Date.now(); WS.st.link = link; wsTrack(u);
+  if (link === 'crsf' && !MON.crsf) { MON.crsf = true; slog('Data: Telemetry Mirror (CRSF). Values only; for manoeuvres set USB-VCP = LUA.', 'ok'); }
+  if (link === 'lua' && !MON.lua) { MON.lua = true; slog('Data: radio script (LUA). Values and manoeuvres from this page.', 'ok'); }
+  if (u.volt > 1 && !MON.quad) { MON.quad = true; slog(`Quad telemetry arriving: ${u.volt.toFixed(1)} V${u.rqly != null ? ', link ' + u.rqly + ' %' : ''}`, 'ok'); }
+}
 function crsf(t, p) {
   const v = new DataView(p.buffer, p.byteOffset, p.byteLength), u = {}, deg = r => Math.round(r / 1e4 * 1800 / Math.PI) / 10;
   if (t === 0x08 && p.length >= 8) Object.assign(u, {volt: v.getUint16(0) / 10, amp: v.getUint16(2) / 10, mah: (p[4] << 16) | (p[5] << 8) | p[6], bat_pct: p[7]});
@@ -450,6 +495,13 @@ function textLine(line) {
     wsApply(u, 'lua');
   } else if (f[0] === 'M' && f.length >= 8) {
     WS.st.mnvr = {state: f[1], sel: n(f[2]), size: n(f[3]), elapsed: n(f[4]), total: n(f[5]), sb: n(f[6]), msg: f.slice(7).join(',').trim(), t: Date.now() / 1000};
+    if (!MON.lua) { MON.lua = true; slog('Data: radio script (LUA). Values and manoeuvres from this page.', 'ok'); }
+    const m = WS.st.mnvr;
+    if (m.sb !== MON.sb) { MON.sb = m.sb; slog(m.sb === 1 ? 'SB down: ready for manoeuvres' : m.sb === 0 ? 'SB middle (macro record position)' : 'SB up: manoeuvres off'); }
+    if (m.state !== MON.mstate) { const was = MON.mstate; MON.mstate = m.state;
+      if (m.state === 'run') slog(`Manoeuvre running (#${m.sel}, ${m.size} %)`, 'ok');
+      else if (m.state === 'rec') slog('Recording a macro');
+      else if (was) slog('Manoeuvre ended' + (m.msg ? ': ' + m.msg : ''), /abort|lost/.test(m.msg) ? 'warn' : ''); }
     WS.st.last = Date.now();
   }
 }
@@ -491,21 +543,31 @@ setInterval(() => {                                   // heartbeat for PC-starte
   }
 }, 200);
 async function wsOpen(port) {
+  const info = port.getInfo ? port.getInfo() : {};
+  slog(`Opening the port${info.usbVendorId ? ` (USB ${info.usbVendorId.toString(16)}:${(info.usbProductId || 0).toString(16)})` : ''} …`);
   try {
     await port.open({baudRate: 115200});
+    Object.assign(MON, {first: null, crsf: false, lua: false, quad: false, nobattWarned: false, noData: false, stall: false, sb: null, mstate: null, crc: 0, opened: Date.now()});
+    slog('Port open, waiting for data …', 'ok'); $('connhelp').open = false;
     WS.port = port; WS.writer = port.writable.getWriter(); WS.started = new Date();
     DEMO = false; $('p_demo').style.display = 'none';
     $('usbbtn').textContent = 'Radio connected'; $('usbbtn').disabled = true; $('csvbtn').style.display = '';
-    port.addEventListener('disconnect', () => { WS.port = null; WS.writer = null; $('usbbtn').textContent = 'Reconnect radio'; $('usbbtn').disabled = false; });
+    port.addEventListener('disconnect', () => { WS.port = null; WS.writer = null; $('usbbtn').textContent = 'Reconnect radio'; $('usbbtn').disabled = false; slog('Radio disconnected (cable pulled or radio left USB Serial mode)', 'bad'); $('connhelp').open = true; });
     const reader = port.readable.getReader();
-    while (true) { const {value, done} = await reader.read(); if (done) break; if (value) feed(value); }
+    while (true) { const {value, done} = await reader.read(); if (done) break; if (value) { if (!MON.first) { MON.first = Date.now(); slog(`First bytes after ${((MON.first - MON.opened) / 1000).toFixed(1)} s`); } feed(value); } }
   } catch (e) {
-    alert('Radio not connected: ' + e.message + '\n\nPocket on, USB cable in, "USB Serial (VCP)" chosen on the radio, USB-VCP = LUA or Telemetry Mirror?');
+    const busy = /Failed to open|NetworkError/i.test(e.message + e.name), already = e.name === 'InvalidStateError';
+    slog('Could not open the port: ' + e.message, 'bad');
+    if (busy) slog('The port is used by another program: close Betaflight App, EdgeTX Companion, slicer software and other tabs of this page (or Chrome completely), replug the radio, try again.', 'warn');
+    else if (already) slog('This page already has the port open: reload the page (F5) and connect again.', 'warn');
+    else slog('Check: Pocket on, USB cable in, "USB Serial (VCP)" chosen on the radio, USB-VCP = LUA or Telemetry Mirror.', 'warn');
+    $('connhelp').open = true;
   }
 }
 async function wsConnect() {
   let port;
-  try { port = await navigator.serial.requestPort(); } catch (e) { return; }      // dialog cancelled
+  slog('Choose the radio in the browser list …');
+  try { port = await navigator.serial.requestPort(); } catch (e) { slog('No port chosen (list closed). Nothing listed? Radio in "USB Serial (VCP)" mode, cable a data cable?', 'warn'); return; }
   if (DEMO) {                       // start clean: reload without the demo values, then reopen the port just allowed
     try { sessionStorage.setItem('radio', '1'); } catch (e) {}
     location.reload(); return;
@@ -520,6 +582,13 @@ if (!SERVED && 'serial' in navigator && wantRadio) {
 }
 if (!SERVED && 'serial' in navigator) $('usbbtn').style.display = '';
 $('usbbtn').onclick = wsConnect;
+$('usbbtn2').onclick = wsConnect;
+// opening message: how this page gets its data
+if (SERVED) slog('Served by live_telemetry.py: data comes from the Python tool.', 'ok');
+else if (!('serial' in navigator)) slog('This browser has no Web Serial (Firefox/Safari): demo only. Use Chrome or Edge for the radio.', 'warn');
+else if (DEMO) slog('Demo with a simulated quad. Press Connect radio for the real Pocket.');
+else slog('Ready. Follow the steps above, then press Connect radio.');
+if (SERVED || !('serial' in navigator)) $('usbbtn2').style.display = 'none';
 $('csvbtn').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([CSVF.join(',') + '\n' + WS.rows.join('\n') + '\n'], {type: 'text/csv'}));
@@ -531,7 +600,8 @@ $('csvbtn').onclick = () => {
 async function cmd(body) {
   if (WS.port) {
     const line = {start: `S,${body.n},${body.size}\n`, stop: 'X\n', record: 'R\n'}[body.cmd];
-    if (!line || !await wsSend(line)) $('mnmsg').textContent = 'not sent: radio not connected';
+    if (!line || !await wsSend(line)) { $('mnmsg').textContent = 'not sent: radio not connected'; slog('Command not sent: radio not connected', 'bad'); }
+    else slog({start: `Start sent: manoeuvre #${body.n}, ${body.size} %`, stop: 'Stop sent', record: 'Record sent'}[body.cmd]);
     return;
   }
   if (DEMO) {
@@ -619,8 +689,8 @@ if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVide
 async function tick() {
   if (WS.port || (!SERVED && !DEMO)) { update(wsData()); return; }
   if (DEMO) { update(demoData()); return; }
-  try { update(await (await fetch('/data.json')).json()); }
-  catch (e) { pill($('p_link'), 'TOOL STOPPED', 'bad'); }
+  try { update(await (await fetch('/data.json')).json()); if (MON.toolDown) { MON.toolDown = false; slog('Python tool reachable again', 'ok'); } }
+  catch (e) { pill($('p_link'), 'TOOL STOPPED', 'bad'); if (!MON.toolDown) { MON.toolDown = true; slog('Python tool not reachable: is live_telemetry.py still running?', 'bad'); } }
 }
 if (DEMO) $('p_demo').style.display = '';
 setInterval(tick, 200); tick();

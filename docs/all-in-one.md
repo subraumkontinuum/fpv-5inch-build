@@ -2318,6 +2318,8 @@ In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial).
 2. **Open the page:** double-click [`tools/live_telemetry.html`](../tools/live_telemetry.html), or use the [docs website version](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html).
 3. **Connect radio** in the top bar, pick the Pocket in the list (usually "USB Serial Device (COMx)"). The browser remembers the permission.
 
+The **Radio connection** card on the page has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
+
 Everything works as with the Python tool: values, horizon, charts, manoeuvres from the page (with heartbeat), video. **Save CSV** downloads what was recorded since connecting; the Python tool writes the CSV continuously instead. Firefox and Safari have no Web Serial, so there only the demo runs. Offline at the field everything works except the map tiles (distance to home still shows).
 
 ### Live telemetry
