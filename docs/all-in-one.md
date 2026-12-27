@@ -225,7 +225,8 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 | | Weight |
 |---|---|
 | **Measured, with battery** | **676 g** |
-| Measured minus battery (230 g) | ≈ 446 g |
+| **Measured, without battery** (2026-12-27) | **470 g** |
+| → battery with strap position as flown | ≈ 206 g |
 | Expected from the parts | ≈ 650 g |
 
 Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
@@ -2856,6 +2857,7 @@ python tools/flight_calc.py --help
 | Input | Value | Source |
 |---|---|---|
 | All-up weight (with battery) | **676 g** | **measured** on a scale |
+| Without battery | **470 g** | **measured** 2026-12-27 (battery ≈ 206 g) |
 | Battery | 6S, 1300 mAh, 100 C | parts list (check the label) |
 | Motor | 1950 KV | parts list |
 | Prop | 5.1" × 4.66" | parts list |
@@ -2933,6 +2935,14 @@ The pack in the tamed flight started at **storage charge** (22.98 V = 3.83 V per
 >
 > hover power ≈ 6.5 A × 22.2 V ≈ **145 W** (≈ 215 W per kg)
 
+**Second measurement, 2026-12-27, full pack:** 8.5 minutes of calm hover took **734 mAh** (charger) at about 22.5 V average:
+
+> average current ≈ 0.734 Ah / 0.142 h ≈ **5.2 A**
+>
+> hover power ≈ 5.2 A × 22.5 V ≈ **117 W** (≈ 173 W per kg)
+
+Lower than on 2026-12-24 because this was a pure hover without cruising. The same log calibrated the current sensor (`ibata_scale = 94`, [log](32-velox-flight-log-2026-12-27.md)).
+
 Cross-check with prop theory: the ideal power to hold 169 g with a 5.1" prop is about 12 W per motor. Real props and motors reach roughly 40 % efficiency, so ≈ 30 W per motor, ≈ 120–150 W total. The measured value fits.
 
 ### 6. Flight time
@@ -2945,6 +2955,7 @@ Usable capacity: land at 3.5 V per cell, which leaves about 20 % in the pack.
 
 | Flying style | Average current | Flight time |
 |---|---|---|
+| Pure hover (measured 2026-12-27) | ≈ 5.2 A | **≈ 12 min** |
 | Hover, calm cruising | ≈ 6.5 A | **≈ 9.5 min** |
 | Relaxed freestyle | ≈ 15 A | **≈ 4 min** |
 | Hard freestyle, punch-outs | ≈ 25 A | **≈ 2.5 min** |
