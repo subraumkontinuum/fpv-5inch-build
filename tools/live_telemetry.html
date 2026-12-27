@@ -46,6 +46,7 @@ select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;b
 <body>
 <header>
   <h1>FPV live telemetry</h1>
+  <span class="pill warn" id="p_demo" style="display:none">DEMO</span>
   <span class="pill" id="p_link">NO DATA</span>
   <span class="pill" id="p_arm">–</span>
   <span class="pill" id="p_mode">–</span>
@@ -120,7 +121,7 @@ const cls = (el, c) => { el.classList.remove('ok', 'warn', 'bad'); if (c) el.cla
 const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (c ? ' ' + c : ''); };
 
 // Map
-const map = L.map('map', {zoomControl: true}).setView([51.6, 7.2], 15);
+const map = L.map('map', {zoomControl: true}).setView([50.0, 10.0], 15);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
 const track = L.polyline([], {color: '#4aa8ff', weight: 3}).addTo(map);
 let quad = null, homeMk = null, centred = false;
@@ -263,7 +264,42 @@ function update(d) {
 const mnNames = ['', 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO', 'TRI', 'PENTA', 'STAR', 'NOSESQ', 'SLALOM', 'ZIGZAG',
   'PENDUL', 'SWEEP', 'BRAKE', 'YAWSTEP', 'DRIFT', 'WAVE', 'YES', 'NO', 'MACRO-R',
   'DOUBLET', '3-2-1-1', 'PRBS', 'MULTISTEP', 'RAMP', 'SNAP', 'FF TEST', 'CROSS', 'YAW SWEEP', 'WINDROSE'];
+// Demo mode: opened from the docs website (or with ?demo), the page simulates a quad instead of asking live_telemetry.py
+const DEMO = new URLSearchParams(location.search).has('demo') || !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const DEMO_TOTAL = [0, 1750, 1550, 750, 1010, 1810, 0, 1110, 1500, 1500, 2070, 800, 800, 950, 2150, 610, 950, 1150, 330, 330, 330, 0,
+  870, 970, 1870, 1350, 1850, 750, 1750, 1950, 1350, 2350];
+const demo = {t0: Date.now(), frames: 0, mah: 0, track: [], m: {state: 'idle', sel: 1, size: 20, elapsed: 0, total: 0, sb: 1, msg: 'demo: simulated quad', t: 0}, start: 0};
+function demoData() {
+  const s = (Date.now() - demo.t0) / 1000, run = demo.m.state === 'run';
+  if (run) {
+    demo.m.elapsed = Math.round((Date.now() - demo.start) / 10);
+    if (demo.m.elapsed >= demo.m.total) Object.assign(demo.m, {state: 'idle', elapsed: 0, msg: 'done'});
+  }
+  const amp = 9 + 3 * Math.sin(s / 3) + (run ? 4 : 0);
+  demo.mah += amp * 0.2 / 3.6; demo.frames += 7;
+  const a = s / 40, r = 0.00025 + 0.00004 * Math.sin(s / 7);
+  const p = [50.0 + r * Math.sin(a), 10.0 + r * 1.6 * Math.cos(a)];
+  demo.track.push(p); if (demo.track.length > 2000) demo.track.shift();
+  const w = run ? Math.sin(demo.m.elapsed / 25) * demo.m.size * 0.6 : 0;
+  return {age: 0.1, frames: demo.frames, bad_crc: 0, cells: 6, link: 'lua', log: 'demo (nothing saved)',
+    volt: +(25.0 - s / 90 - amp / 25).toFixed(1), amp: +amp.toFixed(1), mah: Math.round(demo.mah), rqly: 97 + Math.round(Math.sin(s) * 2),
+    rssi1: -52 - Math.round(3 * Math.sin(s / 5)), rssi2: -56, rsnr: 9, tpwr_mw: 25, tqly: 100, sats: 12,
+    alt: +(5 + Math.sin(s / 6)).toFixed(1), vspd: +(Math.cos(s / 6) / 6).toFixed(2), gspd_kmh: +(10 + 4 * Math.sin(s / 4)).toFixed(0),
+    pitch: +(-4 + w + 2 * Math.sin(s / 2)).toFixed(1), roll: +(2 + w / 2 + 3 * Math.sin(s / 3)).toFixed(1), yaw: +((s * 9) % 360).toFixed(0),
+    mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000})};
+}
+
 async function cmd(body) {
+  if (DEMO) {
+    const m = demo.m;
+    if (body.cmd === 'start' && m.state === 'idle') {
+      Object.assign(m, {sel: body.n, size: body.size, total: DEMO_TOTAL[body.n] || 1000, elapsed: 0, state: DEMO_TOTAL[body.n] ? 'run' : 'idle',
+        msg: DEMO_TOTAL[body.n] ? '' : 'record first'});
+      demo.start = Date.now();
+    } else if (body.cmd === 'stop') Object.assign(m, {state: 'idle', msg: 'stopped (PC)'});
+    else if (body.cmd === 'record') Object.assign(m, {state: 'idle', msg: 'recording needs the real radio'});
+    return;
+  }
   try {
     const r = await (await fetch('/cmd', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
     if (!r.ok) $('mnmsg').textContent = 'not sent: ' + r.error;
@@ -337,9 +373,11 @@ $('vbig').onclick = () => {                         // video across the whole pa
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
 async function tick() {
+  if (DEMO) { update(demoData()); return; }
   try { update(await (await fetch('/data.json')).json()); }
   catch (e) { pill($('p_link'), 'TOOL STOPPED', 'bad'); }
 }
+if (DEMO) $('p_demo').style.display = '';
 setInterval(tick, 200); tick();
 </script>
 </body>

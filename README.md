@@ -21,6 +21,8 @@ What you find here:
 
 ![Ground station: live telemetry page in the browser](docs/images/live-telemetry.png)
 
+**Try it without a quad:** [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) on the docs website simulates a quad (values, map, manoeuvres; the Video button uses your own webcam). For the real thing: `python tools/live_telemetry.py --port COM5` with the radio on USB ([ground station](docs/30-ground-station.md)).
+
 | Same page on a phone | Tuning report from the blackbox ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
 |---|---|
 | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |

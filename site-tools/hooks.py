@@ -11,6 +11,10 @@ def on_pre_build(config):
     readme = readme.replace("](docs/", "](")          # docs/x.md -> x.md
     readme = re.sub(r"\]\((?!https?://|#|[0-9]{2}-|images/)([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", readme)
     (ROOT / "docs" / "index.md").write_text(readme, encoding="utf-8")
+    # ground station page as a demo on the website (simulates a quad when not served by live_telemetry.py)
+    (ROOT / "docs" / "demo").mkdir(exist_ok=True)
+    (ROOT / "docs" / "demo" / "ground-station.html").write_text(
+        (ROOT / "tools" / "live_telemetry.html").read_text(encoding="utf-8"), encoding="utf-8")
     build_all_in_one(config)
 
 

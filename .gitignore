@@ -11,3 +11,4 @@ telemetry-*.bin
 __pycache__/
 docs/index.md
 site/
+docs/demo/

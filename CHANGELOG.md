@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Ground station demo on the docs website (`demo/ground-station.html`, simulated quad); default map position neutral |
 | 2026-12-27 | Live page: FPV video from the Skydroid back in (button Video, camera choice, Bigger for full width) |
 | 2026-12-27 | Screenshots on the main page: ground station (desktop and phone) and tuning report |
 | 2026-12-27 | Project streamlined: README feature list and status, EdgeTX README with what is in each model (GVs, logical switches), roadmap regrouped (ground station / manoeuvres / Argus), manoeuvre doc with sounds, screen and troubleshooting, cheat sheet manoeuvre block, video page renamed |

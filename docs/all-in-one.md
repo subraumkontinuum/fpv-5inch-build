@@ -2289,6 +2289,8 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
 
+**Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). It switches to demo mode by itself when it is not opened from `live_telemetry.py` (or with `?demo` in the address).
+
 ### Live telemetry
 
 [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
