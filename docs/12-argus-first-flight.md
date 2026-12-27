@@ -11,7 +11,7 @@ The Velox started untamed and had to be [tamed after the first start](06-velox-t
 
 ## 3-minute hover test
 
-After the first short hover: fully charged pack, blackbox flash erased, dial fully left, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
+After the first short hover: fully charged pack, [`blackbox-test.txt`](../config/shared/blackbox-test.txt) pasted (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), blackbox flash erased, dial fully left, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
 
 ## Dial plan
 

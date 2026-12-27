@@ -1,0 +1,6 @@
+# Blackbox for test flights (both quads): 4 kHz logging with the raw gyro, for noise analysis.
+# Paste in the CLI before a test flight, then erase the flash (Blackbox tab -> Erase flash, or `flash_erase`).
+# The log fills about twice as fast as with 1/4: enough for a 3-minute hover test, erase before every session.
+set blackbox_sample_rate = 1/2
+set debug_mode = GYRO_SCALED
+save

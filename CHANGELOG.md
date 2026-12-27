@@ -2,6 +2,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | `config/shared/blackbox-test.txt` (blackbox 1/2, `debug_mode = GYRO_SCALED`) planned before every test flight, then erase the flash; in both hover tests and the blackbox guide |
 | 2026-12-27 | Argus: flash the latest Betaflight (2026.12.2) with all features incl. Altitude/Position Hold; `ports-planned.txt` in the 2026.12 port format (`rx_uart`, `gps_uart`, `vtx_type = TRAMP`) |
 | 2026-12-27 | Hold button SE, Argus only: press = Position + Altitude Hold (AUX5), dial sets the height; locked until GV3 = 1; `config/argus-5in/hold-modes.txt`; hold test in the Argus first flight |
 | 2026-12-27 | CLI files: comments moved to their own lines (Betaflight CLI does not accept comments after a value) |

@@ -474,7 +474,7 @@ HORIZON is removed. **SC must be up before takeoff**, otherwise turtle mode is a
 
 Same on both quads (Velox 128 MB flash, Argus 16 MB). Log rate 1/4 (2 kHz), set by the [base configuration](../config/shared/base-both-quads.txt).
 
-1. **Before the session:** battery on, USB, Blackbox tab → **Erase flash**. Then the flash holds only the new flights.
+1. **Before the session:** battery on, USB. For a test flight paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) in the CLI first (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, `save`): 4 kHz with the raw gyro, for the [noise analysis](25-noise-and-filters.md). Then Blackbox tab → **Erase flash**, so the flash holds only the new flights.
 2. **Fly.** Each arm–disarm becomes its own log inside the file.
 3. **Download:** battery on, USB, Blackbox tab → **Activate Mass Storage Device**. The FC shows up as a USB drive; copy the `.BBL` file(s) to the PC, then eject the drive (the FC reboots). Fallback if the drive does not appear: **Save flash to file** (slower).
 4. **Quick summary:** `python tools/bbl_summary.py LOG00001.BBL` gives hover throttle, voltages and current (needs `blackbox_decode`, see the tool's header).
@@ -1047,7 +1047,7 @@ The Velox started untamed and had to be [tamed after the first start](06-velox-t
 
 ### 3-minute hover test
 
-After the first short hover: fully charged pack, blackbox flash erased, dial fully left, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
+After the first short hover: fully charged pack, [`blackbox-test.txt`](../config/shared/blackbox-test.txt) pasted (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), blackbox flash erased, dial fully left, calm hover at 1–2 m for 3 minutes. Note start and landing voltage and the mAh the charger puts back, download the log ([blackbox](05-velox-betaflight.md#blackbox-record-download-evaluate)) and compare it with the Velox test ([roadmap](26-roadmap.md)).
 
 ### Dial plan
 
@@ -2708,13 +2708,12 @@ None of these block flying. Ordered by priority.
 
 ### 1 · Now: safety and calibration
 
-- [ ] **3-minute hover test, Velox:** fully charged pack (note the start voltage), erase the blackbox flash first ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), stage 1 in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
+- [ ] **3-minute hover test, Velox:** fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
 - [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
 - [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
-- [ ] Blackbox at 4 kHz with raw gyro: `blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED` ([noise and filters](25-noise-and-filters.md))
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
 - [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
 - [ ] RP3 antennas at 90° to each other, away from the carbon frame
@@ -2734,7 +2733,7 @@ None of these block flying. Ordered by priority.
 
 ### 3 · Argus 5in
 
-- [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above; compare both logs (hover throttle, current, flight time, noise)
+- [ ] **3-minute hover test, Argus:** after the first short hover, same procedure as the Velox test above (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
 - [ ] **Hold button SE, Argus:** after the hover test set `ap_hover_throttle`, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 - [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
 
