@@ -25,6 +25,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
 - [30 Ground station: live telemetry and video on the PC](#ground-station-live-telemetry-and-video-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
+- [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
 - [24 Flight math](#flight-math)
@@ -2555,6 +2556,74 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 
 ---
 
+## Velox flight log 2026-12-27: first hover test
+
+First hover test of the Velox after the radio refresh and the three CLI blocks (base, unlock, blackbox test). One battery, three hovers in angle mode, about 8.5 minutes in the air. Blackbox at 1/2 rate (≈3.9 kHz), `debug_mode = GYRO_SCALED`. The charts come from logs 12 and 46–48 of that day.
+
+### Result in short
+
+| Topic | Finding | Action |
+|---|---|---|
+| Stability | calm hover, no oscillation, filtered gyro noise very low | nothing |
+| Hover throttle | stick ≈ 18 %, motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
+| Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
+| Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
+| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | `ibata_scale = 200 × 343 ÷ charged mAh` |
+| First take-off try | slow throttle on the ground: roll I-term wound up to −280, right motors ran away | take off briskly; calibrate the accelerometer on a level surface |
+| "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
+
+### Battery, current and throttle
+
+![Voltage per cell, current and throttle over the whole pack](images/logs/velox-2026-12-27-1-battery.png)
+
+The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The short dips are throttle punches. Before this change the radio only spoke below 21.0 V (3.5 V/cell) for 2 s, which the hover never reached. It now has two stages (see [EdgeTX README](../config/edgetx/README.md)):
+
+- **21.6 V (3.6 V/cell) for 3 s:** the voltage is spoken every 15 s – start heading home.
+- **21.0 V (3.5 V/cell) for 2 s:** the voltage every 10 s plus vibration – land now.
+
+The current trace is far too low; the calibration needs the mAh the charger put back in.
+
+### Motor balance
+
+![Motor output over time and median per motor in hover](images/logs/velox-2026-12-27-2-motors.png)
+
+M2 and M4 (front) sit at 25.5 %, M1 and M3 (rear) at 22 and 19 %. The quad is nose-heavy, and the pitch I-term holds it level the whole time. Moving the battery back takes that load off the I-term, so the quad will feel the same in both pitch directions.
+
+### Gyro noise
+
+![Gyro noise spectrum, unfiltered and filtered, per axis](images/logs/velox-2026-12-27-3-noise.png)
+
+The grey line is the raw gyro and the blue line is what the PID loop sees. The motor peak sits at about 165 Hz in hover, with a frame/prop hump around 500 Hz. After the filters almost nothing is left, so the filters are, if anything, a bit stronger than needed. Leave them for now. Once the quad flies in acro, the gyro filter slider can go up one step for less delay.
+
+### Stick input against response
+
+![Setpoint versus gyro for roll and pitch](images/logs/velox-2026-12-27-4-tracking.png)
+
+The quad follows the small hover corrections closely with a few milliseconds of lag. The step response below comes from [tuning_report.py](../tools/tuning_report.py): roll rises in 30 ms with 16 % overshoot, pitch in 35 ms with 17 %. Both are healthy for a stock tune. The yaw value is not meaningful because there was almost no yaw input in a hover. Better numbers need the scripted [tuning manoeuvres](31-scripted-manoeuvres.md) in angle mode.
+
+![Step response roll, pitch, yaw](images/logs/velox-2026-12-27-step.png)
+
+### First take-off try
+
+![Motors and roll I-term during the first take-off attempt](images/logs/velox-2026-12-27-5-first-takeoff.png)
+
+The quad sat still (roll gyro ≈ 0) while the throttle came up slowly. In angle mode the PID loop saw a small constant angle error and let the roll I-term grow in a straight line to −280. The right motors climbed to 70 %, the left ones dropped to 10 %, and the quad would have tipped to the left. It was disarmed in time. Two fixes:
+
+1. Take off briskly: throttle straight up to just above hover, so the quad leaves the ground before the I-term builds up.
+2. Calibrate the accelerometer on a level surface (Betaflight → Setup → Calibrate Accelerometer). A slope under the quad has the same effect.
+
+### Next
+
+- [ ] Calibrate the current sensor once the charged mAh are known
+- [ ] Battery ≈ 1 cm back, then check motor balance in the next log
+- [ ] Calibrate the accelerometer
+- [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](32-velox-flight-log-2026-12-27.md)</sub>
+
+---
+
 ## Why these parts
 
 The Velox parts list says *what* is in the self-built quad. This page explains *why*, with the numbers behind each choice. Use it to check your own build.
@@ -2991,7 +3060,7 @@ None of these block flying. Ordered by priority.
 
 ### 1 · Now: safety and calibration
 
-- [ ] **3-minute hover test, Velox:** fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
+- [x] **3-minute hover test, Velox** (done 2026-12-27, 8.5 min, [log analysis](32-velox-flight-log-2026-12-27.md)): fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
 - [ ] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD; first estimate `ibata_scale = 530` ([flight math](24-flight-math.md#7-current-sensor-calibration))
@@ -3017,6 +3086,7 @@ None of these block flying. Ordered by priority.
 
 ### 3 · Ground station, manoeuvres, tuning
 
+- [ ] Velox follow-ups from the log: current calibration (`ibata_scale`), battery ≈ 1 cm back, accelerometer calibration ([log](32-velox-flight-log-2026-12-27.md#next))
 - [ ] Try the [live telemetry](30-ground-station.md) during the Velox hover test (radio USB-VCP = Telemetry Mirror)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
 - [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))

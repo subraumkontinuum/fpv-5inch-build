@@ -17,11 +17,11 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 | Taming dial S1: GV1 throttle scale, GV2 stick travel, live in flight, spoken every 5 % and on arming | ✓ | ✓ (frozen while holding) | ✓ |
 | Manoeuvres: GV4–GV7 from `mnvr.lua`, gate L11–L15 (SB down, sticks centred, max 25 s) | ✓ | ✓ | ✓ |
 | Hold button SE: CH9 Position + Altitude Hold, dial sets height, GV3 = 1 to unlock | – | ✓ | – |
-| Alarms: battery `RxBt` < 21.0 V for 2 s, link `RQly` < 70, spoken | ✓ | ✓ | – |
+| Alarms: battery `RxBt` < 21.6 V for 3 s (voltage every 15 s) and < 21.0 V for 2 s (voltage every 10 s + vibration), link `RQly` < 70, spoken | ✓ | ✓ | – |
 | Timer "Fly" while SA is down | ✓ | ✓ | ✓ |
 
 **Global variables:** GV1 `Thr`, GV2 `Stk` (dial), GV3 `Hld` (hold unlock, Argus), GV4 `Rol`, GV5 `Pit`, GV6 `Yaw`, GV7 `Act` (manoeuvres).
-**Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %.
+**Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %, L20 battery warning 21.6 V.
 
 **Telemetry sensors** come from this Pocket's own model ([`telemetry-sensors.yml`](telemetry-sensors.yml), ELRS + Betaflight, 14 sensors). If a quad reports more (GPS, attitude, flight mode), run "Discover new sensors" once; the existing numbers stay the same. Callouts use the standard English voice pack (`poshon`, `poshof`, `start`, `stop`).
 

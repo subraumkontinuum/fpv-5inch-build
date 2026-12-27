@@ -295,6 +295,12 @@ expoData:
     delay: 0
     duration: 0
     andsw: NONE
+  19:
+    func: FUNC_VNEG
+    def: tele(10),216
+    delay: 30
+    duration: 0
+    andsw: L16
 customFn:
   0:
     swtch: {dial_cond}
@@ -320,7 +326,15 @@ customFn:
     swtch: L2
     func: PLAY_VALUE
     def: tele(2),5
-{cfn_hold}screens:
+{cfn_hold}  9:
+    swtch: L20
+    func: PLAY_VALUE
+    def: tele(10),15
+  10:
+    swtch: L1
+    func: HAPTIC
+    def: 2,10
+screens:
   0:
     type: SCRIPT
     u:

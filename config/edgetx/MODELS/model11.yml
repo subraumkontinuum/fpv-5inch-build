@@ -561,6 +561,12 @@ logicalSw:
     delay: 0
     duration: 0
     andsw: NONE
+  19:
+    func: FUNC_VNEG
+    def: tele(10),216
+    delay: 30
+    duration: 0
+    andsw: L16
 customFn:
   0:
     swtch: "!L3"
@@ -598,6 +604,14 @@ customFn:
     swtch: L3
     func: HAPTIC
     def: 1,1x
+  9:
+    swtch: L20
+    func: PLAY_VALUE
+    def: tele(10),15
+  10:
+    swtch: L1
+    func: HAPTIC
+    def: 2,10
 screens:
   0:
     type: SCRIPT
