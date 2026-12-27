@@ -27,7 +27,15 @@ What you find here:
 |---|---|
 | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
 
-*Screenshots made with test data and a test picture instead of the real camera; on the field the map shows satellite imagery or a street map.*
+**Tools in the same page** ([what each tab does](docs/30-ground-station.md#more-tools-in-the-same-page)): blackbox analysis of a real log (hover test 2026-12-27, before the current calibration), config check of the Velox `diff all`, battery logbook.
+
+![Blackbox tab: findings, flight and battery data, motor balance, charts](docs/images/ground-station-blackbox.png)
+
+| Config check | Battery logbook |
+|---|---|
+| ![Config check with the Velox diff](docs/images/ground-station-config-check.png) | ![Battery logbook](docs/images/ground-station-batteries.png) |
+
+*Live screenshots made with test data and a drawn test picture instead of the real camera; on the field the map shows satellite imagery or a street map. All screenshots are made by [`site-tools/screenshots.py`](site-tools/screenshots.py).*
 
 ## The two quads
 

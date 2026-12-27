@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-27 | Screenshots renewed with the tabbed page (live desktop and phone, blackbox, config check, battery logbook), made reproducible by `site-tools/screenshots.py`; on phones the values now come first |
 | 2026-12-27 | Ground station gets four tabs: Blackbox (own .BBL decoder in JavaScript, checked frame by frame against `blackbox_decode`; analysis with warnings and charts), Config check (`diff all`), Batteries (pack logbook with export/backup), Latency (flash test with the Skydroid video, counter mode) |
 | 2026-12-27 | Repo refreshed with the day's results: README features and status, cheat sheet and preflight list (battery warnings, armed = motors spin, brisk take-off, erase blackbox, note charger mAh), troubleshooting (swapped props, refused arming, serial port busy), lessons learned (current calibration, voltage under load, props, weights), hover throttle worded as flight-controller value |
 | 2026-12-27 | Docs website online (GitHub Pages via GitHub Actions); charger settings and pack data in the hangar; roadmap: two-pack hover test next |

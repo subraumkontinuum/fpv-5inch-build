@@ -2355,6 +2355,10 @@ The tabs at the top add four tools. They need no radio and no internet; everythi
 
 ![Config check with the Velox diff](images/ground-station-config-check.png)
 
+![Battery logbook with the first pack](images/ground-station-batteries.png)
+
+The screenshots on this page come from [`site-tools/screenshots.py`](../site-tools/screenshots.py): a simulated Pocket, a drawn test picture as camera, the real log and diff.
+
 The decoder was checked against `blackbox_decode`: identical values on the three main logs of 2026-12-27 (1 million frames each way). A 5-minute log takes about 2 seconds.
 
 ### FPV video on the same page
