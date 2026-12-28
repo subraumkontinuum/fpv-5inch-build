@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | vJoy bridge says in its window why the AI steers or not (SB up, nothing from the page, pilot on the stick) |
 | 2026-12-28 | **Fix:** macro replay flew roll and pitch too strong (recorded the raw stick, replayed after the stick-travel weight GV2: 1.7× at 60 % travel); now recorded as the quad got it, Lua test added. Page explains that manoeuvres start on the radio when the Pocket is a joystick (Liftoff) |
 | 2026-12-28 | Lower delays: fast lane `/stream` pushes every new value to the page (up to 60/s instead of 5/s) for attitude, sticks, flight line over the video and HUD; the copilot runs on every new video frame (up to 30/s instead of 15/s); both rates shown and tested |
 | 2026-12-28 | Flight line: 1–4 s marks that would sit on top of each other are left out, labels outlined for bright ground |

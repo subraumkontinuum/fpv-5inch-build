@@ -73,7 +73,18 @@ class Mixer:
             added[name] = add
             out[i] = clamp(pilot + add, 1.0)
         self.info = {'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
+        self._report(why.split(' has ')[0] if why.startswith('pilot') else why, now)
         return out
+
+    def _report(self, why, now):
+        """One line in the tool's window whenever the copilot's state changes (at most twice a second)."""
+        last = getattr(self, '_last', None)
+        if why != last and now - getattr(self, '_lastT', 0) > 0.5:
+            self._last, self._lastT = why, now
+            hint = {'steering': 'AI steers along', 'SB up': 'SB is up: flip SB down to let the AI steer',
+                    'no copilot data': 'nothing from the page: copilot Start pressed and "steer for real" ticked?',
+                    'pilot': 'you are steering (stick > 25 %): the AI waits until that stick is back in the middle'}.get(why, why)
+            print(f'\nai bridge: {hint}', flush=True)
 
 
 RADIO_NAMES = ('radiomaster', 'pocket', 'edgetx', 'opentx', 'frsky', 'jumper', 'betafpv', 'tbs', 'tango', 'boxer', 'zorro', 'taranis', 'radio')
