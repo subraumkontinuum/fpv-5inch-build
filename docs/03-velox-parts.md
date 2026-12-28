@@ -52,6 +52,26 @@ The delivery note of the first build, as ordered. Video transmitter, antenna, ca
 | Smoke stopper | Vifly ShortSafer V2 (XT30/XT60) | short-circuit protection on first power-up |
 | Tool | 8 mm wrench | M5 prop lock nuts |
 
+## Frame: Manta 5 SE V2 DC
+
+From the Axisflying manual in the kit:
+
+| | |
+|---|---|
+| Wheelbase | 226 mm |
+| Props | max. 5.1" |
+| Stack mounting | 20 × 20 mm (M3) and 30.5 × 30.5 mm (M3) |
+| Max. stack height | 20 mm |
+| Motor mounting | 16 × 16 mm, M3 |
+| Camera width | 14–20 mm |
+| VTX mounting | 20 mm and 25.5 mm (M2) |
+| Carbon | T700 |
+| Plates | top 2 mm, centre 3 mm, bottom 3 mm |
+| Arms | 6 mm |
+| Weight | 172 g + 5 g printed parts |
+
+The O3 version of the kit adds a universal 3D-printed tail, 2 O3 camera spacers, 4 × M1.6 × 8 mm and 4 × M2 × 5 mm screws (for a DJI O3 air unit, not used here).
+
 ## Weight
 
 | | Weight |
@@ -67,8 +87,8 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
 | Part | Model | Qty | Weight | Share | Source |
 |---|---|---|---|---|---|
-| Battery | CNHL Black 1300 mAh 6S | 1 | 230 g | 34 % | [CNHL / FPV24](https://fpv24.com/en/cnhl/cnhl-lipo-akku-1300mah-222v-100c-6s-xt60-plug) |
-| Frame | Manta 5 SE V2 DC, incl. printed parts | 1 | ≈ 155 g | 23 % | value of the X kit ([GetFPV](https://www.getfpv.com/discontinued/axisflying-manta-5-se-v2-frame-kit-squashed-x.html)); the DC kit weight is not published |
+| Battery | CNHL Black 1300 mAh 6S 130C | 1 | **206 g** (measured; shop says 230 g) | 31 % | own scale, 2026-12-27 |
+| Frame | Manta 5 SE V2 DC, incl. printed parts | 1 | **177 g** (172 + 5) | 26 % | Axisflying manual in the kit ([frame data](#frame-manta-5-se-v2-dc)) |
 | Motors | T-Motor F60 Pro IV 1950 KV, incl. wires | 4 × 33.3 g | 133 g | 20 % | [GetFPV](https://www.getfpv.com/motors/mini-quad-motors/t-motor-f60-pro-iv-motor.html) |
 | Props | Gemfan Hurricane 51466 | 4 × 4.1 g | 17 g | 2 % | [GetFPV](https://www.getfpv.com/gemfan-hurricane-51466-propeller-set-of-4.html) |
 | ESC | T-Motor Velox V70A 4in1 | 1 | 12 g | 2 % | [Pyrodrone](https://pyrodrone.com/collections/new-products/products/t-motor-velox-f7-se-f722-flight-controller-velox-v70a-se-4-8s-am32-4in1-esc-stack-30x30mm) |
@@ -78,7 +98,7 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 | GPS + compass | HGLRC M100-5883 | 1 | 8 g | 1 % | [RaceDayQuads](https://www.racedayquads.com/products/hglrc-m100-5883-gps-module-10th-gen?aff=4) |
 | Camera | HGLRC L2 | 1 | 7 g | 1 % | [Rotorama](https://www.rotorama.com/product/hglrc-hglrc-l2-micro) |
 | Receiver | RadioMaster RP3, incl. antennas | 1 | 5 g | 1 % | [RaceDayQuads](https://racedayquads.com/collections/all/products/radiomaster-rp3-2-4ghz-elrs-diversity-receiver) |
-| **Sum** | | | **≈ 593 g** | | |
+| **Sum** | | | **≈ 591 g** | | |
 
 ### 2. Small parts (estimated)
 
@@ -97,16 +117,18 @@ Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
 | | Weight |
 |---|---|
-| Parts | ≈ 593 g |
+| Parts | ≈ 591 g |
 | + small parts | ≈ 58 g |
-| = expected | ≈ 650 g |
-| **Measured** | **676 g** |
-| Difference (manufacturer tolerances, e.g. batteries often 5–10 g heavier) | ≈ 25 g |
+| = expected | ≈ 649 g |
+| **Measured** | **676 g** (470 g + 206 g battery) |
+| Difference | ≈ 27 g |
+
+Battery and frame are now real numbers, so the 27 g sit in the quad itself: wires, solder, screws and tape weigh more than estimated (the small-parts list is a guess).
 
 ### What the numbers show
 
 - **The battery is a third of the quad** (206 of 676 g, measured). It is the biggest lever on agility and flight time.
-- **Frame and motors** are another 43 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
+- **Frame and motors** are another 46 %. All electronics together (FC, ESC, VTX, receiver, GPS, camera) weigh only ≈ 48 g.
 - **Easy savings:** shorter wires, no heat sink on the DP VTX (TBS says it needs none). A few grams each.
 - **Argus 5in for comparison:** it weighs 448 g without battery (manufacturer), ≈ 678 g with the same pack: practically the same as the Velox ([comparison](09-argus-parts.md#specs-and-comparison)).
 
