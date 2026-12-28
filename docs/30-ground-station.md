@@ -1,8 +1,14 @@
 # Ground station: live telemetry, video and log tools on the PC
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want, for bench checks, hover tests and spotters. Works for the Velox and the Argus.
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want: flight display, map, warnings, recording and replay, for bench checks, hover tests and spotters. Works for the Velox, the Argus and the Liftoff simulator.
 
-**Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). On the website it starts in demo mode; **Connect radio** switches it to the real Pocket (Chrome or Edge).
+**Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). **Connect radio** switches it to the real Pocket (Chrome or Edge).
+
+| Way | Needs | Good for |
+|---|---|---|
+| [Page alone](#without-python-open-the-page-directly) | Chrome or Edge, double-click on the file | the usual way, also on a laptop at the field |
+| [Python tool](#with-python) | `pip install -r tools/requirements.txt` | any browser, CSV written continuously, raw capture and replay of the bytes |
+| [Liftoff](#liftoff-simulator) | the Python tool with `--liftoff` | trying everything without a quad |
 
 ## Without Python: open the page directly
 
@@ -14,22 +20,29 @@ In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial).
 
 The **Radio connection** card on the page has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
 
-Everything works as with the Python tool: values, horizon, charts, manoeuvres from the page (with heartbeat), video. **Save CSV** downloads what was recorded since connecting; the Python tool writes the CSV continuously instead. Firefox and Safari have no Web Serial, so there only the demo runs. Offline at the field everything works except the map tiles (distance to home still shows).
+Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. Port busy? See [connection problems](#connection-problems).
 
-## Live telemetry
+## With Python
 
-With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), a **caution strip** (data, battery, link, GPS, armed, manoeuvre: green/amber/flashing red), a **primary flight display** like in an aircraft (horizon with roll scale, speed tape left, height tape with vertical speed right, heading tape at the bottom), ring gauges for battery and link, stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, ground speed in km/h (big card, plus m/s and session maximum), height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+[`tools/live_telemetry.py`](../tools/live_telemetry.py) reads the radio and serves the same page at http://localhost:8080, for any browser. It writes a CSV log continuously (5 rows per second); `--raw` also saves the raw bytes, `--replay file.bin` plays them back.
+
+1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror** (telemetry only) or **LUA** (telemetry through the [manoeuvre script](31-scripted-manoeuvres.md), plus sticks and manoeuvres from the page). The tool detects which one.
+2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
+3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`. Other pack: `--cells 4`.
+4. Open **http://localhost:8080**. Values come in as soon as the quad is powered and bound.
+
+## What the Live tab shows
+
+- **Top bar:** live, armed, flight mode, satellites, armed timer; craft profile, Voice, HUD, Night, video.
+- **Caution strip:** data, battery, link, GPS, armed, manoeuvre, limits (green / amber / flashing red; battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites).
+- **Primary flight display** like in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind.
+- **Cards:** battery (ring, per cell, current, mAh, flight time left, lowest cell), link (LQ ring, RSSI, SNR, TX power), **speed** (km/h big, m/s, maximum), height, map (track, home, predicted path, limits circle), sticks and switches, predicted flight path, manoeuvres, last 2 minutes, session recording.
 
 ![Live telemetry page](images/live-telemetry.png)
 
-*Live page with test data and a test picture as video (map: satellite or street map, switchable, loads when online).*
+*Live page with test data and a test picture as video (map: satellite or street map, switchable).*
 
 ![The same page on a phone: values on top, manoeuvre card further down](images/live-telemetry-mobile.png)
-
-1. **Radio:** SYS → Hardware → **USB-VCP = Telemetry Mirror** (telemetry only) or **LUA** (telemetry through the [manoeuvre script](31-scripted-manoeuvres.md), plus starting manoeuvres from the page). The tool detects which one.
-2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
-3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
-4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
 
 ## Flight path prediction
 
@@ -49,71 +62,6 @@ Over the video the line needs the camera's **uptilt** and **field of view** (box
 **Auto-tune from flight** (button in the path card) fits drag, angle limit and response time to the recorded flight, or to the one being replayed, and saves them in the craft profile: it replays every sample, predicts 2 s ahead, compares with where the quad really was and keeps the values with the smallest median error. It needs about a minute of flight faster than 4 km/h with GPS; Liftoff works well for it. In Acro only drag is fitted (no stick-to-tilt rule there). On a generated test flight it brought the 2 s error from 3.1 m down to 1.0 m.
 
 Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
-
-## Liftoff simulator
-
-The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
-
-**Telemetry.** Liftoff can stream telemetry over UDP. Copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
-
-```
-C:\Users\<you>\AppData\LocalLow\LuGus Studios\Liftoff\
-```
-
-(macOS: `~/Library/Application Support/LuGus Studios/Liftoff/`, Linux: `~/.config/unity3d/LuGus Studios/Liftoff/`). Liftoff reads it at every drone reset. Then:
-
-```
-python tools/live_telemetry.py --liftoff
-```
-
-and open **http://localhost:8080**. The tool turns the sim data into the same values as from the radio: attitude, speed, course, height (from the start point), vertical speed, sticks (Liftoff's own input), battery, motor rpm, and a position drawn on the map around a neutral point. Pass `--cells 4` for a 4S sim pack. If you change `StreamFormat`, give the same order with `--liftoff-format Timestamp,Position,...`.
-
-**Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: **Video on** → in the source list **Screen or window (simulator)** → pick the Liftoff window. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
-
-**What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line in the Predicted flight path card says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
-
-**Good to know:**
-- Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).
-- The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
-- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, tell me.
-- Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
-
-## Sticks and switches
-
-With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
-
-- two gimbals (mode 2): left yaw and throttle (throttle also in % of the stick travel), right roll and pitch
-- **SA** safe/ARMED, **SB** off/record/manoeuvre, **SC** turtle/beeper, **SD** rescue
-- the **taming dial** in % (GV1)
-
-Handy to check sticks, trims and switches without the quad, and to see later what the pilot did. With Telemetry Mirror the card stays empty: the mirror carries only telemetry, not the sticks.
-
-## Manoeuvres from the page
-
-With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
-
-## More tools in the same page
-
-The tabs at the top add four tools. They need no radio and no internet; everything stays in the browser.
-
-| Tab | What it does |
-|---|---|
-| **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
-| **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
-| **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
-| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20. **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
-
-![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
-
-*Blackbox tab with the hover log of 2026-12-27 (before the current calibration), the same findings as the [log page](32-velox-flight-log-2026-12-27.md).*
-
-![Config check with the Velox diff](images/ground-station-config-check.png)
-
-![Battery logbook with the first pack](images/ground-station-batteries.png)
-
-The screenshots on this page come from [`site-tools/screenshots.py`](../site-tools/screenshots.py): a simulated Pocket, a drawn test picture as camera, the real log and diff.
-
-The decoder was checked against `blackbox_decode`: identical values on the three main logs of 2026-12-27 (1 million frames each way). A 5-minute log takes about 2 seconds.
 
 ## Flying aids
 
@@ -145,20 +93,93 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 
 ## FPV video on the same page
 
-Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC) above the horizon. Pick the camera in the list; the browser asks once for permission and remembers the choice. **Bigger** puts the video across the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC) above the flight display, with the flight line over it. Pick the camera in the list, or **Screen or window (simulator)** for a game window; the browser asks once for permission and remembers the choice. **Bigger** puts the video across the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+
+## Sticks and switches
+
+With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
+
+- two gimbals (mode 2): left yaw and throttle (throttle also in % of the stick travel), right roll and pitch
+- **SA** safe/ARMED, **SB** off/record/manoeuvre, **SC** turtle/beeper, **SD** rescue
+- the **taming dial** in % (GV1)
+
+Handy to check sticks, trims and switches without the quad, and to see later what the pilot did. With Telemetry Mirror the card stays empty: the mirror carries only telemetry, not the sticks.
+
+## Manoeuvres from the page
+
+With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
+
+## Liftoff simulator
+
+The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
+
+**Telemetry.** Liftoff can stream telemetry over UDP. Copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
+
+```
+C:\Users\<you>\AppData\LocalLow\LuGus Studios\Liftoff\
+```
+
+(macOS: `~/Library/Application Support/LuGus Studios/Liftoff/`, Linux: `~/.config/unity3d/LuGus Studios/Liftoff/`). Liftoff reads it at every drone reset. Then:
+
+```
+python tools/live_telemetry.py --liftoff
+```
+
+and open **http://localhost:8080**. The tool turns the sim data into the same values as from the radio: attitude, speed, course, height (from the start point), vertical speed, sticks (Liftoff's own input), battery, motor rpm, and a position drawn on the map around a neutral point. Pass `--cells 4` for a 4S sim pack. If you change `StreamFormat`, give the same order with `--liftoff-format Timestamp,Position,...`.
+
+**Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: **Video on** → in the source list **Screen or window (simulator)** → pick the Liftoff window. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
+
+**What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line in the Predicted flight path card says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
+
+**Good to know:**
+- Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).
+- The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
+- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, tell me.
+- Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
+
+## More tools in the same page
+
+The tabs at the top add four tools. They need no radio and no internet; everything stays in the browser.
+
+| Tab | What it does |
+|---|---|
+| **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
+| **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
+| **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
+| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20. **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+
+![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
+
+*Blackbox tab with the hover log of 2026-12-27 (before the current calibration), the same findings as the [log page](32-velox-flight-log-2026-12-27.md).*
+
+![Config check with the Velox diff](images/ground-station-config-check.png)
+
+![Battery logbook with the first pack](images/ground-station-batteries.png)
+
+The screenshots on this page come from [`site-tools/screenshots.py`](../site-tools/screenshots.py): a simulated Pocket, a drawn test picture as camera, the real log and diff.
+
+The decoder was checked against `blackbox_decode`: identical values on the three main logs of 2026-12-27 (1 million frames each way). A 5-minute log takes about 2 seconds.
+
+## Connection problems
+
+| What you see | What to do |
+|---|---|
+| Pocket not in the port list | On the radio choose **USB Serial (VCP)** when plugging in (Joystick and Storage have no COM port); try another cable (charge-only cables exist). |
+| "Failed to open serial port" / port busy | Another program holds the port. Close Betaflight App, EdgeTX Companion, slicers (Cura, PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, other tabs of this page; quit them in the tray next to the clock too. Use **Edge or Chrome**, not Opera, Vivaldi or Brave. Replug the radio. |
+| Still busy | Check without the browser: close all browsers, then `python -m serial.tools.miniterm COM8 115200`. Opens: the port is free and the browser is the problem (use Edge, or the Python tool). "Access denied": find the program with Microsoft's **Process Explorer** (as administrator): Find → Find Handle or DLL → `USBSER`. |
+| Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen. The status log says which step is missing. |
 
 ## Good to know
 
-- While USB-VCP runs, the radio is not a joystick for the simulator; set USB-VCP back or pick "Joystick" when plugging in.
-- On the field the radio stays on the cable to the laptop: fine for bench tests and hover tests, less for flying around.
-- `--raw` also saves the raw bytes; `--replay file.bin` plays them back later.
-- Which values arrive depends on the quad: GPS and altitude only with a GPS fix and baro telemetry; Betaflight sends attitude and flight mode over CRSF by default.
+- While USB-VCP runs, the radio is not a joystick for the simulator; for Liftoff the sticks come from the game instead.
+- On the field the radio stays on the cable to the laptop: fine for bench and hover tests, less for flying around.
+- Which values arrive depends on the quad: GPS only with a fix, height from the baro; Betaflight sends attitude and flight mode over CRSF by default.
 
 ## Files
 
 | File | Content |
 |---|---|
-| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio, serves the page, writes the CSV log |
+| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log |
 | [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |

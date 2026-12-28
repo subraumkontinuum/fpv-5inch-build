@@ -32,18 +32,14 @@ None of these block flying. Ordered by priority.
 
 ## 3 · Ground station, manoeuvres, tuning
 
-- [x] Docs website online: GitHub Pages switched to GitHub Actions on 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
+- [ ] **Ground station on the real Pocket:** COM8 (USB 0483:5740) reported busy on 2026-12-27 and 2026-12-28. Next: all browsers closed, `python -m serial.tools.miniterm COM8 115200`; on "access denied" find the program holding the port with Process Explorer (`USBSER`), else use Edge ([connection problems](30-ground-station.md#connection-problems))
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
-- [ ] Liftoff with the ground station: telemetry file in place, `--liftoff`, game window as video; check the flight line and the 2 s prediction error ([how](30-ground-station.md#liftoff-simulator))
-- [ ] First flight with the ground station open: check that the predicted path bends the right way (forward/back, left/right)
-- [ ] Ground station at the field: **Save area offline** at home first; on site try Voice, the limits circle and the home arrow; afterwards replay the session and run **Auto-tune from flight** once
-- [ ] Retest the manoeuvres in the simulator with the fixed models (sticks override at once, all sticks work after a manoeuvre) before any manoeuvre on a real quad
-- [ ] Ground station without Python on the real Pocket: "Failed to open serial port" on COM8 (USB 0483:5740) on 2026-12-27, also with the Betaflight App closed; the browser was probably Opera. Next try: **Microsoft Edge** with Opera fully closed, else `python tools/live_telemetry.py --port COM8` to see whether the port itself is free. The status log on the page shows each step
-- [ ] Try the [live telemetry](30-ground-station.md) during a Velox flight (radio USB-VCP = LUA, page in Chrome/Edge or via Python)
+- [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
+- [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
+- [ ] STEP and DOUBLET on the Velox with the blackbox test settings, then the first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
+- [x] Docs website online: GitHub Pages via GitHub Actions since 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
 - [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
-- [ ] Manoeuvres: try them in the simulator (model `Sim`), then STEP and DOUBLET on the Velox with the blackbox test settings ([guide](31-scripted-manoeuvres.md))
-- [ ] Start a manoeuvre from the PC page (USB-VCP = LUA) in the simulator
-- [ ] First [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
+- [x] Ground station 2026-12-28: flight line, flying aids, sessions and replay, auto-tune, profiles, HUD, offline, Liftoff ([ground station](30-ground-station.md))
 
 ## 4 · Argus 5in
 

@@ -22,7 +22,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Does not lift off, motors drift far apart, roll I-term climbs in a straight line | props on the wrong motors (2026-12-27) | Disarm, check props against motor direction ([below](#checking-prop-direction)) |
 | Arming callout, but motors do not spin | Betaflight refused to arm; the radio speaks on SA regardless | Look at the reason: Setup tab "Arming disable flags", or `FM` = `!ERR` in the radio telemetry; refused arms leave no blackbox log |
 | mAh counter far too low | current scale 200 not matched to the V70A | Fixed 2026-12-27: `ibata_scale = 94` ([calibration](24-flight-math.md#7-current-sensor-calibration)) |
-| Ground station page: "Failed to open serial port" | COM port held by another program or an old Chrome window | Close Chrome completely (or use Edge), Betaflight App, Companion, slicer; replug the radio |
+| Ground station page: "Failed to open serial port" | COM port held by another program, or the browser (Opera) | Use Edge or Chrome; close Betaflight App, Companion, slicers, Arduino IDE (also in the tray); replug. Still busy: find the program holding it ([connection problems](30-ground-station.md#connection-problems)) |
 
 ## Blackbox logs from 2026-12-24
 

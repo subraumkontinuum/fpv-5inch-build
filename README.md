@@ -10,22 +10,26 @@ What you find here:
 - **Taming:** a very tame base config and a stepless **taming dial** on the radio (50 → 100 %), also in flight
 - **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, two-stage battery warning ("Battery low", "Please land"), callouts, nothing to click together
 - **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
-- **Ground station:** live telemetry, map and manoeuvre control in the browser, straight from the Pocket in Chrome/Edge or via [`tools/live_telemetry.py`](tools/live_telemetry.py); works with the **Liftoff** simulator too; home arrow, voice warnings, limits, wind estimate, session recording and **replay**, a full-screen **HUD**, offline map and install as an app; plus tabs for **blackbox analysis**, a **config checker**, a **battery logbook** and a **video latency meter** ([tools](docs/30-ground-station.md#more-tools-in-the-same-page))
+- **Ground station:** one browser page, straight from the Pocket (Chrome/Edge) or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice warnings, recording and **replay**, full-screen **HUD**, works offline; plus **blackbox analysis**, **config check**, **battery logbook** and **video latency** ([ground station](docs/30-ground-station.md))
 - **Tuning:** blackbox test settings, a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py)) and analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md)
 - **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
 - **Deep dives:** signal flow, flight math with measured hover current and flight time, noise and filters
 
 ## Screenshots
 
-**Ground station in the browser** ([how](docs/30-ground-station.md)): FPV video from the Skydroid, live values, artificial horizon, GPS map, 2-minute charts and the manoeuvre card, here with the SQUARE manoeuvre running.
+**Ground station in the browser** ([how](docs/30-ground-station.md)): FPV video with the predicted flight line, flight display, live values, GPS map, sticks, charts and the manoeuvre card, here with the SQUARE manoeuvre running.
 
 ![Ground station: live telemetry page in the browser](docs/images/live-telemetry.png)
 
-**Try it without a quad:** [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) on the docs website simulates a quad (values, map, manoeuvres; the Video button uses your own webcam). For the real thing in Chrome or Edge: open [`tools/live_telemetry.html`](tools/live_telemetry.html) (or the demo page) and press **Connect radio** with the Pocket on USB, no Python needed; or `python tools/live_telemetry.py --port COM5` ([ground station](docs/30-ground-station.md)).
+**Try it without a quad:** [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) on the docs website simulates a quad (values, map, manoeuvres; the Video button uses your own webcam). For the real thing in Chrome or Edge: open [`tools/live_telemetry.html`](tools/live_telemetry.html) and press **Connect radio** with the Pocket on USB, no Python needed; or `python tools/live_telemetry.py --port COM5`, or `--liftoff` for the simulator ([ground station](docs/30-ground-station.md)).
 
-| Same page on a phone | Tuning report from the blackbox ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
+| Full-screen HUD over the video | Same page on a phone |
 |---|---|
-| ![Ground station on a phone](docs/images/live-telemetry-mobile.png) | ![Tuning report: step response](docs/images/tuning-report-step.png) ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
+| ![HUD over the FPV video](docs/images/ground-station-hud.png) | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) |
+
+| Tuning report: step response ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) | Tuning report: frequency response |
+|---|---|
+| ![Tuning report: step response](docs/images/tuning-report-step.png) | ![Tuning report: frequency response](docs/images/tuning-report-frequency.png) |
 
 **Tools in the same page** ([what each tab does](docs/30-ground-station.md#more-tools-in-the-same-page)): blackbox analysis of a real log (hover test 2026-12-27, before the current calibration), config check of the Velox `diff all`, battery logbook.
 
@@ -57,7 +61,7 @@ What you find here:
 
 **Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). Next: two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
+**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD and Liftoff support; the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
@@ -79,6 +83,7 @@ What you find here:
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
+| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff |
 
 ## Use this for your own quad
 
@@ -113,15 +118,16 @@ The docs follow the project from the workbench to the air. Each part also has it
 ### Repository layout
 
 ```
-docs/                 the guide (01–31, all-in-one.md), also the website
+docs/                 the guide (01–32, all-in-one.md), also the website
 config/
   shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt, blackbox-test.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
   argus-5in/          planned ports (2026.12), hold modes, stock and final diff (after the build)
   edgetx/             Pocket models (MODELS/), manoeuvre script (SCRIPTS/TELEMETRY/mnvr.lua)
+  liftoff/            TelemetryConfiguration.json for the simulator
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
-tools/                bbl_summary.py, tuning_report.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html
+tools/                bbl_summary.py, tuning_report.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html (+ app manifest, sw.js, icons)
 site-tools/           website build hook, EdgeTX model generator, footers, plot and diagram scripts
 ```
 
@@ -133,8 +139,8 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/flight_calc.py](tools/flight_calc.py) | flight math: thrust-to-weight, top speed, flight time ([flight math](docs/24-flight-math.md)) |
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 | [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
-| [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket by itself (Web Serial), on the website it starts as a demo; tabs: blackbox analysis (.BBL decoded in the browser), config check (`diff all`), battery logbook, video latency |
-| [tools/live_telemetry.py](tools/live_telemetry.py) | live telemetry from the Pocket over USB: ground-station page (battery per cell, link, horizon, GPS map, charts), CSV log ([how](docs/30-ground-station.md)) |
+| [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket itself (Web Serial), on the website it starts as a demo. Live tab, recording and replay, HUD; tabs for blackbox analysis, config check, battery logbook, video latency |
+| [tools/live_telemetry.py](tools/live_telemetry.py) | serves the ground-station page with data from the Pocket over USB or from Liftoff (`--liftoff`), writes a CSV log ([how](docs/30-ground-station.md)) |
 
 ## Contributing
 

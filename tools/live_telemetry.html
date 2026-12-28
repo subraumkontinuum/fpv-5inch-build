@@ -711,7 +711,6 @@ function drawPathLine(g, P, proj, maxX, maxY, scale) {
 }
 // same line over the FPV video: camera looks forward with an uptilt, picture is the camera's field of view
 const CAM = {tilt: 25, fov: 120};
-try { const c = JSON.parse(localStorage.getItem('cam') || '{}'); Object.assign(CAM, c); } catch (e) {}
 function videoOverlay(d) {
   const v = $('vid'), c = $('vov'); if (!c || !v || !$('vidcard').classList.contains('on')) return;
   const W = c.clientWidth, H = c.clientHeight; if (!W) return;
@@ -935,12 +934,10 @@ $('logclear').onclick = () => { SLOG.length = 0; $('slog').innerHTML = ''; };
 $('logsave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SLOG.join('\n') + '\n'], {type: 'text/plain'})); a.download = 'ground-station-log.txt'; a.click(); };
 
 // ---- Web Serial: the same parser as live_telemetry.py, in the browser ----
-const WS = {port: null, writer: null, buf: new Uint8Array(0), rows: [], started: null,
+const WS = {port: null, writer: null, buf: new Uint8Array(0), started: null,
   st: {frames: 0, bad_crc: 0, last: null, cells: 6, track: [], mnvr: null, link: null, log: 'in this browser (Save CSV)'}};
 const TF = ['volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tpwr_mw', 'tqly', 'lat', 'lon',
   'sats', 'gspd_kmh', 'hdg', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode'];
-const CSVF = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tqly', 'tpwr_mw', 'lat', 'lon', 'sats',
-  'gspd_kmh', 'hdg', 'gps_alt', 'alt', 'vspd', 'pitch', 'roll', 'yaw', 'mode'];
 function crc8(a) { let c = 0; for (const b of a) { c ^= b; for (let i = 0; i < 8; i++) c = c & 0x80 ? ((c << 1) ^ 0xD5) & 0xFF : (c << 1) & 0xFF; } return c; }
 function wsTrack(u) {
   const st = WS.st;
@@ -1918,8 +1915,6 @@ $('lmode').onclick = () => {   // millisecond counter: photograph screen and gog
 };
 if (navigator.mediaDevices) latCams();
 
-$('camtilt').value = CAM.tilt; $('camfov').value = CAM.fov;
-['camtilt', 'camfov'].forEach(id => $(id).onchange = () => { CAM.tilt = +$('camtilt').value || 0; CAM.fov = +$('camfov').value || 120; try { localStorage.setItem('cam', JSON.stringify({tilt: CAM.tilt, fov: CAM.fov})); } catch (e) {} });
 
 // start on the last used tab
 try { const t = localStorage.getItem('tab'); if (t && TABS[t]) showTab(t); } catch (e) {}
@@ -1945,7 +1940,7 @@ const PDEF = {
   liftoff: {name: 'Liftoff (sim)', cells: 6, cap: 1300, use: 80, cellv: '3.6 / 3.5', tilt: 30, fov: 120, angle: 55, k: 0.25, tau: 0.15, maxDist: 0, maxAlt: 0},
 };
 let PROFS = jget('profiles');
-if (!PROFS) { PROFS = JSON.parse(JSON.stringify(PDEF)); const c = jget('cam'); if (c) Object.assign(PROFS.velox, {tilt: c.tilt ?? 25, fov: c.fov ?? 120}); }
+if (!PROFS) PROFS = JSON.parse(JSON.stringify(PDEF));
 let pid = localStorage.getItem('profile') in PROFS ? localStorage.getItem('profile') : 'velox', pickedByHand = false;
 const cellV = p => { const m = String(p.cellv || '').match(/([\d.]+)\D+([\d.]+)/); return m ? [+m[1], +m[2]] : [3.6, 3.5]; };
 function applyProfile() {
