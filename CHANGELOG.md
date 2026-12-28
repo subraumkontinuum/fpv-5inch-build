@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Ground station redesign: dark cockpit theme (sticky header and tab bar, gradient cards, status pills with dots, monospace numbers, highlighted findings), new logo, attitude indicator with gradient sky/ground, roll scale and pointer, sparklines with area fill; tidier phone header; screenshots renewed |
 | 2026-12-28 | Refresh: finder buzzer in README status, cheat sheet (lost quad) and preflight list (button after unplugging); kit buzzer marked as spare |
 | 2026-12-28 | Velox: JHE42B finder buzzer becomes the planned buzzer (green BZ−, red 5 V, black GND; charging LED, 30 s alarm, button to stop); kit buzzer kept as spare |
 | 2026-12-28 | Velox: optional buzzer guide (BZ+/BZ− wiring, test, `config/velox-5in/buzzer.txt`, limits) |

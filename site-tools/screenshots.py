@@ -131,6 +131,7 @@ async def main(a):
             await pg.click('nav.tabs button[data-t=bb]')
             await pg.set_input_files('#bbfile', a.bbl)
             await pg.wait_for_timeout(12000)
+            await pg.add_style_tag(content='header,nav.tabs{position:static!important}')  # sticky bars would cover an element shot
             await (await pg.query_selector('#bbout')).screenshot(path=str(OUT / 'ground-station-blackbox.png'))
         diff = Path(a.diff)
         if diff.exists():

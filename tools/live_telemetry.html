@@ -70,11 +70,70 @@ input{background:#0b0d10;color:var(--ink);border:1px solid #333a44;border-radius
 .slog{background:#0b0d10;border-radius:8px;padding:6px 8px;height:170px;overflow-y:auto;font:11px/1.45 ui-monospace,Consolas,monospace;margin-top:8px}
 .slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}.slog .ok{color:var(--ok)}.slog .warn{color:var(--warn)}.slog .bad{color:var(--bad)}
 details summary{cursor:pointer;color:var(--acc);font-size:12px;margin:2px 0 4px}
+
+/* ---- look: dark cockpit theme (2026-12-28) ---- */
+:root{--bg:#0a0c10;--bg2:#0f1318;--card:#141920;--card2:#181e26;--line:#232a34;--line2:#2e3743;--ink:#e9edf2;--mute:#8793a3;
+  --ok:#35d49a;--warn:#ffb340;--bad:#ff5d5d;--acc:#3fb4ff;--acc2:#7c8cff;--r:14px;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace}
+html{scrollbar-color:#2e3743 transparent}
+body{background:radial-gradient(1200px 600px at 70% -10%,#13243a55,transparent 60%),radial-gradient(900px 500px at -10% 110%,#1a133055,transparent 60%),var(--bg);
+  font:14px/1.4 Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;font-feature-settings:"tnum" 1;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:#0a0c10cc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 18px;gap:8px}
+header h1{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.02em}
+header h1 svg{width:26px;height:26px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);background:#ffffff08;font-size:11px;letter-spacing:.04em}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.pill.ok{background:#35d49a14;border-color:#35d49a40}.pill.bad{background:#ff5d5d14;border-color:#ff5d5d44}.pill.warn{background:#ffb34014;border-color:#ffb34044}
+#timer{font:600 22px/1 var(--mono);padding:4px 10px;border-radius:10px;background:#ffffff08;border:1px solid var(--line2)}
+nav.tabs{position:sticky;top:57px;z-index:19;background:#0a0c10cc;backdrop-filter:blur(10px);padding:8px 18px;gap:6px;border-bottom:1px solid var(--line)}
+nav.tabs button{border:1px solid transparent;border-radius:10px;padding:7px 14px;font-size:13px;transition:background .15s,color .15s}
+nav.tabs button:hover{color:var(--ink);background:#ffffff08}
+nav.tabs button.on{color:#06121d;background:linear-gradient(135deg,var(--acc),#6ad1ff);border-color:transparent;box-shadow:0 4px 18px #3fb4ff33}
+main,.tab{padding:16px 18px;gap:16px}
+.col{gap:16px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 0 #ffffff06 inset,0 10px 30px #00000040}
+.card h2{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;margin-bottom:10px}
+.card h2::before{content:"";width:3px;height:12px;border-radius:2px;background:linear-gradient(var(--acc),var(--acc2))}
+#bbtitle::before{display:none}
+.big{font:650 46px/1 var(--mono);letter-spacing:-.02em}
+.row{padding:3px 0;border-bottom:1px dashed #ffffff0a;margin-top:2px}.row:last-child{border-bottom:0}
+.row b{font-family:var(--mono);font-weight:600}
+.bar{height:10px;border-radius:6px;background:#0b0f14;border:1px solid var(--line)}
+.bar>i{background:linear-gradient(90deg,var(--ok),#7ef0c2);box-shadow:0 0 12px #35d49a55}
+#hz{border-radius:12px;box-shadow:0 0 0 1px var(--line) inset,0 8px 30px #00000060}
+#map{border-radius:12px;border:1px solid var(--line)}
+select,button,input,textarea{border-radius:10px}
+select,button{background:#1b222c;border:1px solid var(--line2);padding:6px 12px;transition:border-color .15s,background .15s,transform .05s}
+select:hover,button:hover{border-color:#3d4858;background:#202835}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,nav.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#usbbtn,#usbbtn2,button.go{background:linear-gradient(135deg,#1d6a4a,#1a5a40);border-color:#2a8a62;color:#d8ffef}
+#usbbtn:disabled{background:#35d49a14;color:var(--ok);border-color:#35d49a44;opacity:1}
+#mn button.go{background:linear-gradient(135deg,#1d6a4a,#1a5a40);color:#d8ffef;border-color:#2a8a62}
+#mn button.st{background:linear-gradient(135deg,#7a2626,#5f1f1f);color:#ffe0e0;border-color:#9a3a3a}
+#mn input[type=range],input[type=range]{accent-color:var(--acc)}
+.cv,.slog,textarea,#vid,#lvid{background:#090c10;border:1px solid var(--line)}
+.slog{height:180px;border-radius:10px}
+.steps li::marker{color:var(--acc);font-weight:700}
+details summary{font-weight:600}
+table th{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+tr.sel{background:#3fb4ff18}tr.click:hover{background:#ffffff08}
+.drop{border:1px dashed var(--line2)}.drop.over{outline:2px dashed var(--acc);background:#3fb4ff0d}
+.fbtn{text-decoration:none;border-bottom:1px dashed var(--acc)}
+.warns{padding-left:0;list-style:none}.warns li{padding:7px 10px;border-radius:10px;background:#ffffff06;border:1px solid var(--line);margin:6px 0}
+.warns li.bad{background:#ff5d5d10;border-color:#ff5d5d33}.warns li.warn{background:#ffb34010;border-color:#ffb34033}.warns li.ok{background:#35d49a0d;border-color:#35d49a2a}
+.lres{font-family:var(--mono);background:linear-gradient(90deg,var(--acc),#a8e3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#nodata{background:linear-gradient(90deg,#b42828,#ff5d5d);box-shadow:0 -6px 24px #ff5d5d40}
+footer{padding:0 18px 16px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2e3743;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+nav.tabs button{white-space:nowrap}
+@media(max-width:700px){header{padding:8px 12px;position:static}header h1{font-size:14px}header>.mute{display:none}#timer{font-size:17px}.pill{padding:3px 8px}
+ nav.tabs{top:auto;position:static;overflow-x:auto;flex-wrap:nowrap;padding:8px 12px}nav.tabs button{padding:6px 11px}main,.tab{padding:12px}.big{font-size:40px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>FPV ground station</h1>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb4ff"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/><circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/><path d="M10 10l12 12M22 10L10 22"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="url(#lg)"/></svg>FPV ground station</h1>
   <span class="pill warn" id="p_demo" style="display:none">DEMO</span>
   <span class="pill" id="p_link">NO DATA</span>
   <span class="pill" id="p_arm">–</span>
@@ -271,24 +330,33 @@ function horizon(pitch, roll, hdg) {
   const c = $('hz'), x = c.getContext('2d'), w = c.width, h = c.height;
   x.save(); x.clearRect(0, 0, w, h); x.translate(w / 2, h / 2);
   x.rotate(-(roll || 0) * Math.PI / 180);
-  const ppd = h / 60, off = (pitch || 0) * ppd;
-  x.fillStyle = '#2f6fb0'; x.fillRect(-w, -2 * h + off, 2 * w, 2 * h);
-  x.fillStyle = '#6b4a2b'; x.fillRect(-w, off, 2 * w, 2 * h);
-  x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(-w, off); x.lineTo(w, off); x.stroke();
-  x.fillStyle = '#fff'; x.font = '14px system-ui'; x.textAlign = 'left';
+  const ppd = h / 80, off = (pitch || 0) * ppd;
+  let gs = x.createLinearGradient(0, off - h, 0, off); gs.addColorStop(0, '#0d2c52'); gs.addColorStop(1, '#3b88c9');
+  x.fillStyle = gs; x.fillRect(-w, -2 * h + off, 2 * w, 2 * h);
+  let gg = x.createLinearGradient(0, off, 0, off + h); gg.addColorStop(0, '#6d4a2a'); gg.addColorStop(1, '#2b1d12');
+  x.fillStyle = gg; x.fillRect(-w, off, 2 * w, 2 * h);
+  x.strokeStyle = '#ffffffee'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-w, off); x.lineTo(w, off); x.stroke();
+  x.strokeStyle = '#ffffffb0'; x.lineWidth = 2; x.fillStyle = '#ffffffd0'; x.font = '600 13px ui-monospace,monospace'; x.textAlign = 'left';
   for (let p = -30; p <= 30; p += 10) {
     if (!p) continue;
-    const y = off - p * ppd, l = 40;
+    const y = off - p * ppd, l = p % 20 ? 26 : 44;
     x.beginPath(); x.moveTo(-l, y); x.lineTo(l, y); x.stroke(); x.fillText(p, l + 6, y + 5);
   }
   x.restore();
   // fixed aircraft symbol
-  x.save(); x.translate(w / 2, h / 2); x.strokeStyle = '#f5a623'; x.lineWidth = 5;
+  x.save(); x.translate(w / 2, h / 2); x.strokeStyle = '#ffb340'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.shadowColor = '#00000080'; x.shadowBlur = 6;
   x.beginPath(); x.moveTo(-90, 0); x.lineTo(-30, 0); x.lineTo(-15, 14); x.moveTo(90, 0); x.lineTo(30, 0); x.lineTo(15, 14); x.stroke();
-  x.fillStyle = '#f5a623'; x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); x.restore();
+  x.fillStyle = '#ffb340'; x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); x.restore();
+  // roll scale at the top
+  x.save(); x.translate(w / 2, h / 2); x.strokeStyle = '#ffffffa0'; x.lineWidth = 2; const R = h * 0.42;
+  [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].forEach(a => { const t = (a - 90) * Math.PI / 180, k = a % 30 ? 8 : 14;
+    x.beginPath(); x.moveTo(Math.cos(t) * R, Math.sin(t) * R); x.lineTo(Math.cos(t) * (R - k), Math.sin(t) * (R - k)); x.stroke(); });
+  x.rotate(-(roll || 0) * Math.PI / 180); x.fillStyle = '#ffb340'; x.beginPath(); x.moveTo(0, -R + 16); x.lineTo(-7, -R + 28); x.lineTo(7, -R + 28); x.closePath(); x.fill(); x.restore();
   // readouts
-  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(10, 10, 150, 54); x.fillRect(w - 130, 10, 120, 32);
-  x.fillStyle = '#fff'; x.font = '600 18px ui-monospace,monospace';
+  const box = (bx, by, bw, bh) => { x.fillStyle = 'rgba(8,12,18,.62)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 10) : x.rect(bx, by, bw, bh); x.fill(); x.strokeStyle = '#ffffff22'; x.lineWidth = 1; x.stroke(); };
+  box(12, 12, 150, 56); box(w - 132, 12, 120, 32);
+  x.fillStyle = '#e9edf2'; x.font = '600 17px ui-monospace,monospace'; x.textAlign = 'left';
   x.fillText('pitch ' + fmt(pitch, 0) + '°', 20, 32); x.fillText('roll  ' + fmt(roll, 0) + '°', 20, 56);
   x.fillText('hdg ' + fmt(hdg, 0) + '°', w - 120, 32);
 }
@@ -302,16 +370,16 @@ function chart(id, data, color, min, max) {
   if (v.length < 2) return;
   let lo = min ?? Math.min(...v), hi = max ?? Math.max(...v);
   if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
-  x.strokeStyle = '#262a31'; x.lineWidth = 1;
+  x.strokeStyle = '#ffffff0d'; x.lineWidth = 1;
   for (const f of [0, .5, 1]) { x.beginPath(); x.moveTo(0, 2 + f * (h - 4)); x.lineTo(w, 2 + f * (h - 4)); x.stroke(); }
-  x.strokeStyle = color; x.lineWidth = 2; x.beginPath();
-  data.forEach((d, i) => {
-    if (d == null) return;
-    const px = (HIST - data.length + i) / (HIST - 1) * w, py = h - 2 - (d - lo) / (hi - lo) * (h - 4);
-    i ? x.lineTo(px, py) : x.moveTo(px, py);
-  });
-  x.stroke();
-  x.fillStyle = '#8a919c'; x.font = '11px system-ui';
+  const pts = [];
+  data.forEach((d, i) => { if (d != null) pts.push([(HIST - data.length + i) / (HIST - 1) * w, h - 2 - (d - lo) / (hi - lo) * (h - 4)]); });
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00');
+  x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py));
+  x.lineTo(pts[pts.length - 1][0], h); x.lineTo(pts[0][0], h); x.closePath(); x.fillStyle = g; x.fill();
+  x.strokeStyle = color; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.stroke();
+  const [lx, ly] = pts[pts.length - 1]; x.fillStyle = color; x.beginPath(); x.arc(lx - 2, ly, 3, 0, 7); x.fill();
+  x.fillStyle = '#8793a3'; x.font = '11px ui-monospace,monospace';
   x.fillText(fmt(hi, 1), 4, 12); x.fillText(fmt(lo, 1), 4, h - 4);
 }
 
@@ -385,8 +453,8 @@ function update(d) {
     lastFrames = d.frames;
     for (const k in hist) { hist[k].push(d[k]); if (hist[k].length > HIST) hist[k].shift(); }
   }
-  chart('ch_volt', hist.volt, '#3ecf8e'); chart('ch_amp', hist.amp, '#f5a623');
-  chart('ch_rqly', hist.rqly, '#4aa8ff', 0, 100); chart('ch_alt', hist.alt, '#c58af9');
+  chart('ch_volt', hist.volt, '#35d49a'); chart('ch_amp', hist.amp, '#ffb340');
+  chart('ch_rqly', hist.rqly, '#3fb4ff', 0, 100); chart('ch_alt', hist.alt, '#b58cff');
   $('c_volt').textContent = d.volt == null ? '–' : fmt(d.volt, 1) + ' V';
   $('c_amp').textContent = d.amp == null ? '–' : fmt(d.amp, 1) + ' A';
   $('c_rqly').textContent = d.rqly == null ? '–' : d.rqly + ' %';
