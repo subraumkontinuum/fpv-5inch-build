@@ -3578,6 +3578,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] **Stage 2, Liftoff:** copilot steers for real through a virtual joystick (vJoy): a small Python bridge reads the Pocket, adds the copilot's steering, Liftoff sees the sum; SB turns it on, sticks always override
 - [ ] **Stage 3, Meteor75 indoors:** new continuous command in `mnvr.lua` (≈ 10–20 Hz, added like the manoeuvres, zero after 0.3 s); needs the COM port fixed. Slow gate passes first
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
+- [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
 
 ### 6 · Flying skills
 
