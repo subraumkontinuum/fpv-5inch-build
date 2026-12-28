@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Flight line: 1–4 s marks that would sit on top of each other are left out, labels outlined for bright ground |
 | 2026-12-28 | First Liftoff session on Windows: Pocket through the vJoy bridge, Liftoff telemetry and game picture in the page, flight line and prediction working (tests T1, T3) |
 | 2026-12-28 | vJoy: clear hints when the device cannot be used, `--vjoy-test` moves the vJoy axes without the radio |
 | 2026-12-28 | vJoy bridge picks the radio among other game controllers (not a gear shifter), lists what it sees, `--vjoy-input NAME` |

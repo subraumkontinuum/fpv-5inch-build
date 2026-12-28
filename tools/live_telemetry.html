@@ -724,10 +724,17 @@ function drawPathLine(g, P, proj, maxX, maxY, scale) {
   if (a.length < 2) { g.restore(); return; }
   [[10 * scale, '#ff5cf033'], [4 * scale, '#ff5cf0']].forEach(([lw, col]) => {
     g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); a.forEach((q, i) => i ? g.lineTo(...q.xy) : g.moveTo(...q.xy)); g.stroke(); });
-  a.filter(q => Math.abs(q.t - Math.round(q.t)) < 0.05 && q.t >= 1).forEach(q => {
+  // 1-4 s marks; one that would sit on the last drawn mark is left out (slow, or flying straight at the camera axis)
+  let last = null;
+  const marks = a.filter(q => Math.abs(q.t - Math.round(q.t)) < 0.05 && q.t >= 1);
+  marks.forEach(q => {
     const rr = Math.max(3, Math.min(10, 60 / q.dist)) * scale;
+    if (last && Math.hypot(q.xy[0] - last[0], q.xy[1] - last[1]) < 26 * scale) return;
+    last = q.xy;
     g.fillStyle = '#ff5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * scale; g.beginPath(); g.arc(q.xy[0], q.xy[1], rr, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = '#fff'; g.font = `700 ${Math.round(12 * scale)}px ui-monospace,monospace`; g.textAlign = 'left'; g.fillText(Math.round(q.t) + 's', q.xy[0] + rr + 4, q.xy[1] + 4);
+    g.font = `700 ${Math.round(12 * scale)}px ui-monospace,monospace`; g.textAlign = 'left';
+    g.lineWidth = 3 * scale; g.strokeStyle = '#000a'; g.strokeText(Math.round(q.t) + 's', q.xy[0] + rr + 4, q.xy[1] + 4);   // readable on bright ground
+    g.fillStyle = '#fff'; g.fillText(Math.round(q.t) + 's', q.xy[0] + rr + 4, q.xy[1] + 4);
   });
   g.restore();
 }
