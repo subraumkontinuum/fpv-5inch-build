@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Hangar: 4 prop packs left; old ImmersionRC 600 mW 5.8 GHz transmitter listed (not legal to fly in the EU, has audio inputs) |
 | 2026-12-28 | Hangar: spare parts on the shelf (kit buzzer and bracket, purple TPU spares, SMA–MMCX pigtail, silicone straps, props) |
 | 2026-12-28 | Velox parts: full accessory list of the Manta 5 SE V2 DC kit (plates, printed parts, screws, analog/O4 Lite/O4 Pro/O3 extras) |
 | 2026-12-28 | Velox parts: frame data from the Axisflying manual (226 mm, 177 g with printed parts, mounting sizes, plates); weight balance with the real frame and battery weights |

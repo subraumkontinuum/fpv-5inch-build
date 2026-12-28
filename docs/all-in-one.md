@@ -3465,8 +3465,9 @@ What is left over from the first build (photos 2026-12-28):
 | Purple TPU parts (Axisflying bag): camera side plates and tails for the DJI versions, antenna and GoPro mounts | Manta kit | spares for crashes; GoPro mount if a camera goes on top |
 | SMA-female (panel mount) to MMCX pigtail, ≈ 8 cm | bag of the TBS Airscrew RHCP MMCX | lets an SMA antenna sit in the rear of the frame instead of the MMCX antenna on the VTX |
 | 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |
-| Gemfan 51466-3 props | 6 packs ordered | ≈ 5 spare sets |
+| Gemfan 51466-3 props | 6 packs ordered | **4 packs left** (2026-12-28) |
 | Screws and nuts left from the kit | Manta kit | spares; M5 flange nut and M5 × 20 for repairs |
+| ImmersionRC 5.8 GHz 600 mW A/V transmitter, with SMA whip antenna and cable | older stock | **not for flying in the EU**: 600 mW is far above the 25 mW allowed for 5.8 GHz ([regulations](02-regulations.md)). Pins: GND, BATT, AUDR, AUDL, VID, GND, 5V out; the two audio inputs make it the only part here that could send sound. Bench tests only, at most with a dummy load or into the antenna at short range |
 
 ### What works with what
 
