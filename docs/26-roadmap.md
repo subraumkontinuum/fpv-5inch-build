@@ -1,6 +1,6 @@
 # Roadmap and open items
 
-None of these block flying. Ordered by priority.
+None of these block flying. Ordered by priority. **In which order and in which sessions:** [plan](35-plan.md).
 
 ## 1 · Now: safety and calibration
 
@@ -50,7 +50,8 @@ None of these block flying. Ordered by priority.
 
 ## 4b · Meteor75 Pro II
 
-- [ ] Order, then on arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
+- [x] Ordered (2026-12-28) with Gemfan 45 mm props, LAVA II 680 mAh packs and the ISDT E625
+- [ ] On arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
 - [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
 - [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.80 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
@@ -85,7 +86,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 
 - [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
 - [ ] Practise Acro in the simulator, then Airmode back on
-- [ ] Maybe a tiny whoop (e.g. BetaFPV Meteor75 Pro, ELRS, analog) for indoor practice
+- [x] Tiny whoop for indoor practice: Meteor75 Pro II ordered (section 4b)
 - [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
 - [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](25-noise-and-filters.md))
 
@@ -121,4 +122,4 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 
 ---
 
-<sub>← [Gyro noise and filters](25-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](27-manuals.md) →</sub>
+<sub>← [Gyro noise and filters](25-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Plan: everything in order](35-plan.md) →</sub>
