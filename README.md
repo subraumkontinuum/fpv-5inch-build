@@ -30,9 +30,9 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 |---|---|
 | ![HUD over the FPV video](docs/images/ground-station-hud.png) | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) |
 
-| AI copilot following a toy car (object mode, test picture) ([how](docs/30-ground-station.md#ai-copilot-stage-1-dry-run)) | Whoop simulator: flight paths and what the network sees ([AI pilot](docs/34-ai-pilot.md)) |
+| AI following a toy car (object mode, test picture) ([how](docs/30-ground-station.md#ai-control)) | Whoop simulator: flight paths and what the network sees ([AI pilot](docs/34-ai-pilot.md)) |
 |---|---|
-| ![AI copilot following a marked toy car](docs/images/ground-station-ai-copilot.png) | ![Simulator: baseline flights and gate masks](docs/images/ai-baseline-eval.png) |
+| ![AI following a marked toy car](docs/images/ground-station-ai-copilot.png) | ![Simulator: baseline flights and gate masks](docs/images/ai-baseline-eval.png) |
 
 | Tuning report: step response ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) | Tuning report: frequency response |
 |---|---|

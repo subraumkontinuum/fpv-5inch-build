@@ -65,7 +65,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (like tAInyPilot).
 
-- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
+- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-control))
 - [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look
 - [ ] Simulator tracks *ai-straight*, *ai-slalom*, *ai-oval* in the Liftoff track editor (one strong gate colour, plain floor)
 - [x] Liftoff on Windows set up (2026-12-28): `Setup Liftoff AI.bat`, vJoy bridge with the Pocket as USB joystick, Liftoff telemetry in the page, game window as video, flight line and 2 s prediction running; **T1** (picture) and **T3** (bridge) passed
@@ -73,6 +73,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Stage 1 on real video: Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
 - [x] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), Liftoff flown through the bridge (2026-12-28)
+- [x] Gate flying rebuilt and flown in the closed-loop bench (2026-12-29)
 - [ ] Copilot steering along in Liftoff with SB down (tests T4–T5)
 - [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
 - [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)

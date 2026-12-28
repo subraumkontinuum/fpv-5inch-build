@@ -2635,37 +2635,49 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 
 ### Craft profiles, HUD, night look, offline
 
-- **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**Profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
+- **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
 - **HUD** (top bar): full screen, the FPV video (or the simulator window) with a green head-up display over it that sits on the picture: horizon and pitch ladder where they are in the camera view (from camera tilt and FOV), nose mark, flight path vector, flight line, speed and height, heading, battery, time left, LQ, home arrow, big warnings (LAND NOW, LINK LOW, OUTSIDE LIMIT, NO TELEMETRY). Without video it draws its own sky and ground. For a second screen or spectators; Esc leaves.
 
   ![HUD over the FPV video (test picture)](images/ground-station-hud.png)
-- **Night** (top bar): dim red look for the dark, the video keeps its colours.
+- **Night look** (**More**): dim red look for the dark, the video keeps its colours.
 - **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (map card) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
 - **Install as an app:** served by `live_telemetry.py` (http://localhost:8080) or opened from the docs website, Chrome and Edge offer **Install** in the address bar: the page then opens in its own window and also starts without internet.
 
-### AI copilot (stage 1: dry run)
+### AI control
 
-Card **AI copilot** under the video. It looks at the FPV picture about 15 times a second and works out what it would steer; **nothing is sent to the radio yet**. The goal is an AI that flies the Meteor75 through gates on its own, like tAInyPilot (an AI whoop racing laps through a cube gate with pink corners).
+The panel next to the picture. It watches the FPV picture up to 30 times a second and flies towards what it finds: through gates, after a coloured marker, or after an object you mark. Magenta is always the AI, blue what the quad really gets.
 
-1. Video on (Skydroid, or **Screen or window** for Liftoff).
-2. Choose the mode. Colour modes: **Pick marker colour**, then click the marker in the video (a strongly coloured ball or cloth, or one gate corner). Object mode: **Mark object**, the video stops, draw a box around the object (an RC car, a box, anything), the video runs on.
-3. Press **Start**.
+1. **Game window** (Liftoff) or **Camera** (Skydroid).
+2. **Find gate**: the page looks for a coloured frame and sets colour and tolerance by itself (one whole gate must be in the picture). By hand: **Pick colour**, then click the gate. For an object: **Mark object**, the picture stops, draw a box.
+3. **Start**. The white line above the bars says what it is doing, brackets in the picture show the gate it flies to (magenta) and the one after it (white).
+4. To let it fly: **Steer for real**, in the simulator also **Throttle too**, then **SB down**.
 
-| Mode | Yaw | Pitch |
-|---|---|---|
-| Follow one marker | turns towards the marker | after **Hold this distance**: forward when the marker gets smaller, back when it gets bigger |
-| Fly through a gate | turns towards the middle of the corners (needs 3 or more) | forward while the gate is in the middle, nothing when it is off to the side |
-| Follow an object | turns towards the object | keeps it as big as when it was marked: follows when it drives away, backs off when it comes closer |
+**The list in the panel shows what is still missing** between the AI and the quad: picture, target, AI running, steering, connection, Angle mode, SB, your sticks. The headline names the next step; green everywhere means it steers.
 
-![AI copilot following a toy car marked with a box (test picture)](images/ground-station-ai-copilot.png)
+![AI flying through a gate (drawn stand-in for the game)](images/ground-station-ai-gates.png)
 
-Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
+| Mode | What it does |
+|---|---|
+| **Fly through gates** | flies its speed vector through the middle of the gate, straight on for a moment, then to the next one. With all sticks (simulator) it stops and looks around when it sees no gate |
+| **Follow a coloured marker** | turns towards it; **Hold this distance** also flies forward and back |
+| **Follow an object** | follows the look of what you marked (an RC car), keeps it as big as it was |
+| **Learned policy** | a network trained in [the simulator](34-ai-pilot.md#stage-5-mini-simulator-and-training) |
 
-Object mode follows by look, not by colour: it compares the marked picture with the video (template matching), learns slowly as the object turns, searches the whole picture when it is lost and finds it again. Tested with a generated video of a moving gate (corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame) and of an RC car driving around next to a red box of the same colour (found in 40 of 40 checks, box within 3 px of the car, never jumped to the red box, ≈ 3–5 ms per frame). Next stages: [AI pilot](34-ai-pilot.md).
+**How it sees a gate:** a patch of the colour with a hole and at least three sides; an opening closed all around by the colour (so gates that touch in the picture stay separate); or four corner markers. A gate cut off at the edge is completed from the side that is visible. **How it flies:** with the simulator's telemetry it turns the picture position into a real direction (camera tilt, FOV, pitch and roll taken out), then controls speed, sideways drift and climb. Without telemetry it only keeps the gate in the middle.
+
+**Two settings must match the game:** camera tilt and FOV under the picture. In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode; the list says so when it does not level itself.
+
+**Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
+
+**It lets go by itself** when the picture stands still for a second (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
+
+![AI following a toy car marked with a box (test picture)](images/ground-station-ai-copilot.png)
+
+**Tested as a loop** ([`site-tools/closed_loop_test.py`](../site-tools/closed_loop_test.py), on every push): the page flies a drawn stand-in with simple physics, orange gates over a straw-coloured field with bales. Straight, slalom and up-and-down tracks: 4 of 4 gates each; oval: 5 gates in 30 s at 12 km/h, 8 at 25 km/h; no frame touched. The version before flew through none of them: it looked for three coloured corners and did not see an ordinary frame. The stand-in is not Liftoff: motor lag, light and real scenery are missing. More: [AI control](34-ai-pilot.md).
 
 ### FPV video on the same page
 
-Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC) above the flight display, with the flight line over it. Pick the camera in the list, or **Screen or window (simulator)** for a game window; the browser asks once for permission and remembers the choice. **Bigger** puts the video across the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+**Camera** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC), **Game window** a simulator; the flight line lies over it. The picture is the stage of the page; without one the flight display takes its place. Under it you choose another camera; the browser asks once for permission and remembers it. **Bigger** uses the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
 
 ### Sticks and switches
 
@@ -2991,8 +3003,8 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
-| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); copilot steering next ([test plan](#test-plan-in-a-simulator)) |
+| 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-control)) |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
@@ -3020,7 +3032,7 @@ Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does 
 3. Mapping check: `python tools/live_telemetry.py --vjoy-show`. It picks the radio among other game controllers (a wheel's gear shifter, a gamepad); if it takes the wrong one or keeps waiting, it lists the joysticks it sees: name the radio with `--vjoy-input Pocket` (part of its name). Move each stick: by default CH1–CH4 are axes 0–3 and SB (CH6) is axis 5. Different? `--vjoy-map "rud=3,ele=1,sb=5"`. Forward on the right stick should make the pitch axis go **plus**, else add `--vjoy-invert ele`.
 4. `python tools/live_telemetry.py --liftoff --vjoy` and open http://localhost:8080.
 5. Liftoff: controller **vJoy Device**, calibrate and assign the axes like the Pocket before. The bridge must be running while you calibrate (vJoy only moves when it writes). Liftoff says *0 of 4 stick axes detected*? Look at the tool's window for a vJoy message, and try `python tools/live_telemetry.py --vjoy-test`: it moves the vJoy axes by themselves, without the radio, which Liftoff and *vJoy Monitor* must see.
-6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".
+6. Page: **Game window** → Liftoff, **Find gate**, **Start**, tick **Steer for real** (and **Throttle too**), **SB down**. The list in the panel shows what is still missing ([how](30-ground-station.md#ai-control)).
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
 
@@ -3036,12 +3048,12 @@ Tested here without Windows: mixing logic and the hardware loop with stand-ins f
 | Step | How often | Delay |
 |---|---|---|
 | Game picture → page (window capture) | game frame rate (60/s) | ≈ 1 frame |
-| Copilot looks at the picture | on every new video frame, up to ≈ 30/s (was a fixed 15/s) | ≈ 1 frame + a few ms of work |
-| Copilot → `live_telemetry.py` → vJoy | each copilot result; the bridge writes vJoy 250 times a second | < 5 ms |
+| AI looks at the picture | on every new video frame, up to ≈ 30/s; 15/s when the page is hidden behind the game | ≈ 1 frame + ≈ 3 to 5 ms of work |
+| AI → `live_telemetry.py` → vJoy | each result over one open connection; the bridge writes vJoy 250 times a second | < 5 ms |
 | Liftoff telemetry → page | **fast lane** `/stream`: every new value, up to 60/s (was 5/s); attitude, sticks, flight line over the video and the HUD follow it | ≈ 1 screen frame |
 | Cards, charts, map, recording | 5/s | (on purpose: steady charts and recordings) |
 
-The page shows both rates in the copilot card (*frames/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
+The page shows both rates in the AI panel under *What the AI sees* (*looks/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
 
 ### Test plan in a simulator
 
@@ -3064,10 +3076,10 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 | # | Test | How | Passed when |
 |---|---|---|---|
 | T1 | Picture | Video → window → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
-| T2 | Seeing | Copilot mode **gate** (or **marker** on one gate), steering **off**, fly *ai-straight* by hand | gate found in ≥ 90 % of the frames when it is in view; **pilot agrees** ≥ 70 % |
+| T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in *What the AI sees* |
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
-| T4 | Steering along | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
-| T5 | More help | max 30 %, *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
+| T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
+| T5 | All sticks | **Throttle too**, 12 km/h, max 30 %, *ai-straight*, then *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
 | T6 | Learned policy | mode **Learned policy**, `policy.onnx` from the homelab, steering off first, then on at 15 % | steering in the bars matches the way to the next gate; then gates passed with only throttle from you |
 | T7 | LLM | Hermes with the MCP server: "follow the orange gate", "stop" | mode and target change within a second; it never gets steering for real |
 
@@ -3718,7 +3730,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (like tAInyPilot).
 
-- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
+- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-control))
 - [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look
 - [ ] Simulator tracks *ai-straight*, *ai-slalom*, *ai-oval* in the Liftoff track editor (one strong gate colour, plain floor)
 - [x] Liftoff on Windows set up (2026-12-28): `Setup Liftoff AI.bat`, vJoy bridge with the Pocket as USB joystick, Liftoff telemetry in the page, game window as video, flight line and 2 s prediction running; **T1** (picture) and **T3** (bridge) passed
@@ -3726,6 +3738,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Stage 1 on real video: Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
 - [x] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), Liftoff flown through the bridge (2026-12-28)
+- [x] Gate flying rebuilt and flown in the closed-loop bench (2026-12-29)
 - [ ] Copilot steering along in Liftoff with SB down (tests T4–T5)
 - [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
 - [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)

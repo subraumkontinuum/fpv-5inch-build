@@ -147,6 +147,7 @@ async def main(a):
 
         # live, desktop
         pg, errs = await page(1440, 1700)
+        await pg.evaluate("eye.disconnect(); document.querySelectorAll('canvas').forEach(c => HIDDEN.delete(c))")      # full-page picture: draw what is below the fold too
         await pg.click('#usbbtn')
         await pg.click('#vbtn')
         await pg.evaluate("document.getElementById('mnsel').value = '2'")

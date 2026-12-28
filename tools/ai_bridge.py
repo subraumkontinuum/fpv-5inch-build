@@ -44,6 +44,7 @@ class Mixer:
         self.thr_pilot = False                 # pilot moved the throttle stick: his until SB goes up
         self.blocked = {'ail': -1e9, 'rud': -1e9, 'ele': -1e9}
         self.lock = threading.Lock()
+        self.ready = False                     # vJoy open and written (set by run)
         self.info = {'active': False, 'rud': 0.0, 'ele': 0.0, 'why': 'no data yet'}
 
     def set_ai(self, rud, ele, now, ail=0, thr=None):
@@ -94,7 +95,8 @@ class Mixer:
                     added_thr = round(thr_ai)
             elif not active:
                 self.thr_ref = None
-        self.info = {'thr': added_thr, 'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
+        blocked = [n for n in ('ail', 'rud', 'ele') if now < self.blocked[n]] + (['thr'] if self.thr_pilot else [])
+        self.info = {'ready': self.ready, 'sb': sb > self.sb_on, 'max': round(self.max * 100), 'blocked': blocked, 'thr': added_thr, 'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
         self._report('pilot thr' if why == 'pilot has thr' else 'pilot' if why.startswith('pilot') else why, now)
         return out
 
@@ -166,6 +168,7 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
         vj, usages = open_vjoy(device, mixer)
         if vj is None:
             return
+        mixer.ready = True
         print(f'ai bridge: output vJoy device {device}. In Liftoff pick "vJoy Device" as controller.')
     bad_axes = set()
     last_print = 0

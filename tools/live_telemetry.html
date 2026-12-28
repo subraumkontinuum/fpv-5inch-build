@@ -7,187 +7,228 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#0e1013;--card:#171a1f;--line:#262a31;--ink:#e8eaed;--mute:#8a919c;--ok:#3ecf8e;--warn:#f5a623;--bad:#ff5a5a;--acc:#4aa8ff}
+/* One rule for colour: magenta = the AI and what it predicts, blue = the pilot and what can be pressed.
+   Green / amber / red only for states. The picture is the stage; everything else stays quiet around it. */
+:root{--bg:#15181a;--panel:#1d2123;--well:#101314;--line:#33393c;--ink:#f1f3f0;--mute:#9da6a8;--ai:#ff5cf0;--acc:#3fb4ff;--ok:#35d49a;--warn:#ffb340;--bad:#ff5d5d;
+  --font:Bahnschrift,"DIN Alternate","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.3 system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:16px;margin:0 8px 0 0;font-weight:600}
-.pill{padding:4px 10px;border-radius:99px;font-weight:600;font-size:12px;background:var(--line);color:var(--mute)}
-.pill.ok{background:#173d2c;color:var(--ok)}.pill.bad{background:#46201f;color:var(--bad)}.pill.warn{background:#45341a;color:var(--warn)}
-.spacer{flex:1}
-#timer{font:600 22px/1 ui-monospace,Consolas,monospace}
-main{display:grid;grid-template-columns:300px 1fr 320px;gap:12px;padding:12px}
-@media(max-width:1100px){main{grid-template-columns:1fr 1fr}#mid{grid-column:1/-1;order:-1}}
-@media(max-width:700px){main{grid-template-columns:1fr}#mid{order:0}}
-.col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.card h2{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.big{font:600 40px/1 ui-monospace,Consolas,monospace}
-.unit{font-size:16px;color:var(--mute);margin-left:4px}
-.row{display:flex;justify-content:space-between;margin-top:6px;color:var(--mute)}.row b{color:var(--ink);font-weight:600}
-.bar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-#hz{width:100%;max-width:760px;margin:0 auto;aspect-ratio:2;display:block;border-radius:8px;background:#000}
-#map{height:360px;border-radius:8px}
-.chart{display:block;width:100%;height:70px}
-.ch{margin-bottom:10px}.ch .row{margin:0 0 2px}
-footer{padding:0 14px 12px;color:var(--mute);font-size:12px}
-select,button{background:var(--line);color:var(--ink);border:1px solid #333a44;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
-#vidcard{display:none}#vidcard.on{display:block}
-#vid{width:100%;aspect-ratio:4/3;max-height:70vh;background:#000;border-radius:8px;display:block;object-fit:contain}
-.vbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vbar h2{margin:0;flex:1}
-#mn .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-#mn input[type=range]{flex:1;accent-color:var(--acc)}
-#mn button.go{background:#173d2c;color:var(--ok);border-color:#1f5a3f}#mn button.st{background:#46201f;color:var(--bad);border-color:#6a2c2a}
-#mn button:disabled{opacity:.4;cursor:default}#mnmsg{min-height:18px}
-#nodata{display:none;position:fixed;inset:auto 0 0 0;background:var(--bad);color:#fff;text-align:center;padding:8px;font-weight:600}
-nav.tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mute);font-size:13px;font-weight:600}
-nav.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
-.tab{padding:12px;display:flex;flex-direction:column;gap:12px}.tab[hidden]{display:none}
-#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbtitle{text-transform:none;font-size:14px;color:var(--ink);letter-spacing:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media(max-width:1100px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}
-@media(max-width:700px){.grid2,.grid4{grid-template-columns:1fr}}
-.cv{width:100%;display:block;background:#0b0d10;border-radius:8px}.cv.wide{margin-top:8px}
-.drop.over{outline:2px dashed var(--acc)}
-.fbtn{color:var(--acc);cursor:pointer;text-decoration:underline}
-.warns{margin:0;padding-left:18px}.warns li{margin:4px 0}.warns li.bad{color:var(--bad)}.warns li.warn{color:var(--warn)}.warns li.ok{color:var(--ok)}
-.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.mute{color:var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
-tr.sel{background:#1d2a3a}tr.click{cursor:pointer}tr.click:hover{background:#1a1f26}
-.tblwrap{overflow-x:auto}
-textarea{width:100%;min-height:260px;background:#0b0d10;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace}
-code{background:var(--line);padding:1px 5px;border-radius:4px}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px}.form .full{grid-column:1/-1}
-input{background:#0b0d10;color:var(--ink);border:1px solid #333a44;border-radius:6px;padding:5px 8px;font:inherit}
-.steps{margin:0 0 6px;padding-left:18px;color:var(--mute)}.steps li{margin:3px 0}
-.lres{font:600 44px/1.1 ui-monospace,Consolas,monospace;margin:10px 0 4px}
-.latwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
-#ltarget{aspect-ratio:1;background:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 34px ui-monospace,Consolas,monospace;color:#fff}
-#lvid{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;object-fit:contain}
-.slog{background:#0b0d10;border-radius:8px;padding:6px 8px;height:170px;overflow-y:auto;font:11px/1.45 ui-monospace,Consolas,monospace;margin-top:8px}
-.slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}.slog .ok{color:var(--ok)}.slog .warn{color:var(--warn)}.slog .bad{color:var(--bad)}
-details summary{cursor:pointer;color:var(--acc);font-size:12px;margin:2px 0 4px}
+html{scrollbar-color:#4a5256 transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.spacer{flex:1}
+select,button,.fbtn{font-size:14px;background:#2a3033;border:1px solid transparent;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+select{max-width:100%}
+select:hover,button:hover,.fbtn:hover{background:#353c40}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+button.on{background:#1f4a66;color:#d6eeff}
+button.go,#usbbtn,#usbbtn2{background:#1c5f45;color:#e3fff3}button.go:hover,#usbbtn:hover,#usbbtn2:hover{background:#237453}
+button.st{background:#742b2b;color:#ffe9e9}
+#usbbtn:disabled{background:none;color:var(--ok);opacity:1}
+:is(button,select,input,textarea,summary,.fbtn):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{background:var(--well);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none;min-width:80px}
+input[type=file]{display:none}
+textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace}
+code{background:#2a3033;padding:1px 5px;border-radius:4px;font-size:.9em}
+details summary{cursor:pointer;color:var(--mute);font-size:14px}details summary:hover{color:var(--ink)}
 
-/* ---- look: dark cockpit theme (2026-12-28) ---- */
-:root{--bg:#0a0c10;--bg2:#0f1318;--card:#141920;--card2:#181e26;--line:#232a34;--line2:#2e3743;--ink:#e9edf2;--mute:#8793a3;
-  --ok:#35d49a;--warn:#ffb340;--bad:#ff5d5d;--acc:#3fb4ff;--acc2:#7c8cff;--r:14px;
-  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace}
-html{scrollbar-color:#2e3743 transparent}
-body{background:radial-gradient(1200px 600px at 70% -10%,#13243a55,transparent 60%),radial-gradient(900px 500px at -10% 110%,#1a133055,transparent 60%),var(--bg);
-  font:14px/1.4 Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;font-feature-settings:"tnum" 1;min-height:100vh}
-header{position:sticky;top:0;z-index:20;background:#0a0c10cc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 18px;gap:8px}
-header h1{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.02em}
-header h1 svg{width:26px;height:26px}
-header select,header button{padding:5px 10px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);background:#ffffff08;font-size:11px;letter-spacing:.04em}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
-.pill.ok{background:#35d49a14;border-color:#35d49a40}.pill.bad{background:#ff5d5d14;border-color:#ff5d5d44}.pill.warn{background:#ffb34014;border-color:#ffb34044}
-#timer{font:600 22px/1 var(--mono);padding:4px 10px;border-radius:10px;background:#ffffff08;border:1px solid var(--line2)}
-nav.tabs{position:sticky;top:57px;z-index:19;background:#0a0c10cc;backdrop-filter:blur(10px);padding:8px 18px;gap:6px;border-bottom:1px solid var(--line)}
-nav.tabs button{border:1px solid transparent;border-radius:10px;padding:7px 14px;font-size:13px;transition:background .15s,color .15s}
-nav.tabs button:hover{color:var(--ink);background:#ffffff08}
-nav.tabs button.on{color:#06121d;background:linear-gradient(135deg,var(--acc),#6ad1ff);border-color:transparent;box-shadow:0 4px 18px #3fb4ff33}
-main,.tab{padding:16px 18px;gap:16px}
-.col{gap:16px}
-.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 0 #ffffff06 inset,0 10px 30px #00000040}
-.card h2{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;margin-bottom:10px}
-.card h2::before{content:"";width:3px;height:12px;border-radius:2px;background:linear-gradient(var(--acc),var(--acc2))}
-#bbtitle::before{display:none}
-.big{font:650 46px/1 var(--mono);letter-spacing:-.02em}
-.row{padding:3px 0;border-bottom:1px dashed #ffffff0a;margin-top:2px}.row:last-child{border-bottom:0}
-.row b{font-family:var(--mono);font-weight:600}
-.bar{height:10px;border-radius:6px;background:#0b0f14;border:1px solid var(--line)}
-.bar>i{background:linear-gradient(90deg,var(--ok),#7ef0c2);box-shadow:0 0 12px #35d49a55}
-#hz{border-radius:12px;box-shadow:0 0 0 1px var(--line) inset,0 8px 30px #00000060}
-#map{border-radius:12px;border:1px solid var(--line)}
-select,button,input,textarea{border-radius:10px}
-select,button{background:#1b222c;border:1px solid var(--line2);padding:6px 12px;transition:border-color .15s,background .15s,transform .05s}
-select:hover,button:hover{border-color:#3d4858;background:#202835}
-button:active{transform:translateY(1px)}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,nav.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#usbbtn,#usbbtn2,button.go{background:linear-gradient(135deg,#1d6a4a,#1a5a40);border-color:#2a8a62;color:#d8ffef}
-#usbbtn:disabled{background:#35d49a14;color:var(--ok);border-color:#35d49a44;opacity:1}
-#mn button.go{background:linear-gradient(135deg,#1d6a4a,#1a5a40);color:#d8ffef;border-color:#2a8a62}
-#mn button.st{background:linear-gradient(135deg,#7a2626,#5f1f1f);color:#ffe0e0;border-color:#9a3a3a}
-#mn input[type=range],input[type=range]{accent-color:var(--acc)}
-.cv,.slog,textarea,#vid,#lvid{background:#090c10;border:1px solid var(--line)}
-.slog{height:180px;border-radius:10px}
-.steps li::marker{color:var(--acc);font-weight:700}
-details summary{font-weight:600}
-table th{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-tr.sel{background:#3fb4ff18}tr.click:hover{background:#ffffff08}
-.drop{border:1px dashed var(--line2)}.drop.over{outline:2px dashed var(--acc);background:#3fb4ff0d}
-.fbtn{text-decoration:none;border-bottom:1px dashed var(--acc)}
-.warns{padding-left:0;list-style:none}.warns li{padding:7px 10px;border-radius:10px;background:#ffffff06;border:1px solid var(--line);margin:6px 0}
-.warns li.bad{background:#ff5d5d10;border-color:#ff5d5d33}.warns li.warn{background:#ffb34010;border-color:#ffb34033}.warns li.ok{background:#35d49a0d;border-color:#35d49a2a}
-.lres{font-family:var(--mono);background:linear-gradient(90deg,var(--acc),#a8e3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#nodata{background:linear-gradient(90deg,#b42828,#ff5d5d);box-shadow:0 -6px 24px #ff5d5d40}
-footer{padding:0 18px 16px}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2e3743;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
-nav.tabs button{white-space:nowrap}
-@media(max-width:700px){header{padding:8px 12px;position:static}header h1{font-size:14px}header>.mute{display:none}#timer{font-size:17px}.pill{padding:3px 8px}
- nav.tabs{top:auto;position:static;overflow-x:auto;flex-wrap:nowrap;padding:8px 12px}nav.tabs button{padding:6px 11px}main,.tab{padding:12px}.big{font-size:40px}}
-.gimbals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gimbals div{text-align:center}.gimbals canvas{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto}
-.gimbals span{font-size:11px;color:var(--mute);letter-spacing:.06em}
-.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}.sw{border:1px solid var(--line2);border-radius:10px;padding:5px 4px;text-align:center;font:600 11px var(--mono);background:#ffffff06}
-.sw small{display:block;color:var(--mute);font:500 10px system-ui;margin-top:2px}.sw.on{border-color:#3fb4ff66;background:#3fb4ff18;color:#9fdcff}.sw.arm{border-color:#ff5d5d66;background:#ff5d5d18;color:#ffb3b3}
-#annun{grid-column:1/-1;order:-2;display:flex;gap:8px;flex-wrap:wrap}
-.ann{flex:1;min-width:110px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:12px;font:700 12px var(--mono);letter-spacing:.08em;
-  border:1px solid var(--line2);background:#ffffff06;color:var(--mute)}
-.ann b{font-weight:600;color:inherit;opacity:.85}
-.ann.ok{color:var(--ok);border-color:#35d49a40;background:#35d49a10}.ann.warn{color:var(--warn);border-color:#ffb34055;background:#ffb34014}
-.ann.bad{color:#fff;border-color:#ff5d5d;background:#c22d2d;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{background:#5a1717}}
+/* top line */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{display:flex;align-items:center;gap:9px;margin:0;font-size:17px;font-weight:600}header h1 svg{width:24px;height:24px}
+nav.tabs{display:flex;gap:2px}
+nav.tabs button{background:none;border-radius:0;padding:7px 11px;color:var(--mute);border-bottom:2px solid transparent}
+nav.tabs button:hover{color:var(--ink);background:none}nav.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.pill{font-size:14px;color:var(--mute);white-space:nowrap}
+.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}
+#timer{font-size:20px;font-weight:600}
+.tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.menu{position:relative}.menu summary{list-style:none;color:var(--ink);background:#2a3033;border-radius:6px;padding:6px 12px}.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;padding:8px;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #0009;z-index:30}
+.menu>div button{text-align:left}
+
+@media(max-width:1480px){header h1{font-size:0;gap:0}header{gap:8px 10px}nav.tabs button{padding:7px 9px}}
+
+/* live: picture and AI side by side, everything else below */
+main{padding:14px 20px 20px;display:flex;flex-direction:column;gap:14px}
+#stage{display:grid;grid-template:"pic side" auto "low side" 1fr / minmax(0,1fr) 372px;gap:14px;align-items:start}#picture{grid-area:pic}#side{grid-area:side}
+#picture{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lower{grid-area:low;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wide #stage{grid-template:"pic pic" auto "low side" auto / minmax(0,1fr) 372px}
+@media(max-width:1180px){#stage,.wide #stage{grid-template-columns:minmax(0,1fr) 330px}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){#stage,.wide #stage{grid-template:"pic" auto "side" auto "low" auto / minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:8px;padding:14px 16px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;color:var(--mute)}.row b{color:var(--ink);font-weight:600;text-align:right}
+.row b.ok{color:var(--ok)}.row b.warn{color:var(--warn)}.row b.bad{color:var(--bad)}
+.big{font-size:42px;line-height:1;font-weight:600}.unit{font-size:16px;color:var(--mute);margin-left:5px}
+.bar{height:6px;border-radius:3px;background:var(--well);margin:8px 0;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--ok)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+/* picture */
+#vidcard{display:none;padding:0;overflow:hidden;background:#000}#vidcard.on{display:block}
+.vwrap{position:relative;background:#000}
+#vid{display:block;width:100%;height:auto;min-height:240px;max-height:calc(100vh - 210px);object-fit:contain;background:#000}
+.wide #vid{max-height:calc(100vh - 160px)}
+#vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
+.vctl{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);font-size:14px;color:var(--mute)}
+.vctl input[type=number]{width:62px;padding:3px 6px;margin-left:4px}.vctl select{padding:4px 8px}#vinfo{margin-left:auto}
+/* read-outs under the picture */
+#annun{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border-radius:8px;overflow:hidden}
+.ann{flex:1 1 92px;padding:8px 14px 9px;background:var(--panel);color:var(--mute);font-size:13px}
+.ann b{display:block;font-size:23px;line-height:1.15;font-weight:600;color:var(--ink);white-space:nowrap}.ann small{font-size:14px;font-weight:400;color:var(--mute);margin-left:3px}
+.ann.ok b{color:var(--ok)}.ann.warn b{color:var(--warn)}.ann.bad{background:#a32626;color:#ffdcdc}.ann.bad b,.ann.bad small{color:#fff}
+/* AI */
+#aicard{border-top:3px solid var(--line);transition:border-color .2s}#aicard.flying{border-top-color:var(--ai)}
+.aitop{display:flex;align-items:center;gap:12px;margin-bottom:12px}#aihead{flex:1;margin:0;font-size:20px;line-height:1.2}#aicard.flying #aihead{color:var(--ai)}
+#aion{background:var(--ai);color:#26001f;font-weight:600;font-size:16px;padding:9px 22px}#aion:hover{background:#ff86f3}#aion.stop{background:#742b2b;color:#ffe9e9}
+#aimode{width:100%}
+#aichain{list-style:none;margin:14px 0;padding:0}
+#aichain li{display:grid;grid-template-columns:16px 88px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:30px;font-size:14px;color:var(--mute)}
+#aichain li::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #5b6468}
+#aichain b{font-weight:400;color:inherit}#aichain span{line-height:1.25;padding:3px 0}#aichain button{padding:3px 10px;font-size:13px}
+#aichain li.yes b{color:var(--ink)}#aichain li.yes::before{background:var(--ok);border-color:var(--ok)}
+#aichain li.now,#aichain li.now b{color:var(--warn)}#aichain li.now::before{background:var(--warn);border-color:var(--warn)}#aichain li.now button{background:var(--acc);color:#04202f}
+.switches{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.switches small{display:block;margin-left:22px;color:var(--mute);font-size:13px;line-height:1.3}
+.aibars{padding:10px 0 12px;border-top:1px solid var(--line)}
+.aibars>div{display:grid;grid-template-columns:62px 1fr 74px;gap:10px;align-items:center;font-size:14px;height:22px}.aibars>div>span{color:var(--mute)}.aibars b{text-align:right;font-weight:600}
+.aibar{position:relative;height:12px;background:var(--well);border-radius:3px;overflow:hidden}.aibar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#6a7377}
+.aibar i,.aibar u{position:absolute;left:50%;width:0}.aibar i{top:0;bottom:4px;background:var(--ai)}.aibar u{bottom:0;height:3px;background:var(--acc)}.aibar.from0::after{display:none}.aibar.from0 i,.aibar.from0 u{left:0}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:4px 0 0 72px;white-space:nowrap}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:3px;background:var(--ai)}.legend span+span::before{background:var(--acc)}
+#aitune{border-top:1px solid var(--line);padding-top:10px}
+#aitune label.sl{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;font-size:14px;color:var(--mute);height:28px}#aitune label.sl b{color:var(--ink);font-weight:600;text-align:right}
+#aimask{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;background:var(--well);border-radius:4px;image-rendering:pixelated;margin:8px 0 4px}
+/* instruments */
+#hz{display:block;width:100%;aspect-ratio:2;border-radius:6px;background:#000}#picture .pfdcard{padding:0;overflow:hidden}#picture .pfdcard h2{display:none}#picture #hz{max-height:calc(100vh - 230px);object-fit:contain}
+#map{isolation:isolate;height:320px;border-radius:6px;background:var(--well)}
+.chart{display:block;width:100%;height:58px}.ch{margin-bottom:10px}.ch .row{padding:0 0 2px}
+.cv{width:100%;display:block;background:var(--well);border-radius:6px}.cv.wide{margin-top:8px}#fpath{max-height:320px;object-fit:contain}
 .gauge{display:flex;align-items:center;gap:14px}.ring{width:84px;height:84px;flex:none}
-.pfdcard #hz{max-width:none;aspect-ratio:2}
-@media(prefers-reduced-motion:reduce){.ann.bad{animation:none}}
-#rpbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;padding:10px 18px;background:#0a0c10ee;border-top:1px solid #ff5cf066;backdrop-filter:blur(8px);flex-wrap:wrap}
-#rpbar[hidden]{display:none}#rpbar b{color:#ff5cf0;letter-spacing:.1em}#rpseek{flex:1;min-width:160px;accent-color:#ff5cf0}#rptime{font-family:var(--mono)}
+.gimbals{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px;color:var(--mute)}.gimbals canvas{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto 4px}
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}.sw{border-radius:6px;padding:5px 4px;text-align:center;font-size:13px;font-weight:600;background:var(--well);color:var(--mute)}
+.sw small{display:block;font-weight:400;font-size:12px}.sw.on{background:#1f4a66;color:#d6eeff}.sw.arm{background:#742b2b;color:#ffe9e9}
+.slog{background:var(--well);border-radius:6px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;line-height:1.45;margin-top:10px}.slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}
+.steps{margin:6px 0;padding-left:20px;color:var(--mute);font-size:14px}.steps li{margin:4px 0}.steps b{color:var(--ink);font-weight:600}
+#mn input[type=range]{flex:1}#mnmsg{min-height:18px}
+footer{padding:0 20px 16px;color:var(--mute);font-size:13px}
+/* what the source cannot give is not shown */
+body.sim .radioonly,body.sim #p_gps,body.sim #p_mode,body.novolt .needsvolt,body.served #connhelp,body.served #usbbtn2{display:none}
+/* other tabs */
+.tab{padding:14px 20px;display:flex;flex-direction:column;gap:14px}
+#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbout{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1180px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}@media(max-width:760px){.grid2,.grid4{grid-template-columns:1fr}}
+.drop{border:1px dashed var(--line)}.drop.over{border-color:var(--acc);background:#1b2a33}
+.warns{margin:0;padding:0;list-style:none}.warns li{padding:7px 0 7px 14px;border-left:3px solid var(--line);margin:6px 0;color:var(--ink)}.warns li.bad{border-color:var(--bad)}.warns li.warn{border-color:var(--warn)}.warns li.ok{border-color:var(--ok)}.warns li.mute{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:400}
+tr.sel{background:#1b2a33}tr.click{cursor:pointer}tr.click:hover{background:#262c2f}.tblwrap{overflow-x:auto}#seslist td button{padding:2px 8px;font-size:13px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:14px}.form .full{grid-column:1/-1}
+.lres{font-size:42px;font-weight:600;margin:10px 0 4px}
+.latwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+#ltarget{aspect-ratio:1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}#lvid{width:100%;aspect-ratio:4/3;background:#000;border-radius:6px;object-fit:contain}
+/* overlays */
+#nodata{display:none;position:fixed;inset:auto 0 0 0;z-index:15;background:#a32626;color:#fff;text-align:center;padding:9px;font-weight:600}
+#rpbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--panel);border-top:2px solid var(--ai)}#rpbar b{color:var(--ai)}#rpseek{flex:1;min-width:160px;accent-color:var(--ai)}
 body.replay{padding-bottom:64px}body.replay #nodata{display:none!important}
-#hud{position:fixed;inset:0;z-index:50;background:#000}#hud[hidden]{display:none}#hudvid,#hudc{position:absolute;inset:0;width:100%;height:100%}#hudvid{object-fit:contain}
-#hudx{position:absolute;top:10px;right:10px;opacity:.5}#hudx:hover{opacity:1}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r);max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}
-button.on{border-color:#3fb4ff88;background:#3fb4ff22;color:#bfe6ff}
-#seslist td button{padding:2px 8px;font-size:11px}
-/* night: dim red, the video keeps its colours */
-body.night{background:#000}
-body.night header,body.night nav.tabs,body.night #annun,body.night .card:not(#vidcard),body.night .tab>*,body.night footer,body.night #rpbar{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}
-body.night #vidcard{filter:brightness(.75)}
-.vwrap{position:relative}#vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
-.tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ffb340;border:1px solid #ffb34066;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
-.aibars>div{display:grid;grid-template-columns:44px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
-.aibar{position:relative;height:12px;background:#ffffff10;border-radius:6px;overflow:hidden}.aibar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#ffffff40}
-.aibar i,.aibar u{position:absolute;top:0;bottom:0;left:50%;width:0}.aibar i{background:#ff5cf0aa}.aibar u{top:4px;bottom:4px;background:#7cc4ff}
-.aibars b{font-family:var(--mono);text-align:right}
-.vctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mute)}.vctl input[type=number]{width:58px;padding:3px 6px}
+#hud{position:fixed;inset:0;z-index:50;background:#000}#hudvid,#hudc{position:absolute;inset:0;width:100%;height:100%}#hudvid{object-fit:contain}#hudx{position:absolute;top:10px;right:10px;opacity:.5}#hudx:hover{opacity:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}
+/* night: dim red, the picture keeps its colours */
+body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),footer,#rpbar){filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}body.night #vidcard{filter:brightness(.75)}
+@media(max-width:760px){header h1{font-size:16px;gap:8px}header{position:static;padding:8px 12px}nav.tabs{order:9;width:100%;overflow-x:auto}main,.tab{padding:10px 12px}.ann{flex-basis:78px;padding:7px 10px}.ann b{font-size:20px}#vinfo{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <h1><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb4ff"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/><circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/><path d="M10 10l12 12M22 10L10 22"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="url(#lg)"/></svg>FPV ground station</h1>
-  <span class="pill warn" id="p_demo" style="display:none">DEMO</span>
-  <span class="pill" id="p_link">NO DATA</span>
-  <span class="pill" id="p_arm">–</span>
-  <span class="pill" id="p_mode">–</span>
-  <span class="pill" id="p_gps">GPS –</span>
-  <span class="mute">armed</span><span id="timer">00:00</span>
+  <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
+  <span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NO DATA</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span>
+  <span id="timer" title="Armed time">00:00</span>
   <span class="spacer"></span>
-  <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select><button id="profedit" title="Edit the craft profile">Profile</button>
-  <button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button>
-  <button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
-  <button id="nightbtn" title="Dim red night look">Night</button>
-  <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
-  <button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button>
-  <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button>
+  <div class="tools">
+    <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
+    <button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
+    <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
+  </div>
 </header>
-<nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
 <main>
-  <div id="annun"></div>
-  <section class="col">
-    <div class="card" id="conncard"><h2>Radio connection</h2>
+  <div id="stage">
+    <div id="picture">
+    <div class="card" id="vidcard">
+      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas><canvas id="aiov"></canvas></div>
+      <div class="vctl"><select id="vsel" title="Where the picture comes from"></select><label><input type="checkbox" id="vovon" checked>flight line</label>
+        <label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label>
+        <button id="vbig">Bigger</button><span id="vinfo"></span></div></div>
+    <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
+    <div id="annun"></div>
+    </div>
+    <aside class="col" id="side">
+    <div class="card" id="aicard">
+      <div class="aitop"><h2 id="aihead">AI</h2><button id="aion">Start</button></div>
+      <select id="aimode" title="What the AI does"><option value="gate">Fly through gates</option><option value="marker">Follow a coloured marker</option><option value="object">Follow an object (draw a box)</option><option value="policy">Learned policy (ONNX)</option></select>
+      <div class="ctl"><button id="aifind" title="Looks for a coloured frame in the picture and sets colour and tolerance by itself">Find gate</button><button id="aipick" title="Then click the colour in the picture">Pick colour</button><button id="ailock" disabled title="Keep the target as big as it is now">Hold this distance</button></div>
+      <div class="ctl" id="aipolrow" hidden><label class="fbtn">Load policy.onnx<input type="file" id="aionnx" accept=".onnx"></label><span class="mute" id="aipolinfo">trained in ai/, needs the gate colour too</span></div>
+      <ol id="aichain"></ol>
+      <div class="switches">
+        <label><input type="checkbox" id="aisend">Steer for real<small>only with SB down; any stick you move takes over</small></label>
+        <label><input type="checkbox" id="aithr">Throttle too (simulator only)<small>your throttle stick or SB up takes it back</small></label>
+      </div>
+      <div class="aibars">
+        <div><span>roll</span><div class="aibar"><i id="ai_ail"></i><u id="pl_ail"></u></div><b id="ai_ailv">–</b></div>
+        <div><span>pitch</span><div class="aibar"><i id="ai_ele"></i><u id="pl_ele"></u></div><b id="ai_elev">–</b></div>
+        <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
+        <div><span>throttle</span><div class="aibar from0"><i id="ai_thr"></i><u id="pl_thr"></u></div><b id="ai_thrv">–</b></div>
+        <div class="legend"><span>AI</span><span>quad gets</span></div>
+      </div>
+      <details id="aitune"><summary>What the AI sees, fine tuning</summary>
+        <canvas id="aimask" width="64" height="48" title="Magenta: everything that counts as the target colour"></canvas>
+        <label class="sl" id="aispdL">speed<input type="range" id="aispd" min="5" max="40" value="12"><b id="aispdv"></b></label>
+        <label class="sl" id="aitolL">tolerance<input type="range" id="aitol" min="5" max="45" value="18"><b id="aitolv"></b></label>
+        <label class="sl">max steering<input type="range" id="aimax" min="5" max="30" value="30"><b id="aimaxv"></b></label>
+        <label class="sl">strength<input type="range" id="aigain" min="2" max="20" value="8"><b id="aigainv"></b></label>
+        <div class="row">state <b id="aistate">off</b></div>
+        <div class="row">gates flown <b id="aigates">0</b></div>
+        <div class="row">you steer the same way <b id="aiagree" title="How often your stick points the same way as the AI, when both steer">–</b></div>
+        <div class="row">working at <b id="aifps">–</b></div>
+        <div class="row">sent to the quad <b id="aibridge">off</b></div>
+      </details>
+    </div>
+    <div class="card radioonly" id="mn"><h2>Manoeuvres</h2>
+      <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="22">DOUBLET</option><option value="23">3-2-1-1</option><option value="24">PRBS</option><option value="25">MULTISTEP</option><option value="26">RAMP</option><option value="27">SNAP</option><option value="28">FF test</option><option value="29">CROSS</option><option value="14">SWEEP</option><option value="30">YAW SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option><option value="31">WINDROSE</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
+        <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
+      <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
+        <span class="spacer"></span><span class="pill" id="mnsb">SB –</span></div>
+      <div class="bar"><i id="mnbar"></i></div>
+      <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
+      <div class="row" id="mnmsg"></div>
+    </div>
+    <div class="card needsvolt"><h2>Battery</h2>
+      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
+      <div class="row">per cell <b id="cell">–</b></div>
+      <div class="bar"><i id="batbar"></i></div>
+      <div class="row">current <b id="amp">–</b></div>
+      <div class="row">used <b id="mah">–</b></div>
+      <div class="row">flight time left <b id="tleft">–</b></div>
+      <div class="row">min cell this session <b id="mincell">–</b></div>
+    </div>
+    <div class="card radioonly"><h2>Link</h2>
+      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
+      <div class="bar"><i id="lqbar"></i></div>
+      <div class="row">RSSI <b id="rssi">–</b></div>
+      <div class="row">SNR <b id="rsnr">–</b></div>
+      <div class="row">TX power <b id="tpwr">–</b></div>
+      <div class="row">downlink LQ <b id="tqly">–</b></div>
+    </div>
+    <div class="card" id="sescard"><h2>Session recording</h2>
+      <div class="row">this session <b id="recinfo">–</b></div>
+      <div class="ctl"><button id="recnew" title="Close this session and start a new one">New session</button><button id="expcsv">CSV</button><button id="expgpx" title="Track for Google Earth and map apps">GPX</button><button id="expjson" title="Session file for replay">Session file</button></div>
+      <div class="ctl"><label class="fbtn">Replay a file …<input type="file" id="rpfile" accept=".json,.csv" hidden></label><span class="mute" style="font-size:12px">session file, CSV from this page or from live_telemetry.py</span></div>
+      <div class="tblwrap" style="max-height:220px;overflow-y:auto;margin-top:8px"><table id="seslist"></table></div>
+    </div>
+    <div class="card" id="conncard"><h2>Connection</h2>
       <details id="connhelp" open><summary>Step by step</summary>
         <ol class="steps">
           <li><b>Radio:</b> switch the Pocket on, pick the quad's model. Once: <b>SYS</b> → PAGE&gt; to <b>Hardware</b> → <b>USB-VCP = LUA</b> (values and manoeuvres) or <b>Telemetry Mirror</b> (values only).</li>
@@ -201,59 +242,9 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="ctl"><button id="usbbtn2">Connect radio</button><button id="logsave">Save log</button><button id="logclear">Clear</button></div>
       <div class="slog" id="slog"></div>
     </div>
-    <div class="card"><h2>Battery</h2>
-      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
-      <div class="row">per cell <b id="cell">–</b></div>
-      <div class="bar"><i id="batbar"></i></div>
-      <div class="row">current <b id="amp">–</b></div>
-      <div class="row">used <b id="mah">–</b></div>
-      <div class="row">flight time left <b id="tleft">–</b></div>
-      <div class="row">min cell this session <b id="mincell">–</b></div>
-    </div>
-    <div class="card"><h2>Link</h2>
-      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
-      <div class="bar"><i id="lqbar"></i></div>
-      <div class="row">RSSI <b id="rssi">–</b></div>
-      <div class="row">SNR <b id="rsnr">–</b></div>
-      <div class="row">TX power <b id="tpwr">–</b></div>
-      <div class="row">downlink LQ <b id="tqly">–</b></div>
-    </div>
-    <div class="card"><h2>Speed</h2>
-      <div><span class="big" id="spdbig">–</span><span class="unit">km/h</span></div>
-      <div class="row">in m/s <b id="spdms">–</b></div>
-      <div class="row">max this session <b id="spdmax">–</b></div>
-    </div>
-    <div class="card"><h2>Height</h2>
-      <div><span class="big" id="alt">–</span><span class="unit">m</span></div>
-      <div class="row">vertical speed <b id="vspd">–</b></div>
-      <div class="row">max this session <b id="maxalt">–</b></div>
-    </div>
-  </section>
-  <section class="col" id="mid">
-    <div class="card" id="vidcard"><div class="vbar"><h2>FPV video</h2><select id="vsel"></select><button id="vbig">Bigger</button></div>
-      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas><canvas id="aiov"></canvas></div>
-      <div class="vctl"><label><input type="checkbox" id="vovon" checked> flight line</label>
-        <label>camera tilt <input type="number" id="camtilt" min="0" max="60" step="1">°</label><label>FOV <input type="number" id="camfov" min="60" max="170" step="5">°</label></div>
-      <div class="row" id="vinfo"></div></div>
-    <div class="card" id="aicard"><h2>AI copilot <span class="tag">beta</span></h2>
-      <div class="mute" style="font-size:12px">Follows a coloured marker or an object you mark with a box (an RC car), or flies towards a gate with coloured corners, in the video and shows what it would steer. It steers only with the box below ticked and SB down, at most 30 %, any stick takes over.</div>
-      <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option><option value="object">Follow an object (draw a box)</option><option value="policy">Learned policy (ONNX, gate colour)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
-      <div class="vctl"><label id="aitolL">colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
-      <div class="ctl" id="aipolrow" hidden><label class="fbtn">Load policy.onnx …<input type="file" id="aionnx" accept=".onnx" hidden></label><span class="mute" id="aipolinfo" style="font-size:12px">trained in ai/ (docs/34-ai-pilot.md); pick the gate colour too</span><canvas id="aimask" width="64" height="48" title="What the network sees" style="width:128px;height:96px;image-rendering:pixelated;border:1px solid var(--line2);border-radius:6px;margin-left:auto"></canvas></div>
-      <div class="aibars">
-        <div><span>roll</span><div class="aibar"><i id="ai_ail"></i><u id="pl_ail"></u></div><b id="ai_ailv">–</b></div>
-        <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
-        <div><span>pitch</span><div class="aibar"><i id="ai_ele"></i><u id="pl_ele"></u></div><b id="ai_elev">–</b></div>
-      </div>
-      <div class="row">state <b id="aistate">off</b></div>
-      <div class="row">height hint <b id="aiup">–</b></div>
-      <div class="row">pilot agrees <b id="aiagree" title="How often your stick points the same way as the copilot, when both steer">–</b></div>
-      <div class="row">processing <b id="aifps">–</b></div>
-      <div class="ctl"><label title="Radio on USB (LUA): mnvr.lua adds it while SB is down. Liftoff: live_telemetry.py --liftoff --vjoy adds it on the virtual joystick while SB is down"><input type="checkbox" id="aisend"> steer for real (radio, or Liftoff through the vJoy bridge)</label>
-        <label title="Simulator only (Liftoff through the vJoy bridge; never sent to a real quad): the AI holds the height and follows the target up and down, or a 4-axis policy flies the throttle. Move the throttle stick or flip SB up to take it back"><input type="checkbox" id="aithr"> AI throttle too (simulator)</label></div>
-      <div class="row">steering out <b id="aibridge">off</b></div>
-    </div>
-    <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
+  </aside>
+  <div class="lower">
+  <section class="col" id="c1">
     <div class="card"><h2>Map</h2><div id="map"></div>
       <div class="row">distance to home <b id="dist">–</b></div>
       <div class="row">speed <b id="gspd">–</b></div>
@@ -261,12 +252,20 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="row">limits (profile) <b id="zonetxt">–</b></div>
       <div class="ctl"><button id="tilesave" title="Download the map tiles of this view and 3 zoom levels deeper for use without internet">Save area offline</button><button id="tileclear">Clear map cache</button><span class="mute" id="tileinfo"></span></div>
     </div>
+    <div class="card"><h2>Speed and height</h2>
+      <div class="grid2"><div><span class="big" id="spdbig">–</span><span class="unit">km/h</span></div><div><span class="big" id="alt">–</span><span class="unit">m</span></div></div>
+      <div class="row">speed in m/s <b id="spdms">–</b></div>
+      <div class="row">fastest this session <b id="spdmax">–</b></div>
+      <div class="row">climb <b id="vspd">–</b></div>
+      <div class="row">highest this session <b id="maxalt">–</b></div>
+    </div>
+    
   </section>
   <section class="col">
     <div class="card" id="stk"><h2>Sticks and switches</h2>
       <div class="gimbals"><div><canvas id="gl" width="150" height="150"></canvas><span>yaw · throttle</span></div><div><canvas id="gr" width="150" height="150"></canvas><span>roll · pitch</span></div></div>
-      <div class="sws" id="sws"></div>
-      <div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div>
+      <div class="sws radioonly" id="sws"></div>
+      <div class="radioonly"><div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div></div>
       <div class="mute" id="stkmsg" style="margin-top:6px;font-size:12px">needs USB-VCP = LUA on the radio</div>
     </div>
     <div class="card" id="fpcard"><h2>Predicted flight path</h2>
@@ -275,28 +274,16 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="ctl"><button id="tunebtn" title="Fit drag, angle limit and response time to the recorded flight (or the replayed one)">Auto-tune from flight</button><button id="tunereset">Reset</button></div>
       <div class="mute" id="tuneinfo" style="font-size:12px"></div>
     </div>
-    <div class="card" id="mn"><h2>Manoeuvres</h2>
-      <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="22">DOUBLET</option><option value="23">3-2-1-1</option><option value="24">PRBS</option><option value="25">MULTISTEP</option><option value="26">RAMP</option><option value="27">SNAP</option><option value="28">FF test</option><option value="29">CROSS</option><option value="14">SWEEP</option><option value="30">YAW SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option><option value="31">WINDROSE</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
-        <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
-      <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
-        <span class="spacer"></span><span class="pill" id="mnsb">SB –</span></div>
-      <div class="bar"><i id="mnbar"></i></div>
-      <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
-      <div class="row" id="mnmsg"></div>
-    </div>
+    
     <div class="card"><h2>Last 2 minutes</h2>
-      <div class="ch"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
-      <div class="ch"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
-      <div class="ch"><div class="row">link quality <b id="c_rqly">–</b></div><canvas class="chart" id="ch_rqly"></canvas></div>
+      <div class="ch needsvolt"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
+      <div class="ch needsvolt"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
+      <div class="ch radioonly"><div class="row">link quality <b id="c_rqly">–</b></div><canvas class="chart" id="ch_rqly"></canvas></div>
       <div class="ch"><div class="row">height <b id="c_alt">–</b></div><canvas class="chart" id="ch_alt"></canvas></div>
     </div>
-    <div class="card" id="sescard"><h2>Session recording</h2>
-      <div class="row">this session <b id="recinfo">–</b></div>
-      <div class="ctl"><button id="recnew" title="Close this session and start a new one">New session</button><button id="expcsv">CSV</button><button id="expgpx" title="Track for Google Earth and map apps">GPX</button><button id="expjson" title="Session file for replay">Session file</button></div>
-      <div class="ctl"><label class="fbtn">Replay a file …<input type="file" id="rpfile" accept=".json,.csv" hidden></label><span class="mute" style="font-size:12px">session file, CSV from this page or from live_telemetry.py</span></div>
-      <div class="tblwrap" style="max-height:220px;overflow-y:auto;margin-top:8px"><table id="seslist"></table></div>
-    </div>
   </section>
+  </div>
+  </div>
 </main>
 <footer id="foot">–</footer>
 <section class="tab" id="t_bb" hidden>
@@ -454,6 +441,10 @@ let armedSince = null, armedTotal = 0, home = null, minCell = null, maxAlt = nul
 
 let simNow = null;                                         // set while a recorded flight is replayed
 const nowMs = () => simNow ?? Date.now();
+// drawings outside the visible part of the page are skipped until they are scrolled into view
+const HIDDEN = new WeakSet(), eye = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? HIDDEN.delete(e.target) : HIDDEN.add(e.target)), {rootMargin: '80px'}) : null;
+document.querySelectorAll('canvas').forEach(c => eye && eye.observe(c));
+const inView = c => !HIDDEN.has(c);
 const fmt = (v, d) => v == null ? '–' : Number(v).toFixed(d);
 const cls = (el, c) => { el.classList.remove('ok', 'warn', 'bad'); if (c) el.classList.add(c); };
 const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (c ? ' ' + c : ''); };
@@ -488,7 +479,7 @@ function haversine(a, b) {
 
 // Artificial horizon
 function horizon(pitch, roll, hdg, d = {}) {
-  const c = $('hz'), x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
+  const c = $('hz'); if (!inView(c)) return; const x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
   const MONO = 'ui-monospace,"JetBrains Mono",Consolas,monospace';
   x.save(); x.clearRect(0, 0, w, h);
   // sky and ground
@@ -600,9 +591,8 @@ function horizon(pitch, roll, hdg, d = {}) {
 
 // Sparkline
 function chart(id, data, color, min, max) {
-  const c = $(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-  c.width = w * dpr; c.height = h * dpr;
-  const x = c.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+  const c = $(id), w = c.clientWidth, h = c.clientHeight; if (!w || !inView(c) || !window.fitCanvas) return;
+  const x = fitCanvas(c);
   const v = data.filter(d => d != null);
   if (v.length < 2) return;
   let lo = min ?? Math.min(...v), hi = max ?? Math.max(...v);
@@ -623,7 +613,7 @@ function chart(id, data, color, min, max) {
 // stick gimbals (mode 2: left = yaw/throttle, right = roll/pitch)
 const SWN = {sa: ['SA', {'-1': 'safe', '1': 'ARMED'}], sb: ['SB', {'-1': 'off', '0': 'record', '1': 'mnvr'}], sc: ['SC', {'-1': '–', '0': 'turtle', '1': 'beeper'}], sd: ['SD', {'-1': '–', '1': 'rescue'}]};
 function gimbal(id, x, y, txt) {
-  const c = $(id), g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
+  const c = $(id); if (!inView(c)) return; const g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#090c10'; g.strokeStyle = '#2e3743'; g.lineWidth = 1.5;
   g.beginPath(); g.roundRect ? g.roundRect(1, 1, W - 2, H - 2, 18) : g.rect(1, 1, W - 2, H - 2); g.fill(); g.stroke();
@@ -639,9 +629,9 @@ function gimbal(id, x, y, txt) {
 function sticksUpdate(k) {
   const fresh = k && (nowMs() / 1000 - k.t) < 2;
   gimbal('gl', fresh ? k.rud : null, fresh ? k.thr : null, fresh ? `${k.rud} / thr ${Math.round((k.thr + 100) / 2)} %` : ''); gimbal('gr', fresh ? k.ail : null, fresh ? k.ele : null);
-  $('sws').innerHTML = Object.entries(SWN).map(([key, [lab, names]]) => { const v = fresh ? k[key] : null;
+  const sk = fresh ? [k.sa, k.sb, k.sc, k.sd].join() : ''; if ($('sws')._k !== sk) { $('sws')._k = sk; $('sws').innerHTML = Object.entries(SWN).map(([key, [lab, names]]) => { const v = fresh ? k[key] : null;
     const txt = v == null ? '–' : (names[String(v)] || (v > 0 ? 'down' : v < 0 ? 'up' : 'mid'));
-    return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join('');
+    return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join(''); }
   $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%';
   $('stkmsg').style.display = fresh ? 'none' : '';
 }
@@ -742,10 +732,8 @@ function drawPathLine(g, P, proj, maxX, maxY, scale) {
 // same line over the FPV video: camera looks forward with an uptilt, picture is the camera's field of view
 const CAM = {tilt: 25, fov: 120};
 function videoOverlay(d) {
-  const v = $('vid'), c = $('vov'); if (!c || !v || !$('vidcard').classList.contains('on')) return;
-  const W = c.clientWidth, H = c.clientHeight; if (!W) return;
-  const dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr;
-  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const v = $('vid'), c = $('vov'); if (!c || !v || !$('vidcard').classList.contains('on') || !inView(c) || !window.fitCanvas) return;
+  const W = c.clientWidth, H = c.clientHeight, g = fitCanvas(c); if (!g) return;
   if (!PRED.last || !$('vovon').checked) return;
   // the visible picture inside the element (object-fit: contain)
   const vr = (v.videoWidth || 4) / (v.videoHeight || 3), pw = Math.min(W, H * vr), ph = pw / vr, ox = (W - pw) / 2, oy = (H - ph) / 2;
@@ -756,14 +744,14 @@ function videoOverlay(d) {
 }
 
 function pathCard(P, d) {
-  const c = $('fpath'); if (!c) return; const g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H * 0.72;
+  const c = $('fpath'); if (!c || !inView(c)) return; const g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H * 0.72;
   g.clearRect(0, 0, W, H);
   const range = 40, ppm = (H * 0.66) / range;                       // heading-up view, 40 m ahead
   g.strokeStyle = '#ffffff14'; g.fillStyle = '#8793a3'; g.font = '10px ui-monospace,monospace'; g.textAlign = 'left';
   [10, 20, 30, 40].forEach(m => { g.beginPath(); g.arc(cx, cy, m * ppm, Math.PI, 2 * Math.PI); g.stroke(); g.fillText(m + ' m', cx + 3, cy - m * ppm + 11); });
   g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy - range * ppm); g.stroke();
   if (P) {
-    const rot = -P.yaw;   // world -> heading-up
+    const rot = P.yaw;    // world (east, north) -> heading-up (right, ahead)
     g.strokeStyle = '#ff5cf0'; g.lineWidth = 3; g.setLineDash([7, 6]); g.beginPath();
     P.pts.forEach(([px, py], i) => { const X = px * Math.cos(rot) - py * Math.sin(rot), Y = px * Math.sin(rot) + py * Math.cos(rot);
       const sx = cx + X * ppm, sy = cy - Y * ppm; i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); });
@@ -788,20 +776,26 @@ function predOnMap(P, d) {
 function annunciators(d) {
   const live = d.age != null && d.age < 2, cells = cellsOf(d), cell = d.volt ? d.volt / cells : null, sats = d.sats;
   const st = (v, warn, bad, lowIsBad = true) => v == null ? '' : lowIsBad ? (v < bad ? 'bad' : v < warn ? 'warn' : 'ok') : (v > bad ? 'bad' : v > warn ? 'warn' : 'ok');
-  const armed = d.mode && !String(d.mode).endsWith('*') && d.mode !== 'WAIT';
+  const sim = d.link === 'liftoff', big = (v, u) => [v, u];
   const items = [
-    ['DATA', live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad'],
-    ['BATT', cell == null ? '–' : cell.toFixed(2) + ' V', live ? st(cell, 3.6, 3.5) : ''],
-    ['LINK', d.rqly == null ? '–' : d.rqly + ' %', live ? st(d.rqly, 70, 50) : ''],
-    ['GPS', d.link === 'liftoff' ? 'SIM' : sats == null ? '–' : sats + ' sat', live ? st(sats, 8, 6) : ''],
-    ['ARM', armed ? 'ARMED' : 'SAFE', armed ? 'warn' : live ? 'ok' : ''],
-    ['MNVR', d.mnvr && d.mnvr.state === 'run' ? 'RUNNING' : d.mnvr ? (d.mnvr.sb === 1 ? 'READY' : 'OFF') : '–', d.mnvr && d.mnvr.state === 'run' ? 'warn' : ''],
+    ['Speed', d.gspd_kmh == null ? null : big(Math.round(d.gspd_kmh), 'km/h'), ''],
+    ['Height', d.alt == null ? null : big(d.alt.toFixed(1), 'm'), ''],
+    ['Climb', d.vspd == null ? null : big((d.vspd > 0.05 ? '+' : '') + d.vspd.toFixed(1), 'm/s'), ''],
+    ['Per cell', cell == null ? null : big(cell.toFixed(2), 'V'), live ? st(cell, 3.6, 3.5) : ''],
+    ['Time left', window.GSX && !sim ? big(($('tleft').textContent.match(/\d+:\d+/) || ['–'])[0], 'min') : null, ''],
+    ['Link', d.rqly == null || sim ? null : big(d.rqly, '%'), live ? st(d.rqly, 70, 50) : ''],
+    ['Satellites', sats == null || sim ? null : big(sats, ''), live ? st(sats, 8, 6) : ''],
+    ['Manoeuvre', d.mnvr ? big(d.mnvr.state === 'run' ? 'running' : d.mnvr.sb === 1 ? 'ready' : 'off', '') : null, d.mnvr && d.mnvr.state === 'run' ? 'warn' : ''],
   ];
-  if (window.GSX) items.push(...GSX.annItems(d));
-  $('annun').innerHTML = items.map(([k, v, c]) => `<div class="ann ${c}">${k} <b>${v}</b></div>`).join('');
+  if (window.GSX) items.push(...GSX.annItems(d).map(([k, v, c]) => [k === 'ZONE' ? 'Limit used' : k, big(v, ''), c]));
+  // each read-out keeps its element; only what changed is written
+  const box = $('annun'), names = items.map(i => i[0]); for (const e of box.children) if (!names.includes(e.firstChild.textContent)) { e.hidden = true; e._k = null; }
+  for (const [name, v, c] of items) {
+    let e = box['_' + name]; if (!e) { if (!v || v[0] === '–' || v[0] === '') continue; e = box['_' + name] = document.createElement('div'); e.innerHTML = '<span></span><b><i style="font-style:normal"></i><small></small></b>'; e.firstChild.textContent = name; box.append(e); }
+    const k = v ? v[0] + v[1] + c : ''; if (e._k === k) continue; e._k = k; e.hidden = !v || v[0] === '–' || v[0] === ''; if (e.hidden) continue; e.className = 'ann ' + c; const b = e.lastChild; b.firstChild.textContent = v[0]; b.lastChild.textContent = v[1]; }
 }
 function ring(id, frac, color, label) {
-  const c = $(id); if (!c) return; const g = c.getContext('2d'), W = c.width, r = W / 2 - 8;
+  const c = $(id), k = [frac && frac.toFixed(3), color].join(); if (!c || c._k === k) return; c._k = k; const g = c.getContext('2d'), W = c.width, r = W / 2 - 8;
   g.clearRect(0, 0, W, W); g.lineCap = 'round'; g.lineWidth = 9;
   const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
   g.strokeStyle = '#ffffff12'; g.beginPath(); g.arc(W / 2, W / 2, r, a0, a1); g.stroke();
@@ -815,13 +809,16 @@ function rings(d) {
   ring('lqring', d.rqly == null ? null : d.rqly / 100, d.rqly < 50 ? '#ff5d5d' : d.rqly < 70 ? '#ffb340' : '#3fb4ff', 'link');
 }
 
+const charts = {t: 0};
 function update(d) {
-  if (d.link === 'liftoff' && !MON.sim) { MON.sim = true; slog('Data: Liftoff simulator (live_telemetry.py --liftoff). Pick "Screen or window" under Video for the game picture.', 'ok'); }
-  sticksUpdate(d.sticks);
+  if (d.link === 'liftoff' && !MON.sim) { MON.sim = true; slog('Data: Liftoff simulator (live_telemetry.py --liftoff). Press Game window for the picture.', 'ok'); }
+  const fast = performance.now() - FAST.t < 400;             // the fast lane draws attitude, sticks and overlays already
+  if (!fast) sticksUpdate(d.sticks);
   const live = d.age != null && d.age < 2;
   pill($('p_link'), live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad');
   $('nodata').style.display = live || d.frames === 0 ? 'none' : 'block';
 
+  document.body.classList.toggle('sim', d.link === 'liftoff'); document.body.classList.toggle('novolt', d.link === 'liftoff' && d.volt == null);
   // armed: Betaflight appends "*" to the mode text while disarmed
   const mode = d.mode || '';
   const armed = mode && !mode.endsWith('*') && !['WAIT', '!ERR', '!FS!'].includes(mode);
@@ -874,7 +871,7 @@ function update(d) {
     const p = d.track[d.track.length - 1];
     if (!home && sats >= 6) { home = d.track[0]; if (HAS_MAP) homeMk = L.circleMarker(home, {radius: 7, color: '#fff', weight: 2, fillColor: '#35d49a', fillOpacity: 1}).bindTooltip('home').addTo(map); }
     if (HAS_MAP) {
-      track.setLatLngs(d.track);
+      if (d.track.length !== TRK.drawn || TRK.reset) { if (d.track.length > TRK.drawn && !TRK.reset && d.track === TRK.pts) for (let i = TRK.drawn; i < d.track.length; i++) track.addLatLng(d.track[i]); else track.setLatLngs(d.track); TRK.drawn = d.track.length; TRK.reset = d.track.length >= 2000; }
       if (!quad) quad = L.circleMarker(p, {radius: 8, color: '#f5a623', fillOpacity: .9}).addTo(map); else quad.setLatLng(p);
       if (!centred) { map.setView(p, 17); centred = true; }
       else if (!map.getBounds().pad(-0.15).contains(p)) map.panTo(p);   // keep the quad in view
@@ -883,16 +880,17 @@ function update(d) {
   }
 
   PRED.last = predict(d);
-  horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
-  annunciators(d); rings(d); pathCard(PRED.last, d); predOnMap(PRED.last, d); videoOverlay(d);
+  if (!fast) { horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); videoOverlay(d); }
+  annunciators(d); rings(d); pathCard(PRED.last, d); predOnMap(PRED.last, d);
 
   // history, one sample per new update
   if (d.frames !== lastFrames) {
     lastFrames = d.frames;
     for (const k in hist) { hist[k].push(d[k]); if (hist[k].length > HIST) hist[k].shift(); }
   }
+  if (now - (charts.t || 0) > 900 || now < charts.t) { charts.t = now;          // the 2-minute curves: once a second
   chart('ch_volt', hist.volt, '#35d49a'); chart('ch_amp', hist.amp, '#ffb340');
-  chart('ch_rqly', hist.rqly, '#3fb4ff', 0, 100); chart('ch_alt', hist.alt, '#b58cff');
+  chart('ch_rqly', hist.rqly, '#3fb4ff', 0, 100); chart('ch_alt', hist.alt, '#b58cff'); }
   $('c_volt').textContent = d.volt == null ? '–' : fmt(d.volt, 1) + ' V';
   $('c_amp').textContent = d.amp == null ? '–' : fmt(d.amp, 1) + ' A';
   $('c_rqly').textContent = d.rqly == null ? '–' : d.rqly + ' %';
@@ -1129,7 +1127,7 @@ $('mnsize').oninput = () => $('mnsizev').textContent = $('mnsize').value + ' %';
 $('mnstart').onclick = () => cmd({cmd: 'start', n: +$('mnsel').value, size: +$('mnsize').value});
 $('mnstop').onclick = () => cmd({cmd: 'stop'});
 $('mnrec').onclick = () => cmd({cmd: $('mnrec').dataset.rec ? 'stop' : 'record'});
-document.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); cmd({cmd: 'stop'}); } });
+document.addEventListener('keydown', e => { const typing = e.target.closest && e.target.closest('input,textarea,select,button,summary'); if (e.code === 'Escape' || (e.code === 'Space' && !typing)) { e.preventDefault(); cmd({cmd: 'stop'}); } });
 function manoeuvres(m) {
   const on = m && (Date.now() / 1000 - m.t) < 2;
   const st = on ? m.state : null;
@@ -1162,13 +1160,16 @@ async function listCams() {
   if (pick) $('vsel').value = pick.deviceId;
   else if (!devs.length && $('vsel').querySelector('option[value=screen]')) $('vsel').value = 'screen';   // no camera: offer the simulator window
 }
+// the picture is the stage; without one the flight display takes its place
+const PFD = document.querySelector('.pfdcard');
+function showVideo(on) { $('vidcard').classList.toggle('on', on); if (on) $('c1').prepend(PFD); else $('vidcard').after(PFD); }
 function stopVideo() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startVideo() {
   stopVideo();
   try {
     const id = $('vsel').value;
     if (id === 'screen') {                             // the simulator window: Liftoff in windowed or borderless mode
-      stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60}}, audio: false});
+      stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60}, width: {max: 1920}, height: {max: 1200}}, audio: false, selfBrowserSurface: 'exclude'});   // more pixels only cost time
       stream.getVideoTracks()[0].addEventListener('ended', () => { $('vinfo').textContent = 'window capture ended'; });
     } else
     stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, width: {ideal: 1280}} : true, audio: false});
@@ -1177,58 +1178,63 @@ async function startVideo() {
     const st = stream.getVideoTracks()[0].getSettings();
     $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
     if (id !== 'screen') { store('cam', st.deviceId || id); store('video', 'on'); } else store('video', 'off');   // a window must be picked again after a reload
-    $('vidcard').classList.add('on'); $('vbtn').textContent = 'Video on';
+    showVideo(true); $('vbtn').textContent = 'Stop picture';
     stopDemo(id === 'screen' ? 'game window as video' : 'camera as video');
   } catch (e) {
-    $('vidcard').classList.add('on');
+    showVideo(true);
     $('vinfo').textContent = 'No camera: ' + e.message + ' (receiver plugged in? another app using it?)';
   }
 }
 $('vbtn').onclick = async () => {
   if ($('vidcard').classList.contains('on')) {
-    stopVideo(); $('vidcard').classList.remove('on'); $('vbtn').textContent = 'Video off'; store('video', 'off');
+    stopVideo(); showVideo(false); $('vbtn').textContent = 'Camera'; store('video', 'off');
   } else { if (!$('vsel').options.length) await listCams(); await startVideo(); }
 };
 $('vsel').onchange = startVideo;
 $('vwin').onclick = async () => {                   // straight to the window picker, without asking for a camera first
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { $('vidcard').classList.add('on'); $('vinfo').textContent = 'This browser cannot capture a window; use Chrome or Edge on a PC.'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { showVideo(true); $('vinfo').textContent = 'This browser cannot capture a window; use Chrome or Edge on a PC.'; return; }
   if (!$('vsel').querySelector('option[value=screen]')) await listCams();
   $('vsel').value = 'screen'; await startVideo();
 };
 $('vbig').onclick = () => {                         // video across the whole page width
-  const big = $('mid').classList.toggle('bigvid');
-  $('vidcard').style.gridColumn = big ? '1 / -1' : '';
-  $('vbig').textContent = big ? 'Smaller' : 'Bigger';
-  $('vid').style.maxHeight = big ? '75vh' : '';
-  if (big) document.querySelector('main').prepend($('vidcard')); else $('mid').prepend($('vidcard'));
+  $('vbig').textContent = document.querySelector('main').classList.toggle('wide') ? 'Smaller' : 'Bigger';
 };
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
+// the flown track: the tool sends only the points this page does not have yet
+const TRK = {n: 0, pts: [], drawn: 0, reset: true};
+// fast lane state, see below
+const FAST = {d: null, n: 0, t0: 0, t: -1e9, hz: 0, drawn: true};
 async function tick() {
   if (window.RP && RP.on) { update(RP.data()); return; }
   if (WS.port || (!SERVED && !DEMO)) { update(wsData()); return; }
   if (DEMO) { update(demoData()); return; }
-  try { update(await (await fetch('/data.json')).json()); if (MON.toolDown) { MON.toolDown = false; slog('Python tool reachable again', 'ok'); } }
+  if (tick.busy) return; tick.busy = true;
+  try { const d = await (await fetch('/data.json?t=' + TRK.n)).json();
+    if (d.track_from != null) { if (d.track_from !== TRK.n) { TRK.pts = []; TRK.reset = true; } TRK.pts.push(...d.track); TRK.n = d.track_n; if (TRK.pts.length > 2000) TRK.pts.splice(0, TRK.pts.length - 2000); d.track = TRK.pts; }
+    update(d); if (MON.toolDown) { MON.toolDown = false; slog('Python tool reachable again', 'ok'); } }
   catch (e) { pill($('p_link'), 'TOOL STOPPED', 'bad'); if (!MON.toolDown) { MON.toolDown = true; slog('Python tool not reachable: is live_telemetry.py still running?', 'bad'); } }
+  tick.busy = false;
 }
 if (DEMO) $('p_demo').style.display = '';
+document.body.classList.toggle('served', SERVED);
+document.addEventListener('click', e => { const m = document.querySelector('.menu[open]'); if (m && !m.contains(e.target)) m.open = false; });
 setInterval(tick, 200); tick();
 // fast lane (served by live_telemetry.py): attitude, sticks and the flight line over the video follow every new value,
 // not only the 5 updates per second that fill the cards, charts, map and recording
-const FAST = {d: null, n: 0, t0: 0, hz: 0, drawn: true};
 function fastDraw() {
   FAST.drawn = true;
   const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
   const d = Object.assign({}, base, FAST.d, {track: base.track});
-  sticksUpdate(d.sticks);
-  PRED.last = predict(d, false);
-  horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); videoOverlay(d); GSX.fast(d);
+  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d);                       // on the picture: every frame
+  const now = performance.now(), stage = !$('vidcard').classList.contains('on');     // instruments: every frame only while they are the stage
+  if (stage || now - (FAST.slow || 0) > 48) { FAST.slow = now; sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); }
 }
 if (SERVED && window.EventSource) {
   const es = new EventSource('/stream');
   es.onmessage = e => {
     try { FAST.d = JSON.parse(e.data); } catch (err) { return; }
-    FAST.n++; const now = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
+    FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
     if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
   };
 }
@@ -2136,7 +2142,7 @@ function pfdPanes(x, w, h, hdg, d) {
     const sp = Math.hypot(...wv), to = (Math.atan2(wv[0], wv[1]) / D2R + 360) % 360;
     if (sp > 0.5) arrow(x, w - 166, py + ph / 2, 16, to - hd, '#7cc4ff');
     x.fillStyle = '#fff'; x.font = `700 15px ${MONO}`; x.fillText(`${sp.toFixed(1)} m/s` + (sp > 0.5 ? ` ${String(Math.round((to + 180) % 360)).padStart(3, '0')}°` : ''), w - 140, py + 37);
-  } else { x.fillStyle = '#8793a3'; x.font = `600 13px ${MONO}`; x.fillText('needs slow flight', w - 140, py + 36); }
+  } else { x.fillStyle = '#8793a3'; x.font = `600 13px ${MONO}`; x.fillText('fly slowly', w - 140, py + 36); }
   x.restore();
 }
 function annItems(d) {
@@ -2476,12 +2482,15 @@ applyProfile(); voiceBtn();
 })();
 </script>
 <script id="gs-copilot">
-// ---- AI copilot, stage 1 (dry run): find a coloured marker in the FPV video and work out the steering it would add.
-// Nothing is sent to the radio. Yaw turns towards the marker, pitch keeps its size (distance); throttle stays with the pilot.
+// ---- AI control: see (find the target in the video) -> decide (what the sticks should do) -> steer (radio or vJoy bridge)
+// Seeing: gate = a coloured frame with a hole (any size or tilt) or four coloured corners; marker = coloured patch; object = its look.
+// Deciding: with attitude and speed telemetry the target's true direction is known, so the quad flies its speed and path at it;
+// without telemetry it falls back to "keep it in the middle". Nothing goes out unless "Steer for real" is ticked.
 (() => {
-const C = window.COP = {state: 'off', hsv: null, ref: null, out: null, last: null, on: false, pick: false, fps: 0, ms: 0, agree: []};
+const C = window.COP = {state: 'off', phase: 'off', hsv: null, sk: 0.45, ref: null, out: null, last: null, next: null, on: false, pick: false, fps: 0, ms: 0, agree: [], bridge: null, gates: 0};
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
-const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+const clamp = (v, a) => Math.max(-a, Math.min(a, v)), mode = () => $('aimode').value;
+const say = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } };       // touch the page only when something changed
 function hsv(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
   if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -2489,29 +2498,134 @@ function hsv(r, g, b) {
 }
 // picture rectangle inside the element (object-fit: contain)
 function rect(v, W, H) { const vr = (v.videoWidth || 4) / (v.videoHeight || 3), pw = Math.min(W, H * vr), ph = pw / vr; return {ox: (W - pw) / 2, oy: (H - ph) / 2, pw, ph}; }
-function grab() {
+function grab(w = mode() === 'object' ? 160 : 320) {
   const v = $('vid'); if (!v.videoWidth || v.readyState < 2) return null;
-  const w = 160, h = Math.max(1, Math.round(160 * v.videoHeight / v.videoWidth)); cv.width = w; cv.height = h;
-  cx.drawImage(v, 0, 0, w, h); return {w, h, px: cx.getImageData(0, 0, w, h).data};
+  const h = Math.max(1, Math.round(w * v.videoHeight / v.videoWidth)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  cx.drawImage(v, 0, 0, w, h); const px = cx.getImageData(0, 0, w, h).data; return {w, h, px, p32: new Uint32Array(px.buffer)};
 }
-// pick: average colour of a 5 x 5 patch around the click
+
+// ---- colour: one table with all 32768 colours (5 bits each) says "is target colour", so a picture costs one lookup per pixel
+const HSV15 = (() => { const t = new Float32Array(32768 * 3); for (let i = 0; i < 32768; i++) t.set(hsv(((i >> 10) & 31) * 8.226, ((i >> 5) & 31) * 8.226, (i & 31) * 8.226), i * 3); return t; })();
+const idx = v => ((v & 0xF8) << 7) | ((v >> 6) & 0x3E0) | ((v >> 19) & 0x1F);
+const lut = new Uint8Array(32768); let lutKey = '';
+function setLut([H0, S0, V0], tol, sk) {
+  const key = [H0, S0, V0, tol, sk].map(x => (+x).toFixed(3)).join(); if (key === lutKey) return; lutKey = key;
+  const sMin = Math.max(0.2, S0 * sk), vMin = Math.max(0.12, V0 * 0.35);
+  for (let i = 0; i < 32768; i++) { const dh = Math.abs(((HSV15[i * 3] - H0 + 540) % 360) - 180); lut[i] = dh <= tol && HSV15[i * 3 + 1] >= sMin && HSV15[i * 3 + 2] >= vMin ? 1 : 0; }
+}
+let lab = new Int16Array(0), queue = new Int32Array(0);
+// connected patches of the target colour; lab keeps which patch each pixel belongs to
+function patches(f, minCnt) {
+  const {w, h, p32} = f, n = w * h; if (lab.length !== n) { lab = new Int16Array(n); queue = new Int32Array(n); }
+  for (let i = 0; i < n; i++) { const v = p32[i]; lab[i] = -lut[((v & 0xF8) << 7) | ((v >> 6) & 0x3E0) | ((v >> 19) & 0x1F)]; }
+  const out = []; let id = 0;
+  for (let i = 0; i < n; i++) {
+    if (lab[i] !== -1) continue; if (++id > 32000) break; let qh = 0, qt = 0, sx = 0, sy = 0, x0 = w, x1 = -1, y0 = h, y1 = -1; queue[qt++] = i; lab[i] = id;
+    while (qh < qt) { const k = queue[qh++], x = k % w, y = (k / w) | 0; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let yy = y > 0 ? y - 1 : 0, ye = y < h - 1 ? y + 1 : y; yy <= ye; yy++) for (let xx = x > 0 ? x - 1 : 0, xe = x < w - 1 ? x + 1 : x; xx <= xe; xx++) { const m = yy * w + xx; if (lab[m] === -1) { lab[m] = id; queue[qt++] = m; } } }
+    if (qt >= minCnt) out.push({id, cnt: qt, cx: sx / qt, cy: sy / qt, x0, x1, y0, y1});
+  }
+  return out.sort((a, b) => b.cnt - a.cnt);
+}
+// is this patch a frame? the middle is open and at least three sides are there. q = 0..1
+function frameQuality(b, w) {
+  const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; if (bw < 6 || bh < 6 || bw / bh > 3 || bh / bw > 3) return null;
+  const T = new Uint8Array(bw), B = new Uint8Array(bw), L = new Uint8Array(bh), R = new Uint8Array(bh), mx = bw * 0.32, my = bh * 0.32; let inner = 0, cells = 0;
+  for (let y = 0; y < bh; y++) { const row = (y + b.y0) * w + b.x0, midY = y > my && y < bh - 1 - my; for (let x = 0; x < bw; x++) {
+    const own = lab[row + x] === b.id, mid = midY && x > mx && x < bw - 1 - mx; if (mid) { cells++; if (own) inner++; }
+    if (own) { if (y <= my) T[x] = 1; if (y >= bh - 1 - my) B[x] = 1; if (x <= mx) L[y] = 1; if (x >= bw - 1 - mx) R[y] = 1; } } }
+  const cov = a => { let s = 0; for (const v of a) s += v; return s / a.length; }, sides = [cov(T), cov(B), cov(L), cov(R)], hole = cells ? 1 - inner / cells : 0;
+  const s3 = [...sides].sort((a, c) => c - a); if (hole < 0.8 || s3[2] < 0.55) return null;
+  return {q: hole * (s3[0] + s3[1] + s3[2] + s3[3]) / 4, fill: b.cnt / (bw * bh)};
+}
+// openings: background fully enclosed by the target colour. Finds each gate even when several of the same colour touch in the picture
+let hol = new Uint8Array(0);
+function openings(f, bl) {
+  const {w, h} = f, n = w * h, out = []; if (!bl.length) return out; if (hol.length !== n) hol = new Uint8Array(n); else hol.fill(0);
+  let X0 = w, X1 = 0, Y0 = h, Y1 = 0; for (const b of bl) { X0 = Math.min(X0, b.x0); X1 = Math.max(X1, b.x1); Y0 = Math.min(Y0, b.y0); Y1 = Math.max(Y1, b.y1); }      // only where there is target colour at all
+  for (let yy = Y0; yy <= Y1; yy++) for (let i = yy * w + X0, e = yy * w + X1; i <= e; i++) {
+    if (lab[i] !== 0 || hol[i]) continue; let qh = 0, qt = 0, x0 = w, x1 = -1, y0 = h, y1 = -1; queue[qt++] = i; hol[i] = 1;
+    while (qh < qt) { const k = queue[qh++], x = k % w, y = (k / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > X0 && lab[k - 1] === 0 && !hol[k - 1]) { hol[k - 1] = 1; queue[qt++] = k - 1; } if (x < X1 && lab[k + 1] === 0 && !hol[k + 1]) { hol[k + 1] = 1; queue[qt++] = k + 1; }
+      if (y > Y0 && lab[k - w] === 0 && !hol[k - w]) { hol[k - w] = 1; queue[qt++] = k - w; } if (y < Y1 && lab[k + w] === 0 && !hol[k + w]) { hol[k + w] = 1; queue[qt++] = k + w; } }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (qt < 24 || x0 === X0 || y0 === Y0 || x1 === X1 || y1 === Y1 || bw / bh > 3 || bh / bw > 3) continue;
+    const full = qt / (bw * bh); if (full < 0.6) continue;                         // a gate's opening is a full four-sided shape, a gap between two gates usually is not
+    const m = Math.max(1, Math.round(Math.sqrt(bw * bh) * 0.12)); out.push({x0: x0 - m, x1: x1 + m, y0: y0 - m, y1: y1 + m, q: full * 0.95, hole: true, raw: [x0, y0, x1, y1]});
+  }
+  // the frame of a gate further away can cut an opening into pieces: put neighbouring pieces together where a frame runs all around them
+  const H = out.slice().sort((a, b) => (b.raw[2] - b.raw[0]) * (b.raw[3] - b.raw[1]) - (a.raw[2] - a.raw[0]) * (a.raw[3] - a.raw[1])).slice(0, 7), sets = [];
+  for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) { sets.push([H[i], H[j]]); for (let k = j + 1; k < H.length; k++) sets.push([H[i], H[j], H[k]]); }
+  for (const set of sets) {
+    const x0 = Math.min(...set.map(a => a.raw[0])), y0 = Math.min(...set.map(a => a.raw[1])), x1 = Math.max(...set.map(a => a.raw[2])), y1 = Math.max(...set.map(a => a.raw[3])), bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw / bh > 1.7 || bh / bw > 1.7) continue; let sum = 0; for (const a of set) sum += (a.raw[2] - a.raw[0] + 1) * (a.raw[3] - a.raw[1] + 1); if (sum < bw * bh * 0.6) continue;
+    const band = Math.max(1, Math.round(Math.sqrt(bw * bh) * 0.08)); let hit = 0, tot = 0;
+    const at = (x, y, dx, dy) => { tot++; for (let t = 1; t <= band; t++) { const xx = x + dx * t, yy = y + dy * t; if (xx >= 0 && yy >= 0 && xx < w && yy < h && lab[yy * w + xx] !== 0) { hit++; return; } } };
+    for (let x = x0; x <= x1; x += 2) { at(x, y0, 0, -1); at(x, y1, 0, 1); } for (let y = y0; y <= y1; y += 2) { at(x0, y, -1, 0); at(x1, y, 1, 0); }
+    if (hit < tot * 0.9) continue; const m = Math.max(1, Math.round(Math.sqrt(bw * bh) * 0.12)); out.push({x0: x0 - m, x1: x1 + m, y0: y0 - m, y1: y1 + m, q: 0.9 * hit / tot, hole: true, raw: [x0, y0, x1, y1], parts: set});
+  }
+  const used = new Set(out.flatMap(a => a.parts || [])); return out.filter(a => !used.has(a));
+}
+// four corner markers that sit like a rectangle (a gate made of coloured corners), out of the biggest patches of similar size
+function cornerGate(bl, w, h) {
+  const b = bl.slice(0, 10); let best = null;
+  for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) for (let k = j + 1; k < b.length; k++) for (let l = k + 1; l < b.length; l++) {
+    const p = [b[i], b[j], b[k], b[l]]; if (p[3].cnt < p[0].cnt * 0.2) continue;
+    const s = [...p].sort((a, c) => a.cy - c.cy), t = s.slice(0, 2).sort((a, c) => a.cx - c.cx), u = s.slice(2).sort((a, c) => a.cx - c.cx);
+    const wT = t[1].cx - t[0].cx, wB = u[1].cx - u[0].cx, hL = u[0].cy - t[0].cy, hR = u[1].cy - t[1].cy, W = (wT + wB) / 2, H = (hL + hR) / 2;
+    if (W < 6 || H < 6 || W / H > 3 || H / W > 3) continue;
+    const skew = (Math.abs(t[0].cx + u[1].cx - t[1].cx - u[0].cx) / W + Math.abs(t[0].cy + u[1].cy - t[1].cy - u[0].cy) / H + Math.abs(wT - wB) / W + Math.abs(hL - hR) / H);
+    const q = 1 - skew; if (q < 0.4) continue; const sc = q * Math.sqrt(W * H); if (!best || sc > best.sc) best = {sc, q, p}; }
+  if (!best && b.length === 3 && b[2].cnt > b[0].cnt * 0.2) best = {q: 0.5, p: b};                          // one corner hidden
+  if (!best) return null; const xs = best.p.map(a => a.cx), ys = best.p.map(a => a.cy);
+  return {q: best.q, corners: best.p.map(a => [(a.cx + 0.5) / w, (a.cy + 0.5) / h]), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)};
+}
+function asTarget(g, w, h) {                                      // a gate cut off at the picture's edge: complete it from the side that is visible
+  let {x0, x1, y0, y1} = g; const l = x0 <= 1, r = x1 >= w - 2, t = y0 <= 1, b = y1 >= h - 2, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  if (l !== r && !t && !b && bw < bh) { if (l) x0 = x1 - bh; else x1 = x0 + bh; }
+  if (t !== b && !l && !r && bh < bw) { if (t) y0 = y1 - bw; else y1 = y0 + bw; }
+  return {nx: (x0 + x1 + 1) / w - 1, ny: (y0 + y1 + 1) / h - 1, size: Math.sqrt((x1 - x0 + 1) * (y1 - y0 + 1)) / w, edge: l + r + t + b, box: [g.x0 / w, g.y0 / h, (g.x1 + 1) / w, (g.y1 + 1) / h], q: g.q, blobs: g.corners};
+}
+const near = (a, b) => Math.hypot(a.nx - b.nx, a.ny - b.ny);
+function gates(f) {
+  const bl = patches(f, 8), out = [], small = [];
+  for (const b of bl.slice(0, 40)) { const fq = frameQuality(b, f.w); if (fq) { out.push(asTarget({...b, ...fq}, f.w, f.h)); continue; }
+    const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; if (bw < 60 && bh < 60 && bw / bh < 3 && bh / bw < 3 && b.cnt > bw * bh * 0.35) small.push(b); }
+  for (const o of openings(f, bl)) { const t = asTarget(o, f.w, f.h), twin = out.find(g => near(g, t) < 0.35 * g.size * 2 && t.size > g.size * 0.55 && t.size < g.size * 1.3); if (!twin) out.push(t); }
+  const cg = cornerGate(small, f.w, f.h); if (cg) out.push(asTarget(cg, f.w, f.h));
+  C.nPatch = small.length;
+  let all = 0, inn = 0; for (const b of bl) { all += b.cnt; if (out.some(g => (b.cx + 0.5) / f.w > g.box[0] - 0.02 && (b.cx + 0.5) / f.w < g.box[2] + 0.02 && (b.cy + 0.5) / f.h > g.box[1] - 0.02 && (b.cy + 0.5) / f.h < g.box[3] + 0.02)) inn += b.cnt; }
+  out.stray = all ? 1 - inn / all : 0; return out;                    // how much of this colour lies outside every gate (straw, markers, HUD)
+}
+// ---- "Find gate": try the colour circle, take the colour that makes the best frame, then the widest tolerance that keeps it clean
+function findGate() {
+  const f = grab(320); if (!f) { C.state = 'no picture yet: press Game window first'; return false; }
+  let best = null; const rate = (h, s, v, tol, sk) => { setLut([h, s, v], tol, sk); let b = null; const all = gates(f); for (const g of all) if (g.edge < 2 && g.size > 0.025 && !g.blobs) { const sc = g.q * Math.min(1, g.size * 8 + 0.4); if (!b || sc > b.sc) b = {sc, g}; } if (b) b.sc *= 1 - 0.6 * all.stray, b.stray = all.stray; return b; };
+  for (let h = 0; h < 360; h += 10) for (const s of [0.95, 0.6]) { const r = rate(h, s, 0.8, 12, 0.7); if (r && r.g.q > 0.7 && (!best || r.sc * (0.5 + s / 2) > best.sc)) best = {sc: r.sc * (0.5 + s / 2), h, s, g: r.g}; }
+  if (!best) { C.state = 'no gate found: turn until one whole gate is in the picture, or pick its colour with a click'; return false; }
+  // mean colour of the frame itself
+  setLut([best.h, best.s, 0.8], 12, 0.7); let sx = 0, sy = 0, ss = 0, sv = 0, n = 0; const [x0, y0, x1, y1] = best.g.box.map((v, i) => Math.round(v * (i % 2 ? f.h : f.w)));
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = idx(f.p32[y * f.w + x]); if (lut[k]) { const a = HSV15[k * 3] * D2R; sx += Math.cos(a); sy += Math.sin(a); ss += HSV15[k * 3 + 1]; sv += HSV15[k * 3 + 2]; n++; } }
+  C.hsv = [(Math.atan2(sy, sx) / D2R + 360) % 360, ss / n, sv / n];
+  let pick = null; for (const sk of [0.5, 0.65, 0.8]) for (const tol of [8, 12, 16, 22, 28]) { const r = rate(...C.hsv, tol, sk); if (r && Math.hypot(r.g.nx - best.g.nx, r.g.ny - best.g.ny) < 0.08) { const sc = r.g.q + tol * 0.002 - sk * 0.05 - 1.5 * r.stray; if (!pick || sc > pick.sc) pick = {sc, tol, sk}; } }
+  if (pick) { $('aitol').value = pick.tol; C.sk = pick.sk; }
+  ready('gate found, press Start'); if (window.slog) slog(`AI: gate colour found (hue ${Math.round(C.hsv[0])}°, tolerance ${$('aitol').value}°)`, 'ok'); return true;
+}
+function ready(t) { C.pick = false; C.ref = null; C.last = null; $('aiov').classList.remove('pick'); $('aion').disabled = false; if (!C.on) C.state = t; labels(); }
+const labels = () => { const o = mode() === 'object'; $('aitolL').hidden = o; $('aipolrow').hidden = mode() !== 'policy'; $('aifind').hidden = o; $('ailock').hidden = mode() === 'gate' || mode() === 'policy';
+  $('aipick').textContent = C.pick ? (o ? 'Draw a box around it …' : 'Click the colour …') : o ? 'Mark object' : 'Pick colour'; $('aispdL').hidden = mode() !== 'gate'; };
+// pick: the most colourful pixels of a small patch around the click, so a click near the edge still gets the colour
 $('aiov').addEventListener('click', e => {
-  if (!C.pick || $('aimode').value === 'object') return; const f = grab(); if (!f) return;
+  if (!C.pick || mode() === 'object') return; const f = grab(320); if (!f) return;
   const r = rect($('vid'), e.currentTarget.clientWidth, e.currentTarget.clientHeight), bb = e.currentTarget.getBoundingClientRect();
-  const fx = Math.round((e.clientX - bb.left - r.ox) / r.pw * f.w), fy = Math.round((e.clientY - bb.top - r.oy) / r.ph * f.h);
-  // the most colourful pixels of a 7 x 7 patch: a click near the edge of the marker still gets its colour
-  const px = [];
-  for (let y = fy - 3; y <= fy + 3; y++) for (let x = fx - 3; x <= fx + 3; x++) {
-    if (x < 0 || y < 0 || x >= f.w || y >= f.h) continue; const i = (y * f.w + x) * 4; px.push(hsv(f.px[i], f.px[i + 1], f.px[i + 2])); }
-  px.sort((a, b) => b[1] * b[2] - a[1] * a[2]);
-  let sx = 0, sy = 0, ss = 0, sv = 0, n = 0;
+  const fx = Math.round((e.clientX - bb.left - r.ox) / r.pw * f.w), fy = Math.round((e.clientY - bb.top - r.oy) / r.ph * f.h), px = [];
+  for (let y = fy - 4; y <= fy + 4; y++) for (let x = fx - 4; x <= fx + 4; x++) { if (x < 0 || y < 0 || x >= f.w || y >= f.h) continue; const i = (y * f.w + x) * 4; px.push(hsv(f.px[i], f.px[i + 1], f.px[i + 2])); }
+  px.sort((a, b) => b[1] * b[2] - a[1] * a[2]); let sx = 0, sy = 0, ss = 0, sv = 0, n = 0;
   for (const [hh, sa, va] of px.slice(0, Math.max(1, Math.ceil(px.length * 0.3)))) { sx += Math.cos(hh * D2R) * sa; sy += Math.sin(hh * D2R) * sa; ss += sa; sv += va; n++; }
-  if (!n) return;
-  C.hsv = [(Math.atan2(sy, sx) / D2R + 360) % 360, ss / n, sv / n]; C.pick = false; C.ref = null; $('aiov').classList.remove('pick');
-  $('aion').disabled = false; $('aipick').textContent = 'Pick marker colour';
-  C.state = C.hsv[1] < 0.25 ? 'colour too grey, pick a stronger colour' : 'colour picked, press Start';
-  if (window.slog) slog(`AI copilot: marker colour hue ${Math.round(C.hsv[0])}°, saturation ${Math.round(C.hsv[1] * 100)} %`);
+  if (!n) return; C.hsv = [(Math.atan2(sy, sx) / D2R + 360) % 360, ss / n, sv / n]; C.sk = 0.55;
+  ready(C.hsv[1] < 0.25 ? 'colour too grey, pick a stronger colour' : 'colour picked, press Start');
+  if (window.slog) slog(`AI: colour hue ${Math.round(C.hsv[0])}°, saturation ${Math.round(C.hsv[1] * 100)} %`);
 });
+
 // ---- object mode: draw a box around anything (an RC car), then follow it by its look (template matching)
 const T = {tpl: null, orig: null, tw: 0, th: 0, x: 0, y: 0, w: 0, h: 0, score: 0, lost: 0};
 function gray(f) { const g = new Float32Array(f.w * f.h); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = 0.299 * f.px[j] + 0.587 * f.px[j + 1] + 0.114 * f.px[j + 2]; return g; }
@@ -2524,16 +2638,20 @@ function crop(g, W, x0, y0, w, h, tw, th) {           // resample a box to tw x 
   sd = Math.sqrt(sd) || 1; for (let i = 0; i < o.length; i++) o[i] /= sd;
   return o;
 }
-function ncc(g, W, Hh, x0, y0, w, h) {                  // normalised cross-correlation of the template with a box
+const colIx = new Int32Array(64);
+function ncc(g, W, Hh, x0, y0, w, h) {                  // normalised cross-correlation of the template with a box, in one pass
   if (x0 < 0 || y0 < 0 || x0 + w > W || y0 + h > Hh) return -1;
-  const c = crop(g, W, x0, y0, w, h, T.tw, T.th); let s = 0; for (let i = 0; i < c.length; i++) s += c[i] * T.tpl[i]; return s;
+  const {tw, th, tpl} = T; for (let x = 0; x < tw; x++) colIx[x] = Math.min(W - 1, Math.max(0, Math.round(x0 + (x + 0.5) * w / tw - 0.5)));
+  let s = 0, ss = 0, sc = 0, i = 0;
+  for (let y = 0; y < th; y++) { const row = Math.min(Hh - 1, Math.max(0, Math.round(y0 + (y + 0.5) * h / th - 0.5))) * W; for (let x = 0; x < tw; x++, i++) { const v = g[row + colIx[x]]; s += v; ss += v * v; sc += v * tpl[i]; } }
+  return sc / (Math.sqrt(Math.max(0, ss - s * s / i)) || 1);                                      // the template has mean 0 and length 1
 }
 function trackStart(f, x0, y0, w, h) {
   const g = gray(f); T.tw = Math.max(6, Math.min(24, Math.round(w))); T.th = Math.max(6, Math.min(24, Math.round(h)));
   T.tpl = crop(g, f.w, x0, y0, w, h, T.tw, T.th); T.orig = T.tpl.slice(); Object.assign(T, {x: x0, y: y0, w, h, score: 1, lost: 0});
 }
 function track(f) {
-  const g = gray(f), W = f.w, Hh = f.h;
+  const g = gray(f), W = f.w, Hh = f.h; if (!T.tpl) return {found: false};
   let best = {s: -2, x: T.x, y: T.y, w: T.w, h: T.h};
   const look = (r, st, scales) => { for (const k of scales) { const w = T.w * k, h = T.h * k;
     for (let dy = -r; dy <= r; dy += st) for (let dx = -r; dx <= r; dx += st) {
@@ -2545,78 +2663,64 @@ function track(f) {
   const one = {...best}; look(0, 1, [0.95, 1.05]);                             // size: only when clearly better
   if (best.s < one.s + 0.02) best = one;
   if (best.s < 0.55) {                                          // lost: search the whole picture, then refine
-    T.lost++;
-    let g2 = {s: -2};
+    T.lost++; let g2 = {s: -2};
     for (let y = 0; y + T.h <= Hh; y += 2) for (let x = 0; x + T.w <= W; x += 2) { const sc = ncc(g, W, Hh, x, y, T.w, T.h); if (sc > g2.s) g2 = {s: sc, x, y, w: T.w, h: T.h}; }
     if (g2.s > best.s) { const keep = {x: T.x, y: T.y}; T.x = g2.x; T.y = g2.y; best = g2; look(2, 1, [1]); if (best.s < 0.55) Object.assign(T, keep); }
   }
-  T.score = best.s;
-  if (best.s < 0.55) return {found: false, score: best.s};
+  T.score = best.s; if (best.s < 0.55) return {found: false, score: best.s};
   T.lost = 0; Object.assign(T, {x: best.x, y: best.y, w: Math.max(4, Math.min(W, best.w)), h: Math.max(4, Math.min(Hh, best.h))});
   if (best.s > 0.8) { const nt = crop(g, W, T.x, T.y, T.w, T.h, T.tw, T.th); for (let i = 0; i < nt.length; i++) T.tpl[i] = 0.6 * T.orig[i] + 0.4 * (T.tpl[i] * 0.9 + nt[i] * 0.1); }   // learn slowly, stay close to the marked look
-  return {found: true, object: true, score: best.s, nx: (T.x + T.w / 2) / W * 2 - 1, ny: (T.y + T.h / 2) / Hh * 2 - 1, area: T.w * T.h / (W * Hh),
+  return {found: true, object: true, score: best.s, q: best.s, nx: (T.x + T.w / 2) / W * 2 - 1, ny: (T.y + T.h / 2) / Hh * 2 - 1, area: T.w * T.h / (W * Hh), size: Math.sqrt(T.w * T.h) / W,
     box: [T.x / W, T.y / Hh, (T.x + T.w) / W, (T.y + T.h) / Hh]};
 }
 let drag = null;
-$('aiov').addEventListener('pointerdown', e => { if (!C.pick || $('aimode').value !== 'object') return; const b = e.currentTarget.getBoundingClientRect(); drag = {x0: e.clientX - b.left, y0: e.clientY - b.top, x1: e.clientX - b.left, y1: e.clientY - b.top}; e.preventDefault(); });
-$('aiov').addEventListener('pointermove', e => { if (!drag) return; const b = e.currentTarget.getBoundingClientRect(); drag.x1 = e.clientX - b.left; drag.y1 = e.clientY - b.top; drawDrag(); });
-$('aiov').addEventListener('pointerup', e => {
-  if (!drag) return; const d = drag; drag = null; const f = grab(); if (!f) return;
-  const c = $('aiov'), r = rect($('vid'), c.clientWidth, c.clientHeight);
-  const fx = v => (v - r.ox) / r.pw * f.w, fy = v => (v - r.oy) / r.ph * f.h;
+$('aiov').addEventListener('pointerdown', e => { if (!C.pick || mode() !== 'object') return; const b = e.currentTarget.getBoundingClientRect(); drag = {x0: e.clientX - b.left, y0: e.clientY - b.top, x1: e.clientX - b.left, y1: e.clientY - b.top}; e.preventDefault(); });
+$('aiov').addEventListener('pointermove', e => { if (!drag) return; const b = e.currentTarget.getBoundingClientRect(); drag.x1 = e.clientX - b.left; drag.y1 = e.clientY - b.top; const g = fit($('aiov')); if (g) { g.strokeStyle = '#ff5cf0'; g.lineWidth = 2; g.setLineDash([6, 4]); g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0); g.setLineDash([]); } });
+$('aiov').addEventListener('pointerup', () => {
+  if (!drag) return; const d = drag; drag = null; const f = grab(160); if (!f) return;
+  const c = $('aiov'), r = rect($('vid'), c.clientWidth, c.clientHeight), fx = v => (v - r.ox) / r.pw * f.w, fy = v => (v - r.oy) / r.ph * f.h;
   const x0 = Math.max(0, fx(Math.min(d.x0, d.x1))), y0 = Math.max(0, fy(Math.min(d.y0, d.y1))), w = Math.min(f.w - x0, Math.abs(fx(d.x1) - fx(d.x0))), h = Math.min(f.h - y0, Math.abs(fy(d.y1) - fy(d.y0)));
   if (w < 4 || h < 4) { C.state = 'box too small, draw it again'; return; }
-  trackStart(f, x0, y0, w, h); $('vid').play().catch(() => {}); C.hsv = [0, 1, 1]; C.ref = w * h / (f.w * f.h); C.pick = false; c.classList.remove('pick');
-  $('aion').disabled = false; $('aipick').textContent = 'Mark object'; C.state = 'object marked, press Start (it keeps this distance)';
-  if (window.slog) slog('AI copilot: object marked, the copilot keeps it this big (distance).');
+  trackStart(f, x0, y0, w, h); $('vid').play().catch(() => {}); C.hsv = [0, 1, 1]; ready('object marked, press Start (it keeps this distance)'); C.ref = w * h / (f.w * f.h);
+  if (window.slog) slog('AI: object marked, it keeps it this big (distance).');
 });
-function drawDrag() {
-  const c = $('aiov'), W = c.clientWidth, H = c.clientHeight, dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr;
-  const g = c.getContext('2d'); g.scale(dpr, dpr); g.strokeStyle = '#ff5cf0'; g.lineWidth = 2; g.setLineDash([6, 4]);
-  g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0);
-}
-$('aimode').onchange = () => { const o = $('aimode').value === 'object'; $('aitolL').hidden = o; $('aipolrow').hidden = $('aimode').value !== 'policy'; $('aipick').textContent = o ? 'Mark object' : 'Pick marker colour'; C.ref = null; C.last = null; };
+$('aimode').onchange = () => { C.pick = false; $('aiov').classList.remove('pick'); C.ref = null; C.last = null; labels(); };
+$('aifind').onclick = findGate;
 $('aipick').onclick = () => {
-  if (!$('vidcard').classList.contains('on')) { C.state = 'switch the video on first'; return; }
-  const o = $('aimode').value === 'object';
-  C.pick = !C.pick;
-  if (o) { const v = $('vid'); if (C.pick) v.pause(); else v.play().catch(() => {}); }   // still picture while drawing the box
-  $('aiov').classList.toggle('pick', C.pick); $('aipick').textContent = C.pick ? (o ? 'Draw a box around it …' : 'Click the marker …') : (o ? 'Mark object' : 'Pick marker colour');
+  if (!$('vidcard').classList.contains('on')) { C.state = 'no picture yet: press Game window first'; return; }
+  C.pick = !C.pick; if (mode() === 'object') { const v = $('vid'); if (C.pick) v.pause(); else v.play().catch(() => {}); }   // still picture while drawing the box
+  $('aiov').classList.toggle('pick', C.pick); labels();
 };
-$('aion').onclick = () => { if (!C.on && $('aimode').value === 'policy' && !POL.sess) { C.state = 'load a policy.onnx first'; return; } C.on = !C.on; $('aion').textContent = C.on ? 'Stop' : 'Start'; $('ailock').disabled = !C.on; if (!C.on) { C.out = null; C.last = null; C.state = 'off'; } };
-$('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
-$('aimax').oninput = () => { $('aimaxv').textContent = $('aimax').value + ' %'; };
-
-// largest patch of the marker colour (4-neighbour flood fill on 160 px wide frame)
-function find(f) {
-  if ($('aimode').value === 'object') return track(f);
-  if ($('aimode').value === 'policy') return policy(f);
-  const [H0, S0, V0] = C.hsv, tol = +$('aitol').value, sMin = Math.max(0.2, S0 * 0.45), vMin = Math.max(0.12, V0 * 0.35), n = f.w * f.h, m = new Uint8Array(n);
-  for (let i = 0, j = 0; i < n; i++, j += 4) { const [h, s, v] = hsv(f.px[j], f.px[j + 1], f.px[j + 2]); const dh = Math.abs(((h - H0 + 540) % 360) - 180); if (dh <= tol && s >= sMin && v >= vMin) m[i] = 1; }
-  const blobs = []; const q = new Int32Array(n);
-  for (let i = 0; i < n; i++) {
-    if (m[i] !== 1) continue; let qh = 0, qt = 0, cnt = 0, sx = 0, sy = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; q[qt++] = i; m[i] = 2;
-    while (qh < qt) { const k = q[qh++], x = k % f.w, y = (k / f.w) | 0; cnt++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-      if (x > 0 && m[k - 1] === 1) { m[k - 1] = 2; q[qt++] = k - 1; } if (x < f.w - 1 && m[k + 1] === 1) { m[k + 1] = 2; q[qt++] = k + 1; }
-      if (y > 0 && m[k - f.w] === 1) { m[k - f.w] = 2; q[qt++] = k - f.w; } if (y < f.h - 1 && m[k + f.w] === 1) { m[k + f.w] = 2; q[qt++] = k + f.w; } }
-    if (cnt >= 4) blobs.push({cnt, cx: sx / cnt, cy: sy / cnt, x0, x1, y0, y1});
-  }
-  blobs.sort((a, b) => b.cnt - a.cnt);
-  if ($('aimode').value === 'gate') {
-    // gate: the corners are several small patches; the gate is the box around their centres
-    const cs = blobs.slice(0, 8).filter(b => b.cnt >= Math.max(4, blobs[0] ? blobs[0].cnt * 0.15 : 4));
-    if (cs.length < 3) return {found: false, n: cs.length, blobs: cs.map(b => [(b.cx + 0.5) / f.w, (b.cy + 0.5) / f.h])};
-    const xs = cs.map(b => (b.cx + 0.5) / f.w), ys = cs.map(b => (b.cy + 0.5) / f.h);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    return {found: true, gate: true, n: cs.length, nx: (x0 + x1) - 1, ny: (y0 + y1) - 1, area: Math.max(1e-4, (x1 - x0) * (y1 - y0)),
-      box: [x0, y0, x1, y1], blobs: xs.map((x, i) => [x, ys[i]])};
-  }
-  const best = blobs[0];
-  if (!best || best.cnt < 6) return {found: false};
-  return {found: true, nx: (best.cx + 0.5) / f.w * 2 - 1, ny: (best.cy + 0.5) / f.h * 2 - 1, area: best.cnt / n,
-    box: [best.x0 / f.w, best.y0 / f.h, (best.x1 + 1) / f.w, (best.y1 + 1) / f.h]};
+function setOn(on) {
+  if (on && mode() === 'policy' && !POL.sess) { C.state = 'load a policy.onnx first'; return; }
+  if (on && !C.hsv) {                                                       // Start without a target: look for the gate first
+    if (mode() === 'gate' || mode() === 'policy') { if (!findGate()) return; } else { C.state = mode() === 'object' ? 'mark the object first' : 'pick the colour first'; return; } }
+  C.on = on; C.last = null; C.next = null; C.phase = on ? 'track' : 'off'; prev = {rud: 0, ele: 0, ail: 0}; lostSince = null; TH.on = false; if (!on) { C.out = null; C.state = 'off'; }
+  $('aion').textContent = on ? 'Stop' : 'Start'; $('aion').classList.toggle('stop', on); $('ailock').disabled = !on;
 }
-// ---- stage 5: a policy trained in the simulator (ai/), input = gate masks 64 x 48 like in training
+$('aion').onclick = () => setOn(!C.on);
+$('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
+for (const [id, unit] of [['aimax', ' %'], ['aispd', ' km/h'], ['aitol', '°'], ['aigain', '']]) { const show = () => { $(id + 'v').textContent = $(id).value + unit; }; $(id).addEventListener('input', show); show(); }
+
+// largest or most familiar target in this picture
+function find(f) {
+  const m = mode(); if (m === 'object') return track(f); if (m === 'policy') return policy(f);
+  setLut(C.hsv, +$('aitol').value, C.sk); const L = C.last && C.last.found ? C.last : null;
+  if (m === 'gate') {
+    const g = gates(f); if (!g.length) return {found: false, n: C.nPatch};
+    // the biggest clean gate; while following one, prefer what is where it was and about as big
+    for (const t of g) { t.score = t.q * Math.sqrt(t.size); if (L) t.score *= 0.25 + Math.exp(-((near(t, L) / 0.35) ** 2)) * Math.exp(-(Math.log(t.size / L.size) ** 2)); }
+    g.sort((a, b) => b.score - a.score); const t = g[0]; if (!L && t.size < 0.06 && t.q < 0.8) return {found: false, n: C.nPatch};      // too small to be sure: no new target from it
+    const big = g.filter(o => o !== t).sort((a, b) => b.size - a.size)[0];
+    return {found: true, gate: true, ...t, area: t.size * t.size * f.w / f.h, next: big ? {nx: big.nx, ny: big.ny, box: big.box, size: big.size} : null};
+  }
+  const bl = patches(f, 8); if (!bl.length) return {found: false};
+  const tgt = b => ({nx: (b.x0 + b.x1 + 1) / f.w - 1, ny: (b.y0 + b.y1 + 1) / f.h - 1}), sc = b => { if (!L) return b.cnt; return b.cnt * (0.2 + Math.exp(-((near(tgt(b), L) / 0.4) ** 2))); };
+  const b = bl.reduce((a, c) => sc(c) > sc(a) ? c : a);
+  return {found: true, nx: (b.cx + 0.5) / f.w * 2 - 1, ny: (b.cy + 0.5) / f.h * 2 - 1, q: 1, area: b.cnt / (f.w * f.h), size: Math.sqrt((b.x1 - b.x0 + 1) * (b.y1 - b.y0 + 1)) / f.w, box: [b.x0 / f.w, b.y0 / f.h, (b.x1 + 1) / f.w, (b.y1 + 1) / f.h]};
+}
+
+// ---- learned policy (trained in ai/): input = gate masks 64 x 48 like in training
 const POL = {sess: null, busy: false, frames: [new Float32Array(3072), new Float32Array(3072), new Float32Array(3072)], prev: [0, 0, 0, 0], out: null, ms: 0};
 const ORT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 function loadOrt() {
@@ -2629,24 +2733,15 @@ $('aionnx').onchange = async () => {
   try {
     $('aipolinfo').textContent = 'loading …';
     const o = await loadOrt(); POL.sess = await o.InferenceSession.create(new Uint8Array(await f.arrayBuffer()), {executionProviders: ['wasm']});
-    $('aipolinfo').textContent = `${f.name} loaded (${(f.size / 1024).toFixed(0)} KB)`; $('aion').disabled = !C.hsv;
-    if (window.slog) slog(`AI copilot: policy ${f.name} loaded`);
+    $('aipolinfo').textContent = `${f.name} loaded (${(f.size / 1024).toFixed(0)} KB)`; $('aion').disabled = false;
+    if (window.slog) slog(`AI: policy ${f.name} loaded`);
   } catch (e) { $('aipolinfo').textContent = 'could not load: ' + e.message; }
 };
-// gate-colour mask at 64 x 48 (any matching pixel in a cell counts), like the simulator's camera
-function maskOf(f) {
-  const [H0, S0, V0] = C.hsv, tol = +$('aitol').value, sMin = Math.max(0.2, S0 * 0.45), vMin = Math.max(0.12, V0 * 0.35), m = new Float32Array(3072);
-  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
-    const j = (y * f.w + x) * 4, [h, s, v] = hsv(f.px[j], f.px[j + 1], f.px[j + 2]), dh = Math.abs(((h - H0 + 540) % 360) - 180);
-    if (dh <= tol && s >= sMin && v >= vMin) m[Math.min(47, (y * 48 / f.h) | 0) * 64 + Math.min(63, (x * 64 / f.w) | 0)] = 255; }
-  return m;
-}
 function policy(f) {
-  if (!POL.sess) return {found: false, why: 'load a policy.onnx first'};
-  const m = maskOf(f); POL.frames = [POL.frames[1], POL.frames[2], m];
-  const c = $('aimask').getContext('2d'), img = c.createImageData(64, 48);
-  for (let i = 0; i < 3072; i++) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = m[i]; img.data[i * 4 + 3] = 255; }
-  c.putImageData(img, 0, 0);
+  if (!POL.sess) return {found: false};
+  setLut(C.hsv, +$('aitol').value, C.sk); const m = new Float32Array(3072); let n = 0;      // any matching pixel in a cell counts, like the simulator's camera
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (lut[idx(f.p32[y * f.w + x])]) { const k = Math.min(47, (y * 48 / f.h) | 0) * 64 + Math.min(63, (x * 64 / f.w) | 0); if (!m[k]) n++; m[k] = 255; }
+  POL.frames = [POL.frames[1], POL.frames[2], m];
   if (!POL.busy) {
     POL.busy = true; const t = performance.now();
     const mask = new Float32Array(9216); mask.set(POL.frames[0], 0); mask.set(POL.frames[1], 3072); mask.set(POL.frames[2], 6144);
@@ -2658,151 +2753,222 @@ function policy(f) {
         POL.ms = performance.now() - t; })
       .catch(e => { $('aipolinfo').textContent = 'run failed: ' + e.message; }).finally(() => { POL.busy = false; });
   }
-  let n = 0; for (const v of m) if (v) n++;
-  return {found: n > 0, policy: true, nx: 0, ny: 0, area: n / 3072, box: [0, 0, 1, 1]};
+  return {found: n > 0, policy: true, nx: 0, ny: 0, area: n / 3072, size: 0, box: [0, 0, 1, 1], mask: m};
 }
 
-// steering: yaw towards the marker, pitch to keep its size; smoothed, rate-limited, capped
-let lostSince = null, prev = {rud: 0, ele: 0}, tPrev = 0, nFrames = 0, tFps = performance.now();
-// AI throttle (simulator only): hold the height it had when it took over, move that height with the target
-// (above the middle of the picture: climb), learn the hover throttle; a 4-axis policy gives the throttle itself
-const TH = {on: false, alt: 0, hover: 0, i: 0};
-function aiThrottle(r, dt) {
-  if (!$('aithr').checked || !$('aisend').checked || !SERVED) { TH.on = false; return null; }
-  const d = window.GSX && GSX.d;
-  if (!d || d.alt == null || d.age == null || d.age > 1) { TH.on = false; return null; }   // no fresh height: throttle stays the pilot's
-  if (!TH.on) { TH.on = true; TH.alt = d.alt; TH.hover = d.sticks ? d.sticks.thr : 0; TH.i = 0; }
-  if (r.policy) return POL.thr == null ? null : clamp(POL.thr * 100, 100);
-  if (r.found) TH.alt += -r.ny * 1.5 * dt;                                  // up to 1.5 m/s towards the target's height
-  TH.alt = Math.max(1.5, TH.alt);
-  const e = TH.alt - d.alt, vz = d.vspd || 0;
-  TH.i = clamp(TH.i + 2 * e * dt, 30);
-  return clamp(TH.hover + TH.i + clamp(8 * e - 6 * vz, 35), 100);
+// ---- deciding ----------------------------------------------------------------------------------------------------------
+// where is a picture point really? azimuth from the nose and elevation from the horizon, from camera tilt, FOV and the quad's attitude
+function direction(nx, ny, f, d) {
+  const k = Math.tan(CAM.fov / 2 * D2R), x = nx * k, y = ny * k * f.h / f.w, ct = Math.cos(CAM.tilt * D2R), st = Math.sin(CAM.tilt * D2R), cr = Math.cos(d.roll * D2R), sr = Math.sin(d.roll * D2R), cp = Math.cos(d.pitch * D2R), sp = Math.sin(d.pitch * D2R);
+  const F = ct + y * st, U = st - y * ct, r0 = x * cr + U * sr, u0 = U * cr - x * sr, up = F * sp + u0 * cp, fw = F * cp - u0 * sp;
+  return {az: Math.atan2(r0, fw) / D2R, el: Math.atan2(up, Math.hypot(r0, fw)) / D2R};
 }
+const fresh = d => d && d.age != null && d.age < 1;
+const inSim = () => SERVED && !WS.port && $('aisend').checked && $('aithr').checked;               // the AI has all sticks: only through the vJoy bridge
+// throttle (simulator only): fly the wanted climb rate, learn the hover throttle on the way
+const TH = {on: false, base: 0, i: 0, alt: null};
+function aiThrottle(d, climb, dt) {
+  if (!inSim() || !fresh(d) || d.alt == null || (C.bridge && !C.bridge.active)) TH.on = false;      // not steering: start again from the pilot's stick
+  if (!inSim() || !fresh(d) || d.alt == null) return null;
+  if (!TH.on) Object.assign(TH, {on: true, base: d.sticks ? d.sticks.thr : -45, i: 0, alt: d.alt});
+  if (climb == null) climb = clamp(1.2 * (TH.alt - d.alt), 1.5); else TH.alt = d.alt;               // no target: hold the height
+  if (d.alt < 0.8) climb = Math.max(climb, 0.6);
+  const e = climb - (d.vspd || 0), tilt = Math.max(0.6, Math.cos((d.pitch || 0) * D2R) * Math.cos((d.roll || 0) * D2R));
+  TH.i = clamp(TH.i + 7 * e * dt, 40);
+  return clamp((TH.base + TH.i + 100) / tilt - 100 + clamp(10 * e, 35), 100);
+}
+// does the sim fly in Angle mode? sticks let go and still tilted = no
+const ANG = {since: 0, state: null};
+function angleCheck(d) {
+  if (!fresh(d) || d.pitch == null || !d.sticks) return; if (/^(ANGL|HOR)/.test(d.mode || '')) { ANG.state = 'angle'; return; } if (/^(ACRO|AIR)/.test(d.mode || '')) { ANG.state = 'acro'; return; }
+  const t = Math.max(Math.abs(d.pitch), Math.abs(d.roll)), now = performance.now(), free = Math.abs(d.sticks.ail) < 6 && Math.abs(d.sticks.ele) < 6 && (d.alt || 0) > 0.5;
+  if (!free) { ANG.since = 0; return; } if (!ANG.since) ANG.since = now; if (now - ANG.since > 1200) { if (t > 18) ANG.state = 'acro'; else if (t < 8 && ANG.state !== 'angle' && now - ANG.since > 2500) ANG.state = 'angle'; }
+}
+let lostSince = null, prev = {rud: 0, ele: 0, ail: 0}, tPrev = 0, nFrames = 0, tFps = performance.now(), passT = 0, passD = 0, searchT = 0, sig = 0, sigT = 0;
 function step() {
-  if (!C.on || !C.hsv) { TH.on = false; draw(); return; }
-  const t0 = performance.now(), f = grab(); if (!f) { C.state = 'no video'; draw(); return; }
-  const r = find(f), dt = tPrev ? Math.min(0.3, (t0 - tPrev) / 1000) : 0.07; tPrev = t0;
-  const max = +$('aimax').value, k = +$('aigain').value / 10;
-  let rud = 0, ele = 0, ail = 0;
+  const d = window.GSX && GSX.d; angleCheck(d);
+  if (!C.on || (!C.hsv && mode() !== 'object')) { TH.on = false; draw(d); return; }
+  const t0 = performance.now(), f = grab(); if (!f) { C.state = 'no picture'; draw(d); return; }
+  let s = 0; for (let i = 0; i < f.p32.length; i += 37) s = (s * 31 + f.p32[i]) | 0; if (s !== sig) { sig = s; sigT = t0; } C.frozen = t0 - sigT > 1000;   // the same picture for a second: game paused or minimised
+  const r = find(f), dt = tPrev ? Math.min(0.3, (t0 - tPrev) / 1000) : 0.05; tPrev = t0;
+  const max = Math.min(+$('aimax').value, C.bridge && C.bridge.max || 100), k = +$('aigain').value / 8, L = C.last && C.last.found ? C.last : null;
+  const tele = fresh(d) && d.pitch != null && d.gspd_kmh != null && SERVED && !WS.port;            // full telemetry of the simulator
+  const v = tele ? d.gspd_kmh / 3.6 : 0, rel = tele && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0, vf = v * Math.cos(rel), vr = v * Math.sin(rel);
+  const run = want => clamp((12 * (want - vf) + 4 * want) * k, 100), drift = want => clamp(14 * (want - vr) * k, 100);
+  let rud = 0, ele = 0, ail = 0, climb = null, seen = r.found;
   if (r.policy) {
-    if (POL.out) { ail = clamp(POL.out[0] * 100, max); ele = clamp(POL.out[1] * 100, max); rud = clamp(POL.out[2] * 100, max); }
-    C.state = POL.sess ? `policy flying (${POL.ms.toFixed(1)} ms per run)` + (r.found ? '' : ', no gate pixels') : 'load a policy.onnx first';
-    lostSince = null;
-  } else if (r.found) {
-    lostSince = null;
-    if (C.last && C.last.found) { r.nx = C.last.nx + (r.nx - C.last.nx) * 0.6; r.ny = C.last.ny + (r.ny - C.last.ny) * 0.6; r.area = C.last.area + (r.area - C.last.area) * 0.5; }
-    rud = Math.abs(r.nx) < 0.05 ? 0 : clamp(k * r.nx * 100, max);
-    if (r.gate) {   // fly through: forward while the gate is in the middle, less the more it is off to the side
-      ele = clamp(k * 40 * Math.max(0, 1 - 2.5 * Math.abs(r.nx)), max);
-      C.state = `gate: ${r.n} corners` + (r.area > 0.45 ? ', passing through' : '');
-    } else {
-      if (C.ref) { const e = Math.log(C.ref / r.area); ele = Math.abs(e) < 0.1 ? 0 : clamp(k * e * 50, max); }   // smaller than wanted -> forward
-      C.state = r.object ? `following the object (match ${Math.round(r.score * 100)} %)` : C.ref ? 'tracking, holding distance' : 'tracking (yaw only; "Hold this distance" adds pitch)';
-    }
+    if (POL.out) [ail, ele, rud] = POL.out.map(x => x * 100);
+    C.state = `policy flying (${POL.ms.toFixed(1)} ms per run)` + (r.found ? '' : ', no gate in the picture'); C.phase = 'track'; lostSince = null;
   } else {
-    lostSince = lostSince ?? t0;
-    C.state = (t0 - lostSince > 300 ? 'lost: no steering' : 'lost …') + (r.n != null ? ` (${r.n} corners seen, need 3)` : '');
+    // just flown through (the gate got big and is gone, or a much smaller one took its place): straight on for a moment, then the next one
+    if (r.gate && L && L.big && C.phase === 'track' && r.size < L.size * 0.6) seen = false;
+    if (C.phase === 'pass' && seen && t0 - passT < 350) seen = false;
+    if (seen) {
+      C.phase = 'track'; lostSince = null;
+      if (L && near(r, L) < 0.5) { r.nx = L.nx + (r.nx - L.nx) * 0.65; r.ny = L.ny + (r.ny - L.ny) * 0.65; r.area = L.area + (r.area - L.area) * 0.5; }
+      r.big = r.size > 0.45 || r.edge >= 2; const dir = tele ? direction(r.nx, r.ny, f, d) : null; r.dir = dir;
+      rud = dir ? (Math.abs(dir.az) < 0.7 ? 0 : 1.1 * dir.az * k) : Math.abs(r.nx) < 0.05 ? 0 : k * 0.8 * r.nx * 100;
+      if (r.gate) {
+        if (dir) {                                              // fly the speed vector through the middle of the gate
+          const want = +$('aispd').value / 3.6 * Math.max(0.2, 1 - Math.abs(dir.az) / 40); ele = run(want); ail = drift(Math.max(0, vf) * Math.tan(clamp(dir.az, 45) * D2R)); climb = clamp(2 * Math.max(1.2, v) * Math.tan(clamp(dir.el, 45) * D2R), 2.5) * (r.big ? 0 : r.edge ? 0.3 : 1);     // reach its height early, then it stays in the picture; cut off at the edge: hold the height
+        } else ele = k * 32 * Math.max(0, 1 - 2.5 * Math.abs(r.nx));
+        C.state = r.big ? 'at the gate, flying through' : 'flying to the gate';
+      } else {
+        if (C.ref) { const e = Math.log(C.ref / r.area); ele = Math.abs(e) < 0.1 ? 0 : k * e * 40; }   // smaller than wanted -> forward
+        if (dir && inSim()) { climb = clamp(-r.ny * 1.5, 1.5); ail = drift(0); }
+        C.state = r.object ? `following the object (match ${Math.round(r.score * 100)} %)` : C.ref ? 'following, holding the distance' : 'turning towards it ("Hold this distance" also flies)';
+      }
+    } else {
+      lostSince = lostSince ?? t0; const gone = t0 - lostSince;
+      if (mode() === 'gate' && tele && (C.phase === 'track' || C.phase === 'lost') && L && L.big) { C.phase = 'pass'; passT = t0; passD = 0; C.last = {...L, found: false, coast: true}; if (C.bridge ? C.bridge.active : true) C.gates++; }
+      if (C.phase === 'pass') {
+        passD += Math.max(0, vf) * dt; ele = run(+$('aispd').value / 3.6 * 0.8); ail = drift(0); C.state = 'through the gate';
+        if (passD > 0.6 && C.nextEl != null) climb = clamp(Math.max(1.2, v) * Math.tan(clamp(C.nextEl, 35) * D2R) * 2, 2);      // already up or down towards the next one
+        C.el = C.nextEl;
+        if (passD > 2.5 || t0 - passT > 1600) { C.phase = 'search'; searchT = t0; }
+      } else if (inSim() && tele && mode() === 'gate' && (C.phase === 'search' || gone > 400)) {       // all sticks are the AI's: stop and look around for the next gate
+        if (C.phase !== 'search') { C.phase = 'search'; searchT = t0; }
+        const look = t0 - searchT; ele = run(0); ail = drift(0);
+        if (look < 2500 && C.el != null && Math.abs(C.el) > 6) { climb = Math.sign(C.el) * 0.9; C.state = C.el < 0 ? 'gate below the picture, going down' : 'gate above the picture, going up'; }
+        else if (look < 16500) { rud = 16 * (C.side || 1); C.state = 'looking for the next gate'; } else C.state = 'no gate in sight, hovering';
+      } else { if (gone < 250) { rud = prev.rud; ele = prev.ele; ail = prev.ail; } C.phase = 'lost'; C.state = gone > 300 ? (mode() === 'gate' && C.nPatch ? 'gate lost: colour seen, but no gate shape' : 'target lost: not steering') : 'target lost …'; }
+      r.found = false; r.coast = gone < 300 || C.phase === 'pass';
+    }
+    if (seen && tele && !r.big) C.el = r.dir ? r.dir.el : null;                    // remembered for when it slips out of the picture
+    if (r.next && tele && r.gate) C.nextEl = direction(r.next.nx, r.next.ny, f, d).el; else if (seen && !r.big) C.nextEl = null;
+    if (r.next) C.side = Math.sign(r.next.nx) || 1; else if (seen && !r.big && Math.abs(r.nx) > 0.05) C.side = Math.sign(r.nx);
   }
-  const lim = 200 * dt;                                     // at most 200 % per second change
-  rud = prev.rud + clamp(rud - prev.rud, lim); ele = prev.ele + clamp(ele - prev.ele, lim); ail = (prev.ail || 0) + clamp(ail - (prev.ail || 0), lim); prev = {rud, ele, ail};
-  const thr = aiThrottle(r, dt);
-  C.last = r; C.out = {ail: Math.round(ail), rud: Math.round(rud), ele: Math.round(ele), thr: thr == null ? null : Math.round(thr), t: Date.now()};
-  C.up = r.found ? (r.ny < -0.3 ? 'marker high: climb' : r.ny > 0.3 ? 'marker low: descend' : 'level') : '–';
+  if (C.frozen) { rud = ele = ail = 0; C.state = 'picture stands still: game paused or minimised? Not steering'; }
+  const lim = 300 * dt, ease = (to, was) => was + clamp(clamp(to, max) - was, lim);                // at most 300 % per second change
+  rud = ease(rud, prev.rud); ele = ease(ele, prev.ele); ail = ease(ail, prev.ail); prev = {rud, ele, ail};
+  const thr = C.frozen ? null : r.policy ? (inSim() && POL.thr != null ? clamp(POL.thr * 100, 100) : null) : aiThrottle(d, climb, dt);
+  if (r.found || C.phase === 'lost' && !r.coast || C.phase === 'search') C.last = r; C.next = r.next || null;
+  C.out = {ail: Math.round(ail), rud: Math.round(rud), ele: Math.round(ele), thr: thr == null ? null : Math.round(thr), t: Date.now()};
   // does the pilot steer the same way? (only when both steer)
-  const d = window.GSX && GSX.d, s = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
-  if (s) { if (Math.abs(rud) > 5 && Math.abs(s.rud) > 5) C.agree.push(Math.sign(rud) === Math.sign(s.rud) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
+  const st = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
+  if (st && !(C.bridge && C.bridge.active) && Math.abs(rud) > 5 && Math.abs(st.rud) > 5) { C.agree.push(Math.sign(rud) === Math.sign(st.rud) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
   send();
-  C.ms = performance.now() - t0; nFrames++; if (t0 - tFps > 1000) { C.fps = nFrames * 1000 / (t0 - tFps); nFrames = 0; tFps = t0; }
-  draw(s);
+  C.ms += ((performance.now() - t0) - C.ms) * 0.1; nFrames++; if (t0 - tFps > 1000) { C.fps = nFrames * 1000 / (t0 - tFps); nFrames = 0; tFps = t0; }
+  if (nFrames % 3 === 0) sees(f, r); draw(d, st);
 }
-// stage 2: hand the steering to the bridge (live_telemetry.py --vjoy), which adds it in Liftoff while SB is down
+// ---- steering out: the bridge (live_telemetry.py --vjoy) or mnvr.lua on the radio adds it, only while SB is down
 let pending = false;
 function send() {
   if (!$('aisend').checked || !C.out || pending) return;
-  if (WS.port) {                                           // radio on Web Serial: mnvr.lua adds it while SB is down (stage 3)
-    wsSend(`A,${C.out.ail || 0},${C.out.ele},${C.out.rud}\n`);
-    $('aibridge').textContent = `radio: roll ${C.out.ail || 0} %, pitch ${C.out.ele} %, yaw ${C.out.rud} % (steers with SB down)`; return;
-  }
-  if (!SERVED) { $('aibridge').textContent = 'connect the radio or open the page from live_telemetry.py'; return; }
+  if (WS.port) { wsSend(`A,${C.out.ail || 0},${C.out.ele},${C.out.rud}\n`); C.reply = 'radio'; return; }        // radio on Web Serial: never throttle
+  if (!SERVED) { C.reply = null; return; }
   pending = true;
   fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: C.out.ail || 0, rud: C.out.rud, ele: C.out.ele, thr: C.out.thr})})
-    .then(r => r.json()).then(j => { $('aibridge').textContent = j.ok ? (j.bridge.active ? `steering: roll ${j.bridge.ail || 0} %, pitch ${j.bridge.ele} %, yaw ${j.bridge.rud} %` + (j.bridge.thr != null ? `, throttle ${j.bridge.thr} %` : C.out.thr != null ? ', throttle: yours' : '') : `waiting: ${j.bridge.why}`) : j.error; })
-    .catch(() => { $('aibridge').textContent = 'no answer from live_telemetry.py'; }).finally(() => { pending = false; });
+    .then(r => r.json()).then(j => { C.reply = j.ok ? 'ok' : j.error; C.bridge = j.ok ? j.bridge : null; })
+    .catch(() => { C.reply = 'no answer from live_telemetry.py'; }).finally(() => { pending = false; });
 }
-$('aisend').onchange = () => { if (!$('aisend').checked) $('aibridge').textContent = 'off'; };
-function bar(id, v) { const e = $(id); if (v == null) { e.style.width = '0'; return; } e.style.left = (v >= 0 ? 50 : 50 + v / 2) + '%'; e.style.width = Math.abs(v) / 2 + '%'; }
-function draw(s) {
-  const o = C.out;
-  bar('ai_yaw', o && o.rud); bar('ai_ele', o && o.ele); bar('ai_ail', o && o.ail); bar('pl_ail', s ? s.ail : null);
-  $('ai_ailv').textContent = o ? (o.ail ? `${o.ail > 0 ? 'R' : 'L'} ${Math.abs(o.ail)} %` : '0') : '–';
-  bar('pl_yaw', s ? s.rud : null); bar('pl_ele', s ? s.ele : null);
-  $('ai_yawv').textContent = o ? (o.rud ? `${o.rud > 0 ? 'R' : 'L'} ${Math.abs(o.rud)} %` : '0') : '–';
-  $('ai_elev').textContent = o ? (o.ele ? `${o.ele > 0 ? 'fwd' : 'back'} ${Math.abs(o.ele)} %` : '0') : '–';
-  $('aistate').textContent = C.pick ? ($('aimode').value === 'object' ? 'draw a box around the object in the video' : 'click the marker in the video') : C.state;
-  $('aiup').textContent = C.on ? C.up || '–' : '–';
-  $('aiagree').textContent = C.agree.length >= 10 ? `${Math.round(C.agree.reduce((a, b) => a + b, 0) / C.agree.length * 100)} % of ${C.agree.length} moments` : '–';
-  $('aifps').textContent = (C.on ? `${C.fps.toFixed(0)} frames/s, ${C.ms.toFixed(1)} ms each` : '–') + (typeof FAST !== 'undefined' && FAST.hz ? ` · telemetry ${FAST.hz.toFixed(0)}/s` : '');
-  // overlay on the video: box, aim line, wanted steering
-  const c = $('aiov'), v = $('vid'), W = c.clientWidth, H = c.clientHeight; if (!W) return;
-  const dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
-  if (!C.on || !C.last) return;
-  const r = rect(v, W, H); overlay(g, r.ox, r.oy, r.pw, r.ph, Math.max(0.7, r.pw / 700));
+
+// ---- what stands between the AI and the quad: the first open point is the next thing to do
+function points(d) {
+  const br = C.bridge || (d && d.ai_bridge), rad = !!WS.port, send = $('aisend').checked, vid = $('vidcard').classList.contains('on') && $('vid').videoWidth > 0, sb = rad ? d && d.sticks && d.sticks.sb === 1 : br && (br.sb ?? br.active), blocked = br && br.blocked || [];
+  const nm = {ail: 'roll', ele: 'pitch', rud: 'yaw', thr: 'throttle'};
+  return [
+    ['Picture', vid && !C.frozen, C.frozen ? 'stands still: game paused or minimised' : vid ? `${$('vid').videoWidth} × ${$('vid').videoHeight}` : 'show the game or camera', !vid && 'vwin', 'Game window'],
+    ['Target', C.on ? !!(C.last && C.last.found) || C.phase === 'pass' : mode() === 'object' ? !!T.tpl : !!C.hsv, C.on ? C.state : C.hsv ? 'chosen' : mode() === 'object' ? 'draw a box around it' : 'let the page find the gate, or pick its colour', vid && !C.hsv && (mode() === 'object' ? 'aipick' : 'aifind'), mode() === 'object' ? 'Mark object' : 'Find gate'],
+    ['AI running', C.on, C.on ? `${C.fps.toFixed(0)} looks per second` : 'press Start', false],
+    ['Steering', send, send ? (rad ? 'through the radio' : $('aithr').checked ? 'all sticks, simulator' : 'throttle stays with you') : 'only showing what it would do', !send && 'aisend', 'Turn on'],
+    ['Connection', rad || !!(br && (br.ready ?? true)), rad ? 'radio on USB' : br ? (br.ready === false ? 'vJoy is not open: see the black window' : 'vJoy bridge') : SERVED ? 'no bridge: start with --vjoy ("Liftoff AI" on the desktop)' : 'open the page from live_telemetry.py, or connect the radio', false],
+    ['Angle mode', ANG.state === 'acro' ? false : ANG.state === 'angle' ? true : null, ANG.state === 'acro' ? 'the quad stays tilted: switch it to Angle in the game' : ANG.state === 'angle' ? 'levels itself' : 'not checked yet: let go of the sticks for 3 s', false],
+    ['SB down', !!sb, sb ? 'AI may steer' : 'flip SB down to hand over', false],
+    ['Sticks', sb ? blocked.length === 0 : null, blocked.length && sb ? `you hold ${blocked.map(x => nm[x]).join(', ')}: let go` + (blocked.includes('thr') ? ', then SB up and down' : '') : 'centred', false],
+  ];
 }
-// shared with the HUD
+const chain = $('aichain'), rows = [];
+function drawChain(d) {
+  const P = points(d), open = P.findIndex(p => p[1] === false);
+  P.forEach(([name, ok, text, act, label], i) => {
+    let r = rows[i]; if (!r) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), a = document.createElement('button'); li.append(b, s, a); chain.append(li); b.textContent = name; r = rows[i] = {li, s, a, k: ''}; a.onclick = () => { const e = $(r.act); if (e) e.click(); }; }
+    const cls = ok === true ? 'yes' : ok === null ? 'open' : i === open ? 'now' : 'no', k = cls + text + act; if (r.k === k) return; r.k = k; r.li.className = cls; r.s.textContent = text; r.act = act; r.a.hidden = !act; r.a.textContent = label || '';
+  });
+  const fly = open < 0 && C.on, head = fly ? (C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : $('aithr').checked && !WS.port ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'Steering' ? 'turn on steering' : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'show the game' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
+  say('aihead', head); $('aicard').classList.toggle('flying', fly);
+}
+
+// ---- drawing -----------------------------------------------------------------------------------------------------------
+function fit(c) {                                               // canvas at screen size; resized only when needed (resizing is the slow part)
+  const W = c.clientWidth, H = c.clientHeight, q = window.devicePixelRatio || 1; if (!W) return null; const w = Math.round(W * q), h = Math.round(H * q);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H); return g; }
+window.fitCanvas = fit;
+const bar = (id, v, a = 100) => { const e = $(id), k = v == null ? '0' : Math.round(v); if (e._v === k) return; e._v = k; if (v == null) { e.style.width = '0'; return; } const p = Math.max(-100, Math.min(100, v / a * 100)); e.style.left = (p >= 0 ? 50 : 50 + p / 2) + '%'; e.style.width = Math.abs(p) / 2 + '%'; };
+function sees(f, r) {                                           // small picture: only what counts as target colour
+  const c = $('aimask'); if (!$('aitune').open) return; const pol = r.policy, w = pol ? 64 : f.w, h = pol ? 48 : f.h; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint32Array(im.data.buffer), obj = r.object || mode() === 'object';
+  for (let i = 0; i < o.length; i++) o[i] = pol ? (r.mask[i] ? 0xFFF05CFF : 0xFF1C1816) : obj ? f.p32[i] : lut[idx(f.p32[i])] ? 0xFFF05CFF : 0xFF000000 | ((f.p32[i] >> 2) & 0x3F3F3F);
+  g.putImageData(im, 0, 0);
+}
+let lastDraw = 0;
+function draw(d, st) {
+  const o = C.out, now = performance.now();
+  if (now - lastDraw > 90) {                                    // the panel: 10 times a second is plenty to read
+    lastDraw = now; drawChain(d); if (!st) st = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
+    for (const [n, key, pos, neg] of [['ail', 'ail', 'R', 'L'], ['ele', 'ele', 'fwd', 'back'], ['yaw', 'rud', 'R', 'L']]) { bar('ai_' + n, o && o[key], 40); bar('pl_' + n, st && st[key], 40); say(`ai_${n}v`, o ? (o[key] ? `${o[key] > 0 ? pos : neg} ${Math.abs(o[key])} %` : '0') : '–'); }
+    const tp = v => v == null ? null : (v + 100) / 2; $('ai_thr').style.width = (tp(o && o.thr) ?? 0) + '%'; $('pl_thr').style.width = (tp(st && st.thr) ?? 0) + '%'; say('ai_thrv', o && o.thr != null ? Math.round(tp(o.thr)) + ' %' : 'yours');
+    say('aistate', C.pick ? (mode() === 'object' ? 'draw a box around the object in the picture' : 'click the colour in the picture') : C.state);
+    say('aiagree', C.agree.length >= 10 ? `${Math.round(C.agree.reduce((a, b) => a + b, 0) / C.agree.length * 100)} % of ${C.agree.length} moments` : '–');
+    say('aifps', (C.on ? `${C.fps.toFixed(0)} looks/s, ${C.ms.toFixed(1)} ms each` : '–') + (typeof FAST !== 'undefined' && FAST.hz ? `, telemetry ${FAST.hz.toFixed(0)}/s` : '')); say('aigates', String(C.gates));
+    say('aibridge', !$('aisend').checked ? 'off' : C.reply === 'radio' ? 'to the radio (steers with SB down)' : C.reply === 'ok' && C.bridge ? (C.bridge.active ? `roll ${C.bridge.ail || 0}, pitch ${C.bridge.ele}, yaw ${C.bridge.rud} %` + (C.bridge.thr != null ? `, throttle ${Math.round(tp(C.bridge.thr))} %` : '') : `waiting: ${C.bridge.why}`) : C.reply || '–');
+  }
+  if (drag) return; const c = $('aiov'), show = C.on && C.last; if (!show && !c._drawn) return; const g = fit(c); if (!g) return; c._drawn = !!show; if (!show) return;
+  const r = rect($('vid'), c.clientWidth, c.clientHeight); overlay(g, r.ox, r.oy, r.pw, r.ph, Math.max(0.7, r.pw / 900));
+}
+// target brackets, line to the next gate, wanted steering; shared with the HUD
 function overlay(g, ox, oy, pw, ph, sc) {
-  const L = C.last, o = C.out, mx = ox + pw / 2, my = oy + ph / 2;
-  g.save(); g.lineWidth = 2.5 * sc; g.strokeStyle = '#ff5cf0'; g.fillStyle = '#ff5cf0'; g.font = `700 ${Math.round(13 * sc)}px ui-monospace,monospace`; g.shadowColor = '#000'; g.shadowBlur = 3;
-  if (L.found && !L.policy) {
-    const [a, b, c2, d2] = L.box; g.strokeRect(ox + a * pw, oy + b * ph, (c2 - a) * pw, (d2 - b) * ph);
-    if (L.blobs) L.blobs.forEach(([x, y]) => { g.beginPath(); g.arc(ox + x * pw, oy + y * ph, 5 * sc, 0, 7); g.fill(); });
-    const tx = ox + (L.nx + 1) / 2 * pw, ty = oy + (L.ny + 1) / 2 * ph;
-    g.setLineDash([6 * sc, 5 * sc]); g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
+  const L = C.last, o = C.out, mx = ox + pw / 2, my = oy + ph / 2, X = v => ox + v * pw, Y = v => oy + v * ph, AI = '#ff5cf0';
+  const brackets = ([a, b, c, d], col, lw) => { const x0 = X(a), y0 = Y(b), x1 = X(c), y1 = Y(d), k = Math.min(22 * sc, (x1 - x0) / 3, (y1 - y0) / 3);
+    const path = () => { g.beginPath(); for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x1, y1, -1, -1], [x0, y1, 1, -1]]) { g.moveTo(x + sx * k, y); g.lineTo(x, y); g.lineTo(x, y + sy * k); } g.stroke(); };
+    g.strokeStyle = '#000a'; g.lineWidth = lw + 2.5 * sc; path(); g.strokeStyle = col; g.lineWidth = lw; path(); };
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.font = `600 ${Math.round(14 * sc)}px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif`; g.textAlign = 'center';
+  const text = (t, x, y, col) => { g.strokeStyle = '#000b'; g.lineWidth = 4 * sc; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  if ((L.found || L.coast) && C.phase !== 'pass' && !L.policy && L.box) {
+    if (C.next) brackets(C.next.box, '#ffffff99', 1.5 * sc); brackets(L.box, AI, 3 * sc);
+    if (L.blobs) for (const [x, y] of L.blobs) { g.fillStyle = AI; g.beginPath(); g.arc(X(x), Y(y), 4 * sc, 0, 7); g.fill(); }
+    const tx = X((L.nx + 1) / 2), ty = Y((L.ny + 1) / 2); g.fillStyle = AI; g.beginPath(); g.arc(tx, ty, 3.5 * sc, 0, 7); g.fill();
   }
-  g.beginPath(); g.arc(mx, my, 6 * sc, 0, 7); g.stroke();
-  if (o) {
-    g.textAlign = 'center';
-    g.fillText(`AI ${o.rud ? (o.rud > 0 ? 'yaw R ' : 'yaw L ') + Math.abs(o.rud) + '%' : 'yaw 0'}  ${o.ele ? (o.ele > 0 ? 'fwd ' : 'back ') + Math.abs(o.ele) + '%' : ''}`, mx, oy + ph - 14 * sc);
-    if (o.rud) { const ax = mx + o.rud * pw / 250; g.beginPath(); g.moveTo(mx, my + 30 * sc); g.lineTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 24 * sc); g.moveTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 36 * sc); g.stroke(); }
+  if (o) {                                                      // wanted sticks as an arrow from the centre: sideways = roll + yaw, up = forward
+    const dx = (o.rud + (o.ail || 0)) * pw / 260, dy = -o.ele * pw / 260, n = Math.hypot(dx, dy); g.strokeStyle = AI; g.lineWidth = 3 * sc; g.beginPath(); g.arc(mx, my, 5 * sc, 0, 7); g.stroke();
+    if (n > 8 * sc) { const a = Math.atan2(dy, dx), ex = mx + dx, ey = my + dy; g.beginPath(); g.moveTo(mx + Math.cos(a) * 9 * sc, my + Math.sin(a) * 9 * sc); g.lineTo(ex, ey); for (const s of [2.6, -2.6]) { g.moveTo(ex, ey); g.lineTo(ex + Math.cos(a + s) * 10 * sc, ey + Math.sin(a + s) * 10 * sc); } g.stroke(); }
   }
-  if (!L.found) { g.fillStyle = '#ffb340'; g.textAlign = 'center'; g.fillText(L.n != null ? `GATE LOST (${L.n} corners)` : L.score != null ? 'OBJECT LOST, searching' : 'MARKER LOST', mx, my - 20 * sc); }
+  text(C.state, mx, oy + ph - 16 * sc, L.found || C.phase === 'pass' ? '#fff' : '#ffb340');
   g.restore();
 }
 C.hud = (g, ox, oy, pw, ph, sc) => { if (C.on && C.last) overlay(g, ox, oy, pw, ph, sc); };
-// ---- stage 6: commands from an LLM through live_telemetry.py (/api/copilot), status back (/api/copilot-status).
-// Mode and target only; "steer for real" stays the pilot's tick box and SB switch.
+
+// ---- commands from an LLM through live_telemetry.py (/api/copilot), status back. Mode and target only; "Steer for real" and SB stay the pilot's.
 let cmdDone = 0, lastStatus = 0;
-function setOn(on) { if (C.on !== on) { if (on && $('aimode').value === 'policy' && !POL.sess) return; C.on = on; $('aion').textContent = on ? 'Stop' : 'Start'; $('ailock').disabled = !on; $('aion').disabled = false; if (!on) { C.out = null; C.last = null; C.state = 'off'; } } }
 function applyCmd(c) {
   if (c.mode) { $('aimode').value = c.mode; $('aimode').onchange(); }
-  if (c.hue != null) { C.hsv = [((+c.hue % 360) + 360) % 360, 0.7, 0.85]; $('aion').disabled = false; }
+  if (c.hue != null) { C.hsv = [((+c.hue % 360) + 360) % 360, 0.7, 0.85]; C.sk = 0.45; $('aion').disabled = false; }
   if (c.box) {
-    const f = grab(); if (!f) { C.state = 'LLM target: no video'; return; }
-    $('aimode').value = 'object'; $('aimode').onchange();
-    const [x0, y0, x1, y1] = c.box.map(Number);
+    const f = grab(160); if (!f) { C.state = 'LLM target: no picture'; return; }
+    $('aimode').value = 'object'; $('aimode').onchange(); const [x0, y0, x1, y1] = c.box.map(Number);
     trackStart(f, x0 * f.w, y0 * f.h, (x1 - x0) * f.w, (y1 - y0) * f.h); C.hsv = [0, 1, 1]; C.ref = (x1 - x0) * (y1 - y0); $('aion').disabled = false;
   }
   if (c.action === 'start') setOn(true); else if (c.action === 'stop') setOn(false);
-  if (window.slog) slog(`AI copilot: command from the API (${JSON.stringify(c)})`);
+  if (window.slog) slog(`AI: command from the API (${JSON.stringify(c)})`);
 }
 setInterval(() => {
-  const d = window.GSX && GSX.d;
+  const d = window.GSX && GSX.d; if (d && d.ai_bridge && !pending) C.bridge = d.ai_bridge;
   if (d && d.copilot_cmd && d.copilot_cmd.id > cmdDone) { cmdDone = d.copilot_cmd.id; applyCmd(d.copilot_cmd); }
   if (SERVED && Date.now() - lastStatus > 1000) {
-    lastStatus = Date.now();
-    const L = C.last;
+    lastStatus = Date.now(); const L = C.last;
     fetch('/api/copilot-status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
-      mode: $('aimode').value, on: C.on, state: C.state, steering_out: $('aisend').checked, out: C.out,
+      mode: mode(), on: C.on, state: C.state, phase: C.phase, gates: C.gates, steering_out: $('aisend').checked, out: C.out,
       found: !!(L && L.found), box: L && L.found ? L.box : null, fps: +C.fps.toFixed(1)})}).catch(() => {});
   }
 }, 200);
-// run on each new video frame, at most ≈ 30 per second (was a fixed 15): the copilot reacts one frame after the picture;
-// a timer keeps it going at ≈ 15 per second when no frames come (no video, stream paused)
+// ---- clock: every new video frame, at most ≈ 40 per second. A timer in a worker takes over when the browser holds frames back
+// (page hidden behind the game window: normal timers would drop to one per second and the AI would let go of the sticks)
 let lastStep = 0, chained = false;
-function runStep() { const now = performance.now(); if (now - lastStep >= 30) { lastStep = now; step(); } }
-function onFrame() { chained = false; runStep(); armFrame(); }
-function armFrame() { const v = document.getElementById('vid'); if (!chained && v && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(onFrame); } }
-setInterval(() => { if (performance.now() - lastStep > 66) runStep(); armFrame(); }, 33);
+const runStep = gap => { if (performance.now() - lastStep >= gap) { lastStep = performance.now(); step(); } };
+const armFrame = () => { const v = $('vid'); if (!chained && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(() => { chained = false; runStep(22); armFrame(); }); } };
+const beat = () => { runStep(60); armFrame(); };
+try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); w.onmessage = beat; w.onerror = () => setInterval(beat, 33); } catch (e) { setInterval(beat, 33); }
+labels();
 })();
 </script>
 </body>

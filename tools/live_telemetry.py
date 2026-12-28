@@ -17,7 +17,7 @@ artificial horizon, GPS map with home and distance, 2-minute charts, armed timer
 Every session is logged to telemetry-YYYYMMDD-HHMMSS.csv (5 rows per second); --raw also saves the raw bytes.
 Needs: pip install pyserial
 """
-import argparse, csv, json, math, struct, sys, threading, time
+import argparse, csv, json, math, socket, struct, sys, threading, time
 from pathlib import Path
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,6 +32,7 @@ state['bad_crc'] = 0
 state['last'] = None        # time of the last good frame
 state['cells'] = 6
 state['track'] = []          # GPS track for the map
+state['track_n'] = 0         # points added since the start (the list keeps the newest 2000)
 state['mnvr'] = None         # manoeuvre status from the radio script (USB-VCP = LUA)
 state['sticks'] = None       # stick, dial and switch positions from the radio script (USB-VCP = LUA)
 state['link'] = None         # 'crsf' or 'lua'
@@ -88,6 +89,7 @@ def parse(ftype, p):
         if 'lat' in u and u['lat'] and state['sats'] and state['sats'] >= 4:
             if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                 state['track'].append([u['lat'], u['lon']])
+                state['track_n'] += 1
                 del state['track'][:-2000]
 
 
@@ -113,6 +115,7 @@ def parse_line(line):
             if u.get('lat') and (state['sats'] or 0) >= 4:
                 if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                     state['track'].append([u['lat'], u['lon']])
+                    state['track_n'] += 1
                     del state['track'][:-2000]
     elif f[0] == 'K' and len(f) >= 10:
         v = [num(x) for x in f[1:10]]
@@ -215,6 +218,19 @@ def api_state():
 
 
 class Handler(BaseHTTPRequestHandler):
+    # The copilot posts up to 30 times a second: keep the connection open, send each answer in one packet without waiting
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True
+
+    def reply(self, body, ctype):
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self._headers_buffer.append(b'\r\n')
+        head, self._headers_buffer = b''.join(self._headers_buffer), []
+        self.wfile.write(head + body)
+
     def do_POST(self):
         # Manoeuvre commands for the radio script: {"cmd": "start", "n": 2, "size": 20} | stop | record
         # AI copilot (stage 2, Liftoff via vJoy): POST /ai {"rud": %, "ele": %}
@@ -235,11 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                         ok = send('S,%d,%d\n' % (int(body.get('n', 1)), int(body.get('size', 20))))
                     res = {'ok': ok, 'error': None if ok else 'no radio on the serial port',
                            'note': 'the radio starts it only with SB down and the sticks centred'}
-                out = json.dumps(res).encode()
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/json')
-                self.end_headers()
-                self.wfile.write(out)
+                self.reply(json.dumps(res).encode(), 'application/json')
                 return
             if self.path == '/ai':
                 ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
@@ -253,11 +265,7 @@ class Handler(BaseHTTPRequestHandler):
                     res = {'ok': ok, 'bridge': {'active': ok, 'rud': rud, 'ele': ele, 'why': 'sent to the radio (SB down to steer)'}}
                 else:
                     res = {'ok': False, 'error': 'no radio port and no vJoy bridge'}
-                out = json.dumps(res).encode()
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/json')
-                self.end_headers()
-                self.wfile.write(out)
+                self.reply(json.dumps(res).encode(), 'application/json')
                 return
             c = body.get('cmd')
             line = {'start': 'S,%d,%d\n' % (int(body.get('n', 1)), int(body.get('size', 20))),
@@ -273,17 +281,14 @@ class Handler(BaseHTTPRequestHandler):
             res = {'ok': ok, 'error': err}
         except Exception as e:
             res = {'ok': False, 'error': str(e)}
-        out = json.dumps(res).encode()
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json')
-        self.end_headers()
-        self.wfile.write(out)
+        self.reply(json.dumps(res).encode(), 'application/json')
 
     def do_GET(self):
         global last_poll
         if self.path.startswith('/stream'):              # fast lane: the newest values pushed as they come (server-sent events), up to 60 per second
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Connection', 'close')
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             seen = -1
@@ -300,12 +305,18 @@ class Handler(BaseHTTPRequestHandler):
                         self.wfile.write(b'data: ' + json.dumps(d, default=str).encode() + b'\n\n')
                         self.wfile.flush()
                     time.sleep(1 / 60)
-            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            except OSError:                              # page closed or reloaded
+                self.close_connection = True
                 return
         if self.path.startswith('/data.json'):
             last_poll = time.time()
             with lock:
                 d = dict(state)
+                n = state['track_n']
+                have = self.path.partition('?t=')[2]     # points the page already has: send only the new ones
+                if have.isdigit() and int(have) <= n:
+                    k = n - int(have)
+                    d['track_from'], d['track'] = (int(have), state['track'][-k:] if k else []) if k <= len(state['track']) else (n - len(state['track']), list(state['track']))
             if MIXER is not None:
                 d['ai_bridge'] = MIXER.info
             if COPILOT['cmd'] is not None:
@@ -323,14 +334,19 @@ class Handler(BaseHTTPRequestHandler):
             body = PAGE.with_name(name).read_bytes()
         else:
             body, ctype = PAGE.read_bytes(), 'text/html; charset=utf-8'
-        self.send_response(200)
-        self.send_header('Content-Type', ctype)
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
-        self.wfile.write(body)
+        self.reply(body, ctype)
 
     def log_message(self, *a):
         pass
+
+
+class Server(ThreadingHTTPServer):
+    # Windows lets two programs share a port with this flag: the page could then come from an old, forgotten window
+    allow_reuse_address = sys.platform != 'win32'
+
+
+class Server6(Server):
+    address_family = socket.AF_INET6
 
 
 def send(line):
@@ -451,7 +467,7 @@ def liftoff_apply(v, cells):
         if lift['home'] is None or (t is not None and lift['last_t'] is not None and t < lift['last_t'] - 0.5):
             lift['home'] = list(p)                                             # new flight after a reset
             with lock:
-                state['track'] = []
+                state['track'], state['track_n'] = [], 0
         e, h, n = p[0] - lift['home'][0], p[1] - lift['home'][1], p[2] - lift['home'][2]
         u['alt'] = round(h, 2)
         u['lat'] = SIM_ORIGIN[0] + n / 111320
@@ -498,6 +514,7 @@ def liftoff_apply(v, cells):
             tr = state['track']
             if not tr or math.hypot((tr[-1][0] - u['lat']) * 111320, (tr[-1][1] - u['lon']) * 71500) > 0.5:
                 tr.append([u['lat'], u['lon']])
+                state['track_n'] += 1
                 del tr[:-2000]
 
 
@@ -562,7 +579,15 @@ def main():
     stop = threading.Event()
     threading.Thread(target=logger, args=(state['log'], stop), daemon=True).start()
     if a.http:
-        srv = ThreadingHTTPServer((a.bind, a.http), Handler)
+        try:
+            srv = Server((a.bind, a.http), Handler)
+        except OSError as e:
+            sys.exit(f'Port {a.http} is already in use ({e.strerror}): an older window of this tool is still running. Close it, then start again.')
+        if a.bind == '127.0.0.1':                    # browsers may try "localhost" as ::1 first; answer there too, so no request waits for a timeout
+            try:
+                threading.Thread(target=Server6(('::1', a.http), Handler).serve_forever, daemon=True).start()
+            except OSError:
+                pass
         if a.bind != '127.0.0.1':
             print(f'Page and API open in the network on {a.bind}:{a.http} (anyone in the LAN can read telemetry and set the copilot target)')
         threading.Thread(target=srv.serve_forever, daemon=True).start()
