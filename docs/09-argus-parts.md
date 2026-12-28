@@ -43,7 +43,7 @@ The ground station (Pocket, Skydroid, charger) is shared with the Velox: [Velox 
 | Receiver | RadioMaster RP3 (ELRS 2.4 GHz) | **same:** RadioMaster RP3 (ELRS 2.4 GHz) |
 | GPS | HGLRC M100-5883 with compass | under the GoPro mount, model not published (check the label) |
 | Props | Gemfan Hurricane 51466 | HQProp R29 (5.1 × 2.9 × 3) |
-| Weight without battery | ≈ 446 g | **448 g** (a review unit weighed 471 g) |
+| Weight without battery | **470 g** (measured) | **448 g** (a review unit weighed 471 g) |
 | Battery | 6S 1300 mAh | 6S, 1300–1800 mAh recommended (XT60) |
 | Flight time (manufacturer) | ≈ 9 min hover / 4 min freestyle (calculated) | 5–10 min |
 

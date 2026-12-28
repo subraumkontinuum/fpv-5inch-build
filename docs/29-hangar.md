@@ -16,23 +16,40 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 
 | | **Velox 5in** | **Argus 5in** | **Meteor75 Pro II** | **DJI Mini 3 Pro** |
 |---|---|---|---|---|
+| **Basics** | | | | |
 | Type | 5" FPV freestyle, self-built | 5" FPV freestyle, self-built | 1S tiny whoop, BNF | camera drone |
+| Size (motor to motor, diagonal) | 226 mm | 226 mm (same frame) | 80 mm | 247 mm |
+| Props | Gemfan 51466, 5.1" 3-blade | HQProp R29, 5.1" 3-blade | Gemfan 1811, 45 mm 3-blade, **in ducts** | DJI folding props |
+| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV | BETAFPV 1102, 21000 KV | DJI |
+| Cost | ≈ 410 € without batteries | ≈ 370 € without batteries | 129.99 € | – |
+| **Weight and power** | | | | |
 | Weight without battery | **470 g** (measured) | 448 g | 28 g | – |
 | Take-off weight | **676 g** (measured) | ≈ 654 g (with the same 206 g pack) | ≈ 45 g (680 mAh pack, estimate) | < 249 g |
-| Battery | 6S 1300 mAh LiPo (CNHL, XT60) | 6S 1300 mAh LiPo (CNHL, XT60) | 1S 680 mAh LiHV (LAVA II, BT2.0) | DJI Intelligent Flight Battery |
+| Battery | 6S 1300 mAh LiPo, 22.2 V, XT60 | 6S 1300 mAh LiPo, 22.2 V, XT60 | 1S 680 mAh LiHV, 3.8 V, BT2.0 | DJI Intelligent Flight Battery |
+| Pack energy | 28.9 Wh | 28.9 Wh | 2.58 Wh | – |
+| Battery share of take-off weight | **30 %** | ≈ 31 % | – | – |
+| ESC | 70 A per motor | 60 A (70 A peak) | 12 A (18 A peak) | – |
 | Thrust-to-weight | ≈ 10–11 : 1 | – | 6.3 : 1 (with 580 mAh) | – |
+| Hover | **≈ 18 % throttle, 5.2 A, 117 W** (measured), ≈ 173 W per kg | – | – | – |
+| **Flying** | | | | |
 | Top speed | ≈ 150 km/h (≈ 120 km/h with 3.6" props) | ≈ 140–150 km/h | ≈ 85 km/h | 57 km/h (S mode, 16 m/s) |
-| Flight time | **≈ 8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated) | 5–10 min | 6 min hard, up to 11:30 calm | ≈ 30 min hover |
-| Hover current / power | **≈ 5.2 A, 117 W** (measured) | – | – | – |
-| Video | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, ≈ 120 ms |
-| Control | Pocket, ELRS 2.4 GHz | Pocket, ELRS 2.4 GHz | Pocket, ELRS 2.4 GHz | DJI RC / RC Motion 2 |
+| Energy at top speed (½ m v²) | ≈ 590 J | ≈ 530 J | ≈ 13 J | ≈ 32 J |
+| Flight time | **8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated) | 5–10 min | 6 min hard, up to 11:30 calm | ≈ 30 min hover |
+| Self-levelling / hold | Angle mode | Angle mode, position + altitude hold (planned) | Angle mode | GPS hold, obstacle sensing |
 | GPS / return home | GPS + compass, GPS Rescue | GPS, GPS Rescue (planned) | none | GPS, return to home |
 | Where | open field, A3 | open field, A3 | indoors, garden | almost anywhere (C0) |
-| Cost | ≈ 410 € without batteries | ≈ 370 € without batteries | 129.99 € | – |
-| Status | flying | parts arriving | chosen | flying |
+| **Electronics** | | | | |
+| Flight controller | Velox F7 SE (F722), 128 MB blackbox | Argus ECO F722, 16 MB blackbox | Matrix 1S 5IN1 II (G473), 16 MB blackbox | DJI |
+| Camera | HGLRC L2, analog | 1200 TVL, analog | Air Camera 16:9, 173°, analog | gimbal camera, 4K |
+| Video link | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, 1080p live, ≈ 120 ms |
+| Control | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (onboard) | DJI RC / RC Motion 2 |
+| Lost-model help | JHE42B finder buzzer (to fit), GPS position in the OSD and radio | GPS position | motor beeps | DJI Fly app, last position |
+| **Status** | flying | parts arriving | chosen | flying |
 | Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
 
-Sources: Velox measured on 2026-12-27 ([log](32-velox-flight-log-2026-12-27.md), [flight math](24-flight-math.md)); Argus from its [parts page](09-argus-parts.md); Meteor from its [page](33-meteor75-pro-ii.md); DJI from the [Mini 3 Pro specs](https://www.dji.com/support/product/mini-3-pro).
+*Energy at top speed* is what hits whatever the quad hits: the 5" quads carry about 20 times the Mini's and about 45 times the whoop's. That is why the 5" quads only fly in A3, far from people, and why the whoop is the one for indoors.
+
+Sources: Velox measured on 2026-12-27, energy computed from take-off weight and top speed ([log](32-velox-flight-log-2026-12-27.md), [flight math](24-flight-math.md)); Argus from its [parts page](09-argus-parts.md); Meteor from its [page](33-meteor75-pro-ii.md); DJI from the [Mini 3 Pro specs](https://www.dji.com/support/product/mini-3-pro).
 
 ## Aircraft
 
