@@ -1,6 +1,6 @@
 # FPV hangar: Velox 5in and Argus 5in, two self-built 5" quads, plus a Meteor75 whoop
 
-![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
+![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build) [![Tests](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml/badge.svg)](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/subraumkontinuum/fpv-5inch-build)](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest)
 
 Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts on the same Manta 5 SE V2 DC frame and named after their flight controller stacks. A **Meteor75 Pro II** 1S whoop joins them for flying indoors and practice, on the same radio and switches. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**.
 
@@ -92,7 +92,7 @@ What you find here:
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
-| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II whoop chosen as the third quad; AI copilot (marker, gate, object), vJoy bridge for Liftoff, whoop simulator with PPO training |
+| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II whoop chosen as the third quad; AI copilot (marker, gate, object), vJoy bridge for Liftoff, whoop simulator with PPO training; AI stages 3, 5, 6 built (radio path, policy in the page, LLM API with MCP), tests on every push, first release |
 
 ## Use this for your own quad
 
@@ -134,6 +134,7 @@ config/
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
   argus-5in/          planned ports (2026.12), hold modes, stock and final diff (after the build)
   meteor75-pro-ii/    CLI setup for the whoop (switch layout, 1S battery, failsafe)
+data/hangar.yml       numbers of every aircraft; the comparison tables are written from it
   edgetx/             Pocket models (MODELS/), manoeuvre script (SCRIPTS/TELEMETRY/mnvr.lua)
   liftoff/            TelemetryConfiguration.json for the simulator
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
@@ -153,12 +154,17 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
 | [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket itself (Web Serial), on the website it starts as a demo. Live tab, recording and replay, HUD; tabs for blackbox analysis, config check, battery logbook, video latency |
 | [tools/live_telemetry.py](tools/live_telemetry.py) | serves the ground-station page with data from the Pocket over USB or from Liftoff (`--liftoff`), writes a CSV log; `--vjoy` starts the AI bridge ([how](docs/30-ground-station.md)) |
+| [tools/mcp_server.py](tools/mcp_server.py) | AI pilot stage 6: MCP server for an LLM agent (Hermes with Strata, Claude): telemetry, copilot mode and target, manoeuvres; never the sticks ([how](docs/34-ai-pilot.md#stage-6-an-llm-on-top)) |
 | [tools/ai_bridge.py](tools/ai_bridge.py) | AI pilot stage 2: Pocket joystick + copilot steering → vJoy for Liftoff, pilot always overriding ([how](docs/34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge)) |
 | [ai/](ai/README.md) | whoop simulator, gate-mask camera, Gymnasium environment, PPO training, evaluation, ONNX export ([how](docs/34-ai-pilot.md#stage-5-mini-simulator-and-training)) |
 
 ## Contributing
 
 Questions about the build or errors in the docs: open an [issue](https://github.com/subraumkontinuum/fpv-5inch-build/issues/new/choose). The docs website is built automatically from `docs/` with MkDocs Material on every push (`pip install "mkdocs<2" mkdocs-material`, then `mkdocs serve` for a local preview).
+
+**Tests** run on every push ([Tests](.github/workflows/tests.yml)): the radio models are generated and safe (sticks always override), the radio script with manoeuvres and AI lines (Lua), the AI bridge, the simulator, the aircraft tables against [`data/hangar.yml`](data/hangar.yml), docs and links, the ground station page in a headless browser (copilot, radio output, `policy.onnx`) and the control API with the MCP server.
+
+**Downloads:** each [release](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest) has the ground station, the Pocket SD card files (with the callout sounds) and the Betaflight configs as ZIPs (`python site-tools/make_release.py`).
 
 ## Related projects
 

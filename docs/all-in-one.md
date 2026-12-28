@@ -2988,10 +2988,10 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
-| 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
+| 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
-| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator and training ready, train on the homelab |
-| 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | planned ([below](#stage-6-an-llm-on-top-planned)) |
+| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
+| 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | control API and MCP server built ([below](#stage-6-an-llm-on-top)) |
 
 ### Safety rules (all stages)
 
@@ -3016,6 +3016,10 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
 6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
+
+### Stage 3: the real quad through the radio
+
+With the radio on USB (USB-VCP = LUA) and **steer for real** ticked, the page (Web Serial) or `live_telemetry.py` (`POST /ai`) sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 15 times a second. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10).
 
 ### Stage 5: mini simulator and training
 
@@ -3053,13 +3057,13 @@ The simulator runs on CPU cores, the small network on the GPU. With 16 simulator
 
 Strata (CT 103) uses both GPUs. The policy network needs well under 1 GB of graphics memory; if the GPU is full, stop Strata while training or train with `--device cpu` (for a network this small nearly as fast).
 
-Next after training: run `policy.onnx` in the ground station on the colour mask of the FPV picture (stage 5 in Liftoff), with the same bridge and safety rules as the copilot.
+**In the page:** copilot mode **Learned policy (ONNX, gate colour)**, **Load policy.onnx …**, pick the gate colour, **Start**. The page builds the 64 × 48 gate mask from the colour (the small picture shows what the network sees), keeps the last three, runs the network about 15 times a second (onnxruntime-web, loaded once from the internet) and steers roll, pitch and yaw through the same paths and limits as the copilot. Checked with a test network: it loads, steers, and gives the same sticks as Python (difference 6e-8). The gate counter is fixed at the first gate for now.
 
 ---
 
 <sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
 
-### Stage 6: an LLM on top (planned)
+### Stage 6: an LLM on top
 
 A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
 
@@ -3072,7 +3076,7 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 
 **Rules stay the same:** the LLM never sets sticks itself. Everything goes through the existing paths: SB switch, at most 30 % added, the pilot overrides at any time, throttle stays with the pilot.
 
-**Homelab:** Strata (CT 103) already offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. What is missing is a small **control API** for the LLM:
+**Homelab:** Strata (CT 103) offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. The ground station has a **control API** for it:
 
 | Call | What |
 |---|---|
@@ -3081,7 +3085,17 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 | `POST /api/manoeuvre` | start / stop a manoeuvre (as today's `/cmd`) |
 | `GET /api/session` | the recorded session for analysis |
 
-Built as endpoints in `live_telemetry.py`, and optionally as an MCP server so Hermes can use it directly.
+Endpoints in `live_telemetry.py`; the page applies copilot commands within 0.2 s and reports back. There is no call for the sticks, and "steer for real" stays the pilot's tick box (and SB on the radio).
+
+**MCP server** [`tools/mcp_server.py`](../tools/mcp_server.py) with the tools `get_state`, `set_copilot`, `start_manoeuvre`, `stop_manoeuvre`, `get_session`:
+
+```bash
+pip install mcp
+python tools/live_telemetry.py --port COM5 --bind 0.0.0.0        # page + API, reachable in the LAN
+FPV_GS_URL=http://<pc>:8080 python tools/mcp_server.py --http 8765  # for Hermes Agent on the homelab
+```
+
+Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, refused bad commands, the five MCP tools and none for the sticks, and an MCP `set_copilot(box=…, action='start')` that makes the page follow a toy car while steering for real stays off.
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
@@ -3690,12 +3704,14 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Stage 1 on real video: Liftoff window and Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
 - [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down
-- [ ] **Stage 3, Meteor75 indoors:** new continuous command in `mnvr.lua` (≈ 10–20 Hz, added like the manoeuvres, zero after 0.3 s); needs the COM port fixed. Slow gate passes first
+- [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
+- [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
 - [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
 - [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
-- [ ] **Stage 6, LLM on top:** control API (`/api/state`, `/api/copilot`, `/api/manoeuvre`, `/api/session`), optionally as MCP server for Hermes Agent with Strata; missions by voice, targets from the picture, talking copilot, flight analysis; never at the sticks ([plan](34-ai-pilot.md#stage-6-an-llm-on-top-planned))
+- [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
+- [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 
 ### 6 · Flying skills
 

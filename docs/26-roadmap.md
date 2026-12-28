@@ -69,12 +69,14 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Stage 1 on real video: Liftoff window and Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
 - [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down
-- [ ] **Stage 3, Meteor75 indoors:** new continuous command in `mnvr.lua` (≈ 10–20 Hz, added like the manoeuvres, zero after 0.3 s); needs the COM port fixed. Slow gate passes first
+- [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
+- [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
 - [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
 - [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
-- [ ] **Stage 6, LLM on top:** control API (`/api/state`, `/api/copilot`, `/api/manoeuvre`, `/api/session`), optionally as MCP server for Hermes Agent with Strata; missions by voice, targets from the picture, talking copilot, flight analysis; never at the sticks ([plan](34-ai-pilot.md#stage-6-an-llm-on-top-planned))
+- [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
+- [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 
 ## 6 · Flying skills
 

@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Build the download packages for a GitHub release into dist/.
+
+  python site-tools/make_release.py [--sounds DIR]     (DIR: SOUNDS/en with plland.wav, batwrn.wav; they are not in git)
+  gh release create vYYYY.MM.DD dist/*.zip --title ... --notes ...
+
+fpv-ground-station.zip   page, Python tool, AI bridge, MCP server, app files, Liftoff config
+pocket-sd-card.zip       copy onto the Pocket's SD card: MODELS, SCRIPTS/TELEMETRY/mnvr.lua (+ SOUNDS if given)
+betaflight-configs.zip   CLI files for Velox, Argus, Meteor75 and the shared base
+"""
+import argparse, zipfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / 'dist'
+
+GS_README = """FPV ground station
+==================
+Open ground-station.html in Chrome or Edge, press "Connect radio" (Pocket on USB, USB-VCP = LUA).
+Or with Python:  python live_telemetry.py --port COM5   then http://localhost:8080
+Liftoff:         copy TelemetryConfiguration.json to %AppData%\\..\\LocalLow\\LuGus Studios\\Liftoff\\,
+                 python live_telemetry.py --liftoff  (add --vjoy for the AI copilot, see the docs)
+LLM agent:       python mcp_server.py   (pip install mcp)
+Docs: https://subraumkontinuum.github.io/fpv-5inch-build/   (30 Ground station, 34 AI pilot)
+"""
+
+
+def pack(name, files):
+    DIST.mkdir(exist_ok=True)
+    out = DIST / name
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for arc, src in files:
+            if isinstance(src, str):
+                z.writestr(arc, src)
+            else:
+                z.write(src, arc)
+    print(f'{out.relative_to(ROOT)}  {out.stat().st_size / 1024:.0f} KB, {len(files)} files')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--sounds', help='folder with the generated callout WAVs (SOUNDS/en)')
+    a = ap.parse_args()
+    t = ROOT / 'tools'
+    gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'mcp_server.py', 'requirements.txt',
+                                                        'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
+    gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
+           ('fpv-ground-station/README.txt', GS_README)]
+    pack('fpv-ground-station.zip', gs)
+    e = ROOT / 'config/edgetx'
+    sd = [(f'MODELS/{p.name}', p) for p in sorted((e / 'MODELS').glob('*.yml'))]
+    sd += [('SCRIPTS/TELEMETRY/mnvr.lua', e / 'SCRIPTS/TELEMETRY/mnvr.lua')]
+    if a.sounds:
+        sd += [(f'SOUNDS/en/{p.name}', p) for p in sorted(Path(a.sounds).glob('*.wav'))]
+    sd += [('README.txt', 'Copy MODELS, SCRIPTS (and SOUNDS) onto the Pocket SD card. Back up the card first.\n'
+                          'Guide: config/edgetx/README.md in the repo.\n')]
+    pack('pocket-sd-card.zip', sd)
+    cfg = [(str(p.relative_to(ROOT / 'config')), p) for d in ('velox-5in', 'argus-5in', 'meteor75-pro-ii', 'shared')
+           for p in sorted((ROOT / 'config' / d).rglob('*')) if p.is_file()]
+    pack('betaflight-configs.zip', cfg)
+
+
+if __name__ == '__main__':
+    main()

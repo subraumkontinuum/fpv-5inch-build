@@ -12,3 +12,4 @@ __pycache__/
 docs/index.md
 site/
 docs/demo/
+dist/
