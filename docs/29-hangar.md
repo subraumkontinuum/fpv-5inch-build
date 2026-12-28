@@ -55,7 +55,7 @@ What is left over from the first build (photos 2026-12-28):
 | 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |
 | Gemfan 51466-3 props | 6 packs ordered | **4 packs left** (2026-12-28) |
 | Screws and nuts left from the kit | Manta kit | spares; M5 flange nut and M5 × 20 for repairs |
-| ImmersionRC 5.8 GHz 600 mW A/V transmitter, with SMA whip antenna and cable | older stock | **not for flying in the EU**: 600 mW is far above the 25 mW allowed for 5.8 GHz ([regulations](02-regulations.md)). Pins: GND, BATT, AUDR, AUDL, VID, GND, 5V out; the two audio inputs make it the only part here that could send sound. Bench tests only, at most with a dummy load or into the antenna at short range |
+| ImmersionRC 5.8 GHz 600 mW A/V transmitter, with SMA whip antenna and cable | older stock | **not for flying in the EU**: 600 mW is far above the 25 mW allowed for 5.8 GHz ([regulations](02-regulations.md)). Pins: GND, BATT, AUDR, AUDL, VID, GND, 5V out; the two audio inputs make it the only part here that could send sound. Better not switch it on at all: with an antenna it transmits the full 600 mW, and without one (or a dummy load) the output stage can burn out |
 
 ## What works with what
 
