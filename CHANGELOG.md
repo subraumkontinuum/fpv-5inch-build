@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | vJoy: clear hints when the device cannot be used, `--vjoy-test` moves the vJoy axes without the radio |
 | 2026-12-28 | vJoy bridge picks the radio among other game controllers (not a gear shifter), lists what it sees, `--vjoy-input NAME` |
 | 2026-12-28 | `Setup Liftoff AI.bat`: one-click Windows setup for Liftoff + AI copilot (packages, finds Liftoff in Steam, telemetry file, vJoy check, start script, desktop shortcut) |
 | 2026-12-28 | `live_telemetry.py --liftoff` writes Liftoff's `TelemetryConfiguration.json` itself (Windows, macOS, Linux; old file kept as `.bak`) |

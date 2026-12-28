@@ -19,7 +19,7 @@ Windows setup (once):
 
 Run alone for a mapping check:  python tools/ai_bridge.py --show
 """
-import argparse
+import math, argparse
 import threading
 import time
 
@@ -129,11 +129,11 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
     print(f'ai bridge: input {js.get_name()} ({js.get_numaxes()} axes, {js.get_numbuttons()} buttons)')
     vj = None
     if not show:
-        import pyvjoy
-        vj = pyvjoy.VJoyDevice(device)
-        usages = [pyvjoy.HID_USAGE_X, pyvjoy.HID_USAGE_Y, pyvjoy.HID_USAGE_Z, pyvjoy.HID_USAGE_RX,
-                  pyvjoy.HID_USAGE_RY, pyvjoy.HID_USAGE_RZ, pyvjoy.HID_USAGE_SL0, pyvjoy.HID_USAGE_SL1]
+        vj, usages = open_vjoy(device, mixer)
+        if vj is None:
+            return
         print(f'ai bridge: output vJoy device {device}. In Liftoff pick "vJoy Device" as controller.')
+    bad_axes = set()
     last_print = 0
     while not stop.is_set():
         pygame.event.pump()
@@ -146,10 +146,57 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
         else:
             out = mixer.mix(axes, now)
             for k, v in enumerate(out[:8]):
-                vj.set_axis(usages[k], int((clamp(v, 1.0) + 1) / 2 * 0x7FFF) + 1)
+                if k in bad_axes:
+                    continue
+                try:
+                    vj.set_axis(usages[k], int((clamp(v, 1.0) + 1) / 2 * 0x7FFF) + 1)
+                except Exception as e:                              # axis switched off in "Configure vJoy"
+                    bad_axes.add(k)
+                    print(f'ai bridge: vJoy axis {k} not writable ({e.__class__.__name__}): tick all 8 axes in "Configure vJoy"')
             for b in range(min(js.get_numbuttons(), 32)):
                 vj.set_button(b + 1, js.get_button(b))
         time.sleep(1.0 / rate)
+
+
+def open_vjoy(device, mixer=None):
+    """vJoy device and its 8 axis usages, or (None, None) with a hint why."""
+    try:
+        import pyvjoy
+        vj = pyvjoy.VJoyDevice(device)
+    except Exception as e:
+        why = e.__class__.__name__
+        print(f'ai bridge: cannot use vJoy device {device} ({why}: {e}).')
+        print('  - "Configure vJoy": device %d ticked (Enable vJoy), 8 axes, then Apply' % device)
+        print('  - no other program holding device %d (an old live_telemetry.py window, a feeder app)' % device)
+        print('  - driver and pyvjoy fit: vJoy 2.1.9 / 2.2.x from github.com/BrunnerInnovation/vJoy, then "pip install --force-reinstall pyvjoy"')
+        if mixer is not None:
+            mixer.info = {'active': False, 'rud': 0, 'ele': 0, 'why': f'vJoy: {why}'}
+        return None, None
+    usages = [pyvjoy.HID_USAGE_X, pyvjoy.HID_USAGE_Y, pyvjoy.HID_USAGE_Z, pyvjoy.HID_USAGE_RX,
+              pyvjoy.HID_USAGE_RY, pyvjoy.HID_USAGE_RZ, pyvjoy.HID_USAGE_SL0, pyvjoy.HID_USAGE_SL1]
+    return vj, usages
+
+
+def vjoy_test(device=1, stop=None, seconds=3.0):
+    """Move each vJoy axis end to end in turn, without the radio: shows in "vJoy Monitor" and in Liftoff's calibration."""
+    vj, usages = open_vjoy(device)
+    if vj is None:
+        return False
+    print(f'vJoy test: moving the 8 axes of device {device} one after another, Ctrl+C to stop')
+    k = 0
+    while stop is None or not stop.is_set():
+        t0 = time.time()
+        print(f'  axis {k} ({["X", "Y", "Z", "rX", "rY", "rZ", "slider", "dial"][k]})', flush=True)
+        while time.time() - t0 < seconds:
+            v = math.sin((time.time() - t0) / seconds * 2 * math.pi)
+            for i, u in enumerate(usages):
+                try:
+                    vj.set_axis(u, int(((v if i == k else 0.0) + 1) / 2 * 0x7FFF) + 1)
+                except Exception:
+                    pass
+            time.sleep(0.02)
+        k = (k + 1) % 8
+    return True
 
 
 def mixer_from_args(a):
@@ -164,6 +211,7 @@ def mixer_from_args(a):
 def add_args(ap):
     ap.add_argument('--vjoy', action='store_true', help='AI pilot stage 2: Pocket joystick + copilot -> vJoy for Liftoff (Windows)')
     ap.add_argument('--vjoy-input', metavar='NAME', help='part of the radio\'s joystick name, if another game controller is picked (e.g. "Pocket")')
+    ap.add_argument('--vjoy-test', action='store_true', help='move the vJoy axes by themselves (no radio): check that Liftoff and "vJoy Monitor" see them')
     ap.add_argument('--vjoy-show', action='store_true', help='only print the Pocket joystick axes (mapping check)')
     ap.add_argument('--vjoy-map', help='axis index per channel, e.g. "rud=3,ele=1,sb=5" (default EdgeTX classic)')
     ap.add_argument('--vjoy-invert', help='copilot axes to invert, e.g. "ele" if forward is negative on your joystick')

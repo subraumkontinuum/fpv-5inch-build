@@ -516,6 +516,12 @@ def main():
         for p in list_ports.comports():
             print(p.device, '-', p.description)
         return
+    if a.vjoy_test:
+        try:
+            ai_bridge.vjoy_test()
+        except KeyboardInterrupt:
+            pass
+        return
     if a.vjoy_show:
         ai_bridge.run(None, threading.Event(), show=True, want=a.vjoy_input)
         return
