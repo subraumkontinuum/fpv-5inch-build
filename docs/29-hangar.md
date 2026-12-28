@@ -43,6 +43,19 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
 | Anycubic i3 Mega S (3D printer) | printed parts, e.g. the receiver mount for the Quest |
 
+## Spare parts on the shelf
+
+What is left over from the first build (photos 2026-12-28):
+
+| Part | From | Use later |
+|---|---|---|
+| Buzzer with black 3D-printed bracket | Manta 5 SE V2 DC kit | lost-model beeper: solder to the FC's BZ+/BZ− pads; the Velox F7 SE also has a buzzer output |
+| Purple TPU parts (Axisflying bag): camera side plates and tails for the DJI versions, antenna and GoPro mounts | Manta kit | spares for crashes; GoPro mount if a camera goes on top |
+| SMA-female (panel mount) to MMCX pigtail, ≈ 8 cm | bag of the TBS Airscrew RHCP MMCX | lets an SMA antenna sit in the rear of the frame instead of the MMCX antenna on the VTX |
+| 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |
+| Gemfan 51466-3 props | 6 packs ordered | ≈ 5 spare sets |
+| Screws and nuts left from the kit | Manta kit | spares; M5 flange nut and M5 × 20 for repairs |
+
 ## What works with what
 
 | | Velox / Argus (analog, ELRS) | DJI Mini 3 Pro (DJI O3) |
