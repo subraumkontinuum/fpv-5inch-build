@@ -195,29 +195,47 @@ Most parts came from FPV24. The originally ordered Diatone Mamba M10 Pro GPS was
 | Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | 1 | 5" frame, same as the Argus 5in | ≈ 60 € |
 | Flight controller | T-Motor Velox F7 SE | 1 | STM32F722, ICM-42688-P gyro, DPS310 barometer, Bluetooth module | ≈ 93 € (stack incl. ESC) |
 | ESC | T-Motor Velox V70A 8S 4in1 | 1 | DShot600, bidirectional DShot | in the stack |
-| Motors | T-Motor F60 Pro IV 1950 KV | 4 | propulsion (14 poles) | ≈ 24–32 € each, ≈ 110 € |
-| Props | Gemfan Hurricane MCK 51466-3 | 4 + spares | 2× CW ("R"), 2× CCW | ≈ 4 € per set of 4 |
+| Motors | T-Motor F60 Pro IV 1950 KV V2 (grey) | 4 | propulsion (14 poles) | ≈ 24–32 € each, ≈ 110 € |
+| Props | Gemfan Hurricane MCK 51466-3 (V2, 3-blade, 5.1") | 6 packs | 2× CW ("R"), 2× CCW | ≈ 4 € per set of 4 |
 | Receiver | RadioMaster RP3 ELRS | 1 | 2.4 GHz, CRSF, LBT 3.3.1 | ≈ 26 € |
 | GPS + compass | HGLRC M100-5883 | 1 | M10 GPS, QMC5883 compass (I2C) | ≈ 17 € |
 | Video transmitter | TBS Unify Pro32 DP + heat sink | 1 | analog 5.8 GHz, use max. 25 mW | ≈ 50 € |
 | Antenna | TBS Airscrew RHCP, MMCX | 1 | VTX antenna | ≈ 25 € |
 | Camera | HGLRC L2 | 1 | analog FPV camera | ≈ 22 € |
 | Capacitor | low-ESR electrolytic | 1 | at the ESC's XT60 input | ≈ 1 € |
-| Battery | CNHL Black Series 1300 mAh 6S | 2 | XT60 | ≈ 28 € each, 56 € |
-| Battery strap | Ethix | 2 | battery mount | ≈ 5 € |
+| Battery | CNHL Black Series 1300 mAh 6S 130C | 2 | XT60, 206 g measured | ≈ 28 € each, 56 € |
+| Battery strap | Ethix Power Strap 230, green | 1 pack of 4 | battery mount | ≈ 5 € |
 | **Total** | | | | **≈ 470 € (≈ 410 € without batteries)** |
 
 *Prices: German shops (mostly FPV24 and Rotorama), December 2026, rounded; they change with sales and stock. Tools and the ground station are not included.*
+
+### First order (FPV24, 2026-09-28)
+
+The delivery note of the first build, as ordered. Video transmitter, antenna, camera and GPS came separately.
+
+| Qty | Item no. | Item |
+|---|---|---|
+| 1 | A01020008 | Axisflying Manta 5 SE V2 Deadcat 5" frame kit |
+| 2 | 1301306BK | CNHL Black Series 1300 mAh 22.2 V 130C 6S XT60 |
+| 1 | ETHIX-PWR-STR-230-GREEN | Ethix Power Strap 230, 4 pcs, green |
+| 6 | PMPC51466V2-3B | Gemfan Hurricane MCK 51466-3, 3-blade 5.1" |
+| 1 | 10000011418 | ISDT 608PD charger 1–6S 240 W 10 A USB-C PD XT60 |
+| 2 | 100639 | Panasonic NCR18650B 3400 mAh Li-ion cell |
+| 1 | HP0157-0054-LBT-M2 | RadioMaster Pocket ELRS, transparent grey (LBT) |
+| 1 | RP3-ELRS | RadioMaster RP3 ELRS 2.4 GHz nano receiver |
+| 4 | TMF-191241K-F60IV-1950-G | T-Motor F60 Pro IV 1950 KV V2, grey |
+| 1 | VELOX-F7-V70A-STACK | T-Motor Velox F7 SE + V70A 8S stack |
+| 1 | SHORT-SAF-V2 | Vifly ShortSafer V2 smoke stopper XT30/XT60 |
 
 ### Ground station and accessories
 
 | Part | Model | Function |
 |---|---|---|
-| Radio | RadioMaster Pocket ELRS (LBT) | control, EdgeTX |
-| Radio cells | Panasonic NCR18650B | radio power |
+| Radio | RadioMaster Pocket ELRS (LBT), transparent grey | control, EdgeTX |
+| Radio cells | Panasonic NCR18650B 3400 mAh, 2 pcs | radio power |
 | Video receiver | Skydroid 5.8G OTG (UVC) | video on phone, tablet or PC |
-| Charger | ISDT 608PD | LiPo charging |
-| Smoke stopper | Vifly ShortSafer | short-circuit protection on first power-up |
+| Charger | ISDT 608PD (1–6S, 240 W, 10 A, USB-C PD, XT60) | LiPo charging |
+| Smoke stopper | Vifly ShortSafer V2 (XT30/XT60) | short-circuit protection on first power-up |
 | Tool | 8 mm wrench | M5 prop lock nuts |
 
 ### Weight
