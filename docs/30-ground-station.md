@@ -91,6 +91,23 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 - **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (map card) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
 - **Install as an app:** served by `live_telemetry.py` (http://localhost:8080) or opened from the docs website, Chrome and Edge offer **Install** in the address bar: the page then opens in its own window and also starts without internet.
 
+## AI copilot (stage 1: dry run)
+
+Card **AI copilot** under the video. It looks at the FPV picture about 15 times a second and works out what it would steer; **nothing is sent to the radio yet**. The goal is an AI that flies the Meteor75 through gates on its own, like tAInyPilot (an AI whoop racing laps through a cube gate with pink corners).
+
+1. Video on (Skydroid, or **Screen or window** for Liftoff).
+2. **Pick marker colour**, then click the marker in the video (a strongly coloured ball or cloth, or one gate corner).
+3. Choose **Follow one marker** or **Fly through a gate (coloured corners)**, press **Start**.
+
+| Mode | Yaw | Pitch |
+|---|---|---|
+| Follow one marker | turns towards the marker | after **Hold this distance**: forward when the marker gets smaller, back when it gets bigger |
+| Fly through a gate | turns towards the middle of the corners (needs 3 or more) | forward while the gate is in the middle, nothing when it is off to the side |
+
+Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
+
+Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [roadmap](26-roadmap.md#5b-ai-pilot).
+
 ## FPV video on the same page
 
 Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC) above the flight display, with the flight line over it. Pick the camera in the list, or **Screen or window (simulator)** for a game window; the browser asks once for permission and remembers the choice. **Bigger** puts the video across the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).

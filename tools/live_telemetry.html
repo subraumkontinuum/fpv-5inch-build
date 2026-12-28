@@ -156,7 +156,12 @@ button.on{border-color:#3fb4ff88;background:#3fb4ff22;color:#bfe6ff}
 body.night{background:#000}
 body.night header,body.night nav.tabs,body.night #annun,body.night .card:not(#vidcard),body.night .tab>*,body.night footer,body.night #rpbar{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}
 body.night #vidcard{filter:brightness(.75)}
-.vwrap{position:relative}#vov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vwrap{position:relative}#vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
+.tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ffb340;border:1px solid #ffb34066;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.aibars>div{display:grid;grid-template-columns:44px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.aibar{position:relative;height:12px;background:#ffffff10;border-radius:6px;overflow:hidden}.aibar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#ffffff40}
+.aibar i,.aibar u{position:absolute;top:0;bottom:0;left:50%;width:0}.aibar i{background:#ff5cf0aa}.aibar u{top:4px;bottom:4px;background:#7cc4ff}
+.aibars b{font-family:var(--mono);text-align:right}
 .vctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mute)}.vctl input[type=number]{width:58px;padding:3px 6px}
 </style>
 </head>
@@ -226,10 +231,23 @@ body.night #vidcard{filter:brightness(.75)}
   </section>
   <section class="col" id="mid">
     <div class="card" id="vidcard"><div class="vbar"><h2>FPV video</h2><select id="vsel"></select><button id="vbig">Bigger</button></div>
-      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas></div>
+      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas><canvas id="aiov"></canvas></div>
       <div class="vctl"><label><input type="checkbox" id="vovon" checked> flight line</label>
         <label>camera tilt <input type="number" id="camtilt" min="0" max="60" step="1">°</label><label>FOV <input type="number" id="camfov" min="60" max="170" step="5">°</label></div>
       <div class="row" id="vinfo"></div></div>
+    <div class="card" id="aicard"><h2>AI copilot <span class="tag">dry run</span></h2>
+      <div class="mute" style="font-size:12px">Follows a coloured marker, or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing is sent to the radio yet.</div>
+      <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
+      <div class="vctl"><label>colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
+      <div class="aibars">
+        <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
+        <div><span>pitch</span><div class="aibar"><i id="ai_ele"></i><u id="pl_ele"></u></div><b id="ai_elev">–</b></div>
+      </div>
+      <div class="row">state <b id="aistate">off</b></div>
+      <div class="row">height hint <b id="aiup">–</b></div>
+      <div class="row">pilot agrees <b id="aiagree" title="How often your stick points the same way as the copilot, when both steer">–</b></div>
+      <div class="row">processing <b id="aifps">–</b></div>
+    </div>
     <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
     <div class="card"><h2>Map</h2><div id="map"></div>
       <div class="row">distance to home <b id="dist">–</b></div>
@@ -2085,14 +2103,15 @@ function annItems(d) {
 }
 
 // ===== recording =====
-const RF = ['t', 'lat', 'lon', 'sats', 'alt', 'vspd', 'gspd_kmh', 'hdg', 'pitch', 'roll', 'yaw', 'volt', 'amp', 'mah', 'rqly', 'rssi1', 'tpwr_mw', 'mode', 'ail', 'ele', 'thr', 'rud', 'sb'];
+const RF = ['t', 'lat', 'lon', 'sats', 'alt', 'vspd', 'gspd_kmh', 'hdg', 'pitch', 'roll', 'yaw', 'volt', 'amp', 'mah', 'rqly', 'rssi1', 'tpwr_mw', 'mode', 'ail', 'ele', 'thr', 'rud', 'sb', 'ai_rud', 'ai_ele'];
 const newRec = () => ({id: Date.now(), frames: [], lastF: -1, saved: 0, src: '', maxDist: 0, maxAlt: 0});
 let REC = newRec();
 function record(d) {
   if (RP.on || d.age == null || d.age >= 2 || d.frames === REC.lastF) return;
   REC.lastF = d.frames; REC.src = DEMO ? 'demo' : d.link === 'liftoff' ? 'Liftoff' : SERVED ? 'Python tool' : 'radio (USB)';
   const p = lastPos(d), k = d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : {};
-  const r = Object.assign({}, d, {t: Date.now(), lat: d.lat ?? (p && p[0]), lon: d.lon ?? (p && p[1]), ail: k.ail, ele: k.ele, thr: k.thr, rud: k.rud, sb: k.sb});
+  const r = Object.assign({}, d, {t: Date.now(), lat: d.lat ?? (p && p[0]), lon: d.lon ?? (p && p[1]), ail: k.ail, ele: k.ele, thr: k.thr, rud: k.rud, sb: k.sb,
+    ai_rud: window.COP && COP.out ? COP.out.rud : null, ai_ele: window.COP && COP.out ? COP.out.ele : null});
   REC.frames.push(RF.map(f => r[f] == null ? null : r[f])); if (REC.frames.length > 100000) REC.frames.shift();
   if (home && p) REC.maxDist = Math.max(REC.maxDist, haversine(home, p)); if (d.alt != null) REC.maxAlt = Math.max(REC.maxAlt, d.alt);
   $('csvbtn').style.display = '';
@@ -2384,6 +2403,7 @@ function hudDraw(d) {
   const p = lastPos(d); x.fillStyle = GR;
   if (home && p) { const dist = haversine(home, p); x.fillText(`HOME ${Math.round(dist)} m`, ox + pw - 70 * s, oy + ph - 18 * s); if (dist > 2) arrow(x, ox + pw - 40 * s, oy + ph - 24 * s, 16 * s, bearing(p, home) - (hdg ?? 0), GR); x.fillStyle = GR; }
   const z = zoneState(d), warn = !d.age || d.age < 2 ? (cell != null && cell < landV ? 'LAND NOW' : z.f >= 1 ? 'OUTSIDE LIMIT' : d.rqly != null && d.rqly < 50 ? 'LINK LOW' : '') : 'NO TELEMETRY';
+  if (window.COP) COP.hud(x, ox, oy, pw, ph, s);
   if (warn) { x.fillStyle = '#ff5d5d'; x.textAlign = 'center'; x.font = `800 ${Math.round(30 * s)}px ${MONO}`; x.fillText(warn, cx, oy + ph * 0.3); }
   x.restore();
 }
@@ -2396,7 +2416,7 @@ $('nightbtn').onclick = () => night(!document.body.classList.contains('night'));
 window.GSX = {
   wind: windNow, pfdPanes, annItems,
   update(d) {
-    G.d = d;
+    G.d = d; window.GSX.d = d;
     if (d.link === 'liftoff' && pid !== 'liftoff' && !pickedByHand && PROFS.liftoff) { pid = 'liftoff'; pickedByHand = true; applyProfile(); slog('Profile switched to Liftoff (sim). Pick another one at the top if needed.'); }
     if (home && !zone && +PROF.maxDist) zoneCircle();
     windStep(d); $('tleft').textContent = timeLeft(d); callouts(d); record(d); hudDraw(d);
@@ -2409,6 +2429,151 @@ if (location.protocol.startsWith('http')) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 applyProfile(); voiceBtn();
+})();
+</script>
+<script id="gs-copilot">
+// ---- AI copilot, stage 1 (dry run): find a coloured marker in the FPV video and work out the steering it would add.
+// Nothing is sent to the radio. Yaw turns towards the marker, pitch keeps its size (distance); throttle stays with the pilot.
+(() => {
+const C = window.COP = {state: 'off', hsv: null, ref: null, out: null, last: null, on: false, pick: false, fps: 0, ms: 0, agree: []};
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+function hsv(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx / 255];
+}
+// picture rectangle inside the element (object-fit: contain)
+function rect(v, W, H) { const vr = (v.videoWidth || 4) / (v.videoHeight || 3), pw = Math.min(W, H * vr), ph = pw / vr; return {ox: (W - pw) / 2, oy: (H - ph) / 2, pw, ph}; }
+function grab() {
+  const v = $('vid'); if (!v.videoWidth || v.readyState < 2) return null;
+  const w = 160, h = Math.max(1, Math.round(160 * v.videoHeight / v.videoWidth)); cv.width = w; cv.height = h;
+  cx.drawImage(v, 0, 0, w, h); return {w, h, px: cx.getImageData(0, 0, w, h).data};
+}
+// pick: average colour of a 5 x 5 patch around the click
+$('aiov').addEventListener('click', e => {
+  if (!C.pick) return; const f = grab(); if (!f) return;
+  const r = rect($('vid'), e.currentTarget.clientWidth, e.currentTarget.clientHeight), bb = e.currentTarget.getBoundingClientRect();
+  const fx = Math.round((e.clientX - bb.left - r.ox) / r.pw * f.w), fy = Math.round((e.clientY - bb.top - r.oy) / r.ph * f.h);
+  // the most colourful pixels of a 7 x 7 patch: a click near the edge of the marker still gets its colour
+  const px = [];
+  for (let y = fy - 3; y <= fy + 3; y++) for (let x = fx - 3; x <= fx + 3; x++) {
+    if (x < 0 || y < 0 || x >= f.w || y >= f.h) continue; const i = (y * f.w + x) * 4; px.push(hsv(f.px[i], f.px[i + 1], f.px[i + 2])); }
+  px.sort((a, b) => b[1] * b[2] - a[1] * a[2]);
+  let sx = 0, sy = 0, ss = 0, sv = 0, n = 0;
+  for (const [hh, sa, va] of px.slice(0, Math.max(1, Math.ceil(px.length * 0.3)))) { sx += Math.cos(hh * D2R) * sa; sy += Math.sin(hh * D2R) * sa; ss += sa; sv += va; n++; }
+  if (!n) return;
+  C.hsv = [(Math.atan2(sy, sx) / D2R + 360) % 360, ss / n, sv / n]; C.pick = false; C.ref = null; $('aiov').classList.remove('pick');
+  $('aion').disabled = false; $('aipick').textContent = 'Pick marker colour';
+  C.state = C.hsv[1] < 0.25 ? 'colour too grey, pick a stronger colour' : 'colour picked, press Start';
+  if (window.slog) slog(`AI copilot: marker colour hue ${Math.round(C.hsv[0])}°, saturation ${Math.round(C.hsv[1] * 100)} %`);
+});
+$('aipick').onclick = () => {
+  if (!$('vidcard').classList.contains('on')) { C.state = 'switch the video on first'; return; }
+  C.pick = !C.pick; $('aiov').classList.toggle('pick', C.pick); $('aipick').textContent = C.pick ? 'Click the marker …' : 'Pick marker colour';
+};
+$('aion').onclick = () => { C.on = !C.on; $('aion').textContent = C.on ? 'Stop' : 'Start'; $('ailock').disabled = !C.on; if (!C.on) { C.out = null; C.last = null; C.state = 'off'; } };
+$('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
+$('aimax').oninput = () => { $('aimaxv').textContent = $('aimax').value + ' %'; };
+
+// largest patch of the marker colour (4-neighbour flood fill on 160 px wide frame)
+function find(f) {
+  const [H0, S0, V0] = C.hsv, tol = +$('aitol').value, sMin = Math.max(0.2, S0 * 0.45), vMin = Math.max(0.12, V0 * 0.35), n = f.w * f.h, m = new Uint8Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const [h, s, v] = hsv(f.px[j], f.px[j + 1], f.px[j + 2]); const dh = Math.abs(((h - H0 + 540) % 360) - 180); if (dh <= tol && s >= sMin && v >= vMin) m[i] = 1; }
+  const blobs = []; const q = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    if (m[i] !== 1) continue; let qh = 0, qt = 0, cnt = 0, sx = 0, sy = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; q[qt++] = i; m[i] = 2;
+    while (qh < qt) { const k = q[qh++], x = k % f.w, y = (k / f.w) | 0; cnt++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && m[k - 1] === 1) { m[k - 1] = 2; q[qt++] = k - 1; } if (x < f.w - 1 && m[k + 1] === 1) { m[k + 1] = 2; q[qt++] = k + 1; }
+      if (y > 0 && m[k - f.w] === 1) { m[k - f.w] = 2; q[qt++] = k - f.w; } if (y < f.h - 1 && m[k + f.w] === 1) { m[k + f.w] = 2; q[qt++] = k + f.w; } }
+    if (cnt >= 4) blobs.push({cnt, cx: sx / cnt, cy: sy / cnt, x0, x1, y0, y1});
+  }
+  blobs.sort((a, b) => b.cnt - a.cnt);
+  if ($('aimode').value === 'gate') {
+    // gate: the corners are several small patches; the gate is the box around their centres
+    const cs = blobs.slice(0, 8).filter(b => b.cnt >= Math.max(4, blobs[0] ? blobs[0].cnt * 0.15 : 4));
+    if (cs.length < 3) return {found: false, n: cs.length, blobs: cs.map(b => [(b.cx + 0.5) / f.w, (b.cy + 0.5) / f.h])};
+    const xs = cs.map(b => (b.cx + 0.5) / f.w), ys = cs.map(b => (b.cy + 0.5) / f.h);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return {found: true, gate: true, n: cs.length, nx: (x0 + x1) - 1, ny: (y0 + y1) - 1, area: Math.max(1e-4, (x1 - x0) * (y1 - y0)),
+      box: [x0, y0, x1, y1], blobs: xs.map((x, i) => [x, ys[i]])};
+  }
+  const best = blobs[0];
+  if (!best || best.cnt < 6) return {found: false};
+  return {found: true, nx: (best.cx + 0.5) / f.w * 2 - 1, ny: (best.cy + 0.5) / f.h * 2 - 1, area: best.cnt / n,
+    box: [best.x0 / f.w, best.y0 / f.h, (best.x1 + 1) / f.w, (best.y1 + 1) / f.h]};
+}
+// steering: yaw towards the marker, pitch to keep its size; smoothed, rate-limited, capped
+let lostSince = null, prev = {rud: 0, ele: 0}, tPrev = 0, nFrames = 0, tFps = performance.now();
+function step() {
+  if (!C.on || !C.hsv) { draw(); return; }
+  const t0 = performance.now(), f = grab(); if (!f) { C.state = 'no video'; draw(); return; }
+  const r = find(f), dt = tPrev ? Math.min(0.3, (t0 - tPrev) / 1000) : 0.07; tPrev = t0;
+  const max = +$('aimax').value, k = +$('aigain').value / 10;
+  let rud = 0, ele = 0;
+  if (r.found) {
+    lostSince = null;
+    if (C.last && C.last.found) { r.nx = C.last.nx + (r.nx - C.last.nx) * 0.6; r.ny = C.last.ny + (r.ny - C.last.ny) * 0.6; r.area = C.last.area + (r.area - C.last.area) * 0.5; }
+    rud = Math.abs(r.nx) < 0.05 ? 0 : clamp(k * r.nx * 100, max);
+    if (r.gate) {   // fly through: forward while the gate is in the middle, less the more it is off to the side
+      ele = clamp(k * 40 * Math.max(0, 1 - 2.5 * Math.abs(r.nx)), max);
+      C.state = `gate: ${r.n} corners` + (r.area > 0.45 ? ', passing through' : '');
+    } else {
+      if (C.ref) { const e = Math.log(C.ref / r.area); ele = Math.abs(e) < 0.1 ? 0 : clamp(k * e * 50, max); }   // smaller than wanted -> forward
+      C.state = C.ref ? 'tracking, holding distance' : 'tracking (yaw only; "Hold this distance" adds pitch)';
+    }
+  } else {
+    lostSince = lostSince ?? t0;
+    C.state = (t0 - lostSince > 300 ? 'lost: no steering' : 'lost …') + (r.n != null ? ` (${r.n} corners seen, need 3)` : '');
+  }
+  const lim = 200 * dt;                                     // at most 200 % per second change
+  rud = prev.rud + clamp(rud - prev.rud, lim); ele = prev.ele + clamp(ele - prev.ele, lim); prev = {rud, ele};
+  C.last = r; C.out = {rud: Math.round(rud), ele: Math.round(ele), t: Date.now()};
+  C.up = r.found ? (r.ny < -0.3 ? 'marker high: climb' : r.ny > 0.3 ? 'marker low: descend' : 'level') : '–';
+  // does the pilot steer the same way? (only when both steer)
+  const d = window.GSX && GSX.d, s = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
+  if (s) { if (Math.abs(rud) > 5 && Math.abs(s.rud) > 5) C.agree.push(Math.sign(rud) === Math.sign(s.rud) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
+  C.ms = performance.now() - t0; nFrames++; if (t0 - tFps > 1000) { C.fps = nFrames * 1000 / (t0 - tFps); nFrames = 0; tFps = t0; }
+  draw(s);
+}
+function bar(id, v) { const e = $(id); if (v == null) { e.style.width = '0'; return; } e.style.left = (v >= 0 ? 50 : 50 + v / 2) + '%'; e.style.width = Math.abs(v) / 2 + '%'; }
+function draw(s) {
+  const o = C.out;
+  bar('ai_yaw', o && o.rud); bar('ai_ele', o && o.ele);
+  bar('pl_yaw', s ? s.rud : null); bar('pl_ele', s ? s.ele : null);
+  $('ai_yawv').textContent = o ? (o.rud ? `${o.rud > 0 ? 'R' : 'L'} ${Math.abs(o.rud)} %` : '0') : '–';
+  $('ai_elev').textContent = o ? (o.ele ? `${o.ele > 0 ? 'fwd' : 'back'} ${Math.abs(o.ele)} %` : '0') : '–';
+  $('aistate').textContent = C.pick ? 'click the marker in the video' : C.state;
+  $('aiup').textContent = C.on ? C.up || '–' : '–';
+  $('aiagree').textContent = C.agree.length >= 10 ? `${Math.round(C.agree.reduce((a, b) => a + b, 0) / C.agree.length * 100)} % of ${C.agree.length} moments` : '–';
+  $('aifps').textContent = C.on ? `${C.fps.toFixed(0)} frames/s, ${C.ms.toFixed(1)} ms each` : '–';
+  // overlay on the video: box, aim line, wanted steering
+  const c = $('aiov'), v = $('vid'), W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  const dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  if (!C.on || !C.last) return;
+  const r = rect(v, W, H); overlay(g, r.ox, r.oy, r.pw, r.ph, Math.max(0.7, r.pw / 700));
+}
+// shared with the HUD
+function overlay(g, ox, oy, pw, ph, sc) {
+  const L = C.last, o = C.out, mx = ox + pw / 2, my = oy + ph / 2;
+  g.save(); g.lineWidth = 2.5 * sc; g.strokeStyle = '#ff5cf0'; g.fillStyle = '#ff5cf0'; g.font = `700 ${Math.round(13 * sc)}px ui-monospace,monospace`; g.shadowColor = '#000'; g.shadowBlur = 3;
+  if (L.found) {
+    const [a, b, c2, d2] = L.box; g.strokeRect(ox + a * pw, oy + b * ph, (c2 - a) * pw, (d2 - b) * ph);
+    if (L.blobs) L.blobs.forEach(([x, y]) => { g.beginPath(); g.arc(ox + x * pw, oy + y * ph, 5 * sc, 0, 7); g.fill(); });
+    const tx = ox + (L.nx + 1) / 2 * pw, ty = oy + (L.ny + 1) / 2 * ph;
+    g.setLineDash([6 * sc, 5 * sc]); g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
+  }
+  g.beginPath(); g.arc(mx, my, 6 * sc, 0, 7); g.stroke();
+  if (o) {
+    g.textAlign = 'center';
+    g.fillText(`AI ${o.rud ? (o.rud > 0 ? 'yaw R ' : 'yaw L ') + Math.abs(o.rud) + '%' : 'yaw 0'}  ${o.ele ? (o.ele > 0 ? 'fwd ' : 'back ') + Math.abs(o.ele) + '%' : ''}`, mx, oy + ph - 14 * sc);
+    if (o.rud) { const ax = mx + o.rud * pw / 250; g.beginPath(); g.moveTo(mx, my + 30 * sc); g.lineTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 24 * sc); g.moveTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 36 * sc); g.stroke(); }
+  }
+  if (!L.found) { g.fillStyle = '#ffb340'; g.textAlign = 'center'; g.fillText(L.n != null ? `GATE LOST (${L.n} corners)` : 'MARKER LOST', mx, my - 20 * sc); }
+  g.restore();
+}
+C.hud = (g, ox, oy, pw, ph, sc) => { if (C.on && C.last) overlay(g, ox, oy, pw, ph, sc); };
+setInterval(step, 66);   // ≈ 15 frames per second
 })();
 </script>
 </body>

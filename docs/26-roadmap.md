@@ -60,6 +60,16 @@ None of these block flying. Ordered by priority.
 
 - [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only
 
+## 5b · AI pilot
+
+Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (like tAInyPilot).
+
+- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
+- [ ] Stage 1 on real video: Liftoff window and Skydroid picture, pink markers (tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
+- [ ] **Stage 2, Liftoff:** copilot steers for real through a virtual joystick (vJoy): a small Python bridge reads the Pocket, adds the copilot's steering, Liftoff sees the sum; SB turns it on, sticks always override
+- [ ] **Stage 3, Meteor75 indoors:** new continuous command in `mnvr.lua` (≈ 10–20 Hz, added like the manoeuvres, zero after 0.3 s); needs the COM port fixed. Slow gate passes first
+- [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
+
 ## 6 · Flying skills
 
 - [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
