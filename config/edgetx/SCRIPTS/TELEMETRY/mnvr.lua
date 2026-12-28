@@ -15,6 +15,8 @@
 --   radio -> PC, 5 per second:  T,<telemetry fields>  M,<state>,<sel>,<size>,<elapsed>,<total>,<sb>,<msg>
 --                               K,<ail>,<ele>,<thr>,<rud>,<dial>,<sa>,<sb>,<sc>,<sd> (sticks %, dial GV1 %, switches -1/0/1)
 --   PC -> radio:  H (heartbeat, every 0.2 s)  S,<n>,<size> (start)  R (record macro)  X (stop)
+--                 A,<ail>,<ele>,<rud> (AI copilot, % stick, at most AIMAX; only while SB is down and no manoeuvre
+--                 runs; zero when no A line came for 0.3 s; added through the same L15 gate, so any stick ends it)
 --   While the PC is connected, SB down only means "ready"; the start comes from the PC page.
 --   A run started from the PC stops when its heartbeat is missing for 0.5 s. SB and stick abort stay as above.
 
@@ -22,6 +24,7 @@ local GV_ROL, GV_PIT, GV_YAW, GV_ACT = 3, 4, 5, 6  -- GV4..GV7 (0-based index)
 local TRIG = 'sb'                                    -- start switch
 local CENTRE = 102                                   -- 10 % of 1024: stick counts as centred below this
 local MAXCMD = 60                                    -- hard limit for any command, percent
+local AIMAX = 30                                     -- AI copilot: at most this much stick, percent
 
 local NAMES = { 'STEP', 'SQUARE', 'SPIN', 'CIRCLE', 'EIGHT', 'MACRO',
                 'TRI', 'PENTA', 'STAR', 'NOSESQ', 'SLALOM', 'ZIGZAG', 'PENDUL',
@@ -76,7 +79,8 @@ end
 local YAW90 = 150   -- ticks of yaw at 30 % stick for about 90 deg (NOSESQ); tune to your yaw rate
 
 local sel, size, field = 1, 20, 2   -- manoeuvre, size in % stick, selected field (1 = group, 2 = manoeuvre, 3 = size)
-local state = 'idle'                -- idle | run | rec
+local state = 'idle'                -- idle | run | rec | ai
+local aiT = -1000                   -- time of the last A line
 local msg = ''
 local seq, ends, total, t0 = nil, nil, 0, 0
 local rec, recLast = {}, 0
@@ -307,7 +311,17 @@ local function pcIO(now, sb)
     elseif c == 'R' and state == 'idle' then
       sel, rec, recLast, state, recPC, msg = 6, {}, 0, 'rec', true, ''
       playTone(800, 100, 0, PLAY_NOW)
+    elseif c == 'A' and (state == 'idle' or state == 'ai') then
+      local a, e, r = string.match(line, 'A,(%-?%d+),(%-?%d+),(%-?%d+)')
+      a, e, r = tonumber(a), tonumber(e), tonumber(r)
+      if a and e and r and sb > 512 then
+        local function cap(v) return math.max(-AIMAX, math.min(AIMAX, v)) end
+        if state ~= 'ai' then msg = 'AI copilot' end
+        state, aiT = 'ai', now
+        out(cap(a), cap(e), cap(r), 1)
+      end
     elseif c == 'X' then
+      if state == 'ai' then state, msg = 'idle', 'AI off (PC)'; out(0, 0, 0, 0) end
       if state == 'run' then stop('stopped (PC)', false); playFile('stop.wav')
       elseif state == 'rec' then state, recPC, msg = 'idle', false, string.format('recorded %.1f s', #rec * 0.05) end
     end
@@ -344,6 +358,9 @@ local function step()
         out(sg[2], sg[3], sg[4], 1)
       end
     end
+  elseif state == 'ai' then
+    if not down then state, msg = 'idle', 'AI off (SB)'; out(0, 0, 0, 0)
+    elseif now - aiT > 30 then state, msg = 'idle', 'AI silent'; out(0, 0, 0, 0) end
   elseif state == 'rec' then
     if mid or recPC then
       if now - recLast >= 5 then
@@ -398,6 +415,9 @@ local function run(event)
   lcd.drawText(1, 32, HELP[sel], SMLSIZE)
   if state == 'run' then
     lcd.drawText(1, 42, string.format('%.1f / %.1f s', (getTime() - t0) / 100, total / 100))
+    lcd.drawText(1, 52, string.format('R%d P%d Y%d', clamp(cmd[1]), clamp(cmd[2]), clamp(cmd[3])), SMLSIZE)
+  elseif state == 'ai' then
+    lcd.drawText(1, 42, 'AI COPILOT', BLINK)
     lcd.drawText(1, 52, string.format('R%d P%d Y%d', clamp(cmd[1]), clamp(cmd[2]), clamp(cmd[3])), SMLSIZE)
   elseif state == 'rec' then
     lcd.drawText(1, 42, string.format('REC %.1f s', #rec * 0.05), BLINK)

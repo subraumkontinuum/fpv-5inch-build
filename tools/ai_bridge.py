@@ -1,10 +1,11 @@
 """AI pilot, stage 2: the copilot steers in Liftoff through a virtual joystick.
+(Stage 3, the real quad, goes through the radio instead: live_telemetry.py sends A lines to mnvr.lua.)
 
     Pocket (USB joystick) ──► this bridge ──► vJoy (virtual joystick) ──► Liftoff
                                   ▲
            copilot in the page ───┘  POST /ai {"rud": %, "ele": %}
 
-The bridge copies every channel of the Pocket to vJoy and ADDS the copilot's yaw and pitch, so the
+The bridge copies every channel of the Pocket to vJoy and ADDS the copilot's roll, pitch and yaw, so the
 pilot always flies and can override at any time:
   * only while SB is down (channel 6) and the copilot sent something in the last 0.3 s,
   * at most --ai-max % (default 30), throttle is never touched,
@@ -38,14 +39,14 @@ class Mixer:
         self.max = max_pct / 100.0
         self.timeout, self.override, self.resume, self.sb_on = timeout, override, resume, sb_on
         self.invert = set(invert)              # copilot axes whose joystick axis runs the other way
-        self.ai = {'rud': 0.0, 'ele': 0.0, 't': -1e9}
-        self.blocked = {'rud': -1e9, 'ele': -1e9}
+        self.ai = {'ail': 0.0, 'rud': 0.0, 'ele': 0.0, 't': -1e9}
+        self.blocked = {'ail': -1e9, 'rud': -1e9, 'ele': -1e9}
         self.lock = threading.Lock()
         self.info = {'active': False, 'rud': 0.0, 'ele': 0.0, 'why': 'no data yet'}
 
-    def set_ai(self, rud, ele, now):
+    def set_ai(self, rud, ele, now, ail=0):
         with self.lock:
-            self.ai = {'rud': float(rud or 0), 'ele': float(ele or 0), 't': now}
+            self.ai = {'ail': float(ail or 0), 'rud': float(rud or 0), 'ele': float(ele or 0), 't': now}
 
     def mix(self, axes, now):
         """axes: list of -1..1 from the Pocket. Returns the list for vJoy."""
@@ -57,7 +58,7 @@ class Mixer:
         active = sb > self.sb_on and fresh
         why = 'steering' if active else ('SB up' if sb <= self.sb_on else 'no copilot data')
         added = {}
-        for name in ('rud', 'ele'):
+        for name in ('ail', 'rud', 'ele'):
             i = self.map[name]
             if i >= len(axes):
                 continue
@@ -71,7 +72,7 @@ class Mixer:
                 why = f'pilot has {name}'
             added[name] = add
             out[i] = clamp(pilot + add, 1.0)
-        self.info = {'active': active, 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
+        self.info = {'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
         return out
 
 

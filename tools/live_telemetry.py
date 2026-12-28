@@ -182,11 +182,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}')
             if self.path == '/ai':
-                if MIXER is None:
-                    res = {'ok': False, 'error': 'bridge not running (start with --vjoy)'}
-                else:
-                    MIXER.set_ai(body.get('rud', 0), body.get('ele', 0), time.time())
+                ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
+                if MIXER is not None:                      # Liftoff: vJoy bridge
+                    MIXER.set_ai(rud, ele, time.time(), ail)
                     res = {'ok': True, 'bridge': MIXER.info}
+                elif ser is not None:                       # radio on USB (LUA): mnvr.lua adds it while SB is down
+                    ok = send('A,%d,%d,%d\n' % (ail, ele, rud))
+                    res = {'ok': ok, 'bridge': {'active': ok, 'rud': rud, 'ele': ele, 'why': 'sent to the radio (SB down to steer)'}}
+                else:
+                    res = {'ok': False, 'error': 'no radio port and no vJoy bridge'}
                 out = json.dumps(res).encode()
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')

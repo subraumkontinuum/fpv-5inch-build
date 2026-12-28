@@ -111,3 +111,21 @@ for _, l in ipairs(outq) do if l:sub(1, 2) == 'K,' then kline = l end end
 print('K line ->', kline and kline:gsub('\n', '') or 'none')
 assert(kline and kline:match('^K,50,%-100,%-68,0,%-?%d+,1,%-?%d,%-?%d,%-?%d'))
 vals.ail, vals.ele, vals.thr, vals.sa = 0, 0, nil, nil
+
+-- 10: AI copilot lines (A,<ail>,<ele>,<rud>): only with SB down, capped, zero after 0.3 s silence or SB up
+print('--- AI copilot')
+vals.sb, vals.ail, vals.ele, vals.rud = -1024, 0, 0, 0; tick(5); inq[#inq + 1] = 'X\n'; tick(1)
+inq[#inq + 1] = 'A,10,20,-80\n'; tick(1); print('SB up  ->', GV[3], GV[4], GV[5], GV[6])
+assert(GV[6] == 0, 'AI must not act with SB up')
+vals.sb = 1024; tick(1); inq[#inq + 1] = 'A,10,20,-80\n'; tick(1); print('SB down ->', GV[3], GV[4], GV[5], GV[6])
+assert(GV[3] == 10 and GV[4] == 20 and GV[5] == -30 and GV[6] == 1, 'AI added and capped at 30 %')
+tick(5); assert(GV[6] == 1, 'still on within 0.3 s')
+tick(10); print('silent 0.45 s ->', GV[3], GV[4], GV[5], GV[6])
+assert(GV[6] == 0 and GV[5] == 0, 'AI zero after 0.3 s without lines')
+inq[#inq + 1] = 'A,0,15,15\n'; tick(1); vals.sb = -1024; tick(1); print('SB up again ->', GV[4], GV[5], GV[6])
+assert(GV[6] == 0 and GV[4] == 0, 'SB up ends AI at once')
+vals.sb = 1024; tick(1); inq[#inq + 1] = 'H\n'; inq[#inq + 1] = 'S,1,20\n'; tick(1); inq[#inq + 1] = 'A,0,30,30\n'; tick(1)
+print('during manoeuvre ->', GV[4], GV[5])
+assert(not (GV[4] == 30 and GV[5] == 30), 'a running manoeuvre has priority over AI lines')
+print('AI copilot ok')
+
