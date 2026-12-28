@@ -359,6 +359,31 @@ def qrot(q, v):
     return (vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx)
 
 
+def liftoff_config(port, fmt, folder=None):
+    r"""Write Liftoff's TelemetryConfiguration.json (Windows: %LOCALAPPDATA%\..\LocalLow\LuGus Studios\Liftoff).
+    An existing different file is kept as .bak. Returns the path, or None if Liftoff's folder is not there."""
+    import os
+    if folder is None:                                  # Windows, macOS, Linux (Unity's folders)
+        la = os.environ.get('LOCALAPPDATA')
+        home = Path.home()
+        tries = ([Path(la).parent / 'LocalLow'] if la else []) + [home / 'Library/Application Support', home / '.config/unity3d']
+        folder = next((t / 'LuGus Studios' / 'Liftoff' for t in tries if (t / 'LuGus Studios' / 'Liftoff').is_dir()), None)
+        if folder is None:
+            return None
+    folder = Path(folder)
+    if not folder.is_dir():
+        return None
+    f = folder / 'TelemetryConfiguration.json'
+    text = json.dumps({'EndPoint': f'127.0.0.1:{port}', 'StreamFormat': list(fmt)}, indent=2) + '\n'
+    if f.exists():
+        old = f.read_text(encoding='utf-8', errors='replace')
+        if old == text:
+            return f
+        f.with_suffix('.json.bak').write_text(old, encoding='utf-8')
+    f.write_text(text, encoding='utf-8')
+    return f
+
+
 def liftoff_parse(data, fmt):
     vals, i = {}, 0
     for f in fmt:
@@ -483,6 +508,7 @@ def main():
     ai_bridge.add_args(ap)
     ap.add_argument('--liftoff-format', default=','.join(LIFTOFF_DEFAULT),
                     help='StreamFormat of TelemetryConfiguration.json, comma separated, same order')
+    ap.add_argument('--no-liftoff-config', action='store_true', help="with --liftoff: do not write Liftoff's TelemetryConfiguration.json")
     a = ap.parse_args()
 
     if a.list:
@@ -518,6 +544,11 @@ def main():
     raw = open(f'telemetry-{stamp}.bin', 'wb') if a.raw else None
     try:
         if a.liftoff:
+            fmt = [f.strip() for f in a.liftoff_format.split(',') if f.strip()]
+            if not a.no_liftoff_config:
+                cf = liftoff_config(a.liftoff, fmt)
+                print(f'Liftoff telemetry config: {cf} (restart Liftoff if it was running)' if cf else
+                      'Liftoff folder not found: put TelemetryConfiguration.json in %LOCALAPPDATA%\\..\\LocalLow\\LuGus Studios\\Liftoff by hand (start Liftoff once first)')
             liftoff_loop(a.liftoff, [f.strip() for f in a.liftoff_format.split(',') if f.strip()], a.cells, stop)
             return
         if a.replay:

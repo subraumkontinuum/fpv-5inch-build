@@ -133,7 +133,7 @@ With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [script
 
 The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
 
-**Telemetry.** Liftoff can stream telemetry over UDP. Copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
+**Telemetry.** Liftoff can stream telemetry over UDP. `live_telemetry.py --liftoff` writes the file it needs for this by itself (start Liftoff once before, so its folder exists; a different file already there is kept as `.bak`; `--no-liftoff-config` leaves it alone). Restart Liftoff afterwards. By hand: copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
 
 ```
 C:\Users\<you>\AppData\LocalLow\LuGus Studios\Liftoff\

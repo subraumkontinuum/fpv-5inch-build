@@ -17,7 +17,7 @@ GS_README = """FPV ground station
 ==================
 Open ground-station.html in Chrome or Edge, press "Connect radio" (Pocket on USB, USB-VCP = LUA).
 Or with Python:  python live_telemetry.py --port COM5   then http://localhost:8080
-Liftoff:         copy TelemetryConfiguration.json to %AppData%\\..\\LocalLow\\LuGus Studios\\Liftoff\\,
+Liftoff:         python live_telemetry.py --liftoff writes Liftoff's TelemetryConfiguration.json itself (restart Liftoff);
                  python live_telemetry.py --liftoff  (add --vjoy for the AI copilot, see the docs)
 LLM agent:       python mcp_server.py   (pip install mcp)
 Docs: https://subraumkontinuum.github.io/fpv-5inch-build/   (30 Ground station, 34 AI pilot)
