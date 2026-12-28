@@ -249,7 +249,8 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="row">height hint <b id="aiup">–</b></div>
       <div class="row">pilot agrees <b id="aiagree" title="How often your stick points the same way as the copilot, when both steer">–</b></div>
       <div class="row">processing <b id="aifps">–</b></div>
-      <div class="ctl"><label title="Radio on USB (LUA): mnvr.lua adds it while SB is down. Liftoff: live_telemetry.py --liftoff --vjoy adds it on the virtual joystick while SB is down"><input type="checkbox" id="aisend"> steer for real (radio, or Liftoff through the vJoy bridge)</label></div>
+      <div class="ctl"><label title="Radio on USB (LUA): mnvr.lua adds it while SB is down. Liftoff: live_telemetry.py --liftoff --vjoy adds it on the virtual joystick while SB is down"><input type="checkbox" id="aisend"> steer for real (radio, or Liftoff through the vJoy bridge)</label>
+        <label title="Simulator only (Liftoff through the vJoy bridge; never sent to a real quad): the AI holds the height and follows the target up and down, or a 4-axis policy flies the throttle. Move the throttle stick or flip SB up to take it back"><input type="checkbox" id="aithr"> AI throttle too (simulator)</label></div>
       <div class="row">steering out <b id="aibridge">off</b></div>
     </div>
     <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
@@ -2651,7 +2652,10 @@ function policy(f) {
     const mask = new Float32Array(9216); mask.set(POL.frames[0], 0); mask.set(POL.frames[1], 3072); mask.set(POL.frames[2], 6144);
     const vec = new Float32Array(12); vec.set(POL.prev, 0); vec[4] = 1;          // next gate: always the first (no gate counter yet)
     POL.sess.run({mask: new ort.Tensor('float32', mask, [1, 3, 48, 64]), vec: new ort.Tensor('float32', vec, [1, 12])})
-      .then(r => { const a = r.sticks.data; POL.out = [a[0], a[1], a[2]]; POL.prev = [a[0], a[1], a[2], 0]; POL.ms = performance.now() - t; })
+      .then(r => { const a = r.sticks.data;                       // 3 outputs: roll, pitch, yaw; 4 (trained with --axes 4): roll, pitch, throttle, yaw
+        if (a.length >= 4) { POL.out = [a[0], a[1], a[3]]; POL.thr = a[2]; POL.prev = [a[0], a[1], a[2], a[3]]; }
+        else { POL.out = [a[0], a[1], a[2]]; POL.thr = null; POL.prev = [a[0], a[1], a[2], 0]; }
+        POL.ms = performance.now() - t; })
       .catch(e => { $('aipolinfo').textContent = 'run failed: ' + e.message; }).finally(() => { POL.busy = false; });
   }
   let n = 0; for (const v of m) if (v) n++;
@@ -2660,8 +2664,23 @@ function policy(f) {
 
 // steering: yaw towards the marker, pitch to keep its size; smoothed, rate-limited, capped
 let lostSince = null, prev = {rud: 0, ele: 0}, tPrev = 0, nFrames = 0, tFps = performance.now();
+// AI throttle (simulator only): hold the height it had when it took over, move that height with the target
+// (above the middle of the picture: climb), learn the hover throttle; a 4-axis policy gives the throttle itself
+const TH = {on: false, alt: 0, hover: 0, i: 0};
+function aiThrottle(r, dt) {
+  if (!$('aithr').checked || !$('aisend').checked || !SERVED) { TH.on = false; return null; }
+  const d = window.GSX && GSX.d;
+  if (!d || d.alt == null || d.age == null || d.age > 1) { TH.on = false; return null; }   // no fresh height: throttle stays the pilot's
+  if (!TH.on) { TH.on = true; TH.alt = d.alt; TH.hover = d.sticks ? d.sticks.thr : 0; TH.i = 0; }
+  if (r.policy) return POL.thr == null ? null : clamp(POL.thr * 100, 100);
+  if (r.found) TH.alt += -r.ny * 1.5 * dt;                                  // up to 1.5 m/s towards the target's height
+  TH.alt = Math.max(1.5, TH.alt);
+  const e = TH.alt - d.alt, vz = d.vspd || 0;
+  TH.i = clamp(TH.i + 2 * e * dt, 30);
+  return clamp(TH.hover + TH.i + clamp(8 * e - 6 * vz, 35), 100);
+}
 function step() {
-  if (!C.on || !C.hsv) { draw(); return; }
+  if (!C.on || !C.hsv) { TH.on = false; draw(); return; }
   const t0 = performance.now(), f = grab(); if (!f) { C.state = 'no video'; draw(); return; }
   const r = find(f), dt = tPrev ? Math.min(0.3, (t0 - tPrev) / 1000) : 0.07; tPrev = t0;
   const max = +$('aimax').value, k = +$('aigain').value / 10;
@@ -2687,7 +2706,8 @@ function step() {
   }
   const lim = 200 * dt;                                     // at most 200 % per second change
   rud = prev.rud + clamp(rud - prev.rud, lim); ele = prev.ele + clamp(ele - prev.ele, lim); ail = (prev.ail || 0) + clamp(ail - (prev.ail || 0), lim); prev = {rud, ele, ail};
-  C.last = r; C.out = {ail: Math.round(ail), rud: Math.round(rud), ele: Math.round(ele), t: Date.now()};
+  const thr = aiThrottle(r, dt);
+  C.last = r; C.out = {ail: Math.round(ail), rud: Math.round(rud), ele: Math.round(ele), thr: thr == null ? null : Math.round(thr), t: Date.now()};
   C.up = r.found ? (r.ny < -0.3 ? 'marker high: climb' : r.ny > 0.3 ? 'marker low: descend' : 'level') : '–';
   // does the pilot steer the same way? (only when both steer)
   const d = window.GSX && GSX.d, s = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
@@ -2706,8 +2726,8 @@ function send() {
   }
   if (!SERVED) { $('aibridge').textContent = 'connect the radio or open the page from live_telemetry.py'; return; }
   pending = true;
-  fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: C.out.ail || 0, rud: C.out.rud, ele: C.out.ele})})
-    .then(r => r.json()).then(j => { $('aibridge').textContent = j.ok ? (j.bridge.active ? `steering: yaw ${j.bridge.rud} %, pitch ${j.bridge.ele} %` : `waiting: ${j.bridge.why}`) : j.error; })
+  fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: C.out.ail || 0, rud: C.out.rud, ele: C.out.ele, thr: C.out.thr})})
+    .then(r => r.json()).then(j => { $('aibridge').textContent = j.ok ? (j.bridge.active ? `steering: roll ${j.bridge.ail || 0} %, pitch ${j.bridge.ele} %, yaw ${j.bridge.rud} %` + (j.bridge.thr != null ? `, throttle ${j.bridge.thr} %` : C.out.thr != null ? ', throttle: yours' : '') : `waiting: ${j.bridge.why}`) : j.error; })
     .catch(() => { $('aibridge').textContent = 'no answer from live_telemetry.py'; }).finally(() => { pending = false; });
 }
 $('aisend').onchange = () => { if (!$('aisend').checked) $('aibridge').textContent = 'off'; };

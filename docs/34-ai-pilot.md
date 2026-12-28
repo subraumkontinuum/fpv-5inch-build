@@ -16,7 +16,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 ## Safety rules (all stages)
 
 - The copilot only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**.
-- **Throttle is the pilot's** (stages 1–3). The policy can learn throttle too (`--axes 4`), but only for stage 4+.
+- **Throttle is the pilot's** on a real quad (stages 1–3). In the **simulator** the AI may fly the throttle too (tick box, vJoy bridge only); moving the throttle stick or SB up takes it back. The policy can learn throttle (`--axes 4`); on a real quad only for stage 4+.
 - Silence for 0.3 s = no steering. An axis the pilot moves more than 25 % is the pilot's alone until it is back in the middle for 0.5 s.
 - Indoors with the 28 g whoop first; never with the 5" quads.
 
@@ -42,6 +42,7 @@ Tested here without Windows: mixing logic and the hardware loop with stand-ins f
 ## Manoeuvres, macros and the copilot in Liftoff
 
 - **Copilot:** page → `live_telemetry.py` → vJoy, added to the Pocket's sticks (roll, pitch, yaw; throttle stays yours). Fly the sim quad in **Angle** mode: the copilot gives tilt commands; in Acro the same stick is a rotation rate and the quad keeps rolling.
+- **AI throttle (simulator only):** tick **AI throttle too (simulator)** next to *steer for real*. The AI then flies the throttle as well: it holds the height it had when it took over, moves that height with the target (target above the middle of the picture: climb) and learns the hover throttle; a policy trained with `--axes 4` gives the throttle itself. Take it back by **moving the throttle stick** (it stays yours until SB goes up) or **flipping SB up**. It only goes to the vJoy bridge, never to the radio: on a real quad the throttle stays the pilot's (stage 4 at the earliest).
 - **Manoeuvres and macros** run in `mnvr.lua` on the radio and reach Liftoff through the USB joystick and the bridge. With the Pocket as joystick the PC cannot reach the script, so start them **on the radio** (manoeuvre screen, SB down); the page's Start button says so.
 - **Macro replay** adds the recorded sticks after the radio's inputs, so the recording takes the stick travel of the taming dial (GV2) into account: what you flew is what replays (fixed 2026-12-28; before, roll and pitch replayed 1/GV2 times stronger, e.g. 1.7× at 60 % travel). Throttle is never replayed: hold it as during the recording.
 

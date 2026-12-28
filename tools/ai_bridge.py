@@ -39,14 +39,18 @@ class Mixer:
         self.max = max_pct / 100.0
         self.timeout, self.override, self.resume, self.sb_on = timeout, override, resume, sb_on
         self.invert = set(invert)              # copilot axes whose joystick axis runs the other way
-        self.ai = {'ail': 0.0, 'rud': 0.0, 'ele': 0.0, 't': -1e9}
+        self.ai = {'ail': 0.0, 'rud': 0.0, 'ele': 0.0, 'thr': None, 't': -1e9}
+        self.thr_ref = None                    # pilot's throttle stick when the AI took the throttle
+        self.thr_pilot = False                 # pilot moved the throttle stick: his until SB goes up
         self.blocked = {'ail': -1e9, 'rud': -1e9, 'ele': -1e9}
         self.lock = threading.Lock()
         self.info = {'active': False, 'rud': 0.0, 'ele': 0.0, 'why': 'no data yet'}
 
-    def set_ai(self, rud, ele, now, ail=0):
+    def set_ai(self, rud, ele, now, ail=0, thr=None):
+        """thr: throttle stick in % (-100 low .. 100 high), only in the simulator (vJoy); None = throttle stays the pilot's."""
         with self.lock:
-            self.ai = {'ail': float(ail or 0), 'rud': float(rud or 0), 'ele': float(ele or 0), 't': now}
+            self.ai = {'ail': float(ail or 0), 'rud': float(rud or 0), 'ele': float(ele or 0),
+                       'thr': None if thr is None else max(-100.0, min(100.0, float(thr))), 't': now}
 
     def mix(self, axes, now):
         """axes: list of -1..1 from the Pocket. Returns the list for vJoy."""
@@ -72,8 +76,26 @@ class Mixer:
                 why = f'pilot has {name}'
             added[name] = add
             out[i] = clamp(pilot + add, 1.0)
-        self.info = {'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
-        self._report(why.split(' has ')[0] if why.startswith('pilot') else why, now)
+        # throttle (simulator only): the AI sets it absolutely; moving the throttle stick by more than 15 % of its travel
+        # from where it was when the AI took it, or SB up, gives it back to the pilot at once
+        ti, thr_ai = self.map.get('thr', 2), ai.get('thr')
+        added_thr = None
+        if sb <= self.sb_on:
+            self.thr_ref, self.thr_pilot = None, False
+        elif ti < len(axes):
+            if active and thr_ai is not None and not self.thr_pilot:
+                if self.thr_ref is None:
+                    self.thr_ref = axes[ti]
+                if abs(axes[ti] - self.thr_ref) > 0.3:          # 15 % of the travel (-1..1)
+                    self.thr_pilot = True
+                    why = 'pilot has thr'
+                else:
+                    out[ti] = clamp(thr_ai / 100.0, 1.0)
+                    added_thr = round(thr_ai)
+            elif not active:
+                self.thr_ref = None
+        self.info = {'thr': added_thr, 'active': active, 'ail': round(added.get('ail', 0) * 100), 'rud': round(added.get('rud', 0) * 100), 'ele': round(added.get('ele', 0) * 100), 'why': why}
+        self._report('pilot thr' if why == 'pilot has thr' else 'pilot' if why.startswith('pilot') else why, now)
         return out
 
     def _report(self, why, now):
@@ -83,7 +105,8 @@ class Mixer:
             self._last, self._lastT = why, now
             hint = {'steering': 'AI steers along', 'SB up': 'SB is up: flip SB down to let the AI steer',
                     'no copilot data': 'nothing from the page: copilot Start pressed and "steer for real" ticked?',
-                    'pilot': 'you are steering (stick > 25 %): the AI waits until that stick is back in the middle'}.get(why, why)
+                    'pilot': 'you are steering (stick > 25 %): the AI waits until that stick is back in the middle',
+                    'pilot thr': 'you moved the throttle stick: throttle is yours until SB goes up'}.get(why, why)
             print(f'\nai bridge: {hint}', flush=True)
 
 

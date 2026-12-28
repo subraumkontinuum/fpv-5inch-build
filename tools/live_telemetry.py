@@ -243,8 +243,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if self.path == '/ai':
                 ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
-                if MIXER is not None:                      # Liftoff: vJoy bridge
-                    MIXER.set_ai(rud, ele, time.time(), ail)
+                thr = body.get('thr')
+                thr = None if thr is None else float(thr)
+                if MIXER is not None:                      # Liftoff: vJoy bridge (simulator: the AI may also have the throttle)
+                    MIXER.set_ai(rud, ele, time.time(), ail, thr)
                     res = {'ok': True, 'bridge': MIXER.info}
                 elif ser is not None:                       # radio on USB (LUA): mnvr.lua adds it while SB is down
                     ok = send('A,%d,%d,%d\n' % (ail, ele, rud))

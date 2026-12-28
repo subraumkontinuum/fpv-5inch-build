@@ -65,3 +65,26 @@ assert pick([('T500 RS Gear Shift', 2), ('vJoy Device', 8), ('STM32 Joystick', 8
 assert pick([('T500 RS Gear Shift', 2)]) is None
 assert pick([('Xbox Controller', 6), ('Foo', 8)], 'foo') == 1
 print('OK: the radio is picked, not a gear shifter or vJoy')
+
+# AI throttle (simulator only): absolute, pilot takes it back by moving the throttle stick or SB up
+from ai_bridge import Mixer
+m = Mixer()
+base = [0.0, 0.0, -0.2, 0.0, 1.0, 1.0, 0.0, 0.0]          # throttle stick at -0.2, SB down
+m.set_ai(0, 0, 10.0, 0, thr=10); o = m.mix(list(base), 10.01)
+assert abs(o[2] - 0.10) < 1e-6 and m.info['thr'] == 10, ('AI sets the throttle', o[2], m.info)
+m.set_ai(0, 0, 10.1, 0); o = m.mix(list(base), 10.11)
+assert abs(o[2] + 0.2) < 1e-6, 'no thr from the page: pilot throttle'
+m.set_ai(0, 0, 10.2, 0, thr=30); o = m.mix(list(base), 10.21); assert abs(o[2] - 0.30) < 1e-6
+moved = list(base); moved[2] = 0.2                            # pilot pushes throttle by 20 % of the travel
+m.set_ai(0, 0, 10.3, 0, thr=30); o = m.mix(moved, 10.31)
+assert abs(o[2] - 0.2) < 1e-6 and m.info['thr'] is None, 'throttle stick moved: pilot has it'
+m.set_ai(0, 0, 10.4, 0, thr=30); o = m.mix(list(base), 10.41)
+assert abs(o[2] + 0.2) < 1e-6, 'stays with the pilot until SB goes up'
+up = list(base); up[5] = -1.0; m.mix(up, 10.5)
+m.set_ai(0, 0, 10.6, 0, thr=30); o = m.mix(list(base), 10.61)
+assert abs(o[2] - 0.30) < 1e-6, 'after SB up and down again the AI may take it'
+up[2] = -0.2; m.set_ai(0, 0, 10.7, 0, thr=30); o = m.mix(up, 10.71)
+assert abs(o[2] + 0.2) < 1e-6, 'SB up: pilot throttle at once'
+m.set_ai(0, 0, 10.8, 0, thr=30); o = m.mix(list(base), 11.5)
+assert abs(o[2] + 0.2) < 1e-6, 'stale AI data: pilot throttle'
+print('OK: AI throttle in the sim, the pilot takes it back with the throttle stick or SB')

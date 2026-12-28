@@ -67,6 +67,16 @@ async def main(a):
             st3 = mcp_server.get_state()['copilot'] or {}
             check(st3.get('mode') == 'object' and st3.get('on') and st3.get('found'), f"page follows the object from the API: {st3.get('state')}")
             check(st3.get('steering_out') is False, 'steering for real still off (the pilot decides)')
+            sent = []
+            pg.on('request', lambda rq: sent.append(rq.post_data) if rq.url.endswith('/ai') else None)
+            await pg.check('#aisend'); await pg.check('#aithr'); await pg.wait_for_timeout(1200)
+            bodies = [json.loads(b) for b in sent if b]
+            thr_ok = bodies and all(b.get('thr') is not None and -100 <= b['thr'] <= 100 for b in bodies[-5:])
+            check(thr_ok, f'AI throttle sent with steering (sim): {len(bodies)} /ai lines, last {bodies[-1] if bodies else None}')
+            await pg.uncheck('#aithr'); sent.clear(); await pg.wait_for_timeout(600)
+            bodies = [json.loads(b) for b in sent if b]
+            check(bodies and bodies[-1].get('thr') is None, 'AI throttle off: no thr sent, throttle stays the pilot\'s')
+            await pg.uncheck('#aisend')
             hz = await pg.evaluate("FAST.hz")
             check(hz > 25, f'fast lane: page gets {hz:.0f} telemetry values/s (was 5)')
             fps = await pg.evaluate("COP.fps")
