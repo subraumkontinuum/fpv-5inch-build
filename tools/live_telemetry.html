@@ -181,7 +181,7 @@ body.night #vidcard{filter:brightness(.75)}
   <button id="nightbtn" title="Dim red night look">Night</button>
   <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
   <button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button>
-  <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button>
+  <button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Video off</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button>
 </header>
 <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
 <main>
@@ -1162,7 +1162,7 @@ async function startVideo() {
     if (!id) await listCams();                       // labels appear only after the first permission
     const st = stream.getVideoTracks()[0].getSettings();
     $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
-    if (id !== 'screen') store('cam', st.deviceId || id); store('video', 'on');
+    if (id !== 'screen') { store('cam', st.deviceId || id); store('video', 'on'); } else store('video', 'off');   // a window must be picked again after a reload
     $('vidcard').classList.add('on'); $('vbtn').textContent = 'Video on';
   } catch (e) {
     $('vidcard').classList.add('on');
@@ -1175,6 +1175,11 @@ $('vbtn').onclick = async () => {
   } else { if (!$('vsel').options.length) await listCams(); await startVideo(); }
 };
 $('vsel').onchange = startVideo;
+$('vwin').onclick = async () => {                   // straight to the window picker, without asking for a camera first
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { $('vidcard').classList.add('on'); $('vinfo').textContent = 'This browser cannot capture a window; use Chrome or Edge on a PC.'; return; }
+  if (!$('vsel').querySelector('option[value=screen]')) await listCams();
+  $('vsel').value = 'screen'; await startVideo();
+};
 $('vbig').onclick = () => {                         // video across the whole page width
   const big = $('mid').classList.toggle('bigvid');
   $('vidcard').style.gridColumn = big ? '1 / -1' : '';

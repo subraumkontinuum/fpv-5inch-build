@@ -147,7 +147,7 @@ python tools/live_telemetry.py --liftoff
 
 and open **http://localhost:8080**. The tool turns the sim data into the same values as from the radio: attitude, speed, course, height (from the start point), vertical speed, sticks (Liftoff's own input), battery, motor rpm, and a position drawn on the map around a neutral point. Pass `--cells 4` for a 4S sim pack. If you change `StreamFormat`, give the same order with `--liftoff-format Timestamp,Position,...`.
 
-**Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: **Video on** → in the source list **Screen or window (simulator)** → pick the Liftoff window. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
+**Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: button **Game window** in the top bar → in the browser's dialog the **Window** tab → Liftoff → **Share**. No camera permission is needed for this; if the browser asks for a camera anyway, close that and use **Game window**. Works on the docs website too (picture only, the values there are simulated). After reloading the page, pick the window again. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
 
 **What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line in the Predicted flight path card says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
 
