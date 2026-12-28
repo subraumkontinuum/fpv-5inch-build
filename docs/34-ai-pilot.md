@@ -5,7 +5,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | Stage | What | Status |
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
-| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
@@ -34,6 +34,36 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
 6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
+
+## Test plan in a simulator
+
+Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (**Video → Screen or window (simulator)**), the copilot steers through the vJoy bridge.
+
+**Which simulator**
+
+| Simulator | Why | Link to the ground station |
+|---|---|---|
+| **Liftoff** (5") | already set up; race tracks with gates, track editor | telemetry over UDP (`--liftoff`), window capture, vJoy |
+| **Liftoff: Micro Drones** | indoor rooms and a whoop like the Meteor75, track editor | window capture, vJoy; UDP telemetry not checked yet |
+| **VelociDrone** | many gate tracks; the simulator of the tAInyPilot videos | window capture, vJoy |
+
+**Track for the AI.** In the track editor: square gates in **one strong colour** that is nowhere else in the picture (orange or pink), a plain dark or grey floor, good light. Three layouts, the same as in the mini simulator: **straight** (4 gates in a line, 3–4 m apart), **slalom** (offset left and right) and **oval**. Save them as *ai-straight*, *ai-slalom* and *ai-oval* so every test runs on the same track.
+
+**Game settings.** Windowed or borderless (fullscreen often captures black), the window not minimised, camera angle and FOV of the sim quad written into the page profile (**camera tilt**, **FOV**), angle mode on the sim quad, as on the copilot's real quads.
+
+**Tests, in this order.** Each one with **Record** on in the page, so the session can be replayed and compared.
+
+| # | Test | How | Passed when |
+|---|---|---|---|
+| T1 | Picture | Video → window → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
+| T2 | Seeing | Copilot mode **gate** (or **marker** on one gate), steering **off**, fly *ai-straight* by hand | gate found in ≥ 90 % of the frames when it is in view; **pilot agrees** ≥ 70 % |
+| T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
+| T4 | Steering along | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
+| T5 | More help | max 30 %, *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
+| T6 | Learned policy | mode **Learned policy**, `policy.onnx` from the homelab, steering off first, then on at 15 % | steering in the bars matches the way to the next gate; then gates passed with only throttle from you |
+| T7 | LLM | Hermes with the MCP server: "follow the orange gate", "stop" | mode and target change within a second; it never gets steering for real |
+
+When T4 and T5 pass in Liftoff: the same with the Meteor75 indoors (stage 3), steering at 15 % first, one gate, nothing breakable around.
 
 ## Stage 3: the real quad through the radio
 

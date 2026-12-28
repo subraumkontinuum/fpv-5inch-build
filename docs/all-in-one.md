@@ -2987,7 +2987,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | Stage | What | Status |
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
-| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
@@ -3016,6 +3016,36 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
 6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
+
+### Test plan in a simulator
+
+Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (**Video → Screen or window (simulator)**), the copilot steers through the vJoy bridge.
+
+**Which simulator**
+
+| Simulator | Why | Link to the ground station |
+|---|---|---|
+| **Liftoff** (5") | already set up; race tracks with gates, track editor | telemetry over UDP (`--liftoff`), window capture, vJoy |
+| **Liftoff: Micro Drones** | indoor rooms and a whoop like the Meteor75, track editor | window capture, vJoy; UDP telemetry not checked yet |
+| **VelociDrone** | many gate tracks; the simulator of the tAInyPilot videos | window capture, vJoy |
+
+**Track for the AI.** In the track editor: square gates in **one strong colour** that is nowhere else in the picture (orange or pink), a plain dark or grey floor, good light. Three layouts, the same as in the mini simulator: **straight** (4 gates in a line, 3–4 m apart), **slalom** (offset left and right) and **oval**. Save them as *ai-straight*, *ai-slalom* and *ai-oval* so every test runs on the same track.
+
+**Game settings.** Windowed or borderless (fullscreen often captures black), the window not minimised, camera angle and FOV of the sim quad written into the page profile (**camera tilt**, **FOV**), angle mode on the sim quad, as on the copilot's real quads.
+
+**Tests, in this order.** Each one with **Record** on in the page, so the session can be replayed and compared.
+
+| # | Test | How | Passed when |
+|---|---|---|---|
+| T1 | Picture | Video → window → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
+| T2 | Seeing | Copilot mode **gate** (or **marker** on one gate), steering **off**, fly *ai-straight* by hand | gate found in ≥ 90 % of the frames when it is in view; **pilot agrees** ≥ 70 % |
+| T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
+| T4 | Steering along | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
+| T5 | More help | max 30 %, *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
+| T6 | Learned policy | mode **Learned policy**, `policy.onnx` from the homelab, steering off first, then on at 15 % | steering in the bars matches the way to the next gate; then gates passed with only throttle from you |
+| T7 | LLM | Hermes with the MCP server: "follow the orange gate", "stop" | mode and target change within a second; it never gets steering for real |
+
+When T4 and T5 pass in Liftoff: the same with the Meteor75 indoors (stage 3), steering at 15 % first, one gate, nothing breakable around.
 
 ### Stage 3: the real quad through the radio
 
@@ -3701,15 +3731,18 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 
 - [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
 - [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look
-- [ ] Stage 1 on real video: Liftoff window and Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
+- [ ] Simulator tracks *ai-straight*, *ai-slalom*, *ai-oval* in the Liftoff track editor (one strong gate colour, plain floor)
+- [ ] Simulator tests T1–T7 in order ([test plan](34-ai-pilot.md#test-plan-in-a-simulator)), each one recorded
+- [ ] Stage 1 on real video: Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
-- [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down
+- [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down (tests T3–T5)
 - [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
 - [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
-- [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
+- **Stage 5, learned policy** (the way tAInyPilot races): a small network, trained by reinforcement learning in the own simulator, sees only a 64 × 48 gate mask and the next gate's number and gives the sticks. Trained on the homelab GPU, then flown in Liftoff or VelociDrone through the window capture (test T6), then on the whoop
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
-- [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
+- [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station (test T6)
+- [ ] Gate counter for the policy in the page (now fixed at the first gate)
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 
