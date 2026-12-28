@@ -1,0 +1,194 @@
+# One place for the numbers of every aircraft. site-tools/hangar_tables.py writes the tables in
+# README.md ("The quads") and docs/29-hangar.md ("Comparison") from this file; CI checks they match.
+# Links are written as seen from docs/ (e.g. 03-velox-parts.md, ../config/...); README gets them adjusted.
+# Numbers under `calc` feed computed rows (impact energy, battery share).
+
+crafts:
+  velox:
+    name: 'Velox 5in'
+    calc: {mass_kg: 0.676, vmax_kmh: 150, pack_g: 206}
+    origin: "**self-built** from parts"
+    type: '5" FPV freestyle, self-built'
+    frame: 'AxisFlying Manta 5 SE V2 DC (deadcat)'
+    size: '226 mm'
+    stack: 'T-Motor Velox F7 SE + Velox V70A'
+    props: 'Gemfan 51466, 5.1" 3-blade'
+    motors: 'T-Motor F60 Pro IV 2207.5, 1950 KV'
+    cost: '≈ 410 € without batteries'
+    weight_dry: "**470 g** (measured)"
+    weight_takeoff: "**676 g** (measured)"
+    battery: '6S 1300 mAh LiPo, 22.2 V, XT60'
+    energy: '28.9 Wh'
+    esc: '70 A per motor'
+    twr: '≈ 10–11 : 1'
+    hover: "**≈ 18 % throttle, 5.2 A, 117 W** (measured), ≈ 173 W per kg"
+    top_speed: '≈ 150 km/h (≈ 120 km/h with 3.6" props)'
+    flight_time: "**8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated)"
+    performance: '≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured)'
+    levelling: 'Angle mode'
+    gps: 'HGLRC M100-5883 with compass'
+    gps_rescue: 'GPS + compass, GPS Rescue'
+    where: 'open field, A3'
+    fc: 'Velox F7 SE (F722), 128 MB blackbox'
+    camera: 'HGLRC L2, analog'
+    video: 'TBS Unify Pro32 DP + HGLRC L2, analog'
+    video_link: 'analog 5.8 GHz, 25 mW → Skydroid'
+    control: 'Pocket, ELRS 2.4 GHz (RP3)'
+    lost: 'JHE42B finder buzzer (to fit), GPS position in the OSD and radio'
+    dial: '50 → 100 % throttle'
+    legal: 'A3 (privately built, > 250 g)'
+    status: "**flying**, tamed, hover test done"
+    status_short: 'flying'
+    docs: "[parts](03-velox-parts.md) · [wiring](04-velox-wiring.md) · [Betaflight](05-velox-betaflight.md) · [taming](06-velox-taming-the-beast.md)"
+    docs_short: "[parts](03-velox-parts.md), [flight math](24-flight-math.md)"
+  argus:
+    name: 'Argus 5in'
+    calc: {mass_kg: 0.654, vmax_kmh: 145, pack_g: 206}
+    origin: "**self-built** from parts"
+    type: '5" FPV freestyle, self-built'
+    frame: 'Manta 5 SE V2 DC (deadcat), same frame'
+    size: '226 mm (same frame)'
+    stack: 'Argus ECO F722 + Argus ECO 60A'
+    props: 'HQProp R29, 5.1" 3-blade'
+    motors: 'Axisflying AE2505, 1750 KV'
+    cost: '≈ 370 € without batteries'
+    weight_dry: '448 g (spec)'
+    weight_takeoff: '≈ 654 g (with the same 206 g pack)'
+    battery: '6S 1300 mAh LiPo, 22.2 V, XT60'
+    energy: '28.9 Wh'
+    esc: '60 A (70 A peak)'
+    twr: '–'
+    hover: '–'
+    top_speed: '≈ 140–150 km/h'
+    flight_time: '5–10 min'
+    performance: '≈ 140–150 km/h (review)'
+    levelling: 'Angle mode, position + altitude hold (planned)'
+    gps: 'GPS under the GoPro mount (model not published)'
+    gps_rescue: 'GPS, GPS Rescue (planned)'
+    where: 'open field, A3'
+    fc: 'Argus ECO F722, 16 MB blackbox'
+    camera: '1200 TVL, analog'
+    video: 'Smurfs V2 + 1200 TVL, analog'
+    video_link: 'analog 5.8 GHz, 25 mW → Skydroid'
+    control: 'Pocket, ELRS 2.4 GHz (RP3)'
+    lost: 'GPS position'
+    dial: '55 → 100 % throttle'
+    legal: 'A3 (privately built, > 250 g)'
+    status: 'parts arriving soon'
+    status_short: 'parts arriving'
+    docs: "[parts](09-argus-parts.md) · [wiring](10-argus-wiring.md) · [Betaflight](11-argus-betaflight.md) · [first flight](12-argus-first-flight.md)"
+    docs_short: "[parts](09-argus-parts.md)"
+  meteor:
+    name: 'Meteor75 Pro II'
+    calc: {mass_kg: 0.045, vmax_kmh: 85}
+    origin: 'bought ready to fly (BNF)'
+    type: '1S tiny whoop, BNF'
+    frame: '75 mm whoop frame with ducts'
+    size: '80 mm'
+    stack: 'Matrix 1S 5IN1 II (FC, 12 A ESC, ELRS, VTX, OSD on one board)'
+    props: 'Gemfan 1811, 45 mm 3-blade, **in ducts**'
+    motors: 'BETAFPV 1102 (2026), 21000 KV'
+    cost: '129.99 €'
+    weight_dry: '28 g'
+    weight_takeoff: '≈ 45 g (680 mAh pack, estimate)'
+    battery: '1S 680 mAh LiHV, 3.8 V, BT2.0'
+    energy: '2.58 Wh'
+    esc: '12 A (18 A peak)'
+    twr: '6.3 : 1 (with 580 mAh)'
+    hover: '–'
+    top_speed: '≈ 85 km/h'
+    flight_time: '6 min hard, up to 11:30 calm'
+    performance: '≈ 85 km/h, 6–11 min on 680 mAh (review / maker)'
+    levelling: 'Angle mode'
+    gps: 'none'
+    gps_rescue: 'none'
+    where: 'indoors, garden'
+    fc: 'Matrix 1S 5IN1 II (G473), 16 MB blackbox'
+    camera: 'Air Camera 16:9, 173°, analog'
+    video: 'onboard 25–400 mW VTX (run at 25 mW) + Air Camera, analog'
+    video_link: 'analog 5.8 GHz, 25 mW → Skydroid'
+    control: 'Pocket, ELRS 2.4 GHz (onboard)'
+    lost: 'motor beeps'
+    dial: '50 → 100 % throttle'
+    legal: "under 250 g with camera: registration and insurance ([rules](33-meteor75-pro-ii.md#rules))"
+    status: 'chosen 2026-12-28, not here yet'
+    status_short: 'chosen'
+    docs: "[setup, radio, charging, tuning](33-meteor75-pro-ii.md)"
+    docs_short: "[Meteor75 Pro II](33-meteor75-pro-ii.md)"
+  mini3:
+    name: 'DJI Mini 3 Pro'
+    calc: {mass_kg: 0.249, vmax_kmh: 57.6}
+    type: 'camera drone'
+    size: '247 mm'
+    props: 'DJI folding props'
+    motors: 'DJI'
+    cost: '–'
+    weight_dry: '–'
+    weight_takeoff: '< 249 g'
+    battery: 'DJI Intelligent Flight Battery'
+    energy: '–'
+    esc: '–'
+    twr: '–'
+    hover: '–'
+    top_speed: '57 km/h (S mode, 16 m/s)'
+    flight_time: '≈ 30 min hover'
+    levelling: 'GPS hold, obstacle sensing'
+    gps_rescue: 'GPS, return to home'
+    where: 'almost anywhere (C0)'
+    fc: 'DJI'
+    camera: 'gimbal camera, 4K'
+    video_link: 'DJI O3 digital, 1080p live, ≈ 120 ms'
+    control: 'DJI RC / RC Motion 2'
+    lost: 'DJI Fly app, last position'
+    status_short: 'flying'
+    docs_short: 'DJI'
+
+tables:
+  readme:                       # README.md, section "The quads"
+    crafts: [velox, argus, meteor]
+    rows:
+      - [Origin, origin]
+      - [Frame, frame]
+      - [Stack, stack]
+      - [Motors, motors]
+      - [Video, video]
+      - [GPS, gps]
+      - [Weight, "{weight_dry} without battery, {weight_takeoff} ready to fly"]
+      - [Performance, performance]
+      - [Taming dial (S1), dial]
+      - [Legal (EU), legal]
+      - [Status, status]
+      - [Docs, docs]
+  compare:                      # docs/29-hangar.md, section "Comparison"
+    crafts: [velox, argus, meteor, mini3]
+    rows:
+      - ["**Basics**"]
+      - [Type, type]
+      - ["Size (motor to motor, diagonal)", size]
+      - [Props, props]
+      - [Motors, motors]
+      - [Cost, cost]
+      - ["**Weight and power**"]
+      - [Weight without battery, weight_dry]
+      - [Take-off weight, weight_takeoff]
+      - [Battery, battery]
+      - [Pack energy, energy]
+      - [Battery share of take-off weight, "=pack_share"]
+      - [ESC, esc]
+      - [Thrust-to-weight, twr]
+      - [Hover, hover]
+      - ["**Flying**"]
+      - [Top speed, top_speed]
+      - [Energy at top speed (½ m v²), "=impact"]
+      - [Flight time, flight_time]
+      - [Self-levelling / hold, levelling]
+      - [GPS / return home, gps_rescue]
+      - [Where, where]
+      - ["**Electronics**"]
+      - [Flight controller, fc]
+      - [Camera, camera]
+      - [Video link, video_link]
+      - [Control, control]
+      - [Lost-model help, lost]
+      - ["**Status**", status_short]
+      - [Docs, docs_short]

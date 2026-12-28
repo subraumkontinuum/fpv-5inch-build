@@ -3859,18 +3859,19 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 ### Comparison
 
-All aircraft side by side. **Measured** values are marked; the rest are manufacturer or review figures.
+All aircraft side by side. **Measured** values are marked; the rest are manufacturer or review figures. The table is written from [`data/hangar.yml`](../data/hangar.yml) (`python site-tools/hangar_tables.py`); change numbers there, and the README table follows.
 
+<!-- hangar:compare -->
 | | **Velox 5in** | **Argus 5in** | **Meteor75 Pro II** | **DJI Mini 3 Pro** |
 |---|---|---|---|---|
 | **Basics** | | | | |
 | Type | 5" FPV freestyle, self-built | 5" FPV freestyle, self-built | 1S tiny whoop, BNF | camera drone |
 | Size (motor to motor, diagonal) | 226 mm | 226 mm (same frame) | 80 mm | 247 mm |
 | Props | Gemfan 51466, 5.1" 3-blade | HQProp R29, 5.1" 3-blade | Gemfan 1811, 45 mm 3-blade, **in ducts** | DJI folding props |
-| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV | BETAFPV 1102, 21000 KV | DJI |
+| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV | BETAFPV 1102 (2026), 21000 KV | DJI |
 | Cost | ≈ 410 € without batteries | ≈ 370 € without batteries | 129.99 € | – |
 | **Weight and power** | | | | |
-| Weight without battery | **470 g** (measured) | 448 g | 28 g | – |
+| Weight without battery | **470 g** (measured) | 448 g (spec) | 28 g | – |
 | Take-off weight | **676 g** (measured) | ≈ 654 g (with the same 206 g pack) | ≈ 45 g (680 mAh pack, estimate) | < 249 g |
 | Battery | 6S 1300 mAh LiPo, 22.2 V, XT60 | 6S 1300 mAh LiPo, 22.2 V, XT60 | 1S 680 mAh LiHV, 3.8 V, BT2.0 | DJI Intelligent Flight Battery |
 | Pack energy | 28.9 Wh | 28.9 Wh | 2.58 Wh | – |
@@ -3893,6 +3894,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Lost-model help | JHE42B finder buzzer (to fit), GPS position in the OSD and radio | GPS position | motor beeps | DJI Fly app, last position |
 | **Status** | flying | parts arriving | chosen | flying |
 | Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
+<!-- /hangar:compare -->
 
 *Energy at top speed* is what hits whatever the quad hits: the 5" quads carry about 20 times the Mini's and about 45 times the whoop's. That is why the 5" quads only fly in A3, far from people, and why the whoop is the one for indoors.
 

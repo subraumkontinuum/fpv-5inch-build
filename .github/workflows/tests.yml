@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+          pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.5,<10" pyyaml numpy "gymnasium>=1.0"
+      - name: Radio models are generated from site-tools/edgetx_models.py
+        run: python site-tools/edgetx_models.py && git diff --exit-code config/edgetx/MODELS
+      - name: Radio models are safe (sticks always override)
+        run: python site-tools/edgetx_models_test.py
+      - name: Manoeuvre and AI script on the radio (Lua)
+        run: lua5.4 site-tools/mnvr_test.lua
+      - name: AI bridge for Liftoff (pilot always wins)
+        run: python site-tools/ai_bridge_test.py
+      - name: AI simulator
+        run: python site-tools/sim_test.py
+      - name: Aircraft tables match data/hangar.yml
+        run: python site-tools/hangar_tables.py --check
+      - name: Docs build and links
+        run: mkdocs build --strict && python site-tools/check_links.py
+
+  ground-station:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        run: |
+          pip install playwright pillow numpy onnxruntime mcp
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/npm && cd /tmp/npm
+          npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 >/dev/null
+          mkdir leaflet ort && tar xzf leaflet-1.9.4.tgz -C leaflet && tar xzf onnxruntime-web-1.31.1.tgz -C ort
+      - name: Page in a headless browser (copilot, radio output, policy.onnx)
+        run: python site-tools/page_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Control API and MCP server
+        run: python site-tools/api_test.py --leaflet /tmp/npm/leaflet/package/dist

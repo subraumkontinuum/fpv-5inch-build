@@ -48,6 +48,7 @@ What you find here:
 
 ## The quads
 
+<!-- hangar:readme -->
 | | **Velox 5in** | **Argus 5in** | **Meteor75 Pro II** |
 |---|---|---|---|
 | Origin | **self-built** from parts | **self-built** from parts | bought ready to fly (BNF) |
@@ -56,12 +57,13 @@ What you find here:
 | Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV | BETAFPV 1102 (2026), 21000 KV |
 | Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog | onboard 25–400 mW VTX (run at 25 mW) + Air Camera, analog |
 | GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) | none |
-| Weight | **676 g** with battery, 470 g without, measured | 448 g without battery (spec) | 28 g without battery (≈ 45 g with a 680 mAh pack, estimated) |
+| Weight | **470 g** (measured) without battery, **676 g** (measured) ready to fly | 448 g (spec) without battery, ≈ 654 g (with the same 206 g pack) ready to fly | 28 g without battery, ≈ 45 g (680 mAh pack, estimate) ready to fly |
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured) | ≈ 140–150 km/h (review) | ≈ 85 km/h, 6–11 min on 680 mAh (review / maker) |
 | Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle | 50 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) | under 250 g with camera: registration and insurance ([rules](docs/33-meteor75-pro-ii.md#rules)) |
 | Status | **flying**, tamed, hover test done | parts arriving soon | chosen 2026-12-28, not here yet |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) | [setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
+<!-- /hangar:readme -->
 
 
 **Shared by all:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
