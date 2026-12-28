@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Velox parts: full accessory list of the Manta 5 SE V2 DC kit (plates, printed parts, screws, analog/O4 Lite/O4 Pro/O3 extras) |
 | 2026-12-28 | Velox parts: frame data from the Axisflying manual (226 mm, 177 g with printed parts, mounting sizes, plates); weight balance with the real frame and battery weights |
 | 2026-12-28 | Velox parts: first FPV24 order (2026-09-28) with item numbers; exact variants in the parts table (F60 Pro IV V2, 130C packs, Ethix strap 4-pack, ShortSafer V2, ISDT 608PD data) |
 | 2026-12-27 | Ground station: attitude indicator limited to 760 px wide, so it no longer fills a large screen; browser hint (Opera/Vivaldi/Brave can fail to open the port) |

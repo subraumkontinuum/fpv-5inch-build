@@ -256,7 +256,40 @@ From the Axisflying manual in the kit:
 | Arms | 6 mm |
 | Weight | 172 g + 5 g printed parts |
 
-The O3 version of the kit adds a universal 3D-printed tail, 2 O3 camera spacers, 4 × M1.6 × 8 mm and 4 × M2 × 5 mm screws (for a DJI O3 air unit, not used here).
+#### What is in the kit
+
+| Carbon and frame parts | Qty | Printed and small parts | Qty |
+|---|---|---|---|
+| Top plate | 1 | GoPro mount | 1 |
+| Middle plate | 1 | Beeper bracket | 1 |
+| Bottom plate | 1 | GPS mount | 1 |
+| Front arm | 2 | Receiver antenna mount | 1 |
+| Rear arm | 2 | XT60 male insulator (XT60EW-M) | 1 |
+| Protection plate | 1 | Cable sleeve | 4 |
+| Camera mount, aluminium (L, R) | 1 + 1 | Buzzer | 1 |
+| Foot pad, injection-moulded | 4 | Anti-slip silicone battery strap | 2 |
+| Front side plate (L, R) | 1 + 1 | Custom power cable | 1 |
+| Rear side plate (L, R) | 1 + 1 | AXIS Panda stickers | 2 |
+| Battery anti-slip pad (L, R) | 1 + 1 | | |
+
+| Screws and nuts | Qty |
+|---|---|
+| M2.5 × 8 countersunk | 2 |
+| M3 nylon nut | 4 |
+| M3 × 20 aluminium standoff | 4 |
+| M3 × 8 button head with washer | 4 |
+| M3 × 12 button head | 16 |
+| M3 × 6 countersunk | 6 |
+| M3 × 10 countersunk | 2 |
+| M3 × 12 countersunk | 4 |
+| M3 × 16 countersunk | 4 |
+| M3 × 30 countersunk | 4 |
+| M5 flange nut, stainless | 1 |
+| M5 × 20 flat head, stainless | 1 |
+
+**Analog / O4 Lite version** (this build, analog camera): universal 3D-printed tail, 2 O4 Lite camera spacers, 4 each of M2 × 5, M2 × 6 and M2 × 10 button head screws. The kit also lists extras for the DJI O4 Pro (tail, spacers, 4 damping columns, M2 screws) and O3 (tail, 2 spacers, 4 × M1.6 × 8, 4 × M2 × 5); those are not used here.
+
+Useful leftovers: the kit's own **buzzer**, the **GPS mount** and two **silicone battery straps** (the build uses the Ethix straps).
 
 ### Weight
 
