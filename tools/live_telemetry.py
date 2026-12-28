@@ -172,11 +172,27 @@ APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/mani
              '/gs-icon-192.png': ('gs-icon-192.png', 'image/png'), '/gs-icon-512.png': ('gs-icon-512.png', 'image/png')}
 
 
+MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         # Manoeuvre commands for the radio script: {"cmd": "start", "n": 2, "size": 20} | stop | record
+        # AI copilot (stage 2, Liftoff via vJoy): POST /ai {"rud": %, "ele": %}
         try:
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}')
+            if self.path == '/ai':
+                if MIXER is None:
+                    res = {'ok': False, 'error': 'bridge not running (start with --vjoy)'}
+                else:
+                    MIXER.set_ai(body.get('rud', 0), body.get('ele', 0), time.time())
+                    res = {'ok': True, 'bridge': MIXER.info}
+                out = json.dumps(res).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(out)
+                return
             c = body.get('cmd')
             line = {'start': 'S,%d,%d\n' % (int(body.get('n', 1)), int(body.get('size', 20))),
                     'stop': 'X\n', 'record': 'R\n'}.get(c)
@@ -198,6 +214,8 @@ class Handler(BaseHTTPRequestHandler):
             last_poll = time.time()
             with lock:
                 d = dict(state)
+            if MIXER is not None:
+                d['ai_bridge'] = MIXER.info
             d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
             body, ctype = json.dumps(d).encode(), 'application/json'
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
@@ -388,6 +406,8 @@ def main():
     ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
     ap.add_argument('--liftoff', nargs='?', const=9001, type=int, metavar='UDP_PORT',
                     help='read Liftoff simulator telemetry instead of the radio (default UDP port 9001)')
+    import ai_bridge
+    ai_bridge.add_args(ap)
     ap.add_argument('--liftoff-format', default=','.join(LIFTOFF_DEFAULT),
                     help='StreamFormat of TelemetryConfiguration.json, comma separated, same order')
     a = ap.parse_args()
@@ -396,6 +416,9 @@ def main():
         from serial.tools import list_ports
         for p in list_ports.comports():
             print(p.device, '-', p.description)
+        return
+    if a.vjoy_show:
+        ai_bridge.run(None, threading.Event(), show=True)
         return
     if not a.port and not a.replay and not a.liftoff:
         ap.error('--port, --replay or --liftoff needed (see --list)')
@@ -409,6 +432,12 @@ def main():
         srv = ThreadingHTTPServer(('127.0.0.1', a.http), Handler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f'Live page: http://localhost:{a.http}   log: {state["log"]}   Ctrl+C to stop')
+
+    if a.vjoy:                                      # AI pilot stage 2: Pocket joystick + copilot -> vJoy
+        global MIXER
+        MIXER = ai_bridge.mixer_from_args(a)
+        threading.Thread(target=ai_bridge.run, args=(MIXER, stop), daemon=True).start()
+        print(f'AI bridge on: copilot may add up to {a.ai_max:.0f} % yaw/pitch while SB is down; sticks always override')
 
     buf = bytearray()
     raw = open(f'telemetry-{stamp}.bin', 'wb') if a.raw else None

@@ -235,8 +235,8 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="vctl"><label><input type="checkbox" id="vovon" checked> flight line</label>
         <label>camera tilt <input type="number" id="camtilt" min="0" max="60" step="1">°</label><label>FOV <input type="number" id="camfov" min="60" max="170" step="5">°</label></div>
       <div class="row" id="vinfo"></div></div>
-    <div class="card" id="aicard"><h2>AI copilot <span class="tag">dry run</span></h2>
-      <div class="mute" style="font-size:12px">Follows a coloured marker, or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing is sent to the radio yet.</div>
+    <div class="card" id="aicard"><h2>AI copilot <span class="tag">beta</span></h2>
+      <div class="mute" style="font-size:12px">Follows a coloured marker, or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing goes to the radio; in Liftoff it can steer through the vJoy bridge (stage 2).</div>
       <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
       <div class="vctl"><label>colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
       <div class="aibars">
@@ -247,6 +247,8 @@ body.night #vidcard{filter:brightness(.75)}
       <div class="row">height hint <b id="aiup">–</b></div>
       <div class="row">pilot agrees <b id="aiagree" title="How often your stick points the same way as the copilot, when both steer">–</b></div>
       <div class="row">processing <b id="aifps">–</b></div>
+      <div class="ctl"><label title="Stage 2: live_telemetry.py --liftoff --vjoy adds this steering to the Pocket in Liftoff while SB is down"><input type="checkbox" id="aisend"> steer in Liftoff (vJoy bridge)</label></div>
+      <div class="row">Liftoff bridge <b id="aibridge">off</b></div>
     </div>
     <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
     <div class="card"><h2>Map</h2><div id="map"></div>
@@ -2533,9 +2535,21 @@ function step() {
   // does the pilot steer the same way? (only when both steer)
   const d = window.GSX && GSX.d, s = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
   if (s) { if (Math.abs(rud) > 5 && Math.abs(s.rud) > 5) C.agree.push(Math.sign(rud) === Math.sign(s.rud) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
+  send();
   C.ms = performance.now() - t0; nFrames++; if (t0 - tFps > 1000) { C.fps = nFrames * 1000 / (t0 - tFps); nFrames = 0; tFps = t0; }
   draw(s);
 }
+// stage 2: hand the steering to the bridge (live_telemetry.py --vjoy), which adds it in Liftoff while SB is down
+let pending = false;
+function send() {
+  if (!$('aisend').checked || !C.out || pending) return;
+  if (!SERVED) { $('aibridge').textContent = 'needs the page from live_telemetry.py (localhost)'; return; }
+  pending = true;
+  fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({rud: C.out.rud, ele: C.out.ele})})
+    .then(r => r.json()).then(j => { $('aibridge').textContent = j.ok ? (j.bridge.active ? `steering: yaw ${j.bridge.rud} %, pitch ${j.bridge.ele} %` : `waiting: ${j.bridge.why}`) : j.error; })
+    .catch(() => { $('aibridge').textContent = 'no answer from live_telemetry.py'; }).finally(() => { pending = false; });
+}
+$('aisend').onchange = () => { if (!$('aisend').checked) $('aibridge').textContent = 'off'; };
 function bar(id, v) { const e = $(id); if (v == null) { e.style.width = '0'; return; } e.style.left = (v >= 0 ? 50 : 50 + v / 2) + '%'; e.style.width = Math.abs(v) / 2 + '%'; }
 function draw(s) {
   const o = C.out;
