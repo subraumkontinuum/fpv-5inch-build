@@ -2451,6 +2451,34 @@ Over the video the line needs the camera's **uptilt** and **field of view** (box
 
 Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; wind is not in the model; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
 
+### Liftoff simulator
+
+The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
+
+**Telemetry.** Liftoff can stream telemetry over UDP. Copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
+
+```
+C:\Users\<you>\AppData\LocalLow\LuGus Studios\Liftoff\
+```
+
+(macOS: `~/Library/Application Support/LuGus Studios/Liftoff/`, Linux: `~/.config/unity3d/LuGus Studios/Liftoff/`). Liftoff reads it at every drone reset. Then:
+
+```
+python tools/live_telemetry.py --liftoff
+```
+
+and open **http://localhost:8080**. The tool turns the sim data into the same values as from the radio: attitude, speed, course, height (from the start point), vertical speed, sticks (Liftoff's own input), battery, motor rpm, and a position drawn on the map around a neutral point. Pass `--cells 4` for a 4S sim pack. If you change `StreamFormat`, give the same order with `--liftoff-format Timestamp,Position,...`.
+
+**Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: **Video on** → in the source list **Screen or window (simulator)** → pick the Liftoff window. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
+
+**What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line in the Predicted flight path card says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
+
+**Good to know:**
+- Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).
+- The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
+- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, tell me.
+- Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
+
 ### Sticks and switches
 
 With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
@@ -3299,6 +3327,7 @@ None of these block flying. Ordered by priority.
 
 - [x] Docs website online: GitHub Pages switched to GitHub Actions on 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
+- [ ] Liftoff with the ground station: telemetry file in place, `--liftoff`, game window as video; check the flight line and the 2 s prediction error ([how](30-ground-station.md#liftoff-simulator))
 - [ ] First flight with the ground station open: check that the predicted path bends the right way (forward/back, left/right)
 - [ ] Retest the manoeuvres in the simulator with the fixed models (sticks override at once, all sticks work after a manoeuvre) before any manoeuvre on a real quad
 - [ ] Ground station without Python on the real Pocket: "Failed to open serial port" on COM8 (USB 0483:5740) on 2026-12-27, also with the Betaflight App closed; the browser was probably Opera. Next try: **Microsoft Edge** with Opera fully closed, else `python tools/live_telemetry.py --port COM8` to see whether the port itself is free. The status log on the page shows each step

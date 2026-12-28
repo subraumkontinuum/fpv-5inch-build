@@ -10,6 +10,7 @@ Usage:
   python tools/live_telemetry.py --port /dev/ttyACM0      # Linux
   python tools/live_telemetry.py --list                   # list serial ports
   python tools/live_telemetry.py --replay capture.bin     # replay a raw capture (testing)
+  python tools/live_telemetry.py --liftoff                # Liftoff simulator telemetry (UDP 127.0.0.1:9001)
 
 Opens a live page on http://localhost:8080 (tools/live_telemetry.html: battery per cell, link, height,
 artificial horizon, GPS map with home and distance, 2-minute charts, armed timer) and prints a status line.
@@ -245,6 +246,132 @@ def logger(path, stop):
             fh.flush()
 
 
+# ---- Liftoff simulator (UDP telemetry) ------------------------------------------------------
+# Liftoff streams little-endian float32 values in the order of "StreamFormat" in
+# %AppData%/../LocalLow/LuGus Studios/Liftoff/TelemetryConfiguration.json (see docs/30-ground-station.md).
+# Unity coordinates: X right (east), Y up, Z forward (north), metres and seconds.
+LIFTOFF_FIELDS = {'Timestamp': 1, 'Position': 3, 'Attitude': 4, 'Velocity': 3, 'Gyro': 3, 'Input': 4, 'Battery': 2, 'MotorRPM': None}
+LIFTOFF_DEFAULT = ['Timestamp', 'Position', 'Attitude', 'Velocity', 'Gyro', 'Input', 'Battery', 'MotorRPM']
+SIM_ORIGIN = (50.0, 10.0)        # neutral map point the sim position is drawn around
+lift = {'order': None, 'votes': [0, 0], 'home': None, 'last_t': None, 'in_bipolar': False}
+
+
+def qrot(q, v):
+    # rotate vector v by unit quaternion q = (x, y, z, w)
+    x, y, z, w = q
+    vx, vy, vz = v
+    tx, ty, tz = 2 * (y * vz - z * vy), 2 * (z * vx - x * vz), 2 * (x * vy - y * vx)
+    return (vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx)
+
+
+def liftoff_parse(data, fmt):
+    vals, i = {}, 0
+    for f in fmt:
+        if f == 'MotorRPM':
+            if i < len(data):
+                n = data[i]; i += 1
+                vals[f] = list(struct.unpack_from(f'<{n}f', data, i)) if i + 4 * n <= len(data) else []
+                i += 4 * n
+            continue
+        n = LIFTOFF_FIELDS.get(f, 1)
+        if i + 4 * n > len(data):
+            break
+        vals[f] = list(struct.unpack_from(f'<{n}f', data, i))
+        i += 4 * n
+    return vals
+
+
+def liftoff_apply(v, cells):
+    u = {}
+    q = v.get('Attitude')
+    if q:
+        # the docs disagree on X,Y,Z,W versus W,X,Y,Z: decide from the first second, when a quad on the ground is level
+        if lift['order'] is None:
+            a, b = abs(q[0]) + abs(q[2]), abs(q[1]) + abs(q[3])
+            lift['votes'][0 if a < b else 1] += 1
+            if sum(lift['votes']) >= 30:
+                lift['order'] = 'xyzw' if lift['votes'][0] >= lift['votes'][1] else 'wxyz'
+                print(f'\nLiftoff quaternion order: {lift["order"]}')
+        qq = q if lift['order'] != 'wxyz' else [q[1], q[2], q[3], q[0]]
+        fw, up, rt = qrot(qq, (0, 0, 1)), qrot(qq, (0, 1, 0)), qrot(qq, (1, 0, 0))
+        u['pitch'] = math.degrees(math.asin(max(-1, min(1, fw[1]))))            # nose up positive
+        u['roll'] = math.degrees(math.atan2(-rt[1], up[1]))                     # right wing down positive
+        u['yaw'] = (math.degrees(math.atan2(fw[0], fw[2])) + 360) % 360         # compass heading
+    t = v.get('Timestamp', [None])[0]
+    p = v.get('Position')
+    if p:
+        if lift['home'] is None or (t is not None and lift['last_t'] is not None and t < lift['last_t'] - 0.5):
+            lift['home'] = list(p)                                             # new flight after a reset
+            with lock:
+                state['track'] = []
+        e, h, n = p[0] - lift['home'][0], p[1] - lift['home'][1], p[2] - lift['home'][2]
+        u['alt'] = round(h, 2)
+        u['lat'] = SIM_ORIGIN[0] + n / 111320
+        u['lon'] = SIM_ORIGIN[1] + e / (111320 * math.cos(math.radians(SIM_ORIGIN[0])))
+        u['sats'] = 99
+    lift['last_t'] = t
+    vel = v.get('Velocity')
+    if vel:
+        sp = math.hypot(vel[0], vel[2])
+        u['gspd_kmh'] = round(sp * 3.6, 1)
+        u['vspd'] = round(vel[1], 2)
+        if sp > 0.5:
+            u['hdg'] = (math.degrees(math.atan2(vel[0], vel[2])) + 360) % 360
+        elif 'yaw' in u:
+            u['hdg'] = u['yaw']
+    b = v.get('Battery')
+    if b:
+        pct, volt = b
+        u['bat_pct'] = round(pct * 100 if pct <= 1.0 else pct)
+        u['volt'] = round(volt * cells if volt < 5 else volt, 2)                 # per-cell or pack voltage
+    u['rqly'], u['mode'] = 100, 'SIM'
+    st = None
+    inp = v.get('Input')
+    if inp:
+        thr, yaw, pit, rol = inp
+        if thr < -0.05:
+            lift['in_bipolar'] = True
+        t100 = thr * 100 if lift['in_bipolar'] else thr * 200 - 100           # throttle as -100..100 like the radio
+        st = {'ail': round(rol * 100), 'ele': round(pit * 100), 'thr': round(t100), 'rud': round(yaw * 100),
+              'dial': None, 'sa': 1, 'sb': None, 'sc': None, 'sd': None, 't': time.time()}
+    g = v.get('Gyro')
+    with lock:
+        state.update(u)
+        if st:
+            state['sticks'] = st
+        if g:
+            state['rates'] = {'pitch': g[0], 'roll': g[1], 'yaw': g[2]}
+        if v.get('MotorRPM'):
+            state['rpm'] = [round(x) for x in v['MotorRPM']]
+        state['frames'] += 1
+        state['last'] = time.time()
+        state['link'] = 'liftoff'
+        if u.get('lat') is not None:
+            tr = state['track']
+            if not tr or math.hypot((tr[-1][0] - u['lat']) * 111320, (tr[-1][1] - u['lon']) * 71500) > 0.5:
+                tr.append([u['lat'], u['lon']])
+                del tr[:-2000]
+
+
+def liftoff_loop(port, fmt, cells, stop):
+    import socket
+    sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sk.bind(('127.0.0.1', port))
+    sk.settimeout(0.25)
+    print(f'Waiting for Liftoff telemetry on UDP 127.0.0.1:{port} (fields: {", ".join(fmt)})')
+    t = 0
+    while not stop.is_set():
+        try:
+            data, _ = sk.recvfrom(2048)
+            liftoff_apply(liftoff_parse(data, fmt), cells)
+        except socket.timeout:
+            pass
+        if time.time() - t > 0.25:
+            t = time.time()
+            sys.stdout.write('\r' + status_line())
+            sys.stdout.flush()
+
+
 def main():
     ap = argparse.ArgumentParser(description='Live CRSF telemetry from the Pocket (USB-VCP = Telemetry Mirror)')
     ap.add_argument('--port', help='serial port, e.g. COM5 or /dev/ttyACM0')
@@ -254,6 +381,10 @@ def main():
     ap.add_argument('--raw', action='store_true', help='also save the raw bytes (for --replay)')
     ap.add_argument('--http', type=int, default=8080, help='port of the live page (0 = off)')
     ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
+    ap.add_argument('--liftoff', nargs='?', const=9001, type=int, metavar='UDP_PORT',
+                    help='read Liftoff simulator telemetry instead of the radio (default UDP port 9001)')
+    ap.add_argument('--liftoff-format', default=','.join(LIFTOFF_DEFAULT),
+                    help='StreamFormat of TelemetryConfiguration.json, comma separated, same order')
     a = ap.parse_args()
 
     if a.list:
@@ -261,8 +392,8 @@ def main():
         for p in list_ports.comports():
             print(p.device, '-', p.description)
         return
-    if not a.port and not a.replay:
-        ap.error('--port or --replay needed (see --list)')
+    if not a.port and not a.replay and not a.liftoff:
+        ap.error('--port, --replay or --liftoff needed (see --list)')
 
     state['cells'] = a.cells
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
@@ -277,6 +408,9 @@ def main():
     buf = bytearray()
     raw = open(f'telemetry-{stamp}.bin', 'wb') if a.raw else None
     try:
+        if a.liftoff:
+            liftoff_loop(a.liftoff, [f.strip() for f in a.liftoff_format.split(',') if f.strip()], a.cells, stop)
+            return
         if a.replay:
             data = open(a.replay, 'rb').read()
             for k in range(0, len(data), 64):          # roughly real time: 64 bytes per 10 ms

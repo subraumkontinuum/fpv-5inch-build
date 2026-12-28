@@ -519,11 +519,29 @@ function sticksUpdate(k) {
 // so the predicted path bends as soon as a stick moves, before the quad has fully tilted.
 const PRED = {k: 0.25, angleLimit: 55, horizon: 4, last: null, prev: null};
 const D2R = Math.PI / 180;
+// how good is the prediction? remember where it said the quad would be in 2 s, compare when the time has come
+PRED.checks = []; PRED.errs = [];
+function predCheck(pts, d) {
+  if (!d.track || !d.track.length || (d.gspd_kmh || 0) < 4) return;
+  const [lat, lon] = d.track[d.track.length - 1], now = Date.now(), mLon = 111320 * Math.cos(lat * D2R);
+  PRED.checks = PRED.checks.filter(c => {
+    if (now < c.due) return true;
+    if (now - c.due < 600) PRED.errs.push(Math.hypot((lat - c.lat) * 111320, (lon - c.lon) * mLon));
+    if (PRED.errs.length > 40) PRED.errs.shift();
+    return false;
+  });
+  if (!PRED.checks.length || now - PRED.checks[PRED.checks.length - 1].made > 250) {
+    const [e, n] = pts[20] || pts[pts.length - 1];
+    PRED.checks.push({made: now, due: now + 2000, lat: lat + n / 111320, lon: lon + e / mLon});
+  }
+}
 function predict(d) {
   if (d.gspd_kmh == null || d.pitch == null || d.roll == null) return null;
   const yaw = (d.yaw ?? d.hdg ?? 0) * D2R, course = (d.hdg ?? d.yaw ?? 0) * D2R, v = d.gspd_kmh / 3.6;
   let vn = v * Math.cos(course), ve = v * Math.sin(course), vz = d.vspd || 0;
-  const k = d.sticks && (Date.now() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
+  // stick -> tilt only holds in Angle mode; in Acro and in the simulator (flown in Acro) the attitude alone is used
+  const angleMode = /^(ANGL|HOR|STAB|ALTH|POSH)/.test(d.mode || '');
+  const k = angleMode && d.sticks && (Date.now() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
   // tilt now (from attitude) and tilt the sticks ask for; the quad gets there with a time constant of ~0.15 s
   let pit = d.pitch, rol = d.roll;
   const tPit = k ? -k.ele / 100 * PRED.angleLimit : pit, tRol = k ? k.ail / 100 * PRED.angleLimit : rol;
@@ -537,6 +555,7 @@ function predict(d) {
     z += vz * dt; pts.push([x, y, z]);
   }
   const drift = v > 1 ? ((((course - yaw) / D2R) + 540) % 360) - 180 : 0;
+  predCheck(pts, d);
   return {pts, alt0: d.alt || 0, speed: v, spdEnd: Math.hypot(vn, ve), altEnd: alt, drift, gamma: Math.atan2(vz, Math.max(v, 0.1)) / D2R, yaw, byStick: !!k};
 }
 // predicted points -> azimuth/elevation (degrees) relative to the nose and the horizon
@@ -608,7 +627,8 @@ function pathCard(P, d) {
   }
   g.fillStyle = '#3fb4ff'; g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx - 8, cy + 8); g.lineTo(cx, cy + 3); g.lineTo(cx + 8, cy + 8); g.closePath(); g.fill();
   $('fpinfo').textContent = !P ? 'needs speed and attitude telemetry' :
-    `in ${PRED.horizon} s: ${(P.spdEnd * 3.6).toFixed(0)} km/h, ${Math.hypot(...P.pts[P.pts.length - 1]).toFixed(0)} m away, height ${P.altEnd.toFixed(1)} m` + (P.byStick ? ' · sticks included' : ' · attitude only');
+    `in ${PRED.horizon} s: ${(P.spdEnd * 3.6).toFixed(0)} km/h, ${Math.hypot(...P.pts[P.pts.length - 1].slice(0, 2)).toFixed(0)} m away, height ${P.altEnd.toFixed(1)} m` + (P.byStick ? ' · sticks included' : ' · attitude only')
+    + (PRED.errs.length >= 5 ? ` · 2 s prediction off by ${[...PRED.errs].sort((a, b) => a - b)[PRED.errs.length >> 1].toFixed(1)} m (median)` : '');
 }
 const predLine = HAS_MAP ? L.polyline([], {color: '#ff5cf0', weight: 3, dashArray: '6 6'}).addTo(map) : null;
 function predOnMap(P, d) {
@@ -626,7 +646,7 @@ function annunciators(d) {
     ['DATA', live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad'],
     ['BATT', cell == null ? '–' : cell.toFixed(2) + ' V', live ? st(cell, 3.6, 3.5) : ''],
     ['LINK', d.rqly == null ? '–' : d.rqly + ' %', live ? st(d.rqly, 70, 50) : ''],
-    ['GPS', sats == null ? '–' : sats + ' sat', live ? st(sats, 8, 6) : ''],
+    ['GPS', d.link === 'liftoff' ? 'SIM' : sats == null ? '–' : sats + ' sat', live ? st(sats, 8, 6) : ''],
     ['ARM', armed ? 'ARMED' : 'SAFE', armed ? 'warn' : live ? 'ok' : ''],
     ['MNVR', d.mnvr && d.mnvr.state === 'run' ? 'RUNNING' : d.mnvr ? (d.mnvr.sb === 1 ? 'READY' : 'OFF') : '–', d.mnvr && d.mnvr.state === 'run' ? 'warn' : ''],
   ];
@@ -648,6 +668,7 @@ function rings(d) {
 }
 
 function update(d) {
+  if (d.link === 'liftoff' && !MON.sim) { MON.sim = true; slog('Data: Liftoff simulator (live_telemetry.py --liftoff). Pick "Screen or window" under Video for the game picture.', 'ok'); }
   sticksUpdate(d.sticks);
   const live = d.age != null && d.age < 2;
   pill($('p_link'), live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad');
@@ -728,7 +749,7 @@ function update(d) {
   $('c_alt').textContent = d.alt == null ? '–' : fmt(d.alt, 1) + ' m';
 
   manoeuvres(d.mnvr);
-  $('foot').textContent = `${d.link ? (d.link === 'lua' ? 'radio script (LUA)' : 'telemetry mirror (CRSF)') + ' · ' : ''}frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
+  $('foot').textContent = `${d.link ? ({lua: 'radio script (LUA)', liftoff: 'Liftoff simulator'}[d.link] || 'telemetry mirror (CRSF)') + ' · ' : ''}frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
 }
 
 // Manoeuvres: commands go to live_telemetry.py, which writes them to the radio script over USB
@@ -809,6 +830,7 @@ function wsTrack(u) {
 function wsApply(u, link) {
   Object.assign(WS.st, u); WS.st.frames++; WS.st.last = Date.now(); WS.st.link = link; wsTrack(u);
   if (link === 'crsf' && !MON.crsf) { MON.crsf = true; slog('Data: Telemetry Mirror (CRSF). Values only; for manoeuvres set USB-VCP = LUA.', 'ok'); }
+  if (link === 'liftoff' && !MON.sim) { MON.sim = true; slog('Data: Liftoff simulator (via live_telemetry.py --liftoff)', 'ok'); }
   if (link === 'lua' && !MON.lua) { MON.lua = true; slog('Data: radio script (LUA). Values and manoeuvres from this page.', 'ok'); }
   if (u.volt > 1 && !MON.quad) { MON.quad = true; slog(`Quad telemetry arriving: ${u.volt.toFixed(1)} V${u.rqly != null ? ', link ' + u.rqly + ' %' : ''}`, 'ok'); }
 }
@@ -990,21 +1012,27 @@ const store = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v);
 async function listCams() {
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
   const want = store('cam');
-  $('vsel').innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || 'camera ' + (i + 1)}</option>`).join('');
+  $('vsel').innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || 'camera ' + (i + 1)}</option>`).join('')
+    + (navigator.mediaDevices.getDisplayMedia ? '<option value="screen">Screen or window (simulator) …</option>' : '');
   const pick = devs.find(d => d.deviceId === want) || devs.find(d => /skydroid|uvc|usb|video/i.test(d.label));
   if (pick) $('vsel').value = pick.deviceId;
+  else if (!devs.length && $('vsel').querySelector('option[value=screen]')) $('vsel').value = 'screen';   // no camera: offer the simulator window
 }
 function stopVideo() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startVideo() {
   stopVideo();
   try {
     const id = $('vsel').value;
+    if (id === 'screen') {                             // the simulator window: Liftoff in windowed or borderless mode
+      stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60}}, audio: false});
+      stream.getVideoTracks()[0].addEventListener('ended', () => { $('vinfo').textContent = 'window capture ended'; });
+    } else
     stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, width: {ideal: 1280}} : true, audio: false});
     $('vid').srcObject = stream;
     if (!id) await listCams();                       // labels appear only after the first permission
     const st = stream.getVideoTracks()[0].getSettings();
     $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
-    store('cam', st.deviceId || id); store('video', 'on');
+    if (id !== 'screen') store('cam', st.deviceId || id); store('video', 'on');
     $('vidcard').classList.add('on'); $('vbtn').textContent = 'Video on';
   } catch (e) {
     $('vidcard').classList.add('on');
