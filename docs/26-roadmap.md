@@ -74,6 +74,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
 - [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
+- [ ] **Stage 6, LLM on top:** control API (`/api/state`, `/api/copilot`, `/api/manoeuvre`, `/api/session`), optionally as MCP server for Hermes Agent with Strata; missions by voice, targets from the picture, talking copilot, flight analysis; never at the sticks ([plan](34-ai-pilot.md#stage-6-an-llm-on-top-planned))
 
 ## 6 · Flying skills
 

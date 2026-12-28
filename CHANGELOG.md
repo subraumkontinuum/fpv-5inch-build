@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | AI pilot plan: stage 6, an LLM on top (missions, targets from the picture, talking copilot, flight analysis) with a control API for Strata / Hermes Agent; roadmap entry |
 | 2026-12-28 | Screenshots refreshed (speed card, AI copilot card, new shot of the copilot following a drawn toy car); README with the AI pilot, tools and folders |
 | 2026-12-28 | AI copilot: object mode: draw a box around anything (an RC car), followed by its look with template matching, distance held by its size, found again when lost |
 | 2026-12-28 | AI pilot: stage 2 vJoy bridge for Liftoff (`tools/ai_bridge.py`, `--vjoy`, POST /ai, safety tests), mini simulator and PPO training pipeline in `ai/` (whoop model, gates and tracks, 64 × 48 gate-mask camera, Gymnasium env, train / evaluate / ONNX export), new doc 34 with homelab setup |

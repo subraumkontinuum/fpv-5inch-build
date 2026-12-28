@@ -2991,6 +2991,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator and training ready, train on the homelab |
+| 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | planned ([below](#stage-6-an-llm-on-top-planned)) |
 
 ### Safety rules (all stages)
 
@@ -3053,6 +3054,34 @@ The simulator runs on CPU cores, the small network on the GPU. With 16 simulator
 Strata (CT 103) uses both GPUs. The policy network needs well under 1 GB of graphics memory; if the GPU is full, stop Strata while training or train with `--device cpu` (for a network this small nearly as fast).
 
 Next after training: run `policy.onnx` in the ground station on the colour mask of the FPV picture (stage 5 in Liftoff), with the same bridge and safety rules as the copilot.
+
+---
+
+<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
+
+### Stage 6: an LLM on top (planned)
+
+A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
+
+| Use | What the LLM does | Through |
+|---|---|---|
+| Missions by voice or chat | "follow the red car", "three laps through the gate", "a SQUARE at 20 %" → picks the copilot mode, the target or the manoeuvre | copilot settings, manoeuvre commands |
+| Targets from the picture | a vision model describes the FPV picture ("red car bottom left") and sets the box for object mode, no marking by hand | object mode (`trackStart`) |
+| Talking copilot | reads the telemetry and says what matters: "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
+| After the flight | explains a session or a blackbox log in plain words, with tuning suggestions | sessions, blackbox tab, `tuning_report.py` |
+
+**Rules stay the same:** the LLM never sets sticks itself. Everything goes through the existing paths: SB switch, at most 30 % added, the pilot overrides at any time, throttle stays with the pilot.
+
+**Homelab:** Strata (CT 103) already offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. What is missing is a small **control API** for the LLM:
+
+| Call | What |
+|---|---|
+| `GET /api/state` | telemetry, copilot state, session summary |
+| `POST /api/copilot` | mode (marker, gate, object), target box, start / stop |
+| `POST /api/manoeuvre` | start / stop a manoeuvre (as today's `/cmd`) |
+| `GET /api/session` | the recorded session for analysis |
+
+Built as endpoints in `live_telemetry.py`, and optionally as an MCP server so Hermes can use it directly.
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
@@ -3666,6 +3695,7 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
 - [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
+- [ ] **Stage 6, LLM on top:** control API (`/api/state`, `/api/copilot`, `/api/manoeuvre`, `/api/session`), optionally as MCP server for Hermes Agent with Strata; missions by voice, targets from the picture, talking copilot, flight analysis; never at the sticks ([plan](34-ai-pilot.md#stage-6-an-llm-on-top-planned))
 
 ### 6 · Flying skills
 

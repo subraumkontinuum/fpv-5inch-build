@@ -9,6 +9,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator and training ready, train on the homelab |
+| 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | planned ([below](#stage-6-an-llm-on-top-planned)) |
 
 ## Safety rules (all stages)
 
@@ -75,3 +76,28 @@ Next after training: run `policy.onnx` in the ground station on the colour mask 
 ---
 
 <sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
+
+## Stage 6: an LLM on top (planned)
+
+A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
+
+| Use | What the LLM does | Through |
+|---|---|---|
+| Missions by voice or chat | "follow the red car", "three laps through the gate", "a SQUARE at 20 %" → picks the copilot mode, the target or the manoeuvre | copilot settings, manoeuvre commands |
+| Targets from the picture | a vision model describes the FPV picture ("red car bottom left") and sets the box for object mode, no marking by hand | object mode (`trackStart`) |
+| Talking copilot | reads the telemetry and says what matters: "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
+| After the flight | explains a session or a blackbox log in plain words, with tuning suggestions | sessions, blackbox tab, `tuning_report.py` |
+
+**Rules stay the same:** the LLM never sets sticks itself. Everything goes through the existing paths: SB switch, at most 30 % added, the pilot overrides at any time, throttle stays with the pilot.
+
+**Homelab:** Strata (CT 103) already offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. What is missing is a small **control API** for the LLM:
+
+| Call | What |
+|---|---|
+| `GET /api/state` | telemetry, copilot state, session summary |
+| `POST /api/copilot` | mode (marker, gate, object), target box, start / stop |
+| `POST /api/manoeuvre` | start / stop a manoeuvre (as today's `/cmd`) |
+| `GET /api/session` | the recorded session for analysis |
+
+Built as endpoints in `live_telemetry.py`, and optionally as an MCP server so Hermes can use it directly.
+
