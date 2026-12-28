@@ -129,3 +129,18 @@ print('during manoeuvre ->', GV[4], GV[5])
 assert(not (GV[4] == 30 and GV[5] == 30), 'a running manoeuvre has priority over AI lines')
 print('AI copilot ok')
 
+
+-- 11: MACRO records what the quad really got: roll/pitch through the stick travel GV2 (taming dial), yaw unscaled
+print('--- macro and stick travel')
+model.getGlobalVariable = function(i, fm) if i == 1 then return 60 end return 0 end
+vals.sb, vals.ail, vals.ele, vals.rud = -1024, 0, 0, 0; inq[#inq + 1] = 'X\n'; tick(5)
+inq[#inq + 1] = 'R\n'; inq[#inq + 1] = 'H\n'; tick(2)
+vals.ail, vals.rud = 512, 512; for _ = 1, 20 do inq[#inq + 1] = 'H\n'; tick(3) end
+vals.ail, vals.rud = 0, 0; inq[#inq + 1] = 'X\n'; tick(3)
+vals.sb = 1024; inq[#inq + 1] = 'H\n'; inq[#inq + 1] = 'S,6,20\n'; tick(1)
+local mx3, mx5 = 0, 0
+for _ = 1, 40 do inq[#inq + 1] = 'H\n'; tick(3); mx3 = math.max(mx3, GV[3] or 0); mx5 = math.max(mx5, GV[5] or 0) end
+print('replay: most roll', mx3, 'most yaw', mx5)
+assert(math.abs(mx3 - 30) <= 1, 'roll 50 % stick at 60 % travel replays as 30 %')
+assert(math.abs(mx5 - 50) <= 1, 'yaw replays unscaled')
+print('macro travel ok')

@@ -263,7 +263,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.path != '/cmd' or not line:
                 raise ValueError('unknown command')
             ok = send(line)
-            res = {'ok': ok, 'error': None if ok else 'no serial port (replay?)'}
+            err = None
+            if not ok:
+                err = ('Liftoff: the Pocket is a USB joystick here, the PC cannot reach its script. Start manoeuvres and macros on the radio '
+                       '(manoeuvre screen, SB down); they reach Liftoff through the joystick and the vJoy bridge'
+                       if state.get('link') == 'liftoff' else 'no serial port (replay?)')
+            res = {'ok': ok, 'error': err}
         except Exception as e:
             res = {'ok': False, 'error': str(e)}
         out = json.dumps(res).encode()

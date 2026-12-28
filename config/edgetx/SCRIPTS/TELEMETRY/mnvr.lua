@@ -91,6 +91,13 @@ local lastTx, ids, idsT = 0, {}, -1000
 local SENS = { 'RxBt', 'Curr', 'Capa', 'Bat%', 'RQly', '1RSS', '2RSS', 'RSNR', 'TPWR', 'TQly',
                'GPS', 'Sats', 'GSpd', 'Hdg', 'Alt', 'VSpd', 'Ptch', 'Roll', 'Yaw', 'FM' }
 
+-- stick travel of roll and pitch, GV2 in % (set by the taming dial); 1 when the model has none
+local function travel()
+  local g = model.getGlobalVariable and model.getGlobalVariable(1, 0)
+  if g == nil or g <= 0 or g > 100 then return 1 end
+  return g / 100
+end
+
 local function clamp(v)
   if v > MAXCMD then return MAXCMD elseif v < -MAXCMD then return -MAXCMD end
   return math.floor(v + 0.5)
@@ -365,7 +372,10 @@ local function step()
     if mid or recPC then
       if now - recLast >= 5 then
         recLast = now
-        rec[#rec + 1] = { getValue('ail') * 100 / 1024, getValue('ele') * 100 / 1024, getValue('rud') * 100 / 1024 }
+        -- roll and pitch reach the mix through the input weight GV2 (stick travel from the taming dial): record what
+        -- the quad really got, so the replay (added after the inputs) flies the same, not 1/GV2 times stronger
+        local tr = travel()
+        rec[#rec + 1] = { getValue('ail') * tr / 10.24, getValue('ele') * tr / 10.24, getValue('rud') / 10.24 }
         if #rec >= 400 then state, recPC, msg = 'idle', false, 'recorded 20 s (full)'; playTone(800, 200, 0, PLAY_NOW) end
       end
     else
