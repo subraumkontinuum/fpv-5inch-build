@@ -17,7 +17,7 @@ GS_README = """FPV ground station
 ==================
 Open ground-station.html in Chrome or Edge, press "Connect radio" (Pocket on USB, USB-VCP = LUA).
 Or with Python:  python live_telemetry.py --port COM5   then http://localhost:8080
-Liftoff:         python live_telemetry.py --liftoff writes Liftoff's TelemetryConfiguration.json itself (restart Liftoff);
+Liftoff + AI:    double-click "Setup Liftoff AI.bat" (Python packages, Liftoff telemetry file, vJoy check, start script + desktop shortcut);
                  python live_telemetry.py --liftoff  (add --vjoy for the AI copilot, see the docs)
 LLM agent:       python mcp_server.py   (pip install mcp)
 Docs: https://subraumkontinuum.github.io/fpv-5inch-build/   (30 Ground station, 34 AI pilot)
@@ -42,7 +42,7 @@ def main():
     a = ap.parse_args()
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
-    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'mcp_server.py', 'requirements.txt',
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'mcp_server.py', 'requirements.txt', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat',
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
            ('fpv-ground-station/README.txt', GS_README)]

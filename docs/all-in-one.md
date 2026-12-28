@@ -2685,6 +2685,8 @@ With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [script
 
 The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
 
+**Quick setup (Windows):** double-click [`tools/Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1). It installs the Python packages (pyserial, pygame, pyvjoy), finds Liftoff in the Steam libraries and its settings folder, writes the telemetry file, checks the vJoy driver (offers its download page), and writes **Start Liftoff AI.bat** plus a desktop shortcut **Liftoff AI**: that starts Liftoff, the tool (`--liftoff`, with `--vjoy` when vJoy is there) and opens the page. No admin rights needed.
+
 **Telemetry.** Liftoff can stream telemetry over UDP. `live_telemetry.py --liftoff` writes the file it needs for this by itself (start Liftoff once before, so its folder exists; a different file already there is kept as `.bak`; `--no-liftoff-config` leaves it alone). Restart Liftoff afterwards. By hand: copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
 
 ```
@@ -3010,6 +3012,8 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
                                     ▲                                               │
        AI copilot in the page ──────┘ POST /ai           game window as video ◄────┘
 ```
+
+Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does steps 2 and the Liftoff telemetry file, checks for vJoy and writes a start script with a desktop shortcut. Then only steps 1, 3, 5 and 6 are left.
 
 1. **vJoy** driver for Windows (e.g. from github.com/BrunnerInnovation/vJoy), then *Configure vJoy*: device 1, 8 axes, 32 buttons.
 2. `pip install pygame pyvjoy`

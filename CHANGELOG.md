@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | `Setup Liftoff AI.bat`: one-click Windows setup for Liftoff + AI copilot (packages, finds Liftoff in Steam, telemetry file, vJoy check, start script, desktop shortcut) |
 | 2026-12-28 | `live_telemetry.py --liftoff` writes Liftoff's `TelemetryConfiguration.json` itself (Windows, macOS, Linux; old file kept as `.bak`) |
 | 2026-12-28 | Ground station: **Game window** button (straight to the window picker, no camera prompt; tested with VelociDrone); the demo simulation stops as soon as a camera or game window runs (**NO SIM**) |
 | 2026-12-28 | AI pilot: simulator test plan (Liftoff, Liftoff: Micro Drones, VelociDrone; tracks for the AI; tests T1–T7 with pass marks) |

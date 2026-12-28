@@ -28,6 +28,8 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
        AI copilot in the page ──────┘ POST /ai           game window as video ◄────┘
 ```
 
+Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does steps 2 and the Liftoff telemetry file, checks for vJoy and writes a start script with a desktop shortcut. Then only steps 1, 3, 5 and 6 are left.
+
 1. **vJoy** driver for Windows (e.g. from github.com/BrunnerInnovation/vJoy), then *Configure vJoy*: device 1, 8 axes, 32 buttons.
 2. `pip install pygame pyvjoy`
 3. Mapping check: `python tools/live_telemetry.py --vjoy-show`, move each stick: by default CH1–CH4 are axes 0–3 and SB (CH6) is axis 5. Different? `--vjoy-map "rud=3,ele=1,sb=5"`. Forward on the right stick should make the pitch axis go **plus**, else add `--vjoy-invert ele`.
