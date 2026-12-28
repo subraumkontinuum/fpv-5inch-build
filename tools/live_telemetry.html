@@ -236,8 +236,8 @@ body.night #vidcard{filter:brightness(.75)}
         <label>camera tilt <input type="number" id="camtilt" min="0" max="60" step="1">°</label><label>FOV <input type="number" id="camfov" min="60" max="170" step="5">°</label></div>
       <div class="row" id="vinfo"></div></div>
     <div class="card" id="aicard"><h2>AI copilot <span class="tag">beta</span></h2>
-      <div class="mute" style="font-size:12px">Follows a coloured marker, or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing goes to the radio; in Liftoff it can steer through the vJoy bridge (stage 2).</div>
-      <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
+      <div class="mute" style="font-size:12px">Follows a coloured marker or an object you mark with a box (an RC car), or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing goes to the radio; in Liftoff it can steer through the vJoy bridge (stage 2).</div>
+      <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option><option value="object">Follow an object (draw a box)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
       <div class="vctl"><label>colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
       <div class="aibars">
         <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
@@ -2454,7 +2454,7 @@ function grab() {
 }
 // pick: average colour of a 5 x 5 patch around the click
 $('aiov').addEventListener('click', e => {
-  if (!C.pick) return; const f = grab(); if (!f) return;
+  if (!C.pick || $('aimode').value === 'object') return; const f = grab(); if (!f) return;
   const r = rect($('vid'), e.currentTarget.clientWidth, e.currentTarget.clientHeight), bb = e.currentTarget.getBoundingClientRect();
   const fx = Math.round((e.clientX - bb.left - r.ox) / r.pw * f.w), fy = Math.round((e.clientY - bb.top - r.oy) / r.ph * f.h);
   // the most colourful pixels of a 7 x 7 patch: a click near the edge of the marker still gets its colour
@@ -2470,9 +2470,76 @@ $('aiov').addEventListener('click', e => {
   C.state = C.hsv[1] < 0.25 ? 'colour too grey, pick a stronger colour' : 'colour picked, press Start';
   if (window.slog) slog(`AI copilot: marker colour hue ${Math.round(C.hsv[0])}°, saturation ${Math.round(C.hsv[1] * 100)} %`);
 });
+// ---- object mode: draw a box around anything (an RC car), then follow it by its look (template matching)
+const T = {tpl: null, orig: null, tw: 0, th: 0, x: 0, y: 0, w: 0, h: 0, score: 0, lost: 0};
+function gray(f) { const g = new Float32Array(f.w * f.h); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = 0.299 * f.px[j] + 0.587 * f.px[j + 1] + 0.114 * f.px[j + 2]; return g; }
+function crop(g, W, x0, y0, w, h, tw, th) {           // resample a box to tw x th
+  const o = new Float32Array(tw * th);
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const sx = Math.min(W - 1, Math.max(0, Math.round(x0 + (x + 0.5) * w / tw - 0.5))), sy = Math.max(0, Math.round(y0 + (y + 0.5) * h / th - 0.5));
+    o[y * tw + x] = g[sy * W + sx] ?? 0; }
+  let m = 0; for (const v of o) m += v; m /= o.length; let sd = 0; for (let i = 0; i < o.length; i++) { o[i] -= m; sd += o[i] * o[i]; }
+  sd = Math.sqrt(sd) || 1; for (let i = 0; i < o.length; i++) o[i] /= sd;
+  return o;
+}
+function ncc(g, W, Hh, x0, y0, w, h) {                  // normalised cross-correlation of the template with a box
+  if (x0 < 0 || y0 < 0 || x0 + w > W || y0 + h > Hh) return -1;
+  const c = crop(g, W, x0, y0, w, h, T.tw, T.th); let s = 0; for (let i = 0; i < c.length; i++) s += c[i] * T.tpl[i]; return s;
+}
+function trackStart(f, x0, y0, w, h) {
+  const g = gray(f); T.tw = Math.max(6, Math.min(24, Math.round(w))); T.th = Math.max(6, Math.min(24, Math.round(h)));
+  T.tpl = crop(g, f.w, x0, y0, w, h, T.tw, T.th); T.orig = T.tpl.slice(); Object.assign(T, {x: x0, y: y0, w, h, score: 1, lost: 0});
+}
+function track(f) {
+  const g = gray(f), W = f.w, Hh = f.h;
+  let best = {s: -2, x: T.x, y: T.y, w: T.w, h: T.h};
+  const look = (r, st, scales) => { for (const k of scales) { const w = T.w * k, h = T.h * k;
+    for (let dy = -r; dy <= r; dy += st) for (let dx = -r; dx <= r; dx += st) {
+      const x = Math.round(T.x + (T.w - w) / 2 + dx), y = Math.round(T.y + (T.h - h) / 2 + dy), sc = ncc(g, W, Hh, x, y, w, h);
+      if (sc > best.s) best = {s: sc, x, y, w, h}; } } };
+  const r = Math.round(Math.max(8, Math.max(T.w, T.h) * 0.8));
+  look(r, 2, [1]);                                              // coarse
+  const c = {...best}; T.x = c.x; T.y = c.y; look(2, 1, [1]);                // fine
+  const one = {...best}; look(0, 1, [0.95, 1.05]);                             // size: only when clearly better
+  if (best.s < one.s + 0.02) best = one;
+  if (best.s < 0.55) {                                          // lost: search the whole picture, then refine
+    T.lost++;
+    let g2 = {s: -2};
+    for (let y = 0; y + T.h <= Hh; y += 2) for (let x = 0; x + T.w <= W; x += 2) { const sc = ncc(g, W, Hh, x, y, T.w, T.h); if (sc > g2.s) g2 = {s: sc, x, y, w: T.w, h: T.h}; }
+    if (g2.s > best.s) { const keep = {x: T.x, y: T.y}; T.x = g2.x; T.y = g2.y; best = g2; look(2, 1, [1]); if (best.s < 0.55) Object.assign(T, keep); }
+  }
+  T.score = best.s;
+  if (best.s < 0.55) return {found: false, score: best.s};
+  T.lost = 0; Object.assign(T, {x: best.x, y: best.y, w: Math.max(4, Math.min(W, best.w)), h: Math.max(4, Math.min(Hh, best.h))});
+  if (best.s > 0.8) { const nt = crop(g, W, T.x, T.y, T.w, T.h, T.tw, T.th); for (let i = 0; i < nt.length; i++) T.tpl[i] = 0.6 * T.orig[i] + 0.4 * (T.tpl[i] * 0.9 + nt[i] * 0.1); }   // learn slowly, stay close to the marked look
+  return {found: true, object: true, score: best.s, nx: (T.x + T.w / 2) / W * 2 - 1, ny: (T.y + T.h / 2) / Hh * 2 - 1, area: T.w * T.h / (W * Hh),
+    box: [T.x / W, T.y / Hh, (T.x + T.w) / W, (T.y + T.h) / Hh]};
+}
+let drag = null;
+$('aiov').addEventListener('pointerdown', e => { if (!C.pick || $('aimode').value !== 'object') return; const b = e.currentTarget.getBoundingClientRect(); drag = {x0: e.clientX - b.left, y0: e.clientY - b.top, x1: e.clientX - b.left, y1: e.clientY - b.top}; e.preventDefault(); });
+$('aiov').addEventListener('pointermove', e => { if (!drag) return; const b = e.currentTarget.getBoundingClientRect(); drag.x1 = e.clientX - b.left; drag.y1 = e.clientY - b.top; drawDrag(); });
+$('aiov').addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null; const f = grab(); if (!f) return;
+  const c = $('aiov'), r = rect($('vid'), c.clientWidth, c.clientHeight);
+  const fx = v => (v - r.ox) / r.pw * f.w, fy = v => (v - r.oy) / r.ph * f.h;
+  const x0 = Math.max(0, fx(Math.min(d.x0, d.x1))), y0 = Math.max(0, fy(Math.min(d.y0, d.y1))), w = Math.min(f.w - x0, Math.abs(fx(d.x1) - fx(d.x0))), h = Math.min(f.h - y0, Math.abs(fy(d.y1) - fy(d.y0)));
+  if (w < 4 || h < 4) { C.state = 'box too small, draw it again'; return; }
+  trackStart(f, x0, y0, w, h); $('vid').play().catch(() => {}); C.hsv = [0, 1, 1]; C.ref = w * h / (f.w * f.h); C.pick = false; c.classList.remove('pick');
+  $('aion').disabled = false; $('aipick').textContent = 'Mark object'; C.state = 'object marked, press Start (it keeps this distance)';
+  if (window.slog) slog('AI copilot: object marked, the copilot keeps it this big (distance).');
+});
+function drawDrag() {
+  const c = $('aiov'), W = c.clientWidth, H = c.clientHeight, dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.strokeStyle = '#ff5cf0'; g.lineWidth = 2; g.setLineDash([6, 4]);
+  g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0);
+}
+$('aimode').onchange = () => { const o = $('aimode').value === 'object'; $('aipick').textContent = o ? 'Mark object' : 'Pick marker colour'; C.ref = null; C.last = null; };
 $('aipick').onclick = () => {
   if (!$('vidcard').classList.contains('on')) { C.state = 'switch the video on first'; return; }
-  C.pick = !C.pick; $('aiov').classList.toggle('pick', C.pick); $('aipick').textContent = C.pick ? 'Click the marker …' : 'Pick marker colour';
+  const o = $('aimode').value === 'object';
+  C.pick = !C.pick;
+  if (o) { const v = $('vid'); if (C.pick) v.pause(); else v.play().catch(() => {}); }   // still picture while drawing the box
+  $('aiov').classList.toggle('pick', C.pick); $('aipick').textContent = C.pick ? (o ? 'Draw a box around it …' : 'Click the marker …') : (o ? 'Mark object' : 'Pick marker colour');
 };
 $('aion').onclick = () => { C.on = !C.on; $('aion').textContent = C.on ? 'Stop' : 'Start'; $('ailock').disabled = !C.on; if (!C.on) { C.out = null; C.last = null; C.state = 'off'; } };
 $('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
@@ -2480,6 +2547,7 @@ $('aimax').oninput = () => { $('aimaxv').textContent = $('aimax').value + ' %'; 
 
 // largest patch of the marker colour (4-neighbour flood fill on 160 px wide frame)
 function find(f) {
+  if ($('aimode').value === 'object') return track(f);
   const [H0, S0, V0] = C.hsv, tol = +$('aitol').value, sMin = Math.max(0.2, S0 * 0.45), vMin = Math.max(0.12, V0 * 0.35), n = f.w * f.h, m = new Uint8Array(n);
   for (let i = 0, j = 0; i < n; i++, j += 4) { const [h, s, v] = hsv(f.px[j], f.px[j + 1], f.px[j + 2]); const dh = Math.abs(((h - H0 + 540) % 360) - 180); if (dh <= tol && s >= sMin && v >= vMin) m[i] = 1; }
   const blobs = []; const q = new Int32Array(n);
@@ -2522,7 +2590,7 @@ function step() {
       C.state = `gate: ${r.n} corners` + (r.area > 0.45 ? ', passing through' : '');
     } else {
       if (C.ref) { const e = Math.log(C.ref / r.area); ele = Math.abs(e) < 0.1 ? 0 : clamp(k * e * 50, max); }   // smaller than wanted -> forward
-      C.state = C.ref ? 'tracking, holding distance' : 'tracking (yaw only; "Hold this distance" adds pitch)';
+      C.state = r.object ? `following the object (match ${Math.round(r.score * 100)} %)` : C.ref ? 'tracking, holding distance' : 'tracking (yaw only; "Hold this distance" adds pitch)';
     }
   } else {
     lostSince = lostSince ?? t0;
@@ -2557,7 +2625,7 @@ function draw(s) {
   bar('pl_yaw', s ? s.rud : null); bar('pl_ele', s ? s.ele : null);
   $('ai_yawv').textContent = o ? (o.rud ? `${o.rud > 0 ? 'R' : 'L'} ${Math.abs(o.rud)} %` : '0') : '–';
   $('ai_elev').textContent = o ? (o.ele ? `${o.ele > 0 ? 'fwd' : 'back'} ${Math.abs(o.ele)} %` : '0') : '–';
-  $('aistate').textContent = C.pick ? 'click the marker in the video' : C.state;
+  $('aistate').textContent = C.pick ? ($('aimode').value === 'object' ? 'draw a box around the object in the video' : 'click the marker in the video') : C.state;
   $('aiup').textContent = C.on ? C.up || '–' : '–';
   $('aiagree').textContent = C.agree.length >= 10 ? `${Math.round(C.agree.reduce((a, b) => a + b, 0) / C.agree.length * 100)} % of ${C.agree.length} moments` : '–';
   $('aifps').textContent = C.on ? `${C.fps.toFixed(0)} frames/s, ${C.ms.toFixed(1)} ms each` : '–';
@@ -2583,7 +2651,7 @@ function overlay(g, ox, oy, pw, ph, sc) {
     g.fillText(`AI ${o.rud ? (o.rud > 0 ? 'yaw R ' : 'yaw L ') + Math.abs(o.rud) + '%' : 'yaw 0'}  ${o.ele ? (o.ele > 0 ? 'fwd ' : 'back ') + Math.abs(o.ele) + '%' : ''}`, mx, oy + ph - 14 * sc);
     if (o.rud) { const ax = mx + o.rud * pw / 250; g.beginPath(); g.moveTo(mx, my + 30 * sc); g.lineTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 24 * sc); g.moveTo(ax, my + 30 * sc); g.lineTo(ax - Math.sign(o.rud) * 8 * sc, my + 36 * sc); g.stroke(); }
   }
-  if (!L.found) { g.fillStyle = '#ffb340'; g.textAlign = 'center'; g.fillText(L.n != null ? `GATE LOST (${L.n} corners)` : 'MARKER LOST', mx, my - 20 * sc); }
+  if (!L.found) { g.fillStyle = '#ffb340'; g.textAlign = 'center'; g.fillText(L.n != null ? `GATE LOST (${L.n} corners)` : L.score != null ? 'OBJECT LOST, searching' : 'MARKER LOST', mx, my - 20 * sc); }
   g.restore();
 }
 C.hud = (g, ox, oy, pw, ph, sc) => { if (C.on && C.last) overlay(g, ox, oy, pw, ph, sc); };

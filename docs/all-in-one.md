@@ -2647,17 +2647,18 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 Card **AI copilot** under the video. It looks at the FPV picture about 15 times a second and works out what it would steer; **nothing is sent to the radio yet**. The goal is an AI that flies the Meteor75 through gates on its own, like tAInyPilot (an AI whoop racing laps through a cube gate with pink corners).
 
 1. Video on (Skydroid, or **Screen or window** for Liftoff).
-2. **Pick marker colour**, then click the marker in the video (a strongly coloured ball or cloth, or one gate corner).
-3. Choose **Follow one marker** or **Fly through a gate (coloured corners)**, press **Start**.
+2. Choose the mode. Colour modes: **Pick marker colour**, then click the marker in the video (a strongly coloured ball or cloth, or one gate corner). Object mode: **Mark object**, the video stops, draw a box around the object (an RC car, a box, anything), the video runs on.
+3. Press **Start**.
 
 | Mode | Yaw | Pitch |
 |---|---|---|
 | Follow one marker | turns towards the marker | after **Hold this distance**: forward when the marker gets smaller, back when it gets bigger |
 | Fly through a gate | turns towards the middle of the corners (needs 3 or more) | forward while the gate is in the middle, nothing when it is off to the side |
+| Follow an object | turns towards the object | keeps it as big as when it was marked: follows when it drives away, backs off when it comes closer |
 
 Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
 
-Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [AI pilot](34-ai-pilot.md).
+Object mode follows by look, not by colour: it compares the marked picture with the video (template matching), learns slowly as the object turns, searches the whole picture when it is lost and finds it again. Tested with a generated video of a moving gate (corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame) and of an RC car driving around next to a red box of the same colour (found in 40 of 40 checks, box within 3 px of the car, never jumped to the red box, ≈ 3–5 ms per frame). Next stages: [AI pilot](34-ai-pilot.md).
 
 ### FPV video on the same page
 
@@ -2983,7 +2984,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | **Copilot, dry run:** colour marker or gate corners found in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
+| 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
 | 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |

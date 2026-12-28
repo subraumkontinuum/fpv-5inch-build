@@ -4,7 +4,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | **Copilot, dry run:** colour marker or gate corners found in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
+| 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
 | 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
