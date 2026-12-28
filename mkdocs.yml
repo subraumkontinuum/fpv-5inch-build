@@ -1,5 +1,5 @@
 site_name: 5" FPV hangar
-site_description: Two self-built 5" 6S FPV quads, Velox 5in and Argus 5in, with one shared radio, a taming dial, scripted manoeuvres, a browser ground station, analog video, Meta Quest and deep dives
+site_description: Self-built 5" FPV quads and a Meteor75 whoop on one RadioMaster Pocket, with a taming dial, Lua manoeuvres, a browser ground station and an AI copilot
 site_url: https://subraumkontinuum.github.io/fpv-5inch-build/
 repo_url: https://github.com/subraumkontinuum/fpv-5inch-build
 repo_name: subraumkontinuum/fpv-5inch-build

@@ -1,20 +1,22 @@
-# FPV hangar: Velox 5in and Argus 5in, two self-built 5" quads, plus a Meteor75 whoop
+# FPV hangar: self-built 5" quads, a whoop, a browser ground station and an AI copilot
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build) [![Tests](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml/badge.svg)](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/subraumkontinuum/fpv-5inch-build)](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts on the same Manta 5 SE V2 DC frame and named after their flight controller stacks. A **Meteor75 Pro II** 1S whoop joins them for flying indoors and practice, on the same radio and switches. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**.
+A hobby FPV project documented from the workbench to the air: **two self-built 5" 6S quads** (Velox 5in, Argus 5in) and a **Meteor75 Pro II** 1S whoop, all flown with **one RadioMaster Pocket**, one switch layout and the same **taming dial**. Around them grew software: Lua manoeuvres on the radio, a **ground station in the browser**, and an **AI copilot** on the way to a whoop that flies through gates by itself, with the pilot always able to take over.
 
-What you find here:
+Everything is in English, tested on every push, and also readable as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**. Downloads (ground station, radio SD card files, Betaflight configs) come with each [release](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest).
 
-- **Build:** parts with prices, wiring schematics, Betaflight setup and troubleshooting for both quads
-- **Taming:** a very tame base config and a stepless **taming dial** on the radio (50 → 100 %), also in flight
-- **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, two-stage battery warning ("Battery low", "Please land"), callouts, nothing to click together
-- **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
-- **Ground station:** one browser page, straight from the Pocket (Chrome/Edge) or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice warnings, recording and **replay**, full-screen **HUD**, works offline; plus **blackbox analysis**, **config check**, **battery logbook** and **video latency** ([ground station](docs/30-ground-station.md))
-- **AI pilot** (on the way to an AI whoop like tAInyPilot): a copilot in the page follows a colour marker, gate corners or an object you mark (an RC car) and steers along in Liftoff through a vJoy bridge, the pilot always overriding; a whoop simulator with a gate-mask camera and a PPO training pipeline for the homelab ([AI pilot](docs/34-ai-pilot.md))
-- **Tuning:** blackbox test settings, a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py)) and analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md)
-- **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
-- **Deep dives:** signal flow, flight math with measured hover current and flight time, noise and filters
+| Part | What you get |
+|---|---|
+| **Build** | parts with prices, wiring schematics, Betaflight setup, troubleshooting and lessons learned for each quad |
+| **Fly safely** | a very tame base config, a stepless **taming dial** on the radio (50 → 100 %), preflight checklist and field cheat sheet |
+| **Radio** | ready-made **EdgeTX models** for the Pocket (battery warnings, callouts) and a Lua script with **31 manoeuvres**: tuning tests, figures, training |
+| **Ground station** | one browser page, from the Pocket over USB or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice, recording and **replay**, **HUD**, offline; blackbox analysis, config check, battery logbook, video latency ([how](docs/30-ground-station.md)) |
+| **AI pilot** | a copilot that follows a colour marker, a gate or a marked object (an RC car) and steers along in Liftoff or on the real quad, capped and only with SB down; a whoop simulator with PPO training for the homelab, the trained network running in the page, and an API with an MCP server for an LLM agent ([how](docs/34-ai-pilot.md)) |
+| **Tuning and numbers** | blackbox test settings, a **tuning report** (step and frequency response), analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md), flight math with measured hover current, noise and filters |
+| **Video** | analog 5.8 GHz on laptop, phone and Meta Quest 2 |
+
+**Where to start:** [what is planned and in which order](docs/35-plan.md) · [all docs on one page](docs/all-in-one.md) · [try the ground station without a quad](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html)
 
 ## Screenshots
 
@@ -68,7 +70,13 @@ What you find here:
 
 **Shared by all:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD, Liftoff support and an AI copilot that follows markers, gates or a marked object; a whoop simulator and training pipeline for an AI pilot are ready for the homelab ([AI pilot](docs/34-ai-pilot.md)); the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). A **Meteor75 Pro II** whoop with four 680 mAh LiHV packs and an ISDT E625 charger is chosen as the practice quad; its setup is ready ([Meteor75 Pro II](docs/33-meteor75-pro-ii.md)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
+**Status (2026-12-28)**
+
+- **Velox 5in:** flying, tamed, always in Angle; hover test done (8.5 min per pack, current sensor calibrated) ([log analysis](docs/32-velox-flight-log-2026-12-27.md))
+- **Argus 5in:** parts arriving; build planned on Betaflight 2026.12 with a hold button
+- **Meteor75 Pro II:** ordered with packs and charger; setup ready ([guide](docs/33-meteor75-pro-ii.md))
+- **Ground station and AI copilot:** built and tested in the browser; the direct USB link to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
+- **Next:** fix the port, test the copilot in Liftoff, train the network on the homelab, then the Meteor75 indoors ([plan](docs/35-plan.md))
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
