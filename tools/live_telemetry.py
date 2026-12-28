@@ -173,6 +173,45 @@ APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/mani
 
 
 MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
+# Control API for an LLM (stage 6, docs/34-ai-pilot.md). It never reaches the sticks: it can set the copilot's
+# mode and target and start or stop manoeuvres; steering for real stays the pilot's tick box and SB switch.
+COPILOT = {'status': None, 'status_t': 0, 'cmd': None, 'cmd_id': 0}
+API_MODES = ('marker', 'gate', 'object', 'policy')
+
+
+def api_copilot(body):
+    cmd = {k: body[k] for k in ('mode', 'action', 'box', 'hue') if k in body}
+    if cmd.get('mode') not in (None,) + API_MODES:
+        raise ValueError('mode must be one of ' + ', '.join(API_MODES))
+    if cmd.get('action') not in (None, 'start', 'stop'):
+        raise ValueError('action must be start or stop')
+    box = cmd.get('box')
+    if box is not None and (len(box) != 4 or not all(0 <= float(v) <= 1 for v in box) or box[2] <= box[0] or box[3] <= box[1]):
+        raise ValueError('box = [x0, y0, x1, y1], fractions 0..1 of the video picture')
+    with lock:
+        COPILOT['cmd_id'] += 1
+        cmd['id'] = COPILOT['cmd_id']
+        COPILOT['cmd'] = cmd
+    return {'ok': True, 'queued': cmd, 'note': 'the page applies it within 0.2 s; steering for real needs the pilot (tick box + SB down)'}
+
+
+def api_session(rows):
+    try:
+        with open(state['log'], newline='') as fh:
+            data = list(csv.DictReader(fh))
+    except (OSError, KeyError, TypeError):
+        data = []
+    return {'log': state.get('log'), 'rows_total': len(data), 'rows': data[-rows:]}
+
+
+def api_state():
+    with lock:
+        d = {k: v for k, v in state.items() if k not in ('track',)}
+        d['track_last'] = state.get('track', [])[-20:]
+        cp = COPILOT['status']
+        fresh = cp is not None and time.time() - COPILOT['status_t'] < 3
+    d['age'] = None if d.get('last') is None else round(time.time() - d['last'], 2)
+    return {'telemetry': d, 'copilot': cp if fresh else None, 'bridge': MIXER.info if MIXER is not None else None}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -181,6 +220,27 @@ class Handler(BaseHTTPRequestHandler):
         # AI copilot (stage 2, Liftoff via vJoy): POST /ai {"rud": %, "ele": %}
         try:
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}')
+            path = self.path.split('?')[0]
+            if path in ('/api/copilot', '/api/copilot-status', '/api/manoeuvre'):
+                if path == '/api/copilot':
+                    res = api_copilot(body)
+                elif path == '/api/copilot-status':          # the page reports what its copilot does
+                    with lock:
+                        COPILOT['status'], COPILOT['status_t'] = body, time.time()
+                    res = {'ok': True}
+                else:
+                    if body.get('stop'):
+                        ok = send('X\n')
+                    else:
+                        ok = send('S,%d,%d\n' % (int(body.get('n', 1)), int(body.get('size', 20))))
+                    res = {'ok': ok, 'error': None if ok else 'no radio on the serial port',
+                           'note': 'the radio starts it only with SB down and the sticks centred'}
+                out = json.dumps(res).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(out)
+                return
             if self.path == '/ai':
                 ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
                 if MIXER is not None:                      # Liftoff: vJoy bridge
@@ -220,8 +280,16 @@ class Handler(BaseHTTPRequestHandler):
                 d = dict(state)
             if MIXER is not None:
                 d['ai_bridge'] = MIXER.info
+            if COPILOT['cmd'] is not None:
+                d['copilot_cmd'] = COPILOT['cmd']
             d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
             body, ctype = json.dumps(d).encode(), 'application/json'
+        elif self.path.startswith('/api/state'):
+            body, ctype = json.dumps(api_state()).encode(), 'application/json'
+        elif self.path.startswith('/api/session'):
+            from urllib.parse import urlparse, parse_qs
+            q = parse_qs(urlparse(self.path).query)
+            body, ctype = json.dumps(api_session(max(1, min(5000, int(q.get('rows', ['300'])[0]))))).encode(), 'application/json'
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
             name, ctype = APP_FILES[self.path.split('?')[0]]
             body = PAGE.with_name(name).read_bytes()
@@ -407,6 +475,7 @@ def main():
     ap.add_argument('--replay', help='replay a raw capture instead of a port')
     ap.add_argument('--raw', action='store_true', help='also save the raw bytes (for --replay)')
     ap.add_argument('--http', type=int, default=8080, help='port of the live page (0 = off)')
+    ap.add_argument('--bind', default='127.0.0.1', help='address of the page and API; 0.0.0.0 makes them reachable in the LAN (e.g. for an LLM agent on the homelab)')
     ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
     ap.add_argument('--liftoff', nargs='?', const=9001, type=int, metavar='UDP_PORT',
                     help='read Liftoff simulator telemetry instead of the radio (default UDP port 9001)')
@@ -433,7 +502,9 @@ def main():
     stop = threading.Event()
     threading.Thread(target=logger, args=(state['log'], stop), daemon=True).start()
     if a.http:
-        srv = ThreadingHTTPServer(('127.0.0.1', a.http), Handler)
+        srv = ThreadingHTTPServer((a.bind, a.http), Handler)
+        if a.bind != '127.0.0.1':
+            print(f'Page and API open in the network on {a.bind}:{a.http} (anyone in the LAN can read telemetry and set the copilot target)')
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f'Live page: http://localhost:{a.http}   log: {state["log"]}   Ctrl+C to stop')
 

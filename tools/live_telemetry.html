@@ -2710,6 +2710,33 @@ function overlay(g, ox, oy, pw, ph, sc) {
   g.restore();
 }
 C.hud = (g, ox, oy, pw, ph, sc) => { if (C.on && C.last) overlay(g, ox, oy, pw, ph, sc); };
+// ---- stage 6: commands from an LLM through live_telemetry.py (/api/copilot), status back (/api/copilot-status).
+// Mode and target only; "steer for real" stays the pilot's tick box and SB switch.
+let cmdDone = 0, lastStatus = 0;
+function setOn(on) { if (C.on !== on) { if (on && $('aimode').value === 'policy' && !POL.sess) return; C.on = on; $('aion').textContent = on ? 'Stop' : 'Start'; $('ailock').disabled = !on; $('aion').disabled = false; if (!on) { C.out = null; C.last = null; C.state = 'off'; } } }
+function applyCmd(c) {
+  if (c.mode) { $('aimode').value = c.mode; $('aimode').onchange(); }
+  if (c.hue != null) { C.hsv = [((+c.hue % 360) + 360) % 360, 0.7, 0.85]; $('aion').disabled = false; }
+  if (c.box) {
+    const f = grab(); if (!f) { C.state = 'LLM target: no video'; return; }
+    $('aimode').value = 'object'; $('aimode').onchange();
+    const [x0, y0, x1, y1] = c.box.map(Number);
+    trackStart(f, x0 * f.w, y0 * f.h, (x1 - x0) * f.w, (y1 - y0) * f.h); C.hsv = [0, 1, 1]; C.ref = (x1 - x0) * (y1 - y0); $('aion').disabled = false;
+  }
+  if (c.action === 'start') setOn(true); else if (c.action === 'stop') setOn(false);
+  if (window.slog) slog(`AI copilot: command from the API (${JSON.stringify(c)})`);
+}
+setInterval(() => {
+  const d = window.GSX && GSX.d;
+  if (d && d.copilot_cmd && d.copilot_cmd.id > cmdDone) { cmdDone = d.copilot_cmd.id; applyCmd(d.copilot_cmd); }
+  if (SERVED && Date.now() - lastStatus > 1000) {
+    lastStatus = Date.now();
+    const L = C.last;
+    fetch('/api/copilot-status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+      mode: $('aimode').value, on: C.on, state: C.state, steering_out: $('aisend').checked, out: C.out,
+      found: !!(L && L.found), box: L && L.found ? L.box : null, fps: +C.fps.toFixed(1)})}).catch(() => {});
+  }
+}, 200);
 setInterval(step, 66);   // ≈ 15 frames per second
 })();
 </script>
