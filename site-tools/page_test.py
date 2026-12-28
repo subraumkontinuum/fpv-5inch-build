@@ -94,8 +94,9 @@ async def main(a):
 
         # 1: demo + gate mode
         b, pg, errs = await page(tmp / 'gate.y4m')
+        check(await pg.evaluate("DEMO && document.getElementById('foot').textContent.length > 0"), 'demo runs')
         await pg.click('#vbtn'); await pg.wait_for_timeout(2000)
-        check(await pg.evaluate("document.getElementById('foot').textContent.length > 0"), 'demo runs')
+        check(await pg.evaluate("!DEMO && document.getElementById('p_demo').textContent === 'NO SIM'"), 'video on stops the simulated quad')
         await pg.evaluate("COP.hsv = [327, 0.76, 1]; document.getElementById('aion').disabled = false")
         await pg.select_option('#aimode', 'gate'); await pg.click('#aion')
         n = right = 0

@@ -1030,6 +1030,12 @@ async function wsSend(line) {
   if (!WS.writer) return false;
   try { await WS.writer.write(new TextEncoder().encode(line)); return true; } catch (e) { return false; }
 }
+function stopDemo(why) {                             // a real source started: no more simulated quad
+  if (!DEMO) return;
+  DEMO = false; demo.track.length = 0; Object.assign(demo.m, {state: 'idle'});
+  $('p_demo').textContent = 'NO SIM'; $('p_demo').title = 'Simulation stopped. Flight values come only from the radio (Connect radio) or live_telemetry.py; reload the page for the demo again.';
+  slog(`Simulation stopped (${why}). Flight values: Connect radio, or live_telemetry.py --liftoff for Liftoff. Reload the page for the demo again.`, 'ok');
+}
 function wsData() {
   const d = Object.assign({}, WS.st);
   d.age = d.last == null ? null : (Date.now() - d.last) / 1000;
@@ -1164,6 +1170,7 @@ async function startVideo() {
     $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
     if (id !== 'screen') { store('cam', st.deviceId || id); store('video', 'on'); } else store('video', 'off');   // a window must be picked again after a reload
     $('vidcard').classList.add('on'); $('vbtn').textContent = 'Video on';
+    stopDemo(id === 'screen' ? 'game window as video' : 'camera as video');
   } catch (e) {
     $('vidcard').classList.add('on');
     $('vinfo').textContent = 'No camera: ' + e.message + ' (receiver plugged in? another app using it?)';
