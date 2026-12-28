@@ -2434,6 +2434,20 @@ With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it li
 3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
 4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
 
+### Flight path prediction
+
+Aircraft displays have three standard symbols for "where am I going", and the page draws all three live:
+
+| Name | Where | What it shows |
+|---|---|---|
+| **Flight path vector** (velocity vector, "bird") | green symbol in the primary flight display | the direction the quad really moves: sideways drift (GPS course against the nose) and climb or sink angle. The orange aircraft symbol is where the nose points, the green bird is where it goes |
+| **Trend vectors** | magenta arrows on the speed and height tapes | speed and height in 4 s if nothing changes |
+| **Predicted track** | **Predicted flight path** card (heading-up, 40 m ahead, dots at 1–4 s) and a dashed magenta line on the map | the path of the next 4 s |
+
+The prediction is simple physics, recalculated with every telemetry sample: in Angle mode the quad accelerates in the direction it tilts (g × tan of the tilt angle), air drag slows it down (factor 0.25 per second, a 5" quad then tops out at ≈ 80 km/h at 30° tilt). The tilt comes from the attitude telemetry; with USB-VCP = LUA the **sticks** are added (target tilt = stick % × 55° angle limit, reached in ≈ 0.15 s; yaw stick turns the path). So the path bends **as soon as a stick moves**, before the quad has fully tilted, and stretches with speed.
+
+Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; wind is not in the model; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
+
 ### Sticks and switches
 
 With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
@@ -3282,6 +3296,7 @@ None of these block flying. Ordered by priority.
 
 - [x] Docs website online: GitHub Pages switched to GitHub Actions on 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
+- [ ] First flight with the ground station open: check that the predicted path bends the right way (forward/back, left/right)
 - [ ] Retest the manoeuvres in the simulator with the fixed models (sticks override at once, all sticks work after a manoeuvre) before any manoeuvre on a real quad
 - [ ] Ground station without Python on the real Pocket: "Failed to open serial port" on COM8 (USB 0483:5740) on 2026-12-27, also with the Betaflight App closed; the browser was probably Opera. Next try: **Microsoft Edge** with Opera fully closed, else `python tools/live_telemetry.py --port COM8` to see whether the port itself is free. The status log on the page shows each step
 - [ ] Try the [live telemetry](30-ground-station.md) during a Velox flight (radio USB-VCP = LUA, page in Chrome/Edge or via Python)

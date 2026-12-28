@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Flight path prediction on the ground station: flight path vector in the PFD, 4 s trend arrows on the speed and height tapes, predicted path card (heading-up, 1–4 s dots) and dashed path on the map; physics model from attitude plus sticks (LUA) |
 | 2026-12-28 | Ground station dashboard: glass-cockpit primary flight display (horizon, roll scale, speed and height tapes with vertical speed, heading tape, mode/armed and attitude panes), caution strip across the top, ring gauges for battery and link; screenshots renewed |
 | 2026-12-28 | Sticks and switches live on the ground station: `mnvr.lua` sends a `K` line (sticks, taming dial, SA–SD), the page shows two gimbals, switch chips and the dial; Python tool and Lua test harness updated |
 | 2026-12-28 | Ground station redesign: dark cockpit theme (sticky header and tab bar, gradient cards, status pills with dots, monospace numbers, highlighted findings), new logo, attitude indicator with gradient sky/ground, roll scale and pointer, sparklines with area fill; tidier phone header; screenshots renewed |

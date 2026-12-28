@@ -216,6 +216,10 @@ nav.tabs button{white-space:nowrap}
       <div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div>
       <div class="mute" id="stkmsg" style="margin-top:6px;font-size:12px">needs USB-VCP = LUA on the radio</div>
     </div>
+    <div class="card" id="fpcard"><h2>Predicted flight path</h2>
+      <canvas id="fpath" width="300" height="220" class="cv"></canvas>
+      <div class="mute" id="fpinfo" style="font-size:12px;margin-top:6px">–</div>
+    </div>
     <div class="card" id="mn"><h2>Manoeuvres</h2>
       <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="22">DOUBLET</option><option value="23">3-2-1-1</option><option value="24">PRBS</option><option value="25">MULTISTEP</option><option value="26">RAMP</option><option value="27">SNAP</option><option value="28">FF test</option><option value="29">CROSS</option><option value="14">SWEEP</option><option value="30">YAW SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option><option value="31">WINDROSE</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
         <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
@@ -381,7 +385,7 @@ function horizon(pitch, roll, hdg, d = {}) {
   x.beginPath(); x.moveTo(-120, 0); x.lineTo(-44, 0); x.lineTo(-24, 18); x.moveTo(120, 0); x.lineTo(44, 0); x.lineTo(24, 18); x.stroke();
   x.fillStyle = '#ffb340'; x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fill(); x.restore();
   // vertical tapes: speed (left) and height (right)
-  const tape = (left, val, unit, step, labelEvery, fmtv, vs) => {
+  const tape = (left, val, unit, step, labelEvery, fmtv, vs, trend) => {
     const tw = 104, th = h * 0.66, tx = left ? 26 : w - 26 - tw, ty = cy - th / 2, ppu = th / (step * 10);
     x.save(); x.fillStyle = 'rgba(6,10,16,.55)'; x.strokeStyle = '#ffffff30'; x.lineWidth = 1;
     x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, 12) : x.rect(tx, ty, tw, th); x.fill(); x.stroke();
@@ -394,6 +398,12 @@ function horizon(pitch, roll, hdg, d = {}) {
         x.beginPath(); x.moveTo(left ? tx + tw - (major ? 16 : 9) : tx, y); x.lineTo(left ? tx + tw : tx + (major ? 16 : 9), y); x.stroke();
         if (major && (unit !== 'km/h' || v >= 0)) { x.textAlign = left ? 'right' : 'left'; x.fillText(fmtv(v), left ? tx + tw - 22 : tx + 22, y + 5); }
       }
+    }
+    // trend arrow: where the value will be in 4 s (magenta, like an airliner's speed trend)
+    if (val != null && trend != null && Math.abs(trend - val) > step * 0.3) {
+      const ty2 = cy - Math.max(-th / 2 + 4, Math.min(th / 2 - 4, (trend - val) * ppu)), ax = left ? tx + tw - 6 : tx + 6;
+      x.strokeStyle = '#ff5cf0'; x.fillStyle = '#ff5cf0'; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, cy); x.lineTo(ax, ty2); x.stroke();
+      const dir = ty2 < cy ? 1 : -1; x.beginPath(); x.moveTo(ax, ty2); x.lineTo(ax - 6, ty2 + 9 * dir); x.lineTo(ax + 6, ty2 + 9 * dir); x.closePath(); x.fill();
     }
     x.restore();
     // value box
@@ -412,8 +422,16 @@ function horizon(pitch, roll, hdg, d = {}) {
       x.fillStyle = '#e9edf2'; x.font = `600 12px ${MONO}`; x.textAlign = 'center'; x.fillText((vs >= 0 ? '▲' : '▼') + Math.abs(vs).toFixed(1), tx + tw / 2, ty + th + 18); x.restore();
     }
   };
-  tape(true, d.gspd_kmh, 'km/h', 1, 5, (v, big) => big ? v.toFixed(0) : String(Math.round(v)), null);
-  tape(false, d.alt, 'm', 0.5, 1, (v, big) => big ? v.toFixed(1) : String(Math.round(v)), d.vspd);
+  const P = PRED.last;
+  tape(true, d.gspd_kmh, 'km/h', 1, 5, (v, big) => big ? v.toFixed(0) : String(Math.round(v)), null, P ? P.spdEnd * 3.6 : null);
+  tape(false, d.alt, 'm', 0.5, 1, (v, big) => big ? v.toFixed(1) : String(Math.round(v)), d.vspd, P ? P.altEnd : null);
+  // flight path vector: where the quad is actually going (drift sideways, climb or sink angle)
+  if (P && P.speed > 1) {
+    const fx = cx + Math.max(-w * 0.18, Math.min(w * 0.18, P.drift * ppd)), fy = cy - Math.max(-h * 0.25, Math.min(h * 0.25, (P.gamma - (pitch || 0)) * ppd));
+    x.save(); x.strokeStyle = '#4dff9a'; x.lineWidth = 3; x.shadowColor = '#000'; x.shadowBlur = 6;
+    x.beginPath(); x.arc(fx, fy, 11, 0, 7); x.moveTo(fx - 11, fy); x.lineTo(fx - 30, fy); x.moveTo(fx + 11, fy); x.lineTo(fx + 30, fy); x.moveTo(fx, fy - 11); x.lineTo(fx, fy - 22); x.stroke();
+    x.restore();
+  }
   // heading tape at the bottom
   const hw = w * 0.5, hh = 38, hx = cx - hw / 2, hy = h - hh - 6, ppdeg = hw / 90;
   x.save(); x.fillStyle = 'rgba(6,10,16,.6)'; x.strokeStyle = '#ffffff30';
@@ -485,6 +503,60 @@ function sticksUpdate(k) {
     return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join('');
   $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%';
   $('stkmsg').style.display = fresh ? 'none' : '';
+}
+
+// ---- flight path prediction: simple physics, updated with every telemetry sample
+// A quad in Angle mode accelerates in the direction it tilts: a = g * tan(tilt), and air drag slows it: -k * v.
+// The tilt comes from the attitude telemetry and, with USB-VCP = LUA, from the sticks (target tilt = stick % * angle limit),
+// so the predicted path bends as soon as a stick moves, before the quad has fully tilted.
+const PRED = {k: 0.25, angleLimit: 55, horizon: 4, last: null, prev: null};
+const D2R = Math.PI / 180;
+function predict(d) {
+  if (d.gspd_kmh == null || d.pitch == null || d.roll == null) return null;
+  const yaw = (d.yaw ?? d.hdg ?? 0) * D2R, course = (d.hdg ?? d.yaw ?? 0) * D2R, v = d.gspd_kmh / 3.6;
+  let vn = v * Math.cos(course), ve = v * Math.sin(course), vz = d.vspd || 0;
+  const k = d.sticks && (Date.now() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
+  // tilt now (from attitude) and tilt the sticks ask for; the quad gets there with a time constant of ~0.15 s
+  let pit = d.pitch, rol = d.roll;
+  const tPit = k ? -k.ele / 100 * PRED.angleLimit : pit, tRol = k ? k.ail / 100 * PRED.angleLimit : rol;
+  const yawRate = k ? k.rud / 100 * 200 : 0;          // deg/s at full yaw stick (rough)
+  const pts = [[0, 0]], dt = 0.1; let x = 0, y = 0, hd = yaw, alt = d.alt || 0;
+  for (let t = dt; t <= PRED.horizon + 1e-9; t += dt) {
+    pit += (tPit - pit) * Math.min(1, dt / 0.15); rol += (tRol - rol) * Math.min(1, dt / 0.15); hd += yawRate * D2R * dt;
+    const af = 9.81 * Math.tan(-pit * D2R), ar = 9.81 * Math.tan(rol * D2R);   // forward (nose down) and right
+    const an = af * Math.cos(hd) - ar * Math.sin(hd), ae = af * Math.sin(hd) + ar * Math.cos(hd);
+    vn += (an - PRED.k * vn) * dt; ve += (ae - PRED.k * ve) * dt; x += ve * dt; y += vn * dt; alt += vz * dt;
+    pts.push([x, y]);
+  }
+  const drift = v > 1 ? ((((course - yaw) / D2R) + 540) % 360) - 180 : 0;
+  return {pts, speed: v, spdEnd: Math.hypot(vn, ve), altEnd: alt, drift, gamma: Math.atan2(vz, Math.max(v, 0.1)) / D2R, yaw, byStick: !!k};
+}
+function pathCard(P, d) {
+  const c = $('fpath'); if (!c) return; const g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H * 0.72;
+  g.clearRect(0, 0, W, H);
+  const range = 40, ppm = (H * 0.66) / range;                       // heading-up view, 40 m ahead
+  g.strokeStyle = '#ffffff14'; g.fillStyle = '#8793a3'; g.font = '10px ui-monospace,monospace'; g.textAlign = 'left';
+  [10, 20, 30, 40].forEach(m => { g.beginPath(); g.arc(cx, cy, m * ppm, Math.PI, 2 * Math.PI); g.stroke(); g.fillText(m + ' m', cx + 3, cy - m * ppm + 11); });
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy - range * ppm); g.stroke();
+  if (P) {
+    const rot = -P.yaw;   // world -> heading-up
+    g.strokeStyle = '#ff5cf0'; g.lineWidth = 3; g.setLineDash([7, 6]); g.beginPath();
+    P.pts.forEach(([px, py], i) => { const X = px * Math.cos(rot) - py * Math.sin(rot), Y = px * Math.sin(rot) + py * Math.cos(rot);
+      const sx = cx + X * ppm, sy = cy - Y * ppm; i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); });
+    g.stroke(); g.setLineDash([]);
+    [1, 2, 3, 4].forEach(sec => { const [px, py] = P.pts[Math.round(sec / 0.1)] || P.pts[P.pts.length - 1];
+      const X = px * Math.cos(rot) - py * Math.sin(rot), Y = px * Math.sin(rot) + py * Math.cos(rot);
+      g.fillStyle = '#ff5cf0'; g.beginPath(); g.arc(cx + X * ppm, cy - Y * ppm, 3.5, 0, 7); g.fill(); g.fillStyle = '#e9edf2'; g.fillText(sec + 's', cx + X * ppm + 6, cy - Y * ppm + 3); });
+  }
+  g.fillStyle = '#3fb4ff'; g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx - 8, cy + 8); g.lineTo(cx, cy + 3); g.lineTo(cx + 8, cy + 8); g.closePath(); g.fill();
+  $('fpinfo').textContent = !P ? 'needs speed and attitude telemetry' :
+    `in ${PRED.horizon} s: ${(P.spdEnd * 3.6).toFixed(0)} km/h, ${Math.hypot(...P.pts[P.pts.length - 1]).toFixed(0)} m away, height ${P.altEnd.toFixed(1)} m` + (P.byStick ? ' · sticks included' : ' · attitude only');
+}
+const predLine = HAS_MAP ? L.polyline([], {color: '#ff5cf0', weight: 3, dashArray: '6 6'}).addTo(map) : null;
+function predOnMap(P, d) {
+  if (!predLine || !P || !d.track || !d.track.length) return;
+  const [lat, lon] = d.track[d.track.length - 1], mLat = 111320, mLon = 111320 * Math.cos(lat * D2R);
+  predLine.setLatLngs(P.pts.map(([e, n]) => [lat + n / mLat, lon + e / mLon]));
 }
 
 // annunciator strip (like a cockpit caution panel) and ring gauges
@@ -581,8 +653,9 @@ function update(d) {
     if (home) $('dist').textContent = fmt(haversine(home, p), 0) + ' m';
   }
 
+  PRED.last = predict(d);
   horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
-  annunciators(d); rings(d);
+  annunciators(d); rings(d); pathCard(PRED.last, d); predOnMap(PRED.last, d);
 
   // history, one sample per new update
   if (d.frames !== lastFrames) {
