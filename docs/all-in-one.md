@@ -3712,6 +3712,30 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 *How the gear connects: details in [signal flow](23-signal-flow.md).*
 
+### Comparison
+
+All aircraft side by side. **Measured** values are marked; the rest are manufacturer or review figures.
+
+| | **Velox 5in** | **Argus 5in** | **Meteor75 Pro II** | **DJI Mini 3 Pro** |
+|---|---|---|---|---|
+| Type | 5" FPV freestyle, self-built | 5" FPV freestyle, self-built | 1S tiny whoop, BNF | camera drone |
+| Weight without battery | **470 g** (measured) | 448 g | 28 g | – |
+| Take-off weight | **676 g** (measured) | ≈ 654 g (with the same 206 g pack) | ≈ 45 g (680 mAh pack, estimate) | < 249 g |
+| Battery | 6S 1300 mAh LiPo (CNHL, XT60) | 6S 1300 mAh LiPo (CNHL, XT60) | 1S 680 mAh LiHV (LAVA II, BT2.0) | DJI Intelligent Flight Battery |
+| Thrust-to-weight | ≈ 10–11 : 1 | – | 6.3 : 1 (with 580 mAh) | – |
+| Top speed | ≈ 150 km/h (≈ 120 km/h with 3.6" props) | ≈ 140–150 km/h | ≈ 85 km/h | 57 km/h (S mode, 16 m/s) |
+| Flight time | **≈ 8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated) | 5–10 min | 6 min hard, up to 11:30 calm | ≈ 30 min hover |
+| Hover current / power | **≈ 5.2 A, 117 W** (measured) | – | – | – |
+| Video | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, ≈ 120 ms |
+| Control | Pocket, ELRS 2.4 GHz | Pocket, ELRS 2.4 GHz | Pocket, ELRS 2.4 GHz | DJI RC / RC Motion 2 |
+| GPS / return home | GPS + compass, GPS Rescue | GPS, GPS Rescue (planned) | none | GPS, return to home |
+| Where | open field, A3 | open field, A3 | indoors, garden | almost anywhere (C0) |
+| Cost | ≈ 410 € without batteries | ≈ 370 € without batteries | 129.99 € | – |
+| Status | flying | parts arriving | chosen | flying |
+| Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
+
+Sources: Velox measured on 2026-12-27 ([log](32-velox-flight-log-2026-12-27.md), [flight math](24-flight-math.md)); Argus from its [parts page](09-argus-parts.md); Meteor from its [page](33-meteor75-pro-ii.md); DJI from the [Mini 3 Pro specs](https://www.dji.com/support/product/mini-3-pro).
+
 ### Aircraft
 
 | Aircraft | Type | Control | Video | Status | Docs |

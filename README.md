@@ -69,6 +69,8 @@ What you find here:
 | Wiring | ![Velox wiring schematic](docs/images/velox-wiring-schematic.png) | ![Argus wiring schematic, planned](docs/images/argus-wiring-schematic.png) |
 | Schematic with connection list | [velox-5in/wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) | [argus-5in/wiring-diagram.html](hardware/argus-5in/wiring-diagram.html) (planned) |
 
+**All aircraft compared** (weight, speed, flight time, video, cost): [hangar](docs/29-hangar.md#comparison).
+
 *Control coral, video teal, sensors and data purple, power amber; dashed = telemetry and logs ([signal flow](docs/23-signal-flow.md)). More pictures: [OSD](docs/05-velox-betaflight.md#osd), [switches](docs/15-radio.md#switches-target-layout-every-model), [taming dial](docs/16-tuning-betaflight-vs-radio.md#summary-and-decision), [frame top view](docs/04-velox-wiring.md#power), [video chain](docs/17-video.md#signal-chain), [hangar](docs/29-hangar.md).*
 
 **New here? Scroll through [the whole project on one page](docs/all-in-one.md)**, every doc from top to bottom.
