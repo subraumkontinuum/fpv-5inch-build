@@ -16,6 +16,8 @@ Each quad gets its own model, but all models share the **same switch layout** an
 | `Argus 5in` | self-built, Argus ECO stack | 55 → 100 % throttle |
 | `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
 
+**Third quad:** the Meteor75 Pro II whoop uses the same switches with its own model `Meteor75` (1S alarms); its receiver must be flashed to LBT with the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)).
+
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
 The dial works **also in flight** and announces its value on every 5 % change and when arming.
@@ -300,4 +302,4 @@ Before the first flight with the dial: hover with the dial **fully left**, it mu
 
 ---
 
-<sub>← [Argus 5in: lessons learned](14-argus-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) →</sub>
+<sub>← [Meteor75 Pro II: 1S whoop for indoors and the garden](33-meteor75-pro-ii.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) →</sub>

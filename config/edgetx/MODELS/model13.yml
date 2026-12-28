@@ -1,0 +1,811 @@
+semver: 2.10.0
+header:
+  name: "Meteor75"
+  bitmap: ""
+  labels: ""
+timers:
+  0:
+    start: 0
+    swtch: "SA2"
+    value: 0
+    mode: ON
+    countdownBeep: 0
+    minuteBeep: 1
+    persistent: 0
+    countdownStart: 0
+    showElapsed: 0
+    extraHaptic: 0
+    name: "Fly"
+noGlobalFunctions: 0
+thrTrim: 0
+trimInc: 0
+displayTrims: 0
+disableThrottleWarning: 0
+extendedLimits: 0
+extendedTrims: 0
+throttleReversed: 0
+potsWarnMode: WARN_OFF
+flightModeData:
+  0:
+    name: "Dial"
+    swtch: NONE
+    fadeIn: 0
+    fadeOut: 0
+    gvars:
+      0:
+        val: 50
+      1:
+        val: 60
+      2:
+        val: 0
+      3:
+        val: 0
+      4:
+        val: 0
+      5:
+        val: 0
+      6:
+        val: 0
+gvars:
+  0:
+    name: "Thr"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 1
+  1:
+    name: "Stk"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 1
+  2:
+    name: "Hld"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  3:
+    name: "Rol"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  4:
+    name: "Pit"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  5:
+    name: "Yaw"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+  6:
+    name: "Act"
+    min: 0
+    max: 0
+    popup: 0
+    prec: 0
+    unit: 0
+expoData:
+  - srcRaw: Ail
+    scale: 0
+    mode: 3
+    chn: 0
+    swtch: NONE
+    flightModes: 000000000
+    weight: GV2
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Ail"
+  - srcRaw: Ele
+    scale: 0
+    mode: 3
+    chn: 1
+    swtch: NONE
+    flightModes: 000000000
+    weight: GV2
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Ele"
+  - srcRaw: Thr
+    scale: 0
+    mode: 3
+    chn: 2
+    swtch: NONE
+    flightModes: 000000000
+    weight: 100
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Thr"
+  - srcRaw: Rud
+    scale: 0
+    mode: 3
+    chn: 3
+    swtch: NONE
+    flightModes: 000000000
+    weight: 100
+    offset: 0
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Rud"
+  - srcRaw: P1
+    scale: 0
+    mode: 3
+    chn: 4
+    swtch: NONE
+    flightModes: 000000000
+    weight: 25
+    offset: 75
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "Dial"
+  - srcRaw: P1
+    scale: 0
+    mode: 3
+    chn: 5
+    swtch: NONE
+    flightModes: 000000000
+    weight: 20
+    offset: 80
+    curve:
+      type: 0
+      value: 0
+    trimSource: 0
+    name: "DialS"
+mixData:
+  - destCh: 0
+    srcRaw: I0
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Ail"
+  - destCh: 0
+    srcRaw: MAX
+    weight: GV4
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
+  - destCh: 1
+    srcRaw: I1
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Ele"
+  - destCh: 1
+    srcRaw: MAX
+    weight: GV5
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
+  - destCh: 2
+    srcRaw: I2
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 100
+    name: "Thr"
+  - destCh: 2
+    srcRaw: MAX
+    weight: GV1
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: MUL
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Scale"
+  - destCh: 2
+    srcRaw: MAX
+    weight: -100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Low"
+  - destCh: 3
+    srcRaw: I3
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Rud"
+  - destCh: 3
+    srcRaw: MAX
+    weight: GV6
+    swtch: L15
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Mnvr"
+  - destCh: 4
+    srcRaw: SA
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Arm"
+  - destCh: 5
+    srcRaw: SB
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Angle"
+  - destCh: 6
+    srcRaw: SC
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Turtle"
+  - destCh: 7
+    srcRaw: SD
+    weight: 100
+    swtch: NONE
+    curve:
+      type: 0
+      value: 0
+    delayUp: 0
+    delayDown: 0
+    speedPrec: 0
+    speedUp: 0
+    speedDown: 0
+    carryTrim: 0
+    mltpx: ADD
+    mixWarn: 0
+    flightModes: 000000000
+    offset: 0
+    name: "Rescue"
+logicalSw:
+  0:
+    func: FUNC_VNEG
+    def: tele(10),33
+    delay: 20
+    duration: 0
+    andsw: L16
+  1:
+    func: FUNC_VNEG
+    def: tele(2),70
+    delay: 0
+    duration: 0
+    andsw: L17
+  9:
+    func: FUNC_AND
+    def: SA0,NONE
+    delay: 0
+    duration: 0
+    andsw: NONE
+  10:
+    func: FUNC_ANEG
+    def: Ail,10
+    delay: 0
+    duration: 0
+    andsw: NONE
+  11:
+    func: FUNC_ANEG
+    def: Ele,10
+    delay: 0
+    duration: 0
+    andsw: L11
+  12:
+    func: FUNC_ANEG
+    def: Rud,10
+    delay: 0
+    duration: 0
+    andsw: L12
+  13:
+    func: FUNC_VPOS
+    def: gv(6),0
+    delay: 0
+    duration: 0
+    andsw: L13
+  14:
+    func: FUNC_AND
+    def: SB2,L14
+    delay: 0
+    duration: 0
+    andsw: NONE
+  15:
+    func: FUNC_VPOS
+    def: tele(10),10
+    delay: 0
+    duration: 0
+    andsw: NONE
+  16:
+    func: FUNC_VPOS
+    def: tele(2),0
+    delay: 0
+    duration: 0
+    andsw: NONE
+  17:
+    func: FUNC_ADIFFEGREATER
+    def: gv(0),5
+    delay: 0
+    duration: 0
+    andsw: NONE
+  19:
+    func: FUNC_VNEG
+    def: tele(10),34
+    delay: 30
+    duration: 0
+    andsw: L21
+  20:
+    func: FUNC_AND
+    def: L16,!L1
+    delay: 0
+    duration: 0
+    andsw: NONE
+customFn:
+  0:
+    swtch: ON
+    func: ADJUST_GVAR
+    def: 0,Src,I4,1
+  1:
+    swtch: ON
+    func: ADJUST_GVAR
+    def: 1,Src,I5,1
+  2:
+    swtch: L18
+    func: PLAY_VALUE
+    def: gv(0),1x
+  3:
+    swtch: SA2
+    func: PLAY_VALUE
+    def: gv(0),1x
+  4:
+    swtch: L1
+    func: PLAY_TRACK
+    def: plland,10
+  5:
+    swtch: L2
+    func: PLAY_VALUE
+    def: tele(2),5
+  9:
+    swtch: L20
+    func: PLAY_TRACK
+    def: batwrn,15
+  10:
+    swtch: L20
+    func: PLAY_VALUE
+    def: tele(10),15
+  11:
+    swtch: L1
+    func: PLAY_VALUE
+    def: tele(10),10
+  12:
+    swtch: L1
+    func: HAPTIC
+    def: 2,10
+screens:
+  0:
+    type: SCRIPT
+    u:
+      script:
+        file: "mnvr"
+moduleData:
+  0:
+    type: TYPE_CROSSFIRE
+    channelsStart: 0
+    channelsCount: 16
+    failsafeMode: NOT_SET
+telemetrySensors:
+  0:
+    id1:
+      id: 20
+    id2:
+      instance: 0
+    label: "1RSS"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 17
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  1:
+    id1:
+      id: 20
+    id2:
+      instance: 1
+    label: "2RSS"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 17
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  2:
+    id1:
+      id: 20
+    id2:
+      instance: 2
+    label: "RQly"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  3:
+    id1:
+      id: 20
+    id2:
+      instance: 3
+    label: "RSNR"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 17
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  4:
+    id1:
+      id: 20
+    id2:
+      instance: 4
+    label: "ANT"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 0
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  5:
+    id1:
+      id: 20
+    id2:
+      instance: 5
+    label: "RFMD"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 0
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  6:
+    id1:
+      id: 20
+    id2:
+      instance: 6
+    label: "TPWR"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 16
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  7:
+    id1:
+      id: 20
+    id2:
+      instance: 7
+    label: "TRSS"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 17
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  8:
+    id1:
+      id: 20
+    id2:
+      instance: 8
+    label: "TQly"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  9:
+    id1:
+      id: 20
+    id2:
+      instance: 9
+    label: "TSNR"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 17
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  10:
+    id1:
+      id: 8
+    id2:
+      instance: 0
+    label: "RxBt"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 1
+    prec: 1
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  11:
+    id1:
+      id: 8
+    id2:
+      instance: 1
+    label: "Curr"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 2
+    prec: 1
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  12:
+    id1:
+      id: 8
+    id2:
+      instance: 2
+    label: "Capa"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 14
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  13:
+    id1:
+      id: 8
+    id2:
+      instance: 3
+    label: "Bat%"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0

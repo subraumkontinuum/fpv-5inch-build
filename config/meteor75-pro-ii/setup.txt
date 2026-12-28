@@ -1,0 +1,47 @@
+# Meteor75 Pro II (BETAFPV, Matrix 1S 5IN1 II, BETAFPVG473_V2): fitted into the hangar's switch layout
+# Paste into the CLI AFTER saving the factory "diff all" as stock-diff.txt (docs/33-meteor75-pro-ii.md, step 1).
+# Keeps BETAFPV's hardware setup and tune (ports, board alignment, motor direction, filters, PIDs, rates, OSD).
+# Not tested on this quad yet: check every line in the Modes, Receiver and Motors tabs with props off.
+
+# --- Features ---
+feature -AIRMODE
+feature TELEMETRY
+feature OSD
+
+# --- Lost-model beeps over the motors (no buzzer on board) ---
+beacon RX_LOST
+beacon RX_SET
+
+# --- Modes: shared switch layout (Pocket SA..SD = AUX1..AUX4), like the 5" quads ---
+# ARM            AUX1 (SA) down
+aux 0 0 0 1575 2100 0 0
+# ANGLE          AUX2 (SB) always on
+aux 1 1 1 900 2100 0 0
+# FLIP OVER AFTER CRASH (turtle)  AUX3 (SC) middle
+aux 2 35 2 1300 1700 0 0
+# BEEPER         AUX3 (SC) down
+aux 3 13 2 1825 2100 0 0
+# BEEPER         AUX4 (SD) down (the 5" quads have GPS Rescue here; no GPS on the whoop)
+aux 4 13 3 1625 2100 0 0
+# remove any other factory mode slots (5..19) in the Modes tab if they show up
+
+# --- Failsafe: no GPS, motors off ---
+set failsafe_procedure = DROP
+set failsafe_delay = 10
+
+# --- Feel: tame start; the radio's taming dial does throttle and stick travel ---
+rateprofile 0
+set angle_limit = 35
+
+# --- Battery: 1S LiHV (LAVA II) ---
+set vbat_max_cell_voltage = 440
+set vbat_warning_cell_voltage = 330
+set vbat_min_cell_voltage = 310
+# from the review; calibrate with the charger's mAh (docs/24-flight-math.md#7-current-sensor-calibration)
+set ibata_scale = 490
+
+# --- Blackbox: 16 MB flash ---
+set blackbox_sample_rate = 1/4
+
+set craft_name = METEOR
+save

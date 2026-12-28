@@ -48,6 +48,14 @@ None of these block flying. Ordered by priority.
 - [ ] First hover, then the **3-minute hover test** like the Velox (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
 - [ ] **Hold button SE:** set `ap_hover_throttle` from the hover test, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 
+## 4b · Meteor75 Pro II
+
+- [ ] Order, then on arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
+- [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
+- [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
+- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.80 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
+- [ ] First packs indoors on the stock tune; calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
+
 ## 5 · Velox firmware (optional)
 
 - [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only

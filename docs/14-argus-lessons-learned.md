@@ -37,4 +37,4 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 
 ---
 
-<sub>← [Argus 5in: troubleshooting and findings](13-argus-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Radio: one Pocket for both quads](15-radio.md) →</sub>
+<sub>← [Argus 5in: troubleshooting and findings](13-argus-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Meteor75 Pro II: 1S whoop for indoors and the garden](33-meteor75-pro-ii.md) →</sub>

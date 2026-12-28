@@ -2,7 +2,9 @@
 
 Everything in the inventory, what works with what, and which doc covers it.
 
-![Hangar: three aircraft at a glance](images/hangar-comparison.png)
+![Hangar: the aircraft at a glance](images/hangar-comparison.png)
+
+*Picture without the Meteor75 Pro II, which joined on 2026-12-28.*
 
 ![All hardware and software in one picture](images/full-system.png)
 
@@ -14,13 +16,14 @@ Everything in the inventory, what works with what, and which doc covers it.
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV with GPS, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (dial fully left) | this repo |
 | **Argus 5in** | self-built 5" 6S FPV with GPS (Manta5 SE V2 DC parts), 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | parts arriving soon | [Argus docs 09–14](09-argus-parts.md) |
+| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | chosen 2026-12-28, not here yet | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ## Controllers
 
 | Controller | For | Note |
 |---|---|---|
-| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, PC/Quest simulators | [setup guide](15-radio.md) |
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, Meteor75, PC/Quest simulators | [setup guide](15-radio.md); the Meteor's receiver needs LBT + the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)) |
 | DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
 | DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
 
@@ -38,6 +41,8 @@ Everything in the inventory, what works with what, and which doc covers it.
 |---|---|
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
 | CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus; 206 g measured; ≈ 12 min pure hover, ≈ 734 mAh after 8.5 min hover |
+| LAVA II 1S 680 mAh LiHV 95C (BT2.0), 4 pcs | Meteor75; 2.58 Wh each, charge to 4.35 V |
+| ISDT E625 6-port 1S charger (BT2.0 + PH2.0) | Meteor packs: **LiHV**, 0.7 A, storage 3.80 V; power from a 65 W USB-C PD charger or a 6S pack on XT60 ([charging](33-meteor75-pro-ii.md#charging-isdt-e625)) |
 | ISDT 608PD charger | CHARGE, LiPo, 6S, 4.20 V per cell, 1.0–1.3 A (1.3 A = 1C), always with the balance lead; STORAGE (3.85 V per cell) when the pack rests for days; note the recharged mAh, they calibrate the current sensor |
 | Vifly ShortSafer V2 (smoke stopper, XT30/XT60) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
@@ -55,6 +60,7 @@ What is left over from the first build (photos 2026-12-28):
 | SMA-female (panel mount) to MMCX pigtail, ≈ 8 cm | bag of the TBS Airscrew RHCP MMCX | lets an SMA antenna sit in the rear of the frame instead of the MMCX antenna on the VTX |
 | 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |
 | Gemfan 51466-3 props | 6 packs ordered | **4 packs left** (2026-12-28) |
+| Gemfan 45 mm 3-blade props, 1.5 mm hole, 16 pcs | for the Meteor75 | 1.5" pitch (first Meteor75 Pro); softer spares. Main spares for the Pro II: Gemfan **1811** ([why](33-meteor75-pro-ii.md#inventory)) |
 | Screws and nuts left from the kit | Manta kit | spares; M5 flange nut and M5 × 20 for repairs |
 | ImmersionRC 5.8 GHz 600 mW A/V transmitter, with SMA whip antenna and cable | older stock | **not for flying in the EU**: 600 mW is far above the 25 mW allowed for 5.8 GHz ([regulations](02-regulations.md)). Pins: GND, BATT, AUDR, AUDL, VID, GND, 5V out; the two audio inputs make it the only part here that could send sound. Better not switch it on at all: with an antenna it transmits the full 600 mW, and without one (or a dummy load) the output stage can burn out |
 

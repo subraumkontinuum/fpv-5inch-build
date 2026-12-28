@@ -16,6 +16,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [12 Argus 5in: first flight and taming dial](#argus-5in-first-flight-and-taming-dial)
 - [13 Argus 5in: troubleshooting and findings](#argus-5in-troubleshooting-and-findings)
 - [14 Argus 5in: lessons learned](#argus-5in-lessons-learned)
+- [33 Meteor75 Pro II: 1S whoop for indoors and the garden](#meteor75-pro-ii-1s-whoop-for-indoors-and-the-garden)
 - [15 Radio: one Pocket for both quads](#radio-one-pocket-for-both-quads)
 - [16 Tuning: in Betaflight or on the radio?](#tuning-in-betaflight-or-on-the-radio)
 - [17 Video](#video)
@@ -155,7 +156,7 @@ The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** int
 
 ## Regulations (Germany/EU)
 
-Both quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people.
+Both 5" quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people. The **Meteor75 Pro II** whoop (28 g, camera) is different: registration and insurance yes, but no A3 distances; see [its page](33-meteor75-pro-ii.md#rules).
 
 > **Note on the Argus 5in:** it is built from the parts of an Axisflying Manta5 SE V2 DC. Sold fully assembled, that quad has no class mark and its manual places it outside the open category (A3 is only for class-marked or privately built drones, UAS.OPEN.040 of Regulation (EU) 2019/947). How a build from such parts is classified is not officially defined: have it confirmed by the LBA or a model flying association (DMFV, DAeC).
 
@@ -1267,6 +1268,150 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 
 ---
 
+## Meteor75 Pro II: 1S whoop for indoors and the garden
+
+The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly (BNF), not built. 28 g, props in ducts, flown with the **same Pocket, the same switches and the same taming dial** as the two 5" quads. It is the practice quad: indoors in winter, in the garden, for the manoeuvres and for the ground station, with nothing that can really hurt.
+
+**Status (2026-12-28):** chosen with its accessories (Amazon), not here yet. Nothing below is tested on this quad yet; the values come from the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) and the stock CLI of the O4 version.
+
+### At a glance
+
+| | Meteor75 Pro II |
+|---|---|
+| Type | 1S brushless tiny whoop, 75 mm class (80 mm wheelbase), BNF |
+| Weight | 27.98 g without battery (manual), ≈ 41 g with a 480 mAh pack (review); with the 680 mAh pack ≈ 45 g (estimate) |
+| Flight controller | **Matrix 1S 5IN1 II**: FC + 4 × 12 A ESC (Bluejay) + ELRS receiver + 5.8 GHz VTX + OSD on one board; STM32G473, 16 MB blackbox, target `BETAFPVG473_V2` |
+| Gyro | varies by batch (ICM42688P, ICM42622, BMI270 or LSM6DSK320X): flash only BETAFPV's firmware for the gyro on the board |
+| Motors | BETAFPV 1102 (2026), 21000 KV, 1.5 mm shaft, JST1.25 plugs, 66.6 g thrust each with GF 1811 |
+| Props | Gemfan **1811** 3-blade (45 mm, 1.8" pitch, 1.5 mm hole), "props in" |
+| Camera | Air Camera, 16:9, 173° field of view, fixed tilt |
+| VTX | 5.8 GHz, 48 channels, 25 / 100 / 200 / 400 mW + pit mode; **factory R6 (5843 MHz) at 25 mW** |
+| Receiver | onboard serial ELRS 2.4 GHz on UART3 (CRSF), firmware 3.5.x in the review unit |
+| Battery | 1S LiHV, BT2.0 plug: LAVA II 480 / 580 / 680 mAh |
+| Flight time | up to 11:30 with 680 mAh (manufacturer, calm flying); ≈ 6 min with 680 mAh flown hard (review) |
+| Top speed | ≈ 85 km/h (review) |
+
+Compared with the 5" quads: no GPS, no compass, no baro, no buzzer. The motors beep for "lost" (Betaflight beeper over the motors).
+
+### Inventory
+
+| Item | Qty | Price | Note |
+|---|---|---|---|
+| BETAFPV Meteor75 Pro II, analog, ELRS 2.4 GHz (BNF) | 1 | 129.99 € | comes with spare props, screwdriver, canopy stickers, USB adapter (Type-C → SH1.0); **no battery** |
+| BETAFPV LAVA II 1S 680 mAh LiHV 3.8 V 95C, BT2.0 (2.58 Wh) | 4 | – | the biggest pack the battery bay takes (16.1 × 6.3 mm bay); LiHV = charge to 4.35 V |
+| ISDT E625 6-port 1S charger (BattGo) | 1 | – | see [charging](#charging-isdt-e625) |
+| Gemfan 45 mm 3-blade props, 1.5 mm hole, 16 pcs (BETAFPV) | 1 pack | 13.99 € | fit the 1102 motors and the ducts, but they are the **1.5" pitch** props of the first Meteor75 Pro. The Pro II ships with **Gemfan 1811** (1.8" pitch): use those as the main spares (≈ 5 € for 12), the 45 mm/1.5" set as softer, quieter indoor props |
+
+### Rules
+
+28 g with a camera, so it is a drone under 250 g **with a camera**:
+
+- **Registration:** needed (camera). Use the existing LBA operator e-ID; stick it on the Meteor too.
+- **Insurance:** check that the drone liability insurance covers this aircraft as well.
+- **Where:** outdoors the open category rules apply (max. 120 m, line of sight with a spotter when flying FPV, no flying over crowds). A BNF whoop bought new carries no C0 mark; how it is classified is the same open question as for the Argus, so ask the LBA or a club (DMFV, DAeC) before flying it near people. Indoors in your own rooms the EU drone regulation does not apply.
+- **VTX:** **25 mW only** (EU limit for 5.8 GHz); the factory setting is already 25 mW.
+- **Planned change:** the EU plans to lower some limits to 100 g; check dipul before the season. Details: [regulations](02-regulations.md).
+
+### Setup step by step
+
+All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from the box).
+
+**1. Back up the factory config.** Betaflight App → CLI → `diff all` → save as `config/meteor75-pro-ii/stock-diff.txt`. That file is the way back to the factory tune.
+
+**2. Receiver: LBT and binding phrase.** The Pocket and the RP3 receivers run ExpressLRS **LBT** with the binding phrase ([radio](15-radio.md#quick-setup-hardly-touching-the-radio)). A BNF whoop usually ships with FCC firmware, and LBT and FCC never bind. So flash the whoop's receiver once:
+
+1. Plug the battery in, wait ≈ 60 s without a radio link: the receiver opens its **WiFi hotspot** (`ExpressLRS RX`, password `expresslrs`); the page at 10.0.0.1 shows the firmware and target.
+2. **ExpressLRS Configurator:** target *BETAFPV 2.4 GHz AIO RX* (the one the WiFi page names), same **major version** as the Pocket (3.x), **Regulatory Domain LBT**, **same binding phrase** as the other quads. Flash via WiFi.
+3. Pocket on, Meteor model selected, battery in: the receiver LED goes **solid green**. Without the phrase: plug the battery in and out three times quickly (LED double-blinks), then **ELRS Lua → Bind** on the Pocket, within 8 s.
+
+The manual's own binding (three power cycles) works too, but only after the LBT flash.
+
+**3. Radio model.** Copy `MODELS/model13.yml` (**Meteor75**) from [`config/edgetx/`](../config/edgetx/README.md) to the Pocket's SD card. Same sticks, switches and taming dial as the 5" models, 1S battery alarms (below). Only one quad powered at a time (Model Match is off).
+
+**4. Betaflight settings.** Paste [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) in the CLI. It keeps BETAFPV's hardware and tune (ports, board alignment, motor direction, filters, PIDs, rates, OSD) and changes only:
+
+| What | Setting | Why |
+|---|---|---|
+| Modes | ARM on SA (AUX1), ANGLE always on (AUX2), turtle SC middle and beeper SC down (AUX3), beeper also on SD (AUX4) | same switch layout as the 5" quads; the manual's factory modes sit on the same AUX channels, the positions differ |
+| Airmode | off | tame start, like the 5" quads |
+| Angle limit | 35° | calm indoors; the dial's stick travel tames further |
+| Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
+| Battery | warning 3.30 V, minimum 3.10 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
+| Current | `ibata_scale = 490` | value from the review, **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
+| Blackbox | 1/4 rate, 16 MB flash | enough for several flights of tuning data |
+| Craft name | `METEOR` | in the OSD and the logs |
+
+**5. Video.** Video Transmitter tab: check **25 mW** and pick a channel that the Skydroid finds (factory R6 5843 MHz). Mount the antenna so it does not flap against the canopy (a dab of E6000 glue, per the review).
+
+**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning as in the manual's diagram ("props in"); OSD shows voltage and craft name.
+
+**7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
+
+### Radio: alarms for 1S
+
+The model `Meteor75` is the Velox model with 1S limits:
+
+| Alarm | Threshold | What happens |
+|---|---|---|
+| Battery low | `RxBt` < **3.4 V** for 3 s | "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen |
+| Please land | `RxBt` < **3.3 V** for 2 s | "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND" |
+| Link | `RQly` < 70 % | spoken LQ |
+
+A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
+
+### Tuning
+
+1. **Fly the stock tune first** (profile "GF 1811", conservative). It is made for the stock props and is smoother in wind.
+2. Blackbox is on (16 MB): fly two packs, check noise and motor temperature with the [Blackbox tab](30-ground-station.md#more-tools-in-the-same-page) or [`tools/tuning_report.py`](../tools/tuning_report.py).
+3. Only then: the review raised the gains and lowered filtering for a snappier feel in calm air. Change one thing per flight, write it down here.
+4. Other props (the 45 mm / 1.5" set): less thrust and speed, quieter; the stock tune flies them, check motor temperatures.
+
+The [scripted manoeuvres](31-scripted-manoeuvres.md) work on this quad too (same radio script): the best place to try them, a calm garden or a big room, before any 5" quad.
+
+### Charging (ISDT E625)
+
+| | |
+|---|---|
+| Ports | 6 independent 1S ports, each **BT2.0 and PH2.0** (no adapter) |
+| Power in | USB-C PD (9 / 12 / 15 / 20 V) or XT60, 8–30 V, max. 5 A. For six ports at once ≈ 60 W: a **65 W USB-C PD** charger. At the field a 6S pack on the XT60 works too (25.2 V full is inside 8–30 V) |
+| Per port | up to 2.5 A and 10 W charging, discharge 8 W in total |
+| Modes | LiPo 4.20 V, **LiHV 4.35 V**, storage 3.70 / 3.80 / 3.85 V |
+
+**Settings for the LAVA II packs:** **LiHV (4.35 V)**, **0.7 A** (1C for 680 mAh; gentle and still ≈ 1 h), **storage 3.80 V** when the packs rest more than a day or two (the manual: never store full for more than 3 days). Never charge a normal LiPo in LiHV mode. Note the mAh put back, as for the 6S packs: it calibrates the current sensor.
+
+### Ground station
+
+The page works with the Meteor like with the 5" quads (same radio script, same telemetry). Pick the profile **Meteor75** at the top: 1S, 680 mAh, 1S warnings, no distance limit. Without GPS there is no map, home arrow or predicted path; the flight display, battery, link, sticks, recording and the blackbox tab all work.
+
+### Troubleshooting
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Does not bind, LED never solid green | FCC firmware on the receiver (the Pocket is LBT), or another binding phrase | flash LBT + the binding phrase via WiFi (step 2) |
+| Will not arm | throttle not fully down, no link, or arming flags | Betaflight App → Setup tab shows the flag; Receiver tab: SA moves AUX1 |
+| Flips at once on arming | props swapped or on the wrong motors | props as in the manual, "props in" |
+| No picture | goggles/Skydroid on another channel | scan on the Skydroid; VTX tab shows the channel |
+| OSD empty | display port | CLI: `set osd_displayport_device = MAX7456`, `set vcd_video_system = NTSC`, `save` (BETAFPV's own hint for this board) |
+| Short flight time | VTX above 25 mW, pack not charged to 4.35 V, full-throttle flying | 25 mW, LiHV mode, gentler throttle |
+| Antenna rattles, jello | loose antenna hits the canopy | fix it with a dab of glue |
+
+### Files
+
+| File | Content |
+|---|---|
+| [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) | CLI: switch layout, tame start, 1S battery, failsafe, blackbox |
+| `config/meteor75-pro-ii/stock-diff.txt` | factory `diff all` (save it yourself in step 1) |
+| [`config/edgetx/MODELS/model13.yml`](../config/edgetx/MODELS/model13.yml) | Pocket model "Meteor75" |
+
+Sources: [manual (PDF)](https://www.rotorama.com/assets/docs/7a0a8b8354bc4d21b8dd0ad365f50894/45865-1/meteor75-pro-ii-manual-en_6ad5f8887f987.pdf), [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/), [Gemfan 1811](https://betafpv.com/products/gemfan-1811-3-blade-propellers-1-5mm-shaft), [1102 motors (2026)](https://betafpv.com/products/1102-brushless-motors-2026), [ISDT E625](https://www.isdt.co/e625.html?lang=en).
+
+---
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](33-meteor75-pro-ii.md)</sub>
+
+---
+
 ## Radio: one Pocket for both quads
 
 The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
@@ -1284,6 +1429,8 @@ Each quad gets its own model, but all models share the **same switch layout** an
 | `Velox 5in` | self-built, Velox F7 SE stack | 50 → 100 % throttle |
 | `Argus 5in` | self-built, Argus ECO stack | 55 → 100 % throttle |
 | `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
+
+**Third quad:** the Meteor75 Pro II whoop uses the same switches with its own model `Meteor75` (1S alarms); its receiver must be flashed to LBT with the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)).
 
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
@@ -3393,6 +3540,14 @@ None of these block flying. Ordered by priority.
 - [ ] First hover, then the **3-minute hover test** like the Velox (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
 - [ ] **Hold button SE:** set `ap_hover_throttle` from the hover test, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
 
+### 4b · Meteor75 Pro II
+
+- [ ] Order, then on arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
+- [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
+- [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
+- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.80 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
+- [ ] First packs indoors on the stock tune; calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
+
 ### 5 · Velox firmware (optional)
 
 - [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only
@@ -3498,6 +3653,7 @@ Short explanations of the FPV terms used in these docs.
 | Term | Meaning |
 |---|---|
 | **5"** | propeller size in inches; a "5-inch" quad uses 5" props on a frame of about 220–240 mm |
+| **1S** | one cell (3.7 V nominal, 4.2 V full, 4.35 V for LiHV); tiny whoops like the Meteor75 |
 | **6S** | a LiPo pack with 6 cells in series (22.2 V nominal, 25.2 V full) |
 | **Acro** | flight mode without self-levelling: the sticks set rotation speed; the quad stays tilted when you let go |
 | **Airmode** | keeps the PID controller active at zero throttle; needed for Acro flips, causes hopping on landing for beginners |
@@ -3508,6 +3664,7 @@ Short explanations of the FPV terms used in these docs.
 | **Binding** | pairing a receiver with a radio |
 | **Blackbox** | flight data log on the FC (gyro, sticks, motors, voltage, current) |
 | **BNF** | Bind-N-Fly: a ready-built quad without radio, bound to your own radio |
+| **BT2.0** | small 1S battery plug from BETAFPV (whoops); the E625 charger also takes PH2.0 |
 | **CLI** | Betaflight's command line; `diff all` prints every changed setting as a backup |
 | **CRSF** | the serial protocol between ELRS/Crossfire receivers and the FC |
 | **DFU** | the STM32 bootloader mode used to flash firmware |
@@ -3522,6 +3679,7 @@ Short explanations of the FPV terms used in these docs.
 | **GPS Rescue** | Betaflight function that flies the quad back to the start point |
 | **KV** | motor speed constant: RPM per volt without load; higher KV = more aggressive |
 | **LBT / FCC** | regulatory variants of ELRS firmware (EU / US); radio and receiver must match |
+| **LiHV** | high-voltage LiPo, charged to 4.35 V per cell instead of 4.20 V; charge only in LiHV mode (Meteor75 packs) |
 | **LiPo** | lithium-polymer battery; never discharge below about 3.3 V per cell |
 | **OSD** | on-screen display: voltage, satellites and warnings overlaid on the video |
 | **PID** | the control loop that keeps the quad where the sticks say |
@@ -3530,6 +3688,7 @@ Short explanations of the FPV terms used in these docs.
 | **Rates** | how fast the quad rotates for a given stick deflection (centre rate, max rate) |
 | **SmartAudio** | TBS protocol to set VTX channel and power from the FC |
 | **Spotter** | a second person watching the quad; required when flying with goggles |
+| **Tiny whoop** | small quad with props inside ducts, 65–75 mm class, flown on 1S; safe indoors (the Meteor75 Pro II) |
 | **Turtle mode** | flips a crashed quad back over by spinning two motors backwards |
 | **UART** | serial port on the FC (R/T pads), one device per UART |
 | **UVC** | USB Video Class; the Skydroid receiver shows up as a normal webcam |
@@ -3545,7 +3704,9 @@ Short explanations of the FPV terms used in these docs.
 
 Everything in the inventory, what works with what, and which doc covers it.
 
-![Hangar: three aircraft at a glance](images/hangar-comparison.png)
+![Hangar: the aircraft at a glance](images/hangar-comparison.png)
+
+*Picture without the Meteor75 Pro II, which joined on 2026-12-28.*
 
 ![All hardware and software in one picture](images/full-system.png)
 
@@ -3557,13 +3718,14 @@ Everything in the inventory, what works with what, and which doc covers it.
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV with GPS, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (dial fully left) | this repo |
 | **Argus 5in** | self-built 5" 6S FPV with GPS (Manta5 SE V2 DC parts), 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | parts arriving soon | [Argus docs 09–14](09-argus-parts.md) |
+| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | chosen 2026-12-28, not here yet | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ### Controllers
 
 | Controller | For | Note |
 |---|---|---|
-| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, PC/Quest simulators | [setup guide](15-radio.md) |
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, Meteor75, PC/Quest simulators | [setup guide](15-radio.md); the Meteor's receiver needs LBT + the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)) |
 | DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
 | DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
 
@@ -3581,6 +3743,8 @@ Everything in the inventory, what works with what, and which doc covers it.
 |---|---|
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
 | CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus; 206 g measured; ≈ 12 min pure hover, ≈ 734 mAh after 8.5 min hover |
+| LAVA II 1S 680 mAh LiHV 95C (BT2.0), 4 pcs | Meteor75; 2.58 Wh each, charge to 4.35 V |
+| ISDT E625 6-port 1S charger (BT2.0 + PH2.0) | Meteor packs: **LiHV**, 0.7 A, storage 3.80 V; power from a 65 W USB-C PD charger or a 6S pack on XT60 ([charging](33-meteor75-pro-ii.md#charging-isdt-e625)) |
 | ISDT 608PD charger | CHARGE, LiPo, 6S, 4.20 V per cell, 1.0–1.3 A (1.3 A = 1C), always with the balance lead; STORAGE (3.85 V per cell) when the pack rests for days; note the recharged mAh, they calibrate the current sensor |
 | Vifly ShortSafer V2 (smoke stopper, XT30/XT60) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
@@ -3598,6 +3762,7 @@ What is left over from the first build (photos 2026-12-28):
 | SMA-female (panel mount) to MMCX pigtail, ≈ 8 cm | bag of the TBS Airscrew RHCP MMCX | lets an SMA antenna sit in the rear of the frame instead of the MMCX antenna on the VTX |
 | 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |
 | Gemfan 51466-3 props | 6 packs ordered | **4 packs left** (2026-12-28) |
+| Gemfan 45 mm 3-blade props, 1.5 mm hole, 16 pcs | for the Meteor75 | 1.5" pitch (first Meteor75 Pro); softer spares. Main spares for the Pro II: Gemfan **1811** ([why](33-meteor75-pro-ii.md#inventory)) |
 | Screws and nuts left from the kit | Manta kit | spares; M5 flange nut and M5 × 20 for repairs |
 | ImmersionRC 5.8 GHz 600 mW A/V transmitter, with SMA whip antenna and cable | older stock | **not for flying in the EU**: 600 mW is far above the 25 mW allowed for 5.8 GHz ([regulations](02-regulations.md)). Pins: GND, BATT, AUDR, AUDL, VID, GND, 5V out; the two audio inputs make it the only part here that could send sound. Better not switch it on at all: with an antenna it transmits the full 600 mW, and without one (or a dummy load) the output stage can burn out |
 

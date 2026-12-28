@@ -7,18 +7,19 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 | `MODELS/model10.yml` | Velox 5in | internal ELRS, AETR, switches SA–SD, taming dial S1 50 → 100 %, manoeuvres |
 | `MODELS/model11.yml` | Argus 5in | same, taming dial ≈ 55 → 100 %, plus hold button SE (locked) |
 | `MODELS/model12.yml` | Sim | same switches, dial and manoeuvres, no RF (USB joystick for simulators) |
+| `MODELS/model13.yml` | Meteor75 (1S whoop) | like the Velox model with 1S battery alarms (3.4 / 3.3 V); SD = beeper on this quad ([guide](../../docs/33-meteor75-pro-ii.md)) |
 | `SCRIPTS/TELEMETRY/mnvr.lua` | all models | 31 scripted manoeuvres on the TELE screen; start with SB down or from the PC page |
 
 ## What is in every model
 
-| Part | Velox | Argus | Sim |
-|---|---|---|---|
-| CH1–CH4 sticks (AETR), CH5 SA arm, CH6 SB, CH7 SC turtle/beeper, CH8 SD GPS Rescue | ✓ | ✓ | ✓ |
-| Taming dial S1: GV1 throttle scale, GV2 stick travel, live in flight, spoken every 5 % and on arming | ✓ | ✓ (frozen while holding) | ✓ |
-| Manoeuvres: GV4–GV7 from `mnvr.lua`, added to the sticks only while L15 is on (SB down, sticks centred, GV7 > 0); any stick movement cuts it at once | ✓ | ✓ | ✓ |
-| Hold button SE: CH9 Position + Altitude Hold, dial sets height, GV3 = 1 to unlock | – | ✓ | – |
-| Alarms: battery `RxBt` < 21.6 V for 3 s → "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen; < 21.0 V for 2 s → "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND"; link `RQly` < 70, spoken | ✓ | ✓ | – |
-| Timer "Fly" while SA is down | ✓ | ✓ | ✓ |
+| Part | Velox | Argus | Sim | Meteor75 |
+|---|---|---|---|---|
+| CH1–CH4 sticks (AETR), CH5 SA arm, CH6 SB, CH7 SC turtle/beeper, CH8 SD GPS Rescue | ✓ | ✓ | ✓ | ✓ (SD = beeper) |
+| Taming dial S1: GV1 throttle scale, GV2 stick travel, live in flight, spoken every 5 % and on arming | ✓ | ✓ (frozen while holding) | ✓ | ✓ |
+| Manoeuvres: GV4–GV7 from `mnvr.lua`, added to the sticks only while L15 is on (SB down, sticks centred, GV7 > 0); any stick movement cuts it at once | ✓ | ✓ | ✓ | ✓ |
+| Hold button SE: CH9 Position + Altitude Hold, dial sets height, GV3 = 1 to unlock | – | ✓ | – | – |
+| Alarms: battery `RxBt` < 21.6 V for 3 s → "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen; < 21.0 V for 2 s → "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND"; link `RQly` < 70, spoken | ✓ | ✓ | – | ✓ (1S: 3.4 V / 3.3 V) |
+| Timer "Fly" while SA is down | ✓ | ✓ | ✓ | ✓ |
 
 **Global variables:** GV1 `Thr`, GV2 `Stk` (dial), GV3 `Hld` (hold unlock, Argus), GV4 `Rol`, GV5 `Pit`, GV6 `Yaw`, GV7 `Act` (manoeuvres).
 **Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %, L20 battery warning 21.6 V (only while L01 is off, via L21).

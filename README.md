@@ -1,8 +1,8 @@
-# 5" FPV hangar: Velox 5in and Argus 5in, two self-built quads
+# FPV hangar: Velox 5in and Argus 5in, two self-built 5" quads, plus a Meteor75 whoop
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build)
 
-Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts on the same Manta 5 SE V2 DC frame and named after their flight controller stacks. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**.
+Two 5" 6S FPV quads flown with **one radio, one switch layout and the same taming dial**: the **Velox 5in** and the **Argus 5in**, both built from parts on the same Manta 5 SE V2 DC frame and named after their flight controller stacks. A **Meteor75 Pro II** 1S whoop joins them for flying indoors and practice, on the same radio and switches. Everything is documented, also as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**.
 
 What you find here:
 
@@ -41,27 +41,27 @@ What you find here:
 
 *Live screenshots made with test data and a drawn test picture instead of the real camera; on the field the map shows satellite imagery or a street map. All screenshots are made by [`site-tools/screenshots.py`](site-tools/screenshots.py).*
 
-## The two quads
+## The quads
 
-| | **Velox 5in** | **Argus 5in** |
-|---|---|---|
-| Origin | **self-built** from parts | **self-built** from parts |
-| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame |
-| Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + Argus ECO 60A |
-| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV |
-| Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog |
-| GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) |
-| Weight | **676 g** with battery, 470 g without, measured | 448 g without battery (spec) |
-| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured) | ≈ 140–150 km/h (review) |
-| Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle |
-| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) |
-| Status | **flying**, tamed, hover test done | parts arriving soon |
-| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) |
+| | **Velox 5in** | **Argus 5in** | **Meteor75 Pro II** |
+|---|---|---|---|
+| Origin | **self-built** from parts | **self-built** from parts | bought ready to fly (BNF) |
+| Frame | AxisFlying Manta 5 SE V2 DC (deadcat) | Manta 5 SE V2 DC (deadcat), same frame | 75 mm whoop frame with ducts |
+| Stack | T-Motor Velox F7 SE + Velox V70A | Argus ECO F722 + Argus ECO 60A | Matrix 1S 5IN1 II (FC, 12 A ESC, ELRS, VTX, OSD on one board) |
+| Motors | T-Motor F60 Pro IV 2207.5, 1950 KV | Axisflying AE2505, 1750 KV | BETAFPV 1102 (2026), 21000 KV |
+| Video | TBS Unify Pro32 DP + HGLRC L2, analog | Smurfs V2 + 1200 TVL, analog | onboard 25–400 mW VTX (run at 25 mW) + Air Camera, analog |
+| GPS | HGLRC M100-5883 with compass | GPS under the GoPro mount (model not published) | none |
+| Weight | **676 g** with battery, 470 g without, measured | 448 g without battery (spec) | 28 g without battery (≈ 45 g with a 680 mAh pack, estimated) |
+| Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured) | ≈ 140–150 km/h (review) | ≈ 85 km/h, 6–11 min on 680 mAh (review / maker) |
+| Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle | 50 → 100 % throttle |
+| Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) | under 250 g with camera: registration and insurance ([rules](docs/33-meteor75-pro-ii.md#rules)) |
+| Status | **flying**, tamed, hover test done | parts arriving soon | chosen 2026-12-28, not here yet |
+| Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) | [setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
 
 
-**Shared by both:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
+**Shared by all:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD and Liftoff support; the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
+**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD and Liftoff support; the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). A **Meteor75 Pro II** whoop with four 680 mAh LiHV packs and an ISDT E625 charger is chosen as the practice quad; its setup is ready ([Meteor75 Pro II](docs/33-meteor75-pro-ii.md)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
@@ -83,7 +83,7 @@ What you find here:
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
-| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff |
+| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II whoop chosen as the third quad |
 
 ## Use this for your own quad
 
@@ -108,6 +108,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
+| **2b · Meteor75 Pro II** | [33 Setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [32 Velox flight log 2026-12-27](docs/32-velox-flight-log-2026-12-27.md) |
@@ -118,11 +119,12 @@ The docs follow the project from the workbench to the air. Each part also has it
 ### Repository layout
 
 ```
-docs/                 the guide (01–32, all-in-one.md), also the website
+docs/                 the guide (01–33, all-in-one.md), also the website
 config/
   shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt, blackbox-test.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
   argus-5in/          planned ports (2026.12), hold modes, stock and final diff (after the build)
+  meteor75-pro-ii/    CLI setup for the whoop (switch layout, 1S battery, failsafe)
   edgetx/             Pocket models (MODELS/), manoeuvre script (SCRIPTS/TELEMETRY/mnvr.lua)
   liftoff/            TelemetryConfiguration.json for the simulator
 hardware/velox-5in/   wiring diagram (HTML) and pad photos

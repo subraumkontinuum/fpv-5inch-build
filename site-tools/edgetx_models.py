@@ -1,7 +1,7 @@
 """Write EdgeTX model files for the RadioMaster Pocket (EdgeTX 2.10/2.11 YAML).
 
 Usage: python site-tools/edgetx_models.py   (run from the repo root)
-Output: config/edgetx/MODELS/model10.yml (Velox 5in), model11.yml (Argus 5in), model12.yml (Sim)
+Output: config/edgetx/MODELS/model10.yml (Velox 5in), model11.yml (Argus 5in), model12.yml (Sim), model13.yml (Meteor75, 1S)
 
 Layout (docs/15-radio.md): AETR, SA arm (CH5), SB angle (CH6), SC turtle/beeper (CH7), SD GPS Rescue (CH8),
 taming dial S1 (pot P1): throttle scale GV1 and stick travel GV2, live in flight, callout every 5 %.
@@ -9,7 +9,7 @@ Hold button SE (Argus only; the Velox does not hold): press = Position Hold (+ A
 the dial then sets height (middle = hold, right = climb, left = sink); press again or disarm = off.
 Locked until GV3 "Hld" = 1 (set on the radio after the firmware update), and only switches on with the dial in the middle.
 Scripted manoeuvres (all models): SCRIPTS/TELEMETRY/mnvr.lua writes GV4-6 (roll/pitch/yaw %) and GV7 (active);
-L15 = SB down AND GV7 > 0 AND sticks centred (L11-L14), max 25 s; then CH1/CH2/CH4 are replaced. Throttle is never touched.
+L15 = SB down AND GV7 > 0 AND sticks centred (L11-L14); then GV4-6 are added to CH1/CH2/CH4. Throttle is never touched.
 Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on this Pocket with ELRS + Betaflight);
 alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 """
@@ -64,7 +64,8 @@ def mix(ch, src, weight=100, offset=0, mltpx='ADD', name='', sw='NONE'):
 '''
 
 
-def model(name, dial_w, dial_o, rf=True, hold=True):
+def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210):
+    # warn / land: RxBt in 0.1 V (6S: 21.6 / 21.0 V, 1S: 3.4 / 3.3 V)
     dial_cond = '"!L3"' if hold else 'ON'
     expos = (expo('Ail', 0, 'GV2', name='Ail') + expo('Ele', 1, 'GV2', name='Ele') + expo('Thr', 2, name='Thr')
              + expo('Rud', 3, name='Rud') + expo('P1', 4, dial_w, dial_o, 'Dial') + expo('P1', 5, 20, 80, 'DialS'))
@@ -233,7 +234,7 @@ expoData:
 {mixes}logicalSw:
   0:
     func: FUNC_VNEG
-    def: tele(10),210
+    def: tele(10),{land}
     delay: 20
     duration: 0
     andsw: L16
@@ -299,7 +300,7 @@ expoData:
     andsw: NONE
   19:
     func: FUNC_VNEG
-    def: tele(10),216
+    def: tele(10),{warn}
     delay: 30
     duration: 0
     andsw: L21
@@ -362,6 +363,7 @@ screens:
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for fn, args in {'model10.yml': ('Velox 5in', 25, 75, True, False), 'model11.yml': ('Argus 5in', 23, 77),
-                     'model12.yml': ('Sim', 25, 75, False, False)}.items():
+                     'model12.yml': ('Sim', 25, 75, False, False),
+                     'model13.yml': ('Meteor75', 25, 75, True, False, 34, 33)}.items():
         (OUT / fn).write_text(model(*args), encoding='utf-8')
         print('wrote', fn)

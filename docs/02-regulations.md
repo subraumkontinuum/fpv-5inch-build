@@ -1,6 +1,6 @@
 # Regulations (Germany/EU)
 
-Both quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people.
+Both 5" quads are privately built, over 250 g and without class mark, so both fly in open subcategory **A3**, far from people. The **Meteor75 Pro II** whoop (28 g, camera) is different: registration and insurance yes, but no A3 distances; see [its page](33-meteor75-pro-ii.md#rules).
 
 > **Note on the Argus 5in:** it is built from the parts of an Axisflying Manta5 SE V2 DC. Sold fully assembled, that quad has no class mark and its manual places it outside the open category (A3 is only for class-marked or privately built drones, UAS.OPEN.040 of Regulation (EU) 2019/947). How a build from such parts is classified is not officially defined: have it confirmed by the LBA or a model flying association (DMFV, DAeC).
 

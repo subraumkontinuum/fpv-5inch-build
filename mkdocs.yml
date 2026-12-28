@@ -67,6 +67,8 @@ nav:
       - First flight and taming dial: 12-argus-first-flight.md
       - Troubleshooting: 13-argus-troubleshooting.md
       - Lessons learned: 14-argus-lessons-learned.md
+  - 2b · Meteor75 Pro II (1S whoop):
+      - Setup, radio, charging, tuning: 33-meteor75-pro-ii.md
   - 3 · Shared radio and video:
       - Radio (Pocket, both quads): 15-radio.md
       - Taming dial (radio): 16-tuning-betaflight-vs-radio.md
