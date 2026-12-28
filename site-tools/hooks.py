@@ -15,6 +15,8 @@ def on_pre_build(config):
     (ROOT / "docs" / "demo").mkdir(exist_ok=True)
     (ROOT / "docs" / "demo" / "ground-station.html").write_text(
         (ROOT / "tools" / "live_telemetry.html").read_text(encoding="utf-8"), encoding="utf-8")
+    for name in ("manifest.webmanifest", "sw.js", "gs-icon-192.png", "gs-icon-512.png"):   # installable app
+        (ROOT / "docs" / "demo" / name).write_bytes((ROOT / "tools" / name).read_bytes())
     build_all_in_one(config)
 
 

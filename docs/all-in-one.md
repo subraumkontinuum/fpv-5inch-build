@@ -2421,7 +2421,7 @@ Everything works as with the Python tool: values, horizon, charts, manoeuvres fr
 
 ### Live telemetry
 
-With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), a **caution strip** (data, battery, link, GPS, armed, manoeuvre: green/amber/flashing red), a **primary flight display** like in an aircraft (horizon with roll scale, speed tape left, height tape with vertical speed right, heading tape at the bottom), ring gauges for battery and link, stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), a **caution strip** (data, battery, link, GPS, armed, manoeuvre: green/amber/flashing red), a **primary flight display** like in an aircraft (horizon with roll scale, speed tape left, height tape with vertical speed right, heading tape at the bottom), ring gauges for battery and link, stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, ground speed in km/h (big card, plus m/s and session maximum), height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
 
 ![Live telemetry page](images/live-telemetry.png)
 
@@ -2445,11 +2445,13 @@ Aircraft displays have three standard symbols for "where am I going", and the pa
 | **Predicted track** | **Predicted flight path** card (heading-up, 40 m ahead, dots at 1–4 s) and a dashed magenta line on the map | the path of the next 4 s |
 | **Flight line** | magenta line **in the primary flight display and over the FPV video**, dots at 1–4 s that get smaller with distance, plus its dashed shadow on the ground | the same 4 s path seen from the quad, in perspective: it curves as soon as a stick moves |
 
-The prediction is simple physics, recalculated with every telemetry sample: in Angle mode the quad accelerates in the direction it tilts (g × tan of the tilt angle), air drag slows it down (factor 0.25 per second, a 5" quad then tops out at ≈ 80 km/h at 30° tilt). The tilt comes from the attitude telemetry; with USB-VCP = LUA the **sticks** are added (target tilt = stick % × 55° angle limit, reached in ≈ 0.15 s; yaw stick turns the path). So the path bends **as soon as a stick moves**, before the quad has fully tilted, and stretches with speed.
+The prediction is simple physics, recalculated with every telemetry sample: in Angle mode the quad accelerates in the direction it tilts (g × tan of the tilt angle), air drag slows it down (default 0.25 per second, a 5" quad then tops out at ≈ 80 km/h at 30° tilt; drag pulls towards the **estimated wind**, so in a hover against the wind the path stays put instead of running upwind). The tilt comes from the attitude telemetry; with USB-VCP = LUA the **sticks** are added (target tilt = stick % × angle limit, default 55°, reached in ≈ 0.15 s; yaw stick turns the path). So the path bends **as soon as a stick moves**, before the quad has fully tilted, and stretches with speed.
 
-Over the video the line needs the camera's **uptilt** and **field of view** (boxes under the video, default 25° and 120°, saved in the browser): with the right values the line sits where the quad will really fly. The checkbox switches it off.
+Over the video the line needs the camera's **uptilt** and **field of view** (boxes under the video, default 25° and 120°, saved in the craft profile): with the right values the line sits where the quad will really fly. The checkbox switches it off.
 
-Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; wind is not in the model; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
+**Auto-tune from flight** (button in the path card) fits drag, angle limit and response time to the recorded flight, or to the one being replayed, and saves them in the craft profile: it replays every sample, predicts 2 s ahead, compares with where the quad really was and keeps the values with the smallest median error. It needs about a minute of flight faster than 4 km/h with GPS; Liftoff works well for it. In Acro only drag is fitted (no stick-to-tilt rule there). On a generated test flight it brought the 2 s error from 3.1 m down to 1.0 m.
+
+Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
 
 ### Liftoff simulator
 
@@ -2516,6 +2518,34 @@ The screenshots on this page come from [`site-tools/screenshots.py`](../site-too
 
 The decoder was checked against `blackbox_decode`: identical values on the three main logs of 2026-12-27 (1 million frames each way). A 5-minute log takes about 2 seconds.
 
+### Flying aids
+
+| Aid | Where | What it does |
+|---|---|---|
+| **Home arrow** | bottom left in the flight display, bottom right in the HUD | points to the take-off point relative to the nose, with the distance (home = first position with 6+ satellites) |
+| **Flight time left** | Battery card, HUD | used mAh against the pack in the profile (default 1300 mAh, land at 80 % used) at the average current of the last ≈ 20 s |
+| **Wind (estimate)** | bottom right in the flight display | in slow, steady flight the tilt push equals the drag on the air speed, so wind = ground speed − push ÷ drag. Shown after ≈ 8 s of slow flight, with its direction (from) and an arrow relative to the nose. Arrives in the prediction automatically. A crooked accelerometer trim looks like wind; the estimate scales with the drag value, so run the auto-tune once |
+| **Limits** | map (dashed red circle), caution strip **ZONE**, HUD | maximum distance and height from the profile (default 300 m and 120 m, 0 = off). Amber from 90 %, red outside |
+| **Voice** | button **Voice** (top bar) | the PC speaks: armed / disarmed with flight time, battery low (below the warn voltage for 3 s), land now, link low / critical, GPS lost, telemetry lost, approaching / outside the limits, one minute left. Key **S** says height, distance, voltage per cell and time left. Works next to the radio's own callouts, which stay the main warning |
+
+### Sessions: recording, export, replay
+
+Everything that comes in is recorded in the browser, from the radio, the Python tool or Liftoff, 5 samples per second (card **Session recording**). The last 15 sessions are kept in the browser automatically (every 15 s and when the page closes); the demo is not kept.
+
+- **Export:** **CSV** (same columns as the Python log plus the sticks), **GPX** (track with height and time for Google Earth or a map app) and **Session file** (for replay). The CSV button in the top bar saves the running session.
+- **Replay:** a kept session (button in the list), **Replay a file …** (session file, CSV from this page or from `live_telemetry.py`), or a blackbox log (Blackbox tab → **Replay in Live**). Everything on the Live tab plays along: flight display, flight line, map, sticks, charts. Bar at the bottom: pause (space), speed 0.5–16×, slider, ±5 s with the arrow keys, Close goes back to live data.
+- **Blackbox replay:** attitude is integrated from the gyro (gyro offset taken while still on the ground, so it drifts slowly), height from the baro, sticks from rcCommand, map and speed from the GPS frames if the log has them. North is found by lining up tilt with the GPS acceleration. Checked on the Velox logs of 2026-12-27: tilt and GPS acceleration agree (positive correlation on all three flights).
+
+### Craft profiles, HUD, night look, offline
+
+- **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**Profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
+- **HUD** (top bar): full screen, the FPV video (or the simulator window) with a green head-up display over it that sits on the picture: horizon and pitch ladder where they are in the camera view (from camera tilt and FOV), nose mark, flight path vector, flight line, speed and height, heading, battery, time left, LQ, home arrow, big warnings (LAND NOW, LINK LOW, OUTSIDE LIMIT, NO TELEMETRY). Without video it draws its own sky and ground. For a second screen or spectators; Esc leaves.
+
+  ![HUD over the FPV video (test picture)](images/ground-station-hud.png)
+- **Night** (top bar): dim red look for the dark, the video keeps its colours.
+- **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (map card) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
+- **Install as an app:** served by `live_telemetry.py` (http://localhost:8080) or opened from the docs website, Chrome and Edge offer **Install** in the address bar: the page then opens in its own window and also starts without internet.
+
 ### FPV video on the same page
 
 Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC) above the horizon. Pick the camera in the list; the browser asks once for permission and remembers the choice. **Bigger** puts the video across the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
@@ -2533,6 +2563,7 @@ Button **Video** in the top bar shows the Skydroid picture (USB OTG, a normal US
 |---|---|
 | [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio, serves the page, writes the CSV log |
 | [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
+| [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
 
 Related: [video chain](17-video.md), [telemetry alarms on the radio](15-radio.md#step-6-telemetry-alarms-and-callouts), [scripted manoeuvres](31-scripted-manoeuvres.md).
@@ -3329,6 +3360,7 @@ None of these block flying. Ordered by priority.
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] Liftoff with the ground station: telemetry file in place, `--liftoff`, game window as video; check the flight line and the 2 s prediction error ([how](30-ground-station.md#liftoff-simulator))
 - [ ] First flight with the ground station open: check that the predicted path bends the right way (forward/back, left/right)
+- [ ] Ground station at the field: **Save area offline** at home first; on site try Voice, the limits circle and the home arrow; afterwards replay the session and run **Auto-tune from flight** once
 - [ ] Retest the manoeuvres in the simulator with the fixed models (sticks override at once, all sticks work after a manoeuvre) before any manoeuvre on a real quad
 - [ ] Ground station without Python on the real Pocket: "Failed to open serial port" on COM8 (USB 0483:5740) on 2026-12-27, also with the Betaflight App closed; the browser was probably Opera. Next try: **Microsoft Edge** with Opera fully closed, else `python tools/live_telemetry.py --port COM8` to see whether the port itself is free. The status log on the page shows each step
 - [ ] Try the [live telemetry](30-ground-station.md) during a Velox flight (radio USB-VCP = LUA, page in Chrome/Edge or via Python)

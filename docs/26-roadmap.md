@@ -36,6 +36,7 @@ None of these block flying. Ordered by priority.
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] Liftoff with the ground station: telemetry file in place, `--liftoff`, game window as video; check the flight line and the 2 s prediction error ([how](30-ground-station.md#liftoff-simulator))
 - [ ] First flight with the ground station open: check that the predicted path bends the right way (forward/back, left/right)
+- [ ] Ground station at the field: **Save area offline** at home first; on site try Voice, the limits circle and the home arrow; afterwards replay the session and run **Auto-tune from flight** once
 - [ ] Retest the manoeuvres in the simulator with the fixed models (sticks override at once, all sticks work after a manoeuvre) before any manoeuvre on a real quad
 - [ ] Ground station without Python on the real Pocket: "Failed to open serial port" on COM8 (USB 0483:5740) on 2026-12-27, also with the Betaflight App closed; the browser was probably Opera. Next try: **Microsoft Edge** with Opera fully closed, else `python tools/live_telemetry.py --port COM8` to see whether the port itself is free. The status log on the page shows each step
 - [ ] Try the [live telemetry](30-ground-station.md) during a Velox flight (radio USB-VCP = LUA, page in Chrome/Edge or via Python)

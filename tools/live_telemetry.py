@@ -168,6 +168,8 @@ def status_line():
 
 
 PAGE = Path(__file__).with_name('live_telemetry.html')
+APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/manifest+json'), '/sw.js': ('sw.js', 'text/javascript'),
+             '/gs-icon-192.png': ('gs-icon-192.png', 'image/png'), '/gs-icon-512.png': ('gs-icon-512.png', 'image/png')}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -198,6 +200,9 @@ class Handler(BaseHTTPRequestHandler):
                 d = dict(state)
             d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
             body, ctype = json.dumps(d).encode(), 'application/json'
+        elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
+            name, ctype = APP_FILES[self.path.split('?')[0]]
+            body = PAGE.with_name(name).read_bytes()
         else:
             body, ctype = PAGE.read_bytes(), 'text/html; charset=utf-8'
         self.send_response(200)

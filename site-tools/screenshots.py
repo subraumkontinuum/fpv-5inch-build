@@ -119,6 +119,10 @@ async def main(a):
         await pg.wait_for_timeout(9000)
         await pg.screenshot(path=str(OUT / 'live-telemetry.png'), full_page=True)
         print('live', errs)
+        # full-screen HUD over the (fake) video
+        await pg.click('#hudbtn'); await pg.wait_for_timeout(1500)
+        await pg.screenshot(path=str(OUT / 'ground-station-hud.png'))
+        await pg.keyboard.press('Escape')
         # live, phone
         pg, errs = await page(410, 860, 2)
         await pg.click('#usbbtn')
