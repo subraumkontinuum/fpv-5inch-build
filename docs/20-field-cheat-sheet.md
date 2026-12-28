@@ -63,7 +63,7 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pur
 | Crash, quad upside down | disarm, then SC middle (turtle), throttle gently |
 | Video lost | climb gently, line-of-sight to the quad or flip **SD** (GPS Rescue) |
 | Radio link lost | the quad starts GPS Rescue on its own after the failsafe delay |
-| Quad lost in the grass | SC down (beeper); last GPS position in the radio's telemetry screen |
+| Quad lost in the grass | SC down (beeper); last GPS position in the radio's telemetry screen; once the JHE42B finder is fitted it also beeps by itself 30 s after the pack is gone |
 | Smoke or smell after a crash | disarm, unplug the battery, put it in the LiPo bag |
 
 ## Settings to know

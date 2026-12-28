@@ -104,7 +104,7 @@ From the Axisflying manual in the kit:
 
 **Analog / O4 Lite version** (this build, analog camera): universal 3D-printed tail, 2 O4 Lite camera spacers, 4 each of M2 × 5, M2 × 6 and M2 × 10 button head screws. The kit also lists extras for the DJI O4 Pro (tail, spacers, 4 damping columns, M2 screws) and O3 (tail, 2 spacers, 4 × M1.6 × 8, 4 × M2 × 5); those are not used here.
 
-Useful leftovers: the kit's own **buzzer**, the **GPS mount** and two **silicone battery straps** (the build uses the Ethix straps).
+Useful leftovers: the kit's own **buzzer** (spare; the JHE42B finder is the one to fit), the **GPS mount** and two **silicone battery straps** (the build uses the Ethix straps).
 
 ## Weight
 

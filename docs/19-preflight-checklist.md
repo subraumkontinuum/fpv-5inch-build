@@ -35,6 +35,7 @@ Short version for the field, with switches, taming dial and emergency actions on
 - [ ] Land when the radio says "Battery low" (3.6 V per cell) at the latest, at once on "Please land" (3.5 V per cell), or at ≈ 1000 mAh
 - [ ] Unplug the battery
 - [ ] Touch the motors: warm is fine, hot means a problem
+- [ ] Once the JHE42B finder is fitted: it starts beeping 30 s after unplugging; hold its button > 2 s
 - [ ] Note the mAh the charger puts back (checks the current sensor)
 - [ ] Download the blackbox log if it was a test flight
 - [ ] Storage-charge batteries if you are not flying again soon

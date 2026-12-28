@@ -290,7 +290,7 @@ From the Axisflying manual in the kit:
 
 **Analog / O4 Lite version** (this build, analog camera): universal 3D-printed tail, 2 O4 Lite camera spacers, 4 each of M2 × 5, M2 × 6 and M2 × 10 button head screws. The kit also lists extras for the DJI O4 Pro (tail, spacers, 4 damping columns, M2 screws) and O3 (tail, 2 spacers, 4 × M1.6 × 8, 4 × M2 × 5); those are not used here.
 
-Useful leftovers: the kit's own **buzzer**, the **GPS mount** and two **silicone battery straps** (the build uses the Ethix straps).
+Useful leftovers: the kit's own **buzzer** (spare; the JHE42B finder is the one to fit), the **GPS mount** and two **silicone battery straps** (the build uses the Ethix straps).
 
 ### Weight
 
@@ -2173,6 +2173,7 @@ Short version for the field, with switches, taming dial and emergency actions on
 - [ ] Land when the radio says "Battery low" (3.6 V per cell) at the latest, at once on "Please land" (3.5 V per cell), or at ≈ 1000 mAh
 - [ ] Unplug the battery
 - [ ] Touch the motors: warm is fine, hot means a problem
+- [ ] Once the JHE42B finder is fitted: it starts beeping 30 s after unplugging; hold its button > 2 s
 - [ ] Note the mAh the charger puts back (checks the current sensor)
 - [ ] Download the blackbox log if it was a test flight
 - [ ] Storage-charge batteries if you are not flying again soon
@@ -2247,7 +2248,7 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pur
 | Crash, quad upside down | disarm, then SC middle (turtle), throttle gently |
 | Video lost | climb gently, line-of-sight to the quad or flip **SD** (GPS Rescue) |
 | Radio link lost | the quad starts GPS Rescue on its own after the failsafe delay |
-| Quad lost in the grass | SC down (beeper); last GPS position in the radio's telemetry screen |
+| Quad lost in the grass | SC down (beeper); last GPS position in the radio's telemetry screen; once the JHE42B finder is fitted it also beeps by itself 30 s after the pack is gone |
 | Smoke or smell after a crash | disarm, unplug the battery, put it in the LiPo bag |
 
 ### Settings to know
