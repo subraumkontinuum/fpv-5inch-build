@@ -2992,7 +2992,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | Stage | What | Status |
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
-| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows ([test plan](#test-plan-in-a-simulator)) |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); copilot steering next ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
@@ -3702,10 +3702,12 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
 - [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look
 - [ ] Simulator tracks *ai-straight*, *ai-slalom*, *ai-oval* in the Liftoff track editor (one strong gate colour, plain floor)
-- [ ] Simulator tests T1–T7 in order ([test plan](34-ai-pilot.md#test-plan-in-a-simulator)), each one recorded
+- [x] Liftoff on Windows set up (2026-12-28): `Setup Liftoff AI.bat`, vJoy bridge with the Pocket as USB joystick, Liftoff telemetry in the page, game window as video, flight line and 2 s prediction running; **T1** (picture) and **T3** (bridge) passed
+- [ ] Simulator tests T2, T4–T7 ([test plan](34-ai-pilot.md#test-plan-in-a-simulator)), each one recorded; the sim quad in Angle mode for the copilot
 - [ ] Stage 1 on real video: Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
 - [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
-- [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down (tests T3–T5)
+- [x] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), Liftoff flown through the bridge (2026-12-28)
+- [ ] Copilot steering along in Liftoff with SB down (tests T4–T5)
 - [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
 - [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
@@ -3818,7 +3820,7 @@ Needs: A done (or the Pocket as a plain USB joystick), Liftoff, vJoy.
 4. **T1** picture, **T2** seeing (steering off, fly by hand, watch *pilot agrees*).
 5. vJoy installed and configured, `pip install pygame pyvjoy`, `--vjoy-show`, then Liftoff on **vJoy Device**: **T3**.
 
-Done when: T1–T3 passed and recorded as sessions.
+Done when: T1–T3 passed and recorded as sessions. **Status 2026-12-28:** set up with `Setup Liftoff AI.bat`, T1 and T3 passed; tracks and T2 next.
 
 ### C · Copilot steers in Liftoff (≈ 2 h, PC)
 

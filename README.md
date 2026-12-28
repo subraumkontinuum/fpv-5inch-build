@@ -75,7 +75,7 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 - **Velox 5in:** flying, tamed, always in Angle; hover test done (8.5 min per pack, current sensor calibrated) ([log analysis](docs/32-velox-flight-log-2026-12-27.md))
 - **Argus 5in:** parts arriving; build planned on Betaflight 2026.12 with a hold button
 - **Meteor75 Pro II:** ordered with packs and charger; setup ready ([guide](docs/33-meteor75-pro-ii.md))
-- **Ground station and AI control:** built and tested (copilot, learned network, LLM API); steering in Liftoff still to be tried on Windows; the direct USB link to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
+- **Ground station and AI control:** built and tested (copilot, learned network, LLM API); Liftoff runs through the vJoy bridge with telemetry and the game picture in the page, copilot steering is next; the direct USB link to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
 - **Next:** fix the port, test the copilot in Liftoff, train the network on the homelab, then the Meteor75 indoors ([plan](docs/35-plan.md))
 
 | | Velox 5in | Argus 5in |

@@ -57,7 +57,7 @@ Needs: A done (or the Pocket as a plain USB joystick), Liftoff, vJoy.
 4. **T1** picture, **T2** seeing (steering off, fly by hand, watch *pilot agrees*).
 5. vJoy installed and configured, `pip install pygame pyvjoy`, `--vjoy-show`, then Liftoff on **vJoy Device**: **T3**.
 
-Done when: T1–T3 passed and recorded as sessions.
+Done when: T1–T3 passed and recorded as sessions. **Status 2026-12-28:** set up with `Setup Liftoff AI.bat`, T1 and T3 passed; tracks and T2 next.
 
 ## C · Copilot steers in Liftoff (≈ 2 h, PC)
 
