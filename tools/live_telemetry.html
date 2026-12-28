@@ -143,6 +143,8 @@ nav.tabs button{white-space:nowrap}
 .gauge{display:flex;align-items:center;gap:14px}.ring{width:84px;height:84px;flex:none}
 .pfdcard #hz{max-width:none;aspect-ratio:2}
 @media(prefers-reduced-motion:reduce){.ann.bad{animation:none}}
+.vwrap{position:relative}#vov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mute)}.vctl input[type=number]{width:58px;padding:3px 6px}
 </style>
 </head>
 <body>
@@ -201,7 +203,10 @@ nav.tabs button{white-space:nowrap}
   </section>
   <section class="col" id="mid">
     <div class="card" id="vidcard"><div class="vbar"><h2>FPV video</h2><select id="vsel"></select><button id="vbig">Bigger</button></div>
-      <video id="vid" autoplay muted playsinline></video><div class="row" id="vinfo"></div></div>
+      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas></div>
+      <div class="vctl"><label><input type="checkbox" id="vovon" checked> flight line</label>
+        <label>camera tilt <input type="number" id="camtilt" min="0" max="60" step="1">°</label><label>FOV <input type="number" id="camfov" min="60" max="170" step="5">°</label></div>
+      <div class="row" id="vinfo"></div></div>
     <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
     <div class="card"><h2>Map</h2><div id="map"></div>
       <div class="row">distance to home <b id="dist">–</b></div>
@@ -372,7 +377,10 @@ function horizon(pitch, roll, hdg, d = {}) {
     x.beginPath(); x.moveTo(-l, y); x.lineTo(l, y); x.stroke();
     if (!(p % 10)) { x.textAlign = 'left'; x.fillText(p, l + 8, y + 5); x.textAlign = 'right'; x.fillText(p, -l - 8, y + 5); }
   }
-  x.restore(); x.restore();
+  x.restore();
+  // predicted flight line, drawn in the same angles as the pitch ladder (azimuth/elevation seen from the quad)
+  if (PRED.last) drawPathLine(x, PRED.last, (az, el) => [az * ppd, off - el * ppd], w * 0.36, h * 0.40, 1);
+  x.restore();
   // roll scale
   x.save(); x.translate(cx, cy); const R = h * 0.36; x.strokeStyle = '#ffffffc0'; x.lineWidth = 2;
   x.beginPath(); x.arc(0, 0, R, (-90 - 60) * Math.PI / 180, (-90 + 60) * Math.PI / 180); x.stroke();
@@ -520,17 +528,67 @@ function predict(d) {
   let pit = d.pitch, rol = d.roll;
   const tPit = k ? -k.ele / 100 * PRED.angleLimit : pit, tRol = k ? k.ail / 100 * PRED.angleLimit : rol;
   const yawRate = k ? k.rud / 100 * 200 : 0;          // deg/s at full yaw stick (rough)
-  const pts = [[0, 0]], dt = 0.1; let x = 0, y = 0, hd = yaw, alt = d.alt || 0;
+  const pts = [[0, 0, 0]], dt = 0.1; let x = 0, y = 0, z = 0, hd = yaw, alt = d.alt || 0;
   for (let t = dt; t <= PRED.horizon + 1e-9; t += dt) {
     pit += (tPit - pit) * Math.min(1, dt / 0.15); rol += (tRol - rol) * Math.min(1, dt / 0.15); hd += yawRate * D2R * dt;
     const af = 9.81 * Math.tan(-pit * D2R), ar = 9.81 * Math.tan(rol * D2R);   // forward (nose down) and right
     const an = af * Math.cos(hd) - ar * Math.sin(hd), ae = af * Math.sin(hd) + ar * Math.cos(hd);
     vn += (an - PRED.k * vn) * dt; ve += (ae - PRED.k * ve) * dt; x += ve * dt; y += vn * dt; alt += vz * dt;
-    pts.push([x, y]);
+    z += vz * dt; pts.push([x, y, z]);
   }
   const drift = v > 1 ? ((((course - yaw) / D2R) + 540) % 360) - 180 : 0;
-  return {pts, speed: v, spdEnd: Math.hypot(vn, ve), altEnd: alt, drift, gamma: Math.atan2(vz, Math.max(v, 0.1)) / D2R, yaw, byStick: !!k};
+  return {pts, alt0: d.alt || 0, speed: v, spdEnd: Math.hypot(vn, ve), altEnd: alt, drift, gamma: Math.atan2(vz, Math.max(v, 0.1)) / D2R, yaw, byStick: !!k};
 }
+// predicted points -> azimuth/elevation (degrees) relative to the nose and the horizon
+function pathAngles(P, dz = 0) {
+  const out = [];
+  P.pts.forEach(([e, n, u0], i) => {
+    const u = u0 + dz;
+    const f = n * Math.cos(P.yaw) + e * Math.sin(P.yaw), rt = e * Math.cos(P.yaw) - n * Math.sin(P.yaw), dist = Math.hypot(f, rt, u);
+    if (i && f > 0.5 && dist > 1.5) out.push({t: i * 0.1, az: Math.atan2(rt, f) / D2R, el: Math.atan2(u, Math.hypot(f, rt)) / D2R, dist});
+  });
+  return out;
+}
+// draw the flight line: glowing magenta curve, dots at 1-4 s that shrink with distance
+function drawPathLine(g, P, proj, maxX, maxY, scale) {
+  // points steeper than 40 deg below the horizon are left out: right under the quad perspective has no useful shape
+  const mk = dz => pathAngles(P, dz).filter(q => q.el > -40 && Math.abs(q.az) < 75).map(q => Object.assign(q, {xy: proj(q.az, q.el)}))
+    .filter(q => q.xy && isFinite(q.xy[0]) && isFinite(q.xy[1]) && Math.abs(q.xy[0]) < maxX * 3 && Math.abs(q.xy[1]) < maxY * 4);
+  const a = mk(0);
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  // shadow of the path on the ground (height above ground = telemetry height): shows the curve in perspective
+  if (P.alt0 > 1) {
+    const sh = mk(-P.alt0);
+    if (sh.length > 8) { g.setLineDash([6 * scale, 7 * scale]); g.strokeStyle = '#ff5cf080'; g.lineWidth = 2.5 * scale; g.beginPath(); sh.forEach((q, i) => i ? g.lineTo(...q.xy) : g.moveTo(...q.xy)); g.stroke(); g.setLineDash([]);
+      }
+  }
+  if (a.length < 2) { g.restore(); return; }
+  [[10 * scale, '#ff5cf033'], [4 * scale, '#ff5cf0']].forEach(([lw, col]) => {
+    g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); a.forEach((q, i) => i ? g.lineTo(...q.xy) : g.moveTo(...q.xy)); g.stroke(); });
+  a.filter(q => Math.abs(q.t - Math.round(q.t)) < 0.05 && q.t >= 1).forEach(q => {
+    const rr = Math.max(3, Math.min(10, 60 / q.dist)) * scale;
+    g.fillStyle = '#ff5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * scale; g.beginPath(); g.arc(q.xy[0], q.xy[1], rr, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = `700 ${Math.round(12 * scale)}px ui-monospace,monospace`; g.textAlign = 'left'; g.fillText(Math.round(q.t) + 's', q.xy[0] + rr + 4, q.xy[1] + 4);
+  });
+  g.restore();
+}
+// same line over the FPV video: camera looks forward with an uptilt, picture is the camera's field of view
+const CAM = {tilt: 25, fov: 120};
+try { const c = JSON.parse(localStorage.getItem('cam') || '{}'); Object.assign(CAM, c); } catch (e) {}
+function videoOverlay(d) {
+  const v = $('vid'), c = $('vov'); if (!c || !v || !$('vidcard').classList.contains('on')) return;
+  const W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  const dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  if (!PRED.last || !$('vovon').checked) return;
+  // the visible picture inside the element (object-fit: contain)
+  const vr = (v.videoWidth || 4) / (v.videoHeight || 3), pw = Math.min(W, H * vr), ph = pw / vr, ox = (W - pw) / 2, oy = (H - ph) / 2;
+  const fpx = (pw / 2) / Math.tan(CAM.fov / 2 * D2R), pitch = d.pitch || 0, roll = d.roll || 0;
+  g.save(); g.beginPath(); g.rect(ox, oy, pw, ph); g.clip(); g.translate(ox + pw / 2, oy + ph / 2); g.rotate(-roll * D2R);
+  drawPathLine(g, PRED.last, (az, el) => { const ev = el - pitch - CAM.tilt; return Math.abs(ev) > 80 ? null : [fpx * Math.tan(az * D2R), -fpx * Math.tan(ev * D2R)]; }, pw / 2, ph / 2, Math.max(0.7, pw / 700));
+  g.restore();
+}
+
 function pathCard(P, d) {
   const c = $('fpath'); if (!c) return; const g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H * 0.72;
   g.clearRect(0, 0, W, H);
@@ -655,7 +713,7 @@ function update(d) {
 
   PRED.last = predict(d);
   horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
-  annunciators(d); rings(d); pathCard(PRED.last, d); predOnMap(PRED.last, d);
+  annunciators(d); rings(d); pathCard(PRED.last, d); predOnMap(PRED.last, d); videoOverlay(d);
 
   // history, one sample per new update
   if (d.frames !== lastFrames) {
@@ -1719,6 +1777,9 @@ $('lmode').onclick = () => {   // millisecond counter: photograph screen and gog
   if (LAT.counter) $('linfo').textContent = 'Counter mode: point the camera at the counter, show the video next to it, take a photo of both; the difference between the two numbers is the delay.';
 };
 if (navigator.mediaDevices) latCams();
+
+$('camtilt').value = CAM.tilt; $('camfov').value = CAM.fov;
+['camtilt', 'camfov'].forEach(id => $(id).onchange = () => { CAM.tilt = +$('camtilt').value || 0; CAM.fov = +$('camfov').value || 120; try { localStorage.setItem('cam', JSON.stringify({tilt: CAM.tilt, fov: CAM.fov})); } catch (e) {} });
 
 // start on the last used tab
 try { const t = localStorage.getItem('tab'); if (t && TABS[t]) showTab(t); } catch (e) {}
