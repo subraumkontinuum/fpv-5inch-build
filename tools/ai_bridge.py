@@ -76,7 +76,21 @@ class Mixer:
         return out
 
 
-def run(mixer, stop, rate=250, show=False, device=1):
+RADIO_NAMES = ('radiomaster', 'pocket', 'edgetx', 'opentx', 'frsky', 'jumper', 'betafpv', 'tbs', 'tango', 'boxer', 'zorro', 'taranis', 'radio')
+
+
+def pick_joystick(names_axes, want=None):
+    """Index of the radio among the joysticks [(name, axes), ...]: the name given with --vjoy-input,
+    else a known radio name, else the first with at least 4 axes. Never vJoy itself. None = not there."""
+    cand = [(k, n, a) for k, (n, a) in enumerate(names_axes) if 'vjoy' not in n.lower()]
+    if want:
+        return next((k for k, n, a in cand if want.lower() in n.lower()), None)
+    return next((k for k, n, a in cand if any(r in n.lower() for r in RADIO_NAMES)), None) \
+        if any(any(r in n.lower() for r in RADIO_NAMES) for k, n, a in cand) \
+        else next((k for k, n, a in cand if a >= 4), None)
+
+
+def run(mixer, stop, rate=250, show=False, device=1, want=None):
     """Hardware loop: Pocket via pygame -> mixer -> vJoy (Windows)."""
     import os
     os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT', '1')
@@ -92,17 +106,24 @@ def run(mixer, stop, rate=250, show=False, device=1):
     pygame.init()
     pygame.joystick.init()
     js = None
+    listed = None
     while not stop.is_set() and js is None:
         pygame.event.pump()
-        for k in range(pygame.joystick.get_count()):
-            j = pygame.joystick.Joystick(k)
+        sticks = [pygame.joystick.Joystick(k) for k in range(pygame.joystick.get_count())]
+        for j in sticks:
             j.init()
-            if 'vjoy' not in j.get_name().lower():                 # not our own output
-                js = j
-                break
-        if js is None:
-            print('ai bridge: waiting for the Pocket as USB joystick …')
+        found = [(j.get_name(), j.get_numaxes()) for j in sticks]
+        k = pick_joystick(found, want)
+        if k is not None:
+            js = sticks[k]
+        else:
+            if found != listed:
+                listed = found
+                print('ai bridge: joysticks seen: ' + (', '.join(f'"{n}" ({a} axes)' for n, a in found) or 'none'))
+                print('ai bridge: waiting for the Pocket as USB joystick (radio: USB Joystick (HID)) …'
+                      + (f' looking for "{want}"' if want else ' or name it: --vjoy-input "part of the name"'))
             time.sleep(2)
+            pygame.joystick.quit(); pygame.joystick.init()     # see newly plugged devices
     if js is None:
         return
     print(f'ai bridge: input {js.get_name()} ({js.get_numaxes()} axes, {js.get_numbuttons()} buttons)')
@@ -142,6 +163,7 @@ def mixer_from_args(a):
 
 def add_args(ap):
     ap.add_argument('--vjoy', action='store_true', help='AI pilot stage 2: Pocket joystick + copilot -> vJoy for Liftoff (Windows)')
+    ap.add_argument('--vjoy-input', metavar='NAME', help='part of the radio\'s joystick name, if another game controller is picked (e.g. "Pocket")')
     ap.add_argument('--vjoy-show', action='store_true', help='only print the Pocket joystick axes (mapping check)')
     ap.add_argument('--vjoy-map', help='axis index per channel, e.g. "rud=3,ele=1,sb=5" (default EdgeTX classic)')
     ap.add_argument('--vjoy-invert', help='copilot axes to invert, e.g. "ele" if forward is negative on your joystick')
@@ -155,6 +177,6 @@ if __name__ == '__main__':
     a = ap.parse_args()
     stop = threading.Event()
     try:
-        run(mixer_from_args(a), stop, show=a.show or a.vjoy_show)
+        run(mixer_from_args(a), stop, show=a.show or a.vjoy_show, want=a.vjoy_input)
     except KeyboardInterrupt:
         stop.set()

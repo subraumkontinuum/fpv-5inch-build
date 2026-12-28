@@ -32,7 +32,7 @@ Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does 
 
 1. **vJoy** driver for Windows (e.g. from github.com/BrunnerInnovation/vJoy), then *Configure vJoy*: device 1, 8 axes, 32 buttons.
 2. `pip install pygame pyvjoy`
-3. Mapping check: `python tools/live_telemetry.py --vjoy-show`, move each stick: by default CH1–CH4 are axes 0–3 and SB (CH6) is axis 5. Different? `--vjoy-map "rud=3,ele=1,sb=5"`. Forward on the right stick should make the pitch axis go **plus**, else add `--vjoy-invert ele`.
+3. Mapping check: `python tools/live_telemetry.py --vjoy-show`. It picks the radio among other game controllers (a wheel's gear shifter, a gamepad); if it takes the wrong one or keeps waiting, it lists the joysticks it sees: name the radio with `--vjoy-input Pocket` (part of its name). Move each stick: by default CH1–CH4 are axes 0–3 and SB (CH6) is axis 5. Different? `--vjoy-map "rud=3,ele=1,sb=5"`. Forward on the right stick should make the pitch axis go **plus**, else add `--vjoy-invert ele`.
 4. `python tools/live_telemetry.py --liftoff --vjoy` and open http://localhost:8080.
 5. Liftoff: controller **vJoy Device**, calibrate and assign the axes like the Pocket before.
 6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".

@@ -57,3 +57,11 @@ v = lambda x: (x - 1) / 0x7FFF * 2 - 1
 assert abs(v(written[3]) - 0.4) < 0.01, ('yaw = pilot 0.1 + copilot 0.3 on vJoy', v(written[3]))
 assert abs(v(written[2]) + 1) < 0.01 and written['b2'] is True, 'throttle and buttons copied'
 print('OK: hardware loop writes Pocket + copilot to vJoy')
+
+# the radio is picked among other game controllers (a gear shifter, a gamepad), never vJoy itself
+from ai_bridge import pick_joystick as pick
+assert pick([('T500 RS Gear Shift', 2), ('RadioMaster Pocket Joystick', 8)]) == 1
+assert pick([('T500 RS Gear Shift', 2), ('vJoy Device', 8), ('STM32 Joystick', 8)]) == 2
+assert pick([('T500 RS Gear Shift', 2)]) is None
+assert pick([('Xbox Controller', 6), ('Foo', 8)], 'foo') == 1
+print('OK: the radio is picked, not a gear shifter or vJoy')

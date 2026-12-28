@@ -517,7 +517,7 @@ def main():
             print(p.device, '-', p.description)
         return
     if a.vjoy_show:
-        ai_bridge.run(None, threading.Event(), show=True)
+        ai_bridge.run(None, threading.Event(), show=True, want=a.vjoy_input)
         return
     if not a.port and not a.replay and not a.liftoff:
         ap.error('--port, --replay or --liftoff needed (see --list)')
@@ -537,7 +537,7 @@ def main():
     if a.vjoy:                                      # AI pilot stage 2: Pocket joystick + copilot -> vJoy
         global MIXER
         MIXER = ai_bridge.mixer_from_args(a)
-        threading.Thread(target=ai_bridge.run, args=(MIXER, stop), daemon=True).start()
+        threading.Thread(target=ai_bridge.run, args=(MIXER, stop), kwargs={'want': a.vjoy_input}, daemon=True).start()
         print(f'AI bridge on: copilot may add up to {a.ai_max:.0f} % yaw/pitch while SB is down; sticks always override')
 
     buf = bytearray()
