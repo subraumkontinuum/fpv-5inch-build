@@ -1,5 +1,5 @@
-# Velox 5in: optional buzzer (lost-model beeper) - paste in the Betaflight CLI after fitting the kit buzzer
-# Wiring: docs/04-velox-wiring.md#optional-buzzer-lost-model-beeper
+# Velox 5in: buzzer (JHE42B finder, lost-model beeper) - paste in the Betaflight CLI after fitting it
+# Wiring: docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper
 # Betaflight turns all beeper events on by default; these lines only make sure the important ones are on.
 
 beeper RX_LOST

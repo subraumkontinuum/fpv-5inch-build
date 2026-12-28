@@ -49,6 +49,7 @@ The delivery note of the first build, as ordered. Video transmitter, antenna, ca
 | Radio cells | Panasonic NCR18650B 3400 mAh, 2 pcs | radio power |
 | Video receiver | Skydroid 5.8G OTG (UVC) | video on phone, tablet or PC |
 | Charger | ISDT 608PD (1–6S, 240 W, 10 A, USB-C PD, XT60) | LiPo charging |
+| Finder buzzer | JHEMCU JHE42B (own battery, 7.4 g) | lost-model beeper, to be fitted |
 | Smoke stopper | Vifly ShortSafer V2 (XT30/XT60) | short-circuit protection on first power-up |
 | Tool | 8 mm wrench | M5 prop lock nuts |
 

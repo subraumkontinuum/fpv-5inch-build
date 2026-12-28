@@ -148,7 +148,7 @@ VTX table with 5 bands (A, B, E, F, R) and one power level (25 mW). Set to R4 = 
 
 ## DShot beacon
 
-No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep on signal loss and via the beeper switch (SC down). A buzzer can be added later: the kit has one ([wiring and settings](04-velox-wiring.md#optional-buzzer-lost-model-beeper)).
+No buzzer fitted. Beacon tone 1, **RX_LOST** and **RX_SET** on: the motors beep on signal loss and via the beeper switch (SC down). A JHE42B finder buzzer with its own battery is ready to fit ([wiring and settings](04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)).
 
 ## Operating rules
 
