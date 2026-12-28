@@ -26,7 +26,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
 - [30 Ground station: live telemetry, video and log tools on the PC](#ground-station-live-telemetry-video-and-log-tools-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
-- [34 AI pilot: from copilot to a whoop that races by itself](#ai-pilot-from-copilot-to-a-whoop-that-races-by-itself)
+- [34 AI control: from copilot to a whoop that races by itself](#ai-control-from-copilot-to-a-whoop-that-races-by-itself)
 - [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
@@ -2981,7 +2981,9 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 
 ---
 
-## AI pilot: from copilot to a whoop that races by itself
+## AI control: from copilot to a whoop that races by itself
+
+**AI control** here means the AI steers the quad itself: roll, pitch and yaw, added to the pilot's sticks, in the Liftoff simulator (virtual joystick) or on the real quad (through the radio). Three kinds of AI can steer: the copilot (colour, gate, object), a learned network, and, through commands, an LLM agent.
 
 Goal: the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model for it is **tAInyPilot**: an AI whoop that races a human through a cube gate with pink corners. Its network sees only a **64 × 48 gate mask** and the number of the next gate, nothing else (no position, speed, attitude or gyro), was trained by reinforcement learning in its own simulator, and reacts within a few milliseconds.
 

@@ -1,8 +1,8 @@
-# FPV hangar: self-built 5" quads, a whoop, a browser ground station and an AI copilot
+# FPV hangar: self-built 5" quads, a whoop, a browser ground station and AI control
 
 ![Betaflight](https://img.shields.io/badge/Betaflight-4.5.1%20%7C%202026.12-yellow) ![EdgeTX](https://img.shields.io/badge/EdgeTX-2.10%20%2B%20Lua-purple) ![ExpressLRS](https://img.shields.io/badge/ExpressLRS-2.4%20GHz-blue) ![Video](https://img.shields.io/badge/video-analog%205.8%20GHz-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![Docs](https://img.shields.io/badge/docs-website-orange)](https://subraumkontinuum.github.io/fpv-5inch-build/) ![Last commit](https://img.shields.io/github/last-commit/subraumkontinuum/fpv-5inch-build) [![Tests](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml/badge.svg)](https://github.com/subraumkontinuum/fpv-5inch-build/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/subraumkontinuum/fpv-5inch-build)](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest)
 
-A hobby FPV project documented from the workbench to the air: **two self-built 5" 6S quads** (Velox 5in, Argus 5in) and a **Meteor75 Pro II** 1S whoop, all flown with **one RadioMaster Pocket**, one switch layout and the same **taming dial**. Around them grew software: Lua manoeuvres on the radio, a **ground station in the browser**, and an **AI copilot** on the way to a whoop that flies through gates by itself, with the pilot always able to take over.
+A hobby FPV project documented from the workbench to the air: **two self-built 5" 6S quads** (Velox 5in, Argus 5in) and a **Meteor75 Pro II** 1S whoop, all flown with **one RadioMaster Pocket**, one switch layout and the same **taming dial**. Around them grew software: Lua manoeuvres on the radio, a **ground station in the browser**, and **AI control**: an AI that steers the quad (in the Liftoff simulator and on the real quad through the radio), on the way to a whoop that flies through gates by itself. The pilot can always take over.
 
 Everything is in English, tested on every push, and also readable as a **[docs website](https://subraumkontinuum.github.io/fpv-5inch-build/)**. Downloads (ground station, radio SD card files, Betaflight configs) come with each [release](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest).
 
@@ -12,7 +12,7 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 | **Fly safely** | a very tame base config, a stepless **taming dial** on the radio (50 → 100 %), preflight checklist and field cheat sheet |
 | **Radio** | ready-made **EdgeTX models** for the Pocket (battery warnings, callouts) and a Lua script with **31 manoeuvres**: tuning tests, figures, training |
 | **Ground station** | one browser page, from the Pocket over USB or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice, recording and **replay**, **HUD**, offline; blackbox analysis, config check, battery logbook, video latency ([how](docs/30-ground-station.md)) |
-| **AI pilot** | a copilot that follows a colour marker, a gate or a marked object (an RC car) and steers along in Liftoff or on the real quad, capped and only with SB down; a whoop simulator with PPO training for the homelab, the trained network running in the page, and an API with an MCP server for an LLM agent ([how](docs/34-ai-pilot.md)) |
+| **AI control** | the AI steers roll, pitch and yaw, three ways: a **copilot** that follows a colour marker, a gate or a marked object (an RC car); a **learned network** trained in an own whoop simulator (PPO on the homelab) that runs in the page; and an **LLM agent** that gives commands over an API and MCP server (follow this, fly that manoeuvre, stop). Output to **Liftoff** through a virtual joystick or to the **real quad** through the radio. Always capped (30 %), only with SB down, throttle stays with the pilot, any stick takes over at once ([how](docs/34-ai-pilot.md)) |
 | **Tuning and numbers** | blackbox test settings, a **tuning report** (step and frequency response), analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md), flight math with measured hover current, noise and filters |
 | **Video** | analog 5.8 GHz on laptop, phone and Meta Quest 2 |
 
@@ -75,7 +75,7 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 - **Velox 5in:** flying, tamed, always in Angle; hover test done (8.5 min per pack, current sensor calibrated) ([log analysis](docs/32-velox-flight-log-2026-12-27.md))
 - **Argus 5in:** parts arriving; build planned on Betaflight 2026.12 with a hold button
 - **Meteor75 Pro II:** ordered with packs and charger; setup ready ([guide](docs/33-meteor75-pro-ii.md))
-- **Ground station and AI copilot:** built and tested in the browser; the direct USB link to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
+- **Ground station and AI control:** built and tested (copilot, learned network, LLM API); steering in Liftoff still to be tried on Windows; the direct USB link to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
 - **Next:** fix the port, test the copilot in Liftoff, train the network on the homelab, then the Meteor75 indoors ([plan](docs/35-plan.md))
 
 | | Velox 5in | Argus 5in |
@@ -128,7 +128,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 | **2b · Meteor75 Pro II** | [33 Setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [32 Velox flight log 2026-12-27](docs/32-velox-flight-log-2026-12-27.md) · [34 AI pilot](docs/34-ai-pilot.md) |
+| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [32 Velox flight log 2026-12-27](docs/32-velox-flight-log-2026-12-27.md) · [34 AI control](docs/34-ai-pilot.md) |
 | **6 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
 | **7 · Outlook** | [26 Roadmap](docs/26-roadmap.md) · [35 Plan: everything in order](docs/35-plan.md) |
 | **Reference** | [27 Manuals](docs/27-manuals.md) · [28 Glossary](docs/28-glossary.md) · [29 Hangar](docs/29-hangar.md) |

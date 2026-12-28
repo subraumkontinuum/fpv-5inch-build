@@ -1,4 +1,6 @@
-# AI pilot: from copilot to a whoop that races by itself
+# AI control: from copilot to a whoop that races by itself
+
+**AI control** here means the AI steers the quad itself: roll, pitch and yaw, added to the pilot's sticks, in the Liftoff simulator (virtual joystick) or on the real quad (through the radio). Three kinds of AI can steer: the copilot (colour, gate, object), a learned network, and, through commands, an LLM agent.
 
 Goal: the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model for it is **tAInyPilot**: an AI whoop that races a human through a cube gate with pink corners. Its network sees only a **64 × 48 gate mask** and the number of the next gate, nothing else (no position, speed, attitude or gyro), was trained by reinforcement learning in its own simulator, and reacts within a few milliseconds.
 
@@ -106,44 +108,6 @@ The simulator runs on CPU cores, the small network on the GPU. With 16 simulator
 Strata (CT 103) uses both GPUs. The policy network needs well under 1 GB of graphics memory; if the GPU is full, stop Strata while training or train with `--device cpu` (for a network this small nearly as fast).
 
 **In the page:** copilot mode **Learned policy (ONNX, gate colour)**, **Load policy.onnx …**, pick the gate colour, **Start**. The page builds the 64 × 48 gate mask from the colour (the small picture shows what the network sees), keeps the last three, runs the network about 15 times a second (onnxruntime-web, loaded once from the internet) and steers roll, pitch and yaw through the same paths and limits as the copilot. Checked with a test network: it loads, steers, and gives the same sticks as Python (difference 6e-8). The gate counter is fixed at the first gate for now.
-
----
-
-<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
-
-## Stage 6: an LLM on top
-
-A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
-
-| Use | What the LLM does | Through |
-|---|---|---|
-| Missions by voice or chat | "follow the red car", "three laps through the gate", "a SQUARE at 20 %" → picks the copilot mode, the target or the manoeuvre | copilot settings, manoeuvre commands |
-| Targets from the picture | a vision model describes the FPV picture ("red car bottom left") and sets the box for object mode, no marking by hand | object mode (`trackStart`) |
-| Talking copilot | reads the telemetry and says what matters: "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
-| After the flight | explains a session or a blackbox log in plain words, with tuning suggestions | sessions, blackbox tab, `tuning_report.py` |
-
-**Rules stay the same:** the LLM never sets sticks itself. Everything goes through the existing paths: SB switch, at most 30 % added, the pilot overrides at any time, throttle stays with the pilot.
-
-**Homelab:** Strata (CT 103) offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. The ground station has a **control API** for it:
-
-| Call | What |
-|---|---|
-| `GET /api/state` | telemetry, copilot state, session summary |
-| `POST /api/copilot` | mode (marker, gate, object), target box, start / stop |
-| `POST /api/manoeuvre` | start / stop a manoeuvre (as today's `/cmd`) |
-| `GET /api/session` | the recorded session for analysis |
-
-Endpoints in `live_telemetry.py`; the page applies copilot commands within 0.2 s and reports back. There is no call for the sticks, and "steer for real" stays the pilot's tick box (and SB on the radio).
-
-**MCP server** [`tools/mcp_server.py`](../tools/mcp_server.py) with the tools `get_state`, `set_copilot`, `start_manoeuvre`, `stop_manoeuvre`, `get_session`:
-
-```bash
-pip install mcp
-python tools/live_telemetry.py --port COM5 --bind 0.0.0.0        # page + API, reachable in the LAN
-FPV_GS_URL=http://<pc>:8080 python tools/mcp_server.py --http 8765  # for Hermes Agent on the homelab
-```
-
-Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, refused bad commands, the five MCP tools and none for the sticks, and an MCP `set_copilot(box=…, action='start')` that makes the page follow a toy car while steering for real stays off.
 
 ---
 

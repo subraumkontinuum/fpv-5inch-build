@@ -61,4 +61,4 @@ This is what swapped props look like in a log: throttle up, no movement on the g
 
 ---
 
-<sub>← [AI pilot: from copilot to a whoop that races by itself](34-ai-pilot.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
+<sub>← [AI control: from copilot to a whoop that races by itself](34-ai-pilot.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>

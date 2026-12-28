@@ -1,5 +1,5 @@
 site_name: 5" FPV hangar
-site_description: Self-built 5" FPV quads and a Meteor75 whoop on one RadioMaster Pocket, with a taming dial, Lua manoeuvres, a browser ground station and an AI copilot
+site_description: Self-built 5" FPV quads and a Meteor75 whoop on one RadioMaster Pocket, with a taming dial, Lua manoeuvres, a browser ground station and AI control (copilot, learned policy, LLM agent)
 site_url: https://subraumkontinuum.github.io/fpv-5inch-build/
 repo_url: https://github.com/subraumkontinuum/fpv-5inch-build
 repo_name: subraumkontinuum/fpv-5inch-build
@@ -81,7 +81,7 @@ nav:
       - Firmware update 2026.12: 21-firmware-update.md
       - Ground station (PC): 30-ground-station.md
       - Scripted manoeuvres: 31-scripted-manoeuvres.md
-      - AI pilot: 34-ai-pilot.md
+      - AI control: 34-ai-pilot.md
       - Velox flight log 2026-12-27: 32-velox-flight-log-2026-12-27.md
   - 6 · Deep dive:
       - Why these parts: 22-why-these-parts.md
