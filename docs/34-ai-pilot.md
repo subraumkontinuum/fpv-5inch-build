@@ -39,6 +39,18 @@ Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does 
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
 
+## Delays in the chain
+
+| Step | How often | Delay |
+|---|---|---|
+| Game picture → page (window capture) | game frame rate (60/s) | ≈ 1 frame |
+| Copilot looks at the picture | on every new video frame, up to ≈ 30/s (was a fixed 15/s) | ≈ 1 frame + a few ms of work |
+| Copilot → `live_telemetry.py` → vJoy | each copilot result; the bridge writes vJoy 250 times a second | < 5 ms |
+| Liftoff telemetry → page | **fast lane** `/stream`: every new value, up to 60/s (was 5/s); attitude, sticks, flight line over the video and the HUD follow it | ≈ 1 screen frame |
+| Cards, charts, map, recording | 5/s | (on purpose: steady charts and recordings) |
+
+The page shows both rates in the copilot card (*frames/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
+
 ## Test plan in a simulator
 
 Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (**Video → Screen or window (simulator)**), the copilot steers through the vJoy bridge.

@@ -17,7 +17,7 @@ def liftoff_sender(port, stop):
     while not stop.is_set():
         pos, q, vel = (math.sin(t) * 5, 2.0, t), (0, 0, 0, 1), (0, 0, 3)
         pkt = struct.pack('<f3f4f3f3f4f2fB4f', t, *pos, *q, *vel, 0, 0, 0, 0, 0, 0, 0, 0.8, 16.0, 4, 1, 1, 1, 1)
-        s.sendto(pkt, ('127.0.0.1', port)); t += 0.05; time.sleep(0.05)
+        s.sendto(pkt, ('127.0.0.1', port)); t += 0.01; time.sleep(0.01)   # ≈ 100 packets/s like the game
 
 def j(url, body=None):
     req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
@@ -67,6 +67,10 @@ async def main(a):
             st3 = mcp_server.get_state()['copilot'] or {}
             check(st3.get('mode') == 'object' and st3.get('on') and st3.get('found'), f"page follows the object from the API: {st3.get('state')}")
             check(st3.get('steering_out') is False, 'steering for real still off (the pilot decides)')
+            hz = await pg.evaluate("FAST.hz")
+            check(hz > 25, f'fast lane: page gets {hz:.0f} telemetry values/s (was 5)')
+            fps = await pg.evaluate("COP.fps")
+            check(fps > 17, f'copilot runs at {fps:.0f} frames/s (was 15)')
             check(not errs, f'no page errors {errs}')
             await b.close()
     finally:

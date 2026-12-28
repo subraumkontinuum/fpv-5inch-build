@@ -686,7 +686,7 @@ function simulate(d, prm, wind, steps, useSticks) {
   }
   return {pts, vn, ve, yaw, course, v, vz};
 }
-function predict(d) {
+function predict(d, check = true) {
   if (d.gspd_kmh == null || d.pitch == null || d.roll == null) return null;
   // stick -> tilt only holds in Angle mode; in Acro and in the simulator (flown in Acro) the attitude alone is used
   const angleMode = /^(ANGL|HOR|STAB|ALTH|POSH)/.test(d.mode || '');
@@ -694,7 +694,7 @@ function predict(d) {
   const wind = window.GSX && GSX.wind();
   const S = simulate(d, PRED, wind, Math.round(PRED.horizon / 0.1), useSticks), pts = S.pts;
   const drift = S.v > 1 ? ((((S.course - S.yaw) / D2R) + 540) % 360) - 180 : 0;
-  predCheck(pts, d);
+  if (check) predCheck(pts, d);
   return {pts, alt0: d.alt || 0, speed: S.v, spdEnd: Math.hypot(S.vn, S.ve), altEnd: (d.alt || 0) + S.vz * PRED.horizon, drift,
     gamma: Math.atan2(S.vz, Math.max(S.v, 0.1)) / D2R, yaw: S.yaw, byStick: !!useSticks, wind: !!wind};
 }
@@ -1212,6 +1212,25 @@ async function tick() {
 }
 if (DEMO) $('p_demo').style.display = '';
 setInterval(tick, 200); tick();
+// fast lane (served by live_telemetry.py): attitude, sticks and the flight line over the video follow every new value,
+// not only the 5 updates per second that fill the cards, charts, map and recording
+const FAST = {d: null, n: 0, t0: 0, hz: 0, drawn: true};
+function fastDraw() {
+  FAST.drawn = true;
+  const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
+  const d = Object.assign({}, base, FAST.d, {track: base.track});
+  sticksUpdate(d.sticks);
+  PRED.last = predict(d, false);
+  horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); videoOverlay(d); GSX.fast(d);
+}
+if (SERVED && window.EventSource) {
+  const es = new EventSource('/stream');
+  es.onmessage = e => {
+    try { FAST.d = JSON.parse(e.data); } catch (err) { return; }
+    FAST.n++; const now = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
+    if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
+  };
+}
 </script>
 <script id="bbl-decoder">
 // Betaflight blackbox (.BBL / .BFL) decoder, written for this page (no libraries).
@@ -2438,6 +2457,7 @@ $('nightbtn').onclick = () => night(!document.body.classList.contains('night'));
 // ===== hook called by update() =====
 window.GSX = {
   wind: windNow, pfdPanes, annItems,
+  fast(d) { G.d = d; window.GSX.d = d; hudDraw(d); },   // fast lane: newest values between the full updates
   update(d) {
     G.d = d; window.GSX.d = d;
     if (d.link === 'liftoff' && pid !== 'liftoff' && !pickedByHand && PROFS.liftoff) { pid = 'liftoff'; pickedByHand = true; applyProfile(); slog('Profile switched to Liftoff (sim). Pick another one at the top if needed.'); }
@@ -2702,7 +2722,7 @@ function draw(s) {
   $('aistate').textContent = C.pick ? ($('aimode').value === 'object' ? 'draw a box around the object in the video' : 'click the marker in the video') : C.state;
   $('aiup').textContent = C.on ? C.up || '–' : '–';
   $('aiagree').textContent = C.agree.length >= 10 ? `${Math.round(C.agree.reduce((a, b) => a + b, 0) / C.agree.length * 100)} % of ${C.agree.length} moments` : '–';
-  $('aifps').textContent = C.on ? `${C.fps.toFixed(0)} frames/s, ${C.ms.toFixed(1)} ms each` : '–';
+  $('aifps').textContent = (C.on ? `${C.fps.toFixed(0)} frames/s, ${C.ms.toFixed(1)} ms each` : '–') + (typeof FAST !== 'undefined' && FAST.hz ? ` · telemetry ${FAST.hz.toFixed(0)}/s` : '');
   // overlay on the video: box, aim line, wanted steering
   const c = $('aiov'), v = $('vid'), W = c.clientWidth, H = c.clientHeight; if (!W) return;
   const dpr = window.devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
@@ -2756,7 +2776,13 @@ setInterval(() => {
       found: !!(L && L.found), box: L && L.found ? L.box : null, fps: +C.fps.toFixed(1)})}).catch(() => {});
   }
 }, 200);
-setInterval(step, 66);   // ≈ 15 frames per second
+// run on each new video frame, at most ≈ 30 per second (was a fixed 15): the copilot reacts one frame after the picture;
+// a timer keeps it going at ≈ 15 per second when no frames come (no video, stream paused)
+let lastStep = 0, chained = false;
+function runStep() { const now = performance.now(); if (now - lastStep >= 30) { lastStep = now; step(); } }
+function onFrame() { chained = false; runStep(); armFrame(); }
+function armFrame() { const v = document.getElementById('vid'); if (!chained && v && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(onFrame); } }
+setInterval(() => { if (performance.now() - lastStep > 66) runStep(); armFrame(); }, 33);
 })();
 </script>
 </body>

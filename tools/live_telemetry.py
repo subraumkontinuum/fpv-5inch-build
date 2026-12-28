@@ -274,6 +274,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         global last_poll
+        if self.path.startswith('/stream'):              # fast lane: the newest values pushed as they come (server-sent events), up to 60 per second
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            seen = -1
+            try:
+                while True:
+                    with lock:
+                        f = state['frames']
+                        d = {k: v for k, v in state.items() if k != 'track'} if f != seen else None
+                    if d is not None:
+                        seen = f
+                        d['age'] = None if d['last'] is None else round(time.time() - d['last'], 3)
+                        if MIXER is not None:
+                            d['ai_bridge'] = MIXER.info
+                        self.wfile.write(b'data: ' + json.dumps(d, default=str).encode() + b'\n\n')
+                        self.wfile.flush()
+                    time.sleep(1 / 60)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                return
         if self.path.startswith('/data.json'):
             last_poll = time.time()
             with lock:
