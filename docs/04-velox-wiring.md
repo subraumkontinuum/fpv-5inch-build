@@ -83,6 +83,24 @@ SmartAudio does not respond ("Device ready: off"). White is probably the correct
 | VTX voltage | left, next to T2 R2 VO G P | middle + **12V** |
 | Camera voltage | bottom right, above "CC CAM G P" | middle + **5V**, not BAT |
 
+## Optional: buzzer (lost-model beeper)
+
+The Manta kit comes with a small buzzer and a printed bracket ([spares](29-hangar.md#spare-parts-on-the-shelf)). After a crash in tall grass it beeps you to the quad, much louder than the motor beacon.
+
+| Buzzer wire | FC pad | Note |
+|---|---|---|
+| red (+) | **BZ+** | 5 V |
+| black (−) | **BZ−** | the FC switches this side to ground |
+
+Check the print next to the pads on your board before soldering. In the Betaflight target of the Velox F7 SE the beeper sits on pin PC13 and is inverted, the usual layout for a BZ+/BZ− pair. If a board only has **BZ−**, take + from any 5 V pad.
+
+1. Tin both pads, tin the wire ends, solder each in 1–2 s; no bridge to the neighbouring pads.
+2. Mount the buzzer in the printed bracket at the rear, away from the props.
+3. Test with the battery through the smoke stopper (the buzzer may stay quiet on USB power alone): flip **SC down** (beeper switch), it beeps.
+4. Paste [`config/velox-5in/buzzer.txt`](../config/velox-5in/buzzer.txt) in the CLI: signal loss, low battery, arming, GPS status beep; no beeping on USB at the desk.
+
+**Use:** quad lost, battery still in: flip **SC down**, walk towards the sound. After a signal loss it beeps by itself once failsafe has disarmed it. **Limit:** it gets its power from the flight battery. If the pack flies off in the crash, it stays silent; only a self-powered finder (with its own small cell) helps then.
+
 ## Notes
 
 - SCL/SDA sit right next to the **BOOT button**. Keep solder and wires off the button, or the FC boots into the bootloader (red LED only).

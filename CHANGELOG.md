@@ -22,6 +22,7 @@
 | 2026-12-27 | Live telemetry page: optional FPV video from the Skydroid (USB OTG / UVC) with camera choice and fullscreen |
 | 2026-12-27 | Live telemetry page reworked (`tools/live_telemetry.html`): status bar with armed timer, voltage per cell, link details, artificial horizon, map with home and distance, 2-minute charts, no-data warning |
 | 2026-12-27 | `tools/live_telemetry.py`: live CRSF telemetry from the Pocket over USB (Telemetry Mirror), browser page with GPS map, CSV log |
+| 2026-12-28 | Velox: optional buzzer guide (BZ+/BZ− wiring, test, `config/velox-5in/buzzer.txt`, limits) |
 | 2026-12-28 | Refresh: README status, roadmap (buzzer option, measured hover throttle for GPS rescue), ShortSafer V2 name everywhere, weight balance numbers |
 | 2026-12-28 | Hangar: 4 prop packs left; old ImmersionRC 600 mW 5.8 GHz transmitter listed (not legal to fly in the EU, has audio inputs) |
 | 2026-12-28 | Hangar: spare parts on the shelf (kit buzzer and bracket, purple TPU spares, SMA–MMCX pigtail, silicone straps, props) |

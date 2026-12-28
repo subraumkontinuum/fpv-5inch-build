@@ -49,7 +49,7 @@ What is left over from the first build (photos 2026-12-28):
 
 | Part | From | Use later |
 |---|---|---|
-| Buzzer with black 3D-printed bracket | Manta 5 SE V2 DC kit | lost-model beeper: solder to the FC's BZ+/BZ− pads; the Velox F7 SE also has a buzzer output |
+| Buzzer with black 3D-printed bracket | Manta 5 SE V2 DC kit | lost-model beeper on the FC's BZ+/BZ− pads ([how](04-velox-wiring.md#optional-buzzer-lost-model-beeper)) |
 | Purple TPU parts (Axisflying bag): camera side plates and tails for the DJI versions, antenna and GoPro mounts | Manta kit | spares for crashes; GoPro mount if a camera goes on top |
 | SMA-female (panel mount) to MMCX pigtail, ≈ 8 cm | bag of the TBS Airscrew RHCP MMCX | lets an SMA antenna sit in the rear of the frame instead of the MMCX antenna on the VTX |
 | 2 anti-slip silicone battery straps | Manta kit | spare straps (the build uses Ethix) |

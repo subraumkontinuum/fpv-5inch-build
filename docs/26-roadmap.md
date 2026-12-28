@@ -16,7 +16,7 @@ None of these block flying. Ordered by priority.
 - [ ] Paste OSD layout v2 ([`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt)), tick the post-flight statistics
 - [x] Fresh backup over USB: `diff all` → `config/velox-5in/betaflight-4.5.1-diff.txt` (2026-12-27)
 - [x] Velox: base configuration, taming unlock and blackbox test settings pasted (2026-12-27)
-- [ ] Optional: the kit's buzzer as lost-model beeper on the FC's buzzer pads ([spares](29-hangar.md#spare-parts-on-the-shelf))
+- [ ] Optional: the kit's buzzer as lost-model beeper ([wiring and CLI](04-velox-wiring.md#optional-buzzer-lost-model-beeper))
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
 ## 2 · Radio: two quads, one taming dial

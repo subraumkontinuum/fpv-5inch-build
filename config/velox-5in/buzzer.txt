@@ -1,0 +1,15 @@
+# Velox 5in: optional buzzer (lost-model beeper) - paste in the Betaflight CLI after fitting the kit buzzer
+# Wiring: docs/04-velox-wiring.md#optional-buzzer-lost-model-beeper
+# Betaflight turns all beeper events on by default; these lines only make sure the important ones are on.
+
+beeper RX_LOST
+beeper RX_LOST_LANDING
+beeper BAT_LOW
+beeper BAT_CRIT_LOW
+beeper ARMING
+beeper DISARMING
+beeper GPS_STATUS
+beeper RX_SET
+# no beeping while the quad is on the USB cable at the desk
+beeper -ON_USB
+save
