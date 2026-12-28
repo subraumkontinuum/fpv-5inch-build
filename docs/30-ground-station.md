@@ -18,7 +18,7 @@ Everything works as with the Python tool: values, horizon, charts, manoeuvres fr
 
 ## Live telemetry
 
-With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), a **caution strip** (data, battery, link, GPS, armed, manoeuvre: green/amber/flashing red), a **primary flight display** like in an aircraft (horizon with roll scale, speed tape left, height tape with vertical speed right, heading tape at the bottom), ring gauges for battery and link, stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
 
 ![Live telemetry page](images/live-telemetry.png)
 

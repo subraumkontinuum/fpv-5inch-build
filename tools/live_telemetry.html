@@ -133,6 +133,16 @@ nav.tabs button{white-space:nowrap}
 .gimbals span{font-size:11px;color:var(--mute);letter-spacing:.06em}
 .sws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}.sw{border:1px solid var(--line2);border-radius:10px;padding:5px 4px;text-align:center;font:600 11px var(--mono);background:#ffffff06}
 .sw small{display:block;color:var(--mute);font:500 10px system-ui;margin-top:2px}.sw.on{border-color:#3fb4ff66;background:#3fb4ff18;color:#9fdcff}.sw.arm{border-color:#ff5d5d66;background:#ff5d5d18;color:#ffb3b3}
+#annun{grid-column:1/-1;order:-2;display:flex;gap:8px;flex-wrap:wrap}
+.ann{flex:1;min-width:110px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:12px;font:700 12px var(--mono);letter-spacing:.08em;
+  border:1px solid var(--line2);background:#ffffff06;color:var(--mute)}
+.ann b{font-weight:600;color:inherit;opacity:.85}
+.ann.ok{color:var(--ok);border-color:#35d49a40;background:#35d49a10}.ann.warn{color:var(--warn);border-color:#ffb34055;background:#ffb34014}
+.ann.bad{color:#fff;border-color:#ff5d5d;background:#c22d2d;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#5a1717}}
+.gauge{display:flex;align-items:center;gap:14px}.ring{width:84px;height:84px;flex:none}
+.pfdcard #hz{max-width:none;aspect-ratio:2}
+@media(prefers-reduced-motion:reduce){.ann.bad{animation:none}}
 </style>
 </head>
 <body>
@@ -151,6 +161,7 @@ nav.tabs button{white-space:nowrap}
 </header>
 <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
 <main>
+  <div id="annun"></div>
   <section class="col">
     <div class="card" id="conncard"><h2>Radio connection</h2>
       <details id="connhelp" open><summary>Step by step</summary>
@@ -167,7 +178,7 @@ nav.tabs button{white-space:nowrap}
       <div class="slog" id="slog"></div>
     </div>
     <div class="card"><h2>Battery</h2>
-      <div><span class="big" id="volt">–</span><span class="unit">V</span></div>
+      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
       <div class="row">per cell <b id="cell">–</b></div>
       <div class="bar"><i id="batbar"></i></div>
       <div class="row">current <b id="amp">–</b></div>
@@ -175,7 +186,7 @@ nav.tabs button{white-space:nowrap}
       <div class="row">min cell this session <b id="mincell">–</b></div>
     </div>
     <div class="card"><h2>Link</h2>
-      <div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div>
+      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
       <div class="bar"><i id="lqbar"></i></div>
       <div class="row">RSSI <b id="rssi">–</b></div>
       <div class="row">SNR <b id="rsnr">–</b></div>
@@ -191,7 +202,7 @@ nav.tabs button{white-space:nowrap}
   <section class="col" id="mid">
     <div class="card" id="vidcard"><div class="vbar"><h2>FPV video</h2><select id="vsel"></select><button id="vbig">Bigger</button></div>
       <video id="vid" autoplay muted playsinline></video><div class="row" id="vinfo"></div></div>
-    <div class="card"><h2>Attitude</h2><canvas id="hz" width="720" height="360"></canvas></div>
+    <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
     <div class="card"><h2>Map</h2><div id="map"></div>
       <div class="row">distance to home <b id="dist">–</b></div>
       <div class="row">speed <b id="gspd">–</b></div>
@@ -336,39 +347,96 @@ function haversine(a, b) {
 }
 
 // Artificial horizon
-function horizon(pitch, roll, hdg) {
-  const c = $('hz'), x = c.getContext('2d'), w = c.width, h = c.height;
-  x.save(); x.clearRect(0, 0, w, h); x.translate(w / 2, h / 2);
-  x.rotate(-(roll || 0) * Math.PI / 180);
-  const ppd = h / 80, off = (pitch || 0) * ppd;
-  let gs = x.createLinearGradient(0, off - h, 0, off); gs.addColorStop(0, '#0d2c52'); gs.addColorStop(1, '#3b88c9');
-  x.fillStyle = gs; x.fillRect(-w, -2 * h + off, 2 * w, 2 * h);
-  let gg = x.createLinearGradient(0, off, 0, off + h); gg.addColorStop(0, '#6d4a2a'); gg.addColorStop(1, '#2b1d12');
-  x.fillStyle = gg; x.fillRect(-w, off, 2 * w, 2 * h);
-  x.strokeStyle = '#ffffffee'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-w, off); x.lineTo(w, off); x.stroke();
-  x.strokeStyle = '#ffffffb0'; x.lineWidth = 2; x.fillStyle = '#ffffffd0'; x.font = '600 13px ui-monospace,monospace'; x.textAlign = 'left';
-  for (let p = -30; p <= 30; p += 10) {
+function horizon(pitch, roll, hdg, d = {}) {
+  const c = $('hz'), x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
+  const MONO = 'ui-monospace,"JetBrains Mono",Consolas,monospace';
+  x.save(); x.clearRect(0, 0, w, h);
+  // sky and ground
+  x.save(); x.translate(cx, cy); x.rotate(-(roll || 0) * Math.PI / 180);
+  const ppd = h / 70, off = (pitch || 0) * ppd;
+  let gs = x.createLinearGradient(0, off - h, 0, off); gs.addColorStop(0, '#0b2649'); gs.addColorStop(1, '#3b8bd0');
+  x.fillStyle = gs; x.fillRect(-w * 1.5, -3 * h + off, 3 * w, 3 * h);
+  let gg = x.createLinearGradient(0, off, 0, off + h); gg.addColorStop(0, '#714c29'); gg.addColorStop(1, '#2a1c10');
+  x.fillStyle = gg; x.fillRect(-w * 1.5, off, 3 * w, 3 * h);
+  x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-w * 1.5, off); x.lineTo(w * 1.5, off); x.stroke();
+  // pitch ladder, clipped to the centre
+  x.save(); x.beginPath(); x.rect(-w * 0.2, -h * 0.26, w * 0.4, h * 0.52); x.clip();
+  x.strokeStyle = '#ffffffd8'; x.fillStyle = '#ffffffe0'; x.lineWidth = 2; x.font = `600 15px ${MONO}`;
+  for (let p = -40; p <= 40; p += 5) {
     if (!p) continue;
-    const y = off - p * ppd, l = p % 20 ? 26 : 44;
-    x.beginPath(); x.moveTo(-l, y); x.lineTo(l, y); x.stroke(); x.fillText(p, l + 6, y + 5);
+    const y = off - p * ppd, l = p % 10 ? 30 : 64;
+    x.beginPath(); x.moveTo(-l, y); x.lineTo(l, y); x.stroke();
+    if (!(p % 10)) { x.textAlign = 'left'; x.fillText(p, l + 8, y + 5); x.textAlign = 'right'; x.fillText(p, -l - 8, y + 5); }
+  }
+  x.restore(); x.restore();
+  // roll scale
+  x.save(); x.translate(cx, cy); const R = h * 0.36; x.strokeStyle = '#ffffffc0'; x.lineWidth = 2;
+  x.beginPath(); x.arc(0, 0, R, (-90 - 60) * Math.PI / 180, (-90 + 60) * Math.PI / 180); x.stroke();
+  [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].forEach(a => { const t = (a - 90) * Math.PI / 180, k = a % 30 ? 10 : 18;
+    x.beginPath(); x.moveTo(Math.cos(t) * R, Math.sin(t) * R); x.lineTo(Math.cos(t) * (R + k), Math.sin(t) * (R + k)); x.stroke(); });
+  x.rotate(-(roll || 0) * Math.PI / 180); x.fillStyle = '#ffb340';
+  x.beginPath(); x.moveTo(0, -R + 2); x.lineTo(-9, -R + 18); x.lineTo(9, -R + 18); x.closePath(); x.fill(); x.restore();
+  // aircraft symbol
+  x.save(); x.translate(cx, cy); x.strokeStyle = '#ffb340'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.shadowColor = '#000a'; x.shadowBlur = 8;
+  x.beginPath(); x.moveTo(-120, 0); x.lineTo(-44, 0); x.lineTo(-24, 18); x.moveTo(120, 0); x.lineTo(44, 0); x.lineTo(24, 18); x.stroke();
+  x.fillStyle = '#ffb340'; x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fill(); x.restore();
+  // vertical tapes: speed (left) and height (right)
+  const tape = (left, val, unit, step, labelEvery, fmtv, vs) => {
+    const tw = 104, th = h * 0.66, tx = left ? 26 : w - 26 - tw, ty = cy - th / 2, ppu = th / (step * 10);
+    x.save(); x.fillStyle = 'rgba(6,10,16,.55)'; x.strokeStyle = '#ffffff30'; x.lineWidth = 1;
+    x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, 12) : x.rect(tx, ty, tw, th); x.fill(); x.stroke();
+    x.beginPath(); x.rect(tx, ty, tw, th); x.clip();
+    if (val != null) {
+      const v0 = Math.floor((val - step * 6) / step) * step;
+      x.strokeStyle = '#ffffffb0'; x.fillStyle = '#e9edf2'; x.font = `600 15px ${MONO}`;
+      for (let v = v0; v <= val + step * 6; v += step) {
+        const y = cy - (v - val) * ppu, major = Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-6;
+        x.beginPath(); x.moveTo(left ? tx + tw - (major ? 16 : 9) : tx, y); x.lineTo(left ? tx + tw : tx + (major ? 16 : 9), y); x.stroke();
+        if (major && (unit !== 'km/h' || v >= 0)) { x.textAlign = left ? 'right' : 'left'; x.fillText(fmtv(v), left ? tx + tw - 22 : tx + 22, y + 5); }
+      }
+    }
+    x.restore();
+    // value box
+    const bw = tw + 14, bh = 40, bx = left ? tx - 4 : tx - 10, by = cy - bh / 2;
+    x.save(); x.fillStyle = '#05080c'; x.strokeStyle = '#3fb4ff'; x.lineWidth = 2;
+    x.beginPath(); if (left) { x.moveTo(bx, by); x.lineTo(bx + bw - 12, by); x.lineTo(bx + bw, cy); x.lineTo(bx + bw - 12, by + bh); x.lineTo(bx, by + bh); }
+    else { x.moveTo(bx + bw, by); x.lineTo(bx + 12, by); x.lineTo(bx, cy); x.lineTo(bx + 12, by + bh); x.lineTo(bx + bw, by + bh); }
+    x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#fff'; x.font = `700 22px ${MONO}`; x.textAlign = 'center'; x.fillText(val == null ? '–' : fmtv(val, true), bx + bw / 2 + (left ? -5 : 5), cy + 8);
+    x.fillStyle = '#8793a3'; x.font = `600 12px ${MONO}`; x.fillText(unit, tx + tw / 2, ty - 8);
+    x.restore();
+    if (vs != null && !left) {   // vertical speed bar next to the height tape
+      const vx = tx + tw + 8, vy = Math.max(-5, Math.min(5, vs)) / 5 * th / 2;
+      x.save(); x.fillStyle = 'rgba(6,10,16,.55)'; x.fillRect(vx, ty, 10, th); x.fillStyle = vs >= 0 ? '#35d49a' : '#ffb340';
+      x.fillRect(vx, Math.min(cy, cy - vy), 10, Math.abs(vy)); x.strokeStyle = '#ffffff40'; x.strokeRect(vx, ty, 10, th);
+      x.fillStyle = '#e9edf2'; x.font = `600 12px ${MONO}`; x.textAlign = 'center'; x.fillText((vs >= 0 ? '▲' : '▼') + Math.abs(vs).toFixed(1), tx + tw / 2, ty + th + 18); x.restore();
+    }
+  };
+  tape(true, d.gspd_kmh, 'km/h', 1, 5, (v, big) => big ? v.toFixed(0) : String(Math.round(v)), null);
+  tape(false, d.alt, 'm', 0.5, 1, (v, big) => big ? v.toFixed(1) : String(Math.round(v)), d.vspd);
+  // heading tape at the bottom
+  const hw = w * 0.5, hh = 38, hx = cx - hw / 2, hy = h - hh - 6, ppdeg = hw / 90;
+  x.save(); x.fillStyle = 'rgba(6,10,16,.6)'; x.strokeStyle = '#ffffff30';
+  x.beginPath(); x.roundRect ? x.roundRect(hx, hy, hw, hh, 10) : x.rect(hx, hy, hw, hh); x.fill(); x.stroke(); x.beginPath(); x.rect(hx, hy, hw, hh); x.clip();
+  if (hdg != null) {
+    const H0 = ((hdg % 360) + 360) % 360; x.strokeStyle = '#ffffffb0'; x.fillStyle = '#e9edf2'; x.font = `600 13px ${MONO}`; x.textAlign = 'center';
+    for (let a = Math.floor((H0 - 50) / 5) * 5; a <= H0 + 50; a += 5) {
+      const px = cx + (a - H0) * ppdeg, n = ((a % 360) + 360) % 360, major = n % 10 === 0;
+      x.beginPath(); x.moveTo(px, hy); x.lineTo(px, hy + (major ? 12 : 7)); x.stroke();
+      if (n % 30 === 0) x.fillText({0: 'N', 90: 'E', 180: 'S', 270: 'W'}[n] || String(n / 10).padStart(2, '0'), px, hy + 30);
+    }
   }
   x.restore();
-  // fixed aircraft symbol
-  x.save(); x.translate(w / 2, h / 2); x.strokeStyle = '#ffb340'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
-  x.shadowColor = '#00000080'; x.shadowBlur = 6;
-  x.beginPath(); x.moveTo(-90, 0); x.lineTo(-30, 0); x.lineTo(-15, 14); x.moveTo(90, 0); x.lineTo(30, 0); x.lineTo(15, 14); x.stroke();
-  x.fillStyle = '#ffb340'; x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); x.restore();
-  // roll scale at the top
-  x.save(); x.translate(w / 2, h / 2); x.strokeStyle = '#ffffffa0'; x.lineWidth = 2; const R = h * 0.42;
-  [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].forEach(a => { const t = (a - 90) * Math.PI / 180, k = a % 30 ? 8 : 14;
-    x.beginPath(); x.moveTo(Math.cos(t) * R, Math.sin(t) * R); x.lineTo(Math.cos(t) * (R - k), Math.sin(t) * (R - k)); x.stroke(); });
-  x.rotate(-(roll || 0) * Math.PI / 180); x.fillStyle = '#ffb340'; x.beginPath(); x.moveTo(0, -R + 16); x.lineTo(-7, -R + 28); x.lineTo(7, -R + 28); x.closePath(); x.fill(); x.restore();
-  // readouts
-  const box = (bx, by, bw, bh) => { x.fillStyle = 'rgba(8,12,18,.62)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 10) : x.rect(bx, by, bw, bh); x.fill(); x.strokeStyle = '#ffffff22'; x.lineWidth = 1; x.stroke(); };
-  box(12, 12, 150, 56); box(w - 132, 12, 120, 32);
-  x.fillStyle = '#e9edf2'; x.font = '600 17px ui-monospace,monospace'; x.textAlign = 'left';
-  x.fillText('pitch ' + fmt(pitch, 0) + '°', 20, 32); x.fillText('roll  ' + fmt(roll, 0) + '°', 20, 56);
-  x.fillText('hdg ' + fmt(hdg, 0) + '°', w - 120, 32);
+  x.save(); x.fillStyle = '#05080c'; x.strokeStyle = '#3fb4ff'; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(cx - 34, hy - 30, 68, 28, 8) : x.rect(cx - 34, hy - 30, 68, 28); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.font = `700 17px ${MONO}`; x.textAlign = 'center'; x.fillText(hdg == null ? '–' : String(Math.round(((hdg % 360) + 360) % 360)).padStart(3, '0') + '°', cx, hy - 10); x.restore();
+  // top line: mode, armed, attitude numbers
+  x.save(); x.font = `700 15px ${MONO}`; x.textAlign = 'center';
+  const top = [(d.mode || '–').replace('*', ''), d.mode && !String(d.mode).endsWith('*') && d.mode !== 'WAIT' ? 'ARMED' : 'DISARMED'];
+  const pane = (px, py, pw) => { x.fillStyle = 'rgba(6,10,16,.62)'; x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, 28, 9) : x.rect(px, py, pw, 28); x.fill(); };
+  pane(12, 10, 168); x.textAlign = 'left'; x.fillStyle = '#e9edf2'; x.fillText(top[0], 24, 29);
+  x.fillStyle = top[1] === 'ARMED' ? '#ff7a7a' : '#35d49a'; x.fillText(top[1], 84, 29);
+  pane(w - 180, 10, 168); x.fillStyle = '#c9d3df'; x.font = `600 14px ${MONO}`; x.fillText(`P ${fmt(pitch, 0)}°  R ${fmt(roll, 0)}°`, w - 168, 29);
+  x.restore(); x.restore();
 }
 
 // Sparkline
@@ -417,6 +485,36 @@ function sticksUpdate(k) {
     return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join('');
   $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%';
   $('stkmsg').style.display = fresh ? 'none' : '';
+}
+
+// annunciator strip (like a cockpit caution panel) and ring gauges
+function annunciators(d) {
+  const live = d.age != null && d.age < 2, cells = d.cells || 6, cell = d.volt ? d.volt / cells : null, sats = d.sats;
+  const st = (v, warn, bad, lowIsBad = true) => v == null ? '' : lowIsBad ? (v < bad ? 'bad' : v < warn ? 'warn' : 'ok') : (v > bad ? 'bad' : v > warn ? 'warn' : 'ok');
+  const armed = d.mode && !String(d.mode).endsWith('*') && d.mode !== 'WAIT';
+  const items = [
+    ['DATA', live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad'],
+    ['BATT', cell == null ? '–' : cell.toFixed(2) + ' V', live ? st(cell, 3.6, 3.5) : ''],
+    ['LINK', d.rqly == null ? '–' : d.rqly + ' %', live ? st(d.rqly, 70, 50) : ''],
+    ['GPS', sats == null ? '–' : sats + ' sat', live ? st(sats, 8, 6) : ''],
+    ['ARM', armed ? 'ARMED' : 'SAFE', armed ? 'warn' : live ? 'ok' : ''],
+    ['MNVR', d.mnvr && d.mnvr.state === 'run' ? 'RUNNING' : d.mnvr ? (d.mnvr.sb === 1 ? 'READY' : 'OFF') : '–', d.mnvr && d.mnvr.state === 'run' ? 'warn' : ''],
+  ];
+  $('annun').innerHTML = items.map(([k, v, c]) => `<div class="ann ${c}">${k} <b>${v}</b></div>`).join('');
+}
+function ring(id, frac, color, label) {
+  const c = $(id); if (!c) return; const g = c.getContext('2d'), W = c.width, r = W / 2 - 8;
+  g.clearRect(0, 0, W, W); g.lineCap = 'round'; g.lineWidth = 9;
+  const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
+  g.strokeStyle = '#ffffff12'; g.beginPath(); g.arc(W / 2, W / 2, r, a0, a1); g.stroke();
+  if (frac != null) { g.strokeStyle = color; g.shadowColor = color; g.shadowBlur = 10; g.beginPath(); g.arc(W / 2, W / 2, r, a0, a0 + (a1 - a0) * Math.max(0, Math.min(1, frac))); g.stroke(); g.shadowBlur = 0; }
+  g.fillStyle = '#e9edf2'; g.font = '700 17px ui-monospace,Consolas,monospace'; g.textAlign = 'center'; g.fillText(frac == null ? '–' : Math.round(frac * 100) + '%', W / 2, W / 2 + 4);
+  g.fillStyle = '#8793a3'; g.font = '600 10px ui-monospace,Consolas,monospace'; g.fillText(label, W / 2, W / 2 + 20);
+}
+function rings(d) {
+  const cells = d.cells || 6, cell = d.volt ? d.volt / cells : null, f = cell == null ? null : (cell - 3.3) / (4.2 - 3.3);
+  ring('batring', f, f == null ? '#35d49a' : cell < 3.5 ? '#ff5d5d' : cell < 3.6 ? '#ffb340' : '#35d49a', 'charge');
+  ring('lqring', d.rqly == null ? null : d.rqly / 100, d.rqly < 50 ? '#ff5d5d' : d.rqly < 70 ? '#ffb340' : '#3fb4ff', 'link');
 }
 
 function update(d) {
@@ -483,7 +581,8 @@ function update(d) {
     if (home) $('dist').textContent = fmt(haversine(home, p), 0) + ' m';
   }
 
-  horizon(d.pitch, d.roll, d.yaw ?? d.hdg);
+  horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
+  annunciators(d); rings(d);
 
   // history, one sample per new update
   if (d.frames !== lastFrames) {
