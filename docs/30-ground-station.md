@@ -105,6 +105,8 @@ Card **AI copilot** under the video. It looks at the FPV picture about 15 times 
 | Fly through a gate | turns towards the middle of the corners (needs 3 or more) | forward while the gate is in the middle, nothing when it is off to the side |
 | Follow an object | turns towards the object | keeps it as big as when it was marked: follows when it drives away, backs off when it comes closer |
 
+![AI copilot following a toy car marked with a box (test picture)](images/ground-station-ai-copilot.png)
+
 Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
 
 Object mode follows by look, not by colour: it compares the marked picture with the video (template matching), learns slowly as the object turns, searches the whole picture when it is lost and finds it again. Tested with a generated video of a moving gate (corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame) and of an RC car driving around next to a red box of the same colour (found in 40 of 40 checks, box within 3 px of the car, never jumped to the red box, ≈ 3–5 ms per frame). Next stages: [AI pilot](34-ai-pilot.md).

@@ -11,6 +11,7 @@ What you find here:
 - **Radio:** ready-made **EdgeTX models** for the RadioMaster Pocket, two-stage battery warning ("Battery low", "Please land"), callouts, nothing to click together
 - **Scripted manoeuvres:** a Lua script on the radio flies **31 manoeuvres** (tuning tests, figures, training, fun, macro), started from the radio or the PC
 - **Ground station:** one browser page, straight from the Pocket (Chrome/Edge) or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice warnings, recording and **replay**, full-screen **HUD**, works offline; plus **blackbox analysis**, **config check**, **battery logbook** and **video latency** ([ground station](docs/30-ground-station.md))
+- **AI pilot** (on the way to an AI whoop like tAInyPilot): a copilot in the page follows a colour marker, gate corners or an object you mark (an RC car) and steers along in Liftoff through a vJoy bridge, the pilot always overriding; a whoop simulator with a gate-mask camera and a PPO training pipeline for the homelab ([AI pilot](docs/34-ai-pilot.md))
 - **Tuning:** blackbox test settings, a **tuning report** with step and frequency response ([`tools/tuning_report.py`](tools/tuning_report.py)) and analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md)
 - **Video:** analog 5.8 GHz on laptop, phone and Meta Quest 2
 - **Deep dives:** signal flow, flight math with measured hover current and flight time, noise and filters
@@ -26,6 +27,10 @@ What you find here:
 | Full-screen HUD over the video | Same page on a phone |
 |---|---|
 | ![HUD over the FPV video](docs/images/ground-station-hud.png) | ![Ground station on a phone](docs/images/live-telemetry-mobile.png) |
+
+| AI copilot following a toy car (object mode, test picture) ([how](docs/30-ground-station.md#ai-copilot-stage-1-dry-run)) | Whoop simulator: flight paths and what the network sees ([AI pilot](docs/34-ai-pilot.md)) |
+|---|---|
+| ![AI copilot following a marked toy car](docs/images/ground-station-ai-copilot.png) | ![Simulator: baseline flights and gate masks](docs/images/ai-baseline-eval.png) |
 
 | Tuning report: step response ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) | Tuning report: frequency response |
 |---|---|
@@ -61,7 +66,7 @@ What you find here:
 
 **Shared by all:** RadioMaster Pocket (ExpressLRS 2.4 GHz LBT, [quick setup](docs/15-radio.md#quick-setup-hardly-touching-the-radio) with [ready-made models](config/edgetx/README.md)), CNHL 6S 1300 mAh packs, Skydroid 5.8G OTG receiver for phone, PC and Meta Quest 2 ([video](docs/17-video.md), [Quest](docs/18-mixed-reality-quest.md)), the same Betaflight base configuration ([`base-both-quads.txt`](config/shared/base-both-quads.txt)) and [OSD layout](config/shared/osd-layout.txt), very tame by default; once the taming dial works, speed and feel are changed only on the radio; [checklist](docs/19-preflight-checklist.md) and [cheat sheet](docs/20-field-cheat-sheet.md). All gear: [hangar](docs/29-hangar.md).
 
-**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD and Liftoff support; the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). A **Meteor75 Pro II** whoop with four 680 mAh LiHV packs and an ISDT E625 charger is chosen as the practice quad; its setup is ready ([Meteor75 Pro II](docs/33-meteor75-pro-ii.md)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
+**Status (2026-12-28):** the Velox flies a tamed beginner setup, always in Angle mode, after a far too radical first start ([taming the beast](docs/06-velox-taming-the-beast.md)). Radio models with the taming dial and the battery warnings are on the Pocket, telemetry arrives. First hover test flown: 8.5 min on one pack, calm and stable; current sensor calibrated with the charger (`ibata_scale = 94`), flight math redone with the measured values ([log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md)). The [docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) is online. Parts of the first build are documented from the delivery note and the frame manual ([parts](docs/03-velox-parts.md), [spares](docs/29-hangar.md#spare-parts-on-the-shelf)); a JHE42B finder buzzer is ready to fit ([how](docs/04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)). The ground station got a predicted flight line, home arrow, voice warnings, recording and replay, a HUD, Liftoff support and an AI copilot that follows markers, gates or a marked object; a whoop simulator and training pipeline for an AI pilot are ready for the homelab ([AI pilot](docs/34-ai-pilot.md)); the direct USB connection to the Pocket still reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems)). A **Meteor75 Pro II** whoop with four 680 mAh LiHV packs and an ISDT E625 charger is chosen as the practice quad; its setup is ready ([Meteor75 Pro II](docs/33-meteor75-pro-ii.md)). Next: fix the port, two packs of hover with the battery further back, manoeuvres in the simulator, then build the Argus on Betaflight 2026.12 with the hold button ([roadmap](docs/26-roadmap.md)).
 
 | | Velox 5in | Argus 5in |
 |---|---|---|
@@ -85,7 +90,7 @@ What you find here:
 | 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
-| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II whoop chosen as the third quad |
+| 2026-12-28 | First hover log analysed, current sensor calibrated, two-stage battery warning; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II whoop chosen as the third quad; AI copilot (marker, gate, object), vJoy bridge for Liftoff, whoop simulator with PPO training |
 
 ## Use this for your own quad
 
@@ -113,7 +118,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 | **2b · Meteor75 Pro II** | [33 Setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket, both quads)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [32 Velox flight log 2026-12-27](docs/32-velox-flight-log-2026-12-27.md) |
+| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [32 Velox flight log 2026-12-27](docs/32-velox-flight-log-2026-12-27.md) · [34 AI pilot](docs/34-ai-pilot.md) |
 | **6 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
 | **7 · Outlook** | [26 Roadmap](docs/26-roadmap.md) |
 | **Reference** | [27 Manuals](docs/27-manuals.md) · [28 Glossary](docs/28-glossary.md) · [29 Hangar](docs/29-hangar.md) |
@@ -121,7 +126,7 @@ The docs follow the project from the workbench to the air. Each part also has it
 ### Repository layout
 
 ```
-docs/                 the guide (01–33, all-in-one.md), also the website
+docs/                 the guide (01–34, all-in-one.md), also the website
 config/
   shared/             base-both-quads.txt (very tame), radio-taming-unlock.txt, osd-layout.txt, blackbox-test.txt
   velox-5in/          CLI backup 4.5.1, setup file for 2026.12
@@ -145,7 +150,9 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/fpv_view.py](tools/fpv_view.py) | analog FPV feed on a PC with OpenCV |
 | [tools/tuning_report.py](tools/tuning_report.py) | tuning report from a blackbox log: step and frequency response, coupling, noise, hints ([how](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox)) |
 | [tools/live_telemetry.html](tools/live_telemetry.html) | ground-station page; opened directly in Chrome/Edge it connects to the Pocket itself (Web Serial), on the website it starts as a demo. Live tab, recording and replay, HUD; tabs for blackbox analysis, config check, battery logbook, video latency |
-| [tools/live_telemetry.py](tools/live_telemetry.py) | serves the ground-station page with data from the Pocket over USB or from Liftoff (`--liftoff`), writes a CSV log ([how](docs/30-ground-station.md)) |
+| [tools/live_telemetry.py](tools/live_telemetry.py) | serves the ground-station page with data from the Pocket over USB or from Liftoff (`--liftoff`), writes a CSV log; `--vjoy` starts the AI bridge ([how](docs/30-ground-station.md)) |
+| [tools/ai_bridge.py](tools/ai_bridge.py) | AI pilot stage 2: Pocket joystick + copilot steering → vJoy for Liftoff, pilot always overriding ([how](docs/34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge)) |
+| [ai/](ai/README.md) | whoop simulator, gate-mask camera, Gymnasium environment, PPO training, evaluation, ONNX export ([how](docs/34-ai-pilot.md#stage-5-mini-simulator-and-training)) |
 
 ## Contributing
 

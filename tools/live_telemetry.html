@@ -238,7 +238,7 @@ body.night #vidcard{filter:brightness(.75)}
     <div class="card" id="aicard"><h2>AI copilot <span class="tag">beta</span></h2>
       <div class="mute" style="font-size:12px">Follows a coloured marker or an object you mark with a box (an RC car), or flies towards a gate with coloured corners, in the video and shows what it would steer. Nothing goes to the radio; in Liftoff it can steer through the vJoy bridge (stage 2).</div>
       <div class="ctl"><select id="aimode" title="What to follow"><option value="marker">Follow one marker</option><option value="gate">Fly through a gate (coloured corners)</option><option value="object">Follow an object (draw a box)</option></select><button id="aipick" title="Then click the marker (or one gate corner) in the video">Pick marker colour</button><button id="aion" disabled>Start</button><button id="ailock" disabled title="Keep the marker as big as it is now (distance)">Hold this distance</button></div>
-      <div class="vctl"><label>colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
+      <div class="vctl"><label id="aitolL">colour tolerance <input type="range" id="aitol" min="5" max="45" value="18"></label><label>max steering <input type="range" id="aimax" min="5" max="60" value="30"> <b id="aimaxv">30 %</b></label><label>strength <input type="range" id="aigain" min="2" max="20" value="8"></label></div>
       <div class="aibars">
         <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
         <div><span>pitch</span><div class="aibar"><i id="ai_ele"></i><u id="pl_ele"></u></div><b id="ai_elev">–</b></div>
@@ -2533,7 +2533,7 @@ function drawDrag() {
   const g = c.getContext('2d'); g.scale(dpr, dpr); g.strokeStyle = '#ff5cf0'; g.lineWidth = 2; g.setLineDash([6, 4]);
   g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0);
 }
-$('aimode').onchange = () => { const o = $('aimode').value === 'object'; $('aipick').textContent = o ? 'Mark object' : 'Pick marker colour'; C.ref = null; C.last = null; };
+$('aimode').onchange = () => { const o = $('aimode').value === 'object'; $('aitolL').hidden = o; $('aipick').textContent = o ? 'Mark object' : 'Pick marker colour'; C.ref = null; C.last = null; };
 $('aipick').onclick = () => {
   if (!$('vidcard').classList.contains('on')) { C.state = 'switch the video on first'; return; }
   const o = $('aimode').value === 'object';

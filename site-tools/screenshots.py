@@ -3,7 +3,8 @@
 
 Everything is simulated, nothing needs a radio or a quad:
 - telemetry: a fake Pocket over Web Serial sends the LUA lines of mnvr.lua (a hover with a SQUARE running)
-- video: Chromium's fake camera plays a drawn test picture with OSD text (no real camera image)
+- video: Chromium's fake camera plays a drawn test picture with OSD text (no real camera image);
+  for the AI copilot a drawn toy car driving around
 - map: tiles are replaced by plain grey squares (no imagery in the screenshots)
 - Blackbox / Config check / Batteries: a real .BBL and the Velox diff, if given
 
@@ -55,6 +56,39 @@ def test_video(path, frames=50):
                 d.text(xy, txt, font=f, fill='white', stroke_width=2, stroke_fill='black')
             y, u, v = im.convert('YCbCr').split()
             out.write(b'FRAME\n' + y.tobytes() + u.resize((W // 2, H // 2)).tobytes() + v.resize((W // 2, H // 2)).tobytes())
+
+
+def car_video(path, frames=240):
+    """Y4M drawing of a toy car driving around on a tiled floor, next to a red box of the same colour,
+    for the AI copilot screenshot (object mode). Clearly a drawing."""
+    W, H = 640, 360
+    f = font(18)
+    with open(path, 'wb') as out:
+        out.write(f'YUV4MPEG2 W{W} H{H} F30:1 Ip A1:1 C420jpeg\n'.encode())
+        for k in range(frames):
+            t = k / 30
+            img = Image.new('RGB', (W, H), (95, 100, 105))
+            d = ImageDraw.Draw(img)
+            for y in range(0, H, 32):
+                for x in range(0, W, 32):
+                    if (x // 32 + y // 32) % 2 == 0:
+                        d.rectangle([x, y, x + 31, y + 31], fill=(105, 110, 112))
+            d.rectangle([0, 300, W, H], fill=(70, 75, 70))
+            d.rectangle([520, 60, 600, 110], fill=(200, 40, 40))
+            cx, cy = 320 + 170 * math.sin(t * 0.9), 190 + 60 * math.sin(t * 1.3)
+            sc = 1 + 0.25 * math.sin(t * 0.5)
+            w2, h2 = 34 * sc, 18 * sc
+            for wx in (-0.6, 0.6):
+                for wy in (-1, 1):
+                    r = 7 * sc
+                    d.ellipse([cx + wx * w2 - r, cy + wy * h2 - r, cx + wx * w2 + r, cy + wy * h2 + r], fill=(15, 15, 15))
+            d.rectangle([cx - w2, cy - h2, cx + w2, cy + h2], fill=(200, 40, 40))
+            d.rectangle([cx - w2 * 0.45, cy - h2, cx + w2 * 0.45, cy - h2 * 0.2], fill=(30, 30, 40))
+            d.rectangle([cx + w2 * 0.8, cy - h2 * 0.5, cx + w2 * 0.95, cy + h2 * 0.5], fill=(250, 230, 120))
+            d.text((12, 12), 'TEST PICTURE: TOY CAR', font=f, fill=(235, 235, 235))
+            yuv = img.convert('YCbCr')
+            y_, u_, v_ = yuv.split()
+            out.write(b'FRAME\n' + y_.tobytes() + u_.resize((W // 2, H // 2)).tobytes() + v_.resize((W // 2, H // 2)).tobytes())
 
 
 def grey_tile():
@@ -155,6 +189,35 @@ async def main(a):
             await pg.wait_for_timeout(300)
             await pg.screenshot(path=str(OUT / 'ground-station-batteries.png'))
         print('tools', errs)
+        await b.close()
+        # AI copilot following a (drawn) toy car, object mode
+        car = tmp / 'toy-car.y4m'
+        car_video(car)
+        b = await p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+                                          f'--use-file-for-fake-video-capture={car}'])
+        pg, errs = await page(1440, 1700)
+        await pg.click('#usbbtn')
+        await pg.click('#vbtn')
+        await pg.wait_for_timeout(2500)
+        await pg.select_option('#aimode', 'object')
+        await pg.click('#aipick')
+        await pg.wait_for_timeout(300)
+        cur = await pg.evaluate("""(() => { const v = document.getElementById('vid'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+          const x = c.getContext('2d'); x.drawImage(v, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let sx = 0, sy = 0, n = 0;
+          for (let y = 0; y < c.height; y++) for (let k = 0; k < c.width; k++) { const i = (y * c.width + k) * 4; if (d[i] > 160 && d[i+1] < 80 && !(y < 115 && k > 510)) { sx += k; sy += y; n++; } }
+          const r = document.getElementById('aiov').getBoundingClientRect(); return [sx / n / c.width, sy / n / c.height, r.left, r.top, r.width, r.height, c.width / c.height]; })()""")
+        fx, fy, L, T, Wd, Hd, ar = cur
+        pw = min(Wd, Hd * ar); ph = pw / ar; ox = L + (Wd - pw) / 2; oy = T + (Hd - ph) / 2
+        cx, cy, hw, hh = ox + fx * pw, oy + fy * ph, 46 / 640 * pw, 28 / 360 * ph
+        await pg.mouse.move(cx - hw, cy - hh); await pg.mouse.down(); await pg.mouse.move(cx + hw, cy + hh, steps=4); await pg.mouse.up()
+        await pg.click('#aion')
+        await pg.wait_for_timeout(3000)
+        await pg.add_style_tag(content='header,nav.tabs{position:static!important}')
+        r1 = await (await pg.query_selector('#vidcard')).bounding_box()
+        r2 = await (await pg.query_selector('#aicard')).bounding_box()
+        await pg.screenshot(path=str(OUT / 'ground-station-ai-copilot.png'),
+                            clip={'x': r1['x'], 'y': r1['y'], 'width': r1['width'], 'height': r2['y'] + r2['height'] - r1['y']})
+        print('ai copilot', errs, await pg.evaluate("document.getElementById('aistate').textContent"))
         await b.close()
 
 
