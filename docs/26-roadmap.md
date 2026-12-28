@@ -8,7 +8,7 @@ None of these block flying. Ordered by priority.
 - [ ] Check or set VTX power to 25 mW with the button on the VTX
 - [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
 - [x] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD (Velox 2026-12-27: 734 mAh recharged vs 343 logged → `ibata_scale = 94`; check once more with the next pack) ([flight math](24-flight-math.md#7-current-sensor-calibration))
-- [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`), then `set gps_rescue_allow_arming_without_fix = OFF`
+- [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`, the hover log of 2026-12-27 shows ≈ 1180), then `set gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
 - [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
 - [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
@@ -16,6 +16,7 @@ None of these block flying. Ordered by priority.
 - [ ] Paste OSD layout v2 ([`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt)), tick the post-flight statistics
 - [x] Fresh backup over USB: `diff all` → `config/velox-5in/betaflight-4.5.1-diff.txt` (2026-12-27)
 - [x] Velox: base configuration, taming unlock and blackbox test settings pasted (2026-12-27)
+- [ ] Optional: the kit's buzzer as lost-model beeper on the FC's buzzer pads ([spares](29-hangar.md#spare-parts-on-the-shelf))
 - [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
 
 ## 2 · Radio: two quads, one taming dial

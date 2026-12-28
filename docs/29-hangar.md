@@ -39,7 +39,7 @@ Everything in the inventory, what works with what, and which doc covers it.
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
 | CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus; 206 g measured; ≈ 12 min pure hover, ≈ 734 mAh after 8.5 min hover |
 | ISDT 608PD charger | CHARGE, LiPo, 6S, 4.20 V per cell, 1.0–1.3 A (1.3 A = 1C), always with the balance lead; STORAGE (3.85 V per cell) when the pack rests for days; note the recharged mAh, they calibrate the current sensor |
-| Vifly ShortSaver (smoke stopper) | first power-up after soldering |
+| Vifly ShortSafer V2 (smoke stopper, XT30/XT60) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |
 | Anycubic i3 Mega S (3D printer) | printed parts, e.g. the receiver mount for the Quest |
 

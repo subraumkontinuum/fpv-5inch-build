@@ -21,7 +21,7 @@ What you need on the bench to build and maintain a 5" quad like this one. Items 
 | Item | Why | Note |
 |---|---|---|
 | Multimeter with continuity beep | find shorts before the first power-up | |
-| Smoke stopper | limits current on the first plug-in | **used here**: Vifly ShortSaver |
+| Smoke stopper | limits current on the first plug-in | **used here**: Vifly ShortSafer V2 (XT30/XT60) |
 | LiPo charger with balance port | 6S charging and storage mode | **used here**: ISDT 608PD |
 | LiPo bag or metal box | charging and storing packs | |
 

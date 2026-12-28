@@ -112,7 +112,7 @@ Useful leftovers: the kit's own **buzzer**, the **GPS mount** and two **silicone
 | **Measured, with battery** | **676 g** |
 | **Measured, without battery** (2026-12-27) | **470 g** |
 | **Measured, battery** (6S 1300 mAh, 2026-12-27) | **206 g** |
-| Expected from the parts | ≈ 650 g |
+| Expected from the parts | ≈ 649 g |
 
 Above 250 g, so it needs LBA registration and may only fly in subcategory A3.
 
