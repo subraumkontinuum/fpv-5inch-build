@@ -18,7 +18,7 @@ Everything works as with the Python tool: values, horizon, charts, manoeuvres fr
 
 ## Live telemetry
 
-With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
+With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it live in the browser (any browser, CSV written continuously, `--raw` and `--replay`) ([`live_telemetry.html`](../tools/live_telemetry.html)): status bar (live, armed, flight mode, satellites, armed timer), stick and switch positions (LUA), battery with voltage per cell and lowest cell, link quality, RSSI, SNR and TX power, height and vertical speed, an artificial horizon, the GPS track with home and distance, and charts of the last 2 minutes. Everything is logged to a CSV file, 5 rows per second.
 
 ![Live telemetry page](images/live-telemetry.png)
 
@@ -30,6 +30,16 @@ With Python, [`tools/live_telemetry.py`](../tools/live_telemetry.py) shows it li
 2. **PC:** `pip install -r tools/requirements.txt`, Pocket on, USB-C cable, choose **USB Serial (VCP)** on the radio.
 3. `python tools/live_telemetry.py --list` shows the port (Windows: `COMx`), then `python tools/live_telemetry.py --port COM5`.
 4. Open **http://localhost:8080** (also works on a phone-sized window). Other pack: `--cells 4`. Values come in as soon as the quad is powered and bound; colours warn below 3.7 / 3.5 V per cell, LQ 70 / 50 % and 8 / 6 satellites.
+
+## Sticks and switches
+
+With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
+
+- two gimbals (mode 2): left yaw and throttle (throttle also in % of the stick travel), right roll and pitch
+- **SA** safe/ARMED, **SB** off/record/manoeuvre, **SC** turtle/beeper, **SD** rescue
+- the **taming dial** in % (GV1)
+
+Handy to check sticks, trims and switches without the quad, and to see later what the pilot did. With Telemetry Mirror the card stays empty: the mirror carries only telemetry, not the sticks.
 
 ## Manoeuvres from the page
 

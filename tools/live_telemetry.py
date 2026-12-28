@@ -32,6 +32,7 @@ state['last'] = None        # time of the last good frame
 state['cells'] = 6
 state['track'] = []          # GPS track for the map
 state['mnvr'] = None         # manoeuvre status from the radio script (USB-VCP = LUA)
+state['sticks'] = None       # stick, dial and switch positions from the radio script (USB-VCP = LUA)
 state['link'] = None         # 'crsf' or 'lua'
 lock = threading.Lock()
 ser = None                   # open serial port, for commands to the radio
@@ -112,6 +113,11 @@ def parse_line(line):
                 if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                     state['track'].append([u['lat'], u['lon']])
                     del state['track'][:-2000]
+    elif f[0] == 'K' and len(f) >= 10:
+        v = [num(x) for x in f[1:10]]
+        with lock:
+            state['sticks'] = {'ail': v[0], 'ele': v[1], 'thr': v[2], 'rud': v[3], 'dial': v[4],
+                               'sa': v[5], 'sb': v[6], 'sc': v[7], 'sd': v[8], 't': time.time()}
     elif f[0] == 'M' and len(f) >= 8:
         with lock:
             state['mnvr'] = {'state': f[1], 'sel': num(f[2]), 'size': num(f[3]), 'elapsed': num(f[4]),
@@ -123,7 +129,7 @@ def feed(buf):
     # Consume complete CRSF frames or text lines from a bytearray; keeps an incomplete tail
     i = 0
     while len(buf) - i >= 4:
-        if buf[i] in (0x54, 0x4D) and buf[i + 1] == 0x2C:      # 'T,' or 'M,'
+        if buf[i] in (0x54, 0x4D, 0x4B) and buf[i + 1] == 0x2C:      # 'T,', 'M,' or 'K,'
             j = buf.find(b'\n', i)
             if j < 0:
                 if len(buf) - i > 512:

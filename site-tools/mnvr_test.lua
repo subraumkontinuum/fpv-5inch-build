@@ -54,16 +54,17 @@ vals.sb = -1024; tick(2); vals.rud = 500; vals.sb = 1024; tick(2); show('start w
 
 -- 5: PC link: telemetry lines, start from PC, heartbeat loss
 print('--- PC link')
+local function last(pfx) for k = #outq, 1, -1 do if outq[k]:sub(1, 2) == pfx .. ',' then return (outq[k]:gsub('\n', '')) end end return 'none' end
 vals.sb, vals.rud = -1024, 0; tick(30)
-print(outq[#outq - 1]:gsub('\n', '')); print(outq[#outq]:gsub('\n', ''))
+print(last('T')); print(last('M')); print(last('K'))
 inq[#inq + 1] = 'H\n'; tick(1); vals.sb = 1024; tick(2)
-print(outq[#outq]:gsub('\n', ''))           -- ready, start on PC (no auto start)
+print(last('M'))           -- ready, start on PC (no auto start)
 inq[#inq + 1] = 'S,2,25\n'; tick(1); show('PC start square size 25')
 for _ = 1, 10 do inq[#inq + 1] = 'H\n'; tick(5) end; show('PC run with heartbeat 1.5s')
 tick(30); show('heartbeat missing 0.9s')
 inq[#inq + 1] = 'H\n'; vals.sb = 0; tick(2); inq[#inq + 1] = 'S,1,20\n'; tick(1); show('PC start with SB mid (refused)')
 inq[#inq + 1] = 'R\n'; vals.ele = 300; tick(20); inq[#inq + 1] = 'X\n'; vals.ele = 0; tick(1)
-print(outq[#outq]:gsub('\n', ''))
+print(last('M'))
 
 -- 6: every manoeuvre builds and fits the 24 s limit
 for _, SZ in ipairs({ 10, 40 }) do
@@ -101,3 +102,12 @@ local function banner() s.run(0); for _, t in ipairs(drawn) do if t == 'PLEASE L
 lsv = {}; local b0 = banner(); lsv[19] = true; local b1 = banner(); lsv[0] = true; local b2 = banner()
 print('banner ->', b0, b1, b2)
 assert(b0 == 'none' and b1 == 'BATTERY LOW' and b2 == 'PLEASE LAND')
+
+-- 9: K line (sticks, dial, switches) for the PC page
+outq = {}; vals.ail, vals.ele, vals.thr, vals.rud, vals.sa = 512, -1024, -700, 0, 1024
+tick(25)
+local kline
+for _, l in ipairs(outq) do if l:sub(1, 2) == 'K,' then kline = l end end
+print('K line ->', kline and kline:gsub('\n', '') or 'none')
+assert(kline and kline:match('^K,50,%-100,%-68,0,%-?%d+,1,%-?%d,%-?%d,%-?%d'))
+vals.ail, vals.ele, vals.thr, vals.sa = 0, 0, nil, nil

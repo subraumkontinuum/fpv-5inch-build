@@ -75,7 +75,8 @@ FAKE_RADIO = r"""
     const T = `T,${v},${a},${mah},72,98,-55,-58,9,25,100,${lat},${lon},11,13,45,${(6 + Math.sin(s / 3) * 0.5).toFixed(1)},0.2,${pitch},${roll},45,ANGL\n`;
     const el = Math.round(Math.min(1550, 200 + s * 40));
     const M = `M,run,2,20,${el},1550,1,running SQUARE\n`;
-    return enc.encode(T + M);
+    const K = `K,${Math.round(22 * Math.sin(s * 1.1))},${Math.round(16 * Math.sin(s * 0.7 + 1))},-24,${Math.round(8 * Math.sin(s * 0.4))},50,1,1,-1,-1\n`;
+    return enc.encode(T + M + K);
   }
   const port = {open: async () => {}, addEventListener() {},
     writable: {getWriter: () => ({write: async () => {}})},

@@ -12,7 +12,8 @@
 -- Start: centre the sticks, flip SB down. Stop: SB up or move a stick. MACRO: SB middle records, SB down replays.
 --
 -- PC link (optional, radio SYS -> Hardware -> USB-VCP = LUA, tools/live_telemetry.py):
---   radio -> PC, 5 per second:  T,<telemetry fields>  and  M,<state>,<sel>,<size>,<elapsed>,<total>,<sb>,<msg>
+--   radio -> PC, 5 per second:  T,<telemetry fields>  M,<state>,<sel>,<size>,<elapsed>,<total>,<sb>,<msg>
+--                               K,<ail>,<ele>,<thr>,<rud>,<dial>,<sa>,<sb>,<sc>,<sd> (sticks %, dial GV1 %, switches -1/0/1)
 --   PC -> radio:  H (heartbeat, every 0.2 s)  S,<n>,<size> (start)  R (record macro)  X (stop)
 --   While the PC is connected, SB down only means "ready"; the start comes from the PC page.
 --   A run started from the PC stops when its heartbeat is missing for 0.5 s. SB and stick abort stay as above.
@@ -258,6 +259,16 @@ local function start()
 end
 
 -- telemetry line for the PC; empty field = sensor not (yet) discovered
+-- K line for the PC page: sticks in % (-100..100), taming dial in % (GV1), switches SA-SD as -1/0/1
+local function gv0(k) return getValue(k) or 0 end   -- a source a radio does not have reads as 0
+local function pos(k) local v = gv0(k) return v > 512 and 1 or (v < -512 and -1 or 0) end
+local function pct(k) return math.floor(gv0(k) * 100 / 1024 + 0.5) end
+local function sticksLine()
+  local dial = model.getGlobalVariable and model.getGlobalVariable(0, 0) or 0
+  return string.format('K,%d,%d,%d,%d,%d,%d,%d,%d,%d\n', pct('ail'), pct('ele'), pct('thr'), pct('rud'), dial or 0,
+    pos('sa'), pos('sb'), pos('sc'), pos('sd'))
+end
+
 local function telemetryLine()
   local now = getTime()
   if now - idsT > 200 then
@@ -307,6 +318,7 @@ local function pcIO(now, sb)
     local sbp = sb > 512 and 1 or (sb > -512 and 0 or -1)
     serialWrite(telemetryLine())
     serialWrite(string.format('M,%s,%d,%d,%d,%d,%d,%s\n', state, sel, size, e, total or 0, sbp, (string.gsub(msg, ',', ' '))))
+    serialWrite(sticksLine())
   end
 end
 
