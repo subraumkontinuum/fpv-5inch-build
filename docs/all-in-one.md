@@ -26,6 +26,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [21 Firmware update to Betaflight 2026.12](#firmware-update-to-betaflight-202612)
 - [30 Ground station: live telemetry, video and log tools on the PC](#ground-station-live-telemetry-video-and-log-tools-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
+- [34 AI pilot: from copilot to a whoop that races by itself](#ai-pilot-from-copilot-to-a-whoop-that-races-by-itself)
 - [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
@@ -2656,7 +2657,7 @@ Card **AI copilot** under the video. It looks at the FPV picture about 15 times 
 
 Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
 
-Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [roadmap](26-roadmap.md#5b-ai-pilot).
+Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [AI pilot](34-ai-pilot.md).
 
 ### FPV video on the same page
 
@@ -2973,6 +2974,85 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](31-scripted-manoeuvres.md)</sub>
+
+---
+
+## AI pilot: from copilot to a whoop that races by itself
+
+Goal: the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model for it is **tAInyPilot**: an AI whoop that races a human through a cube gate with pink corners. Its network sees only a **64 × 48 gate mask** and the number of the next gate, nothing else (no position, speed, attitude or gyro), was trained by reinforcement learning in its own simulator, and reacts within a few milliseconds.
+
+| Stage | What | Status |
+|---|---|---|
+| 1 | **Copilot, dry run:** colour marker or gate corners found in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-copilot-stage-1-dry-run)) |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | built, to test on Windows |
+| 3 | **Meteor75 indoors:** steering through the Pocket (`mnvr.lua`), ≈ 10–20 Hz | after the COM port fix |
+| 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
+| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator and training ready, train on the homelab |
+
+### Safety rules (all stages)
+
+- The copilot only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**.
+- **Throttle is the pilot's** (stages 1–3). The policy can learn throttle too (`--axes 4`), but only for stage 4+.
+- Silence for 0.3 s = no steering. An axis the pilot moves more than 25 % is the pilot's alone until it is back in the middle for 0.5 s.
+- Indoors with the 28 g whoop first; never with the 5" quads.
+
+### Stage 2: Liftoff with the vJoy bridge
+
+```
+Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual joystick) ──► Liftoff
+                                    ▲                                               │
+       AI copilot in the page ──────┘ POST /ai           game window as video ◄────┘
+```
+
+1. **vJoy** driver for Windows (e.g. from github.com/BrunnerInnovation/vJoy), then *Configure vJoy*: device 1, 8 axes, 32 buttons.
+2. `pip install pygame pyvjoy`
+3. Mapping check: `python tools/live_telemetry.py --vjoy-show`, move each stick: by default CH1–CH4 are axes 0–3 and SB (CH6) is axis 5. Different? `--vjoy-map "rud=3,ele=1,sb=5"`. Forward on the right stick should make the pitch axis go **plus**, else add `--vjoy-invert ele`.
+4. `python tools/live_telemetry.py --liftoff --vjoy` and open http://localhost:8080.
+5. Liftoff: controller **vJoy Device**, calibrate and assign the axes like the Pocket before.
+6. Page: video source **Screen or window** → Liftoff; AI copilot: pick the colour, **Start**, tick **steer in Liftoff (vJoy bridge)**. **SB down** = copilot steers along; the card shows "steering: yaw … %".
+
+Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
+
+### Stage 5: mini simulator and training
+
+Folder [`ai/`](../ai/README.md):
+
+| File | What |
+|---|---|
+| `whoopsim/dynamics.py` | whoop in Angle mode: stick → tilt (time constant), thrust, drag, yaw rate; Meteor75 values, randomised per flight (mass, thrust, drag, angle limit, response) |
+| `whoopsim/gates.py` | square gates and tube cubes; tracks: straight, slalom, oval, figure 8, cube loop, random |
+| `whoopsim/camera.py` | renders only the **gate mask, 64 × 48**: fisheye or game lens, random camera tilt and field of view, missing pieces, specks, lost frames |
+| `whoopsim/env.py` | Gymnasium environment: input the last 3 masks + previous sticks + next gate; output sticks; 30 per second with 33–133 ms delay; reward = progress + 10 per gate − 10 per crash |
+| `train.py` | PPO (stable-baselines3), many simulators in parallel, keeps the best model by gates passed |
+| `evaluate.py` | flies every track type, table + picture (flight paths from above, what the network sees) |
+| `export_onnx.py` | network → `policy.onnx` for the browser (onnxruntime-web) or any PC |
+
+Checked here: the environment passes Gymnasium's checks, ≈ 500 steps per second per CPU core, a 30,000-step training run, evaluation and ONNX export (ONNX gives the same sticks as the trained model, difference < 1e-7). The simple rule "steer towards the gate pixels" passes some gates on straight tracks and the cube, hardly any on slalom and oval: that is what the network has to beat.
+
+![Baseline: flight paths from above and the gate masks](images/ai-baseline-eval.png)
+
+#### Training on the homelab
+
+The simulator runs on CPU cores, the small network on the GPU. With 16 simulators on the 20 threads of the Xeon about 8,000 steps per second, so 20 million steps take about 45 minutes.
+
+1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 16 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
+2. **GPU into the container:** copy the NVIDIA lines (`lxc.cgroup2.devices.allow`, `lxc.mount.entry` for `/dev/nvidia*`) from the Strata container's config (`/etc/pve/lxc/103.conf`) into `/etc/pve/lxc/106.conf`, start the container, install the same NVIDIA driver **without kernel module** (`./NVIDIA-Linux-x86_64-<version>.run --no-kernel-module`), check with `nvidia-smi`.
+3. **Software:**
+   ```bash
+   apt install -y git python3-venv tmux
+   git clone https://github.com/subraumkontinuum/fpv-5inch-build && cd fpv-5inch-build/ai
+   python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+   python -c "import torch; print(torch.cuda.is_available())"
+   ```
+4. **Train** (in `tmux`, so it keeps running): `python train.py --envs 16 --steps 20e6 --device cuda`. Progress: `tensorboard --logdir runs --bind_all` → http://<container IP>:6006 (gates per episode should climb).
+5. **Check and export:** `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. Copy `policy.onnx` (≈ 1 MB) into `ai/models/` and push it.
+
+Strata (CT 103) uses both GPUs. The policy network needs well under 1 GB of graphics memory; if the GPU is full, stop Strata while training or train with `--device cpu` (for a network this small nearly as fast).
+
+Next after training: run `policy.onnx` in the ground station on the colour mask of the FPV picture (stage 5 in Liftoff), with the same bridge and safety rules as the copilot.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
 
 ---
 
@@ -3575,10 +3655,13 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 
 - [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-copilot-stage-1-dry-run))
 - [ ] Stage 1 on real video: Liftoff window and Skydroid picture, pink markers (tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
-- [ ] **Stage 2, Liftoff:** copilot steers for real through a virtual joystick (vJoy): a small Python bridge reads the Pocket, adds the copilot's steering, Liftoff sees the sum; SB turns it on, sticks always override
+- [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
+- [ ] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), copilot steering along in Liftoff with SB down
 - [ ] **Stage 3, Meteor75 indoors:** new continuous command in `mnvr.lua` (≈ 10–20 Hz, added like the manoeuvres, zero after 0.3 s); needs the COM port fixed. Slow gate passes first
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
 - [ ] **Stage 5, learned policy** (the way tAInyPilot races): a small network trained by reinforcement learning in an own simple simulator. Its only input is a 64 × 48 **gate mask** (gate pixels from the picture, the same kind of mask as the colour detection in stage 1) plus the index of the next gate; its output is the sticks. No position, speed, attitude or gyro. Trained in the own sim, then flown in a game (VelociDrone / Liftoff) through the window capture, then on the whoop. Training wants a GPU (the homelab), running it takes a few ms per frame
+- [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
+- [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station
 
 ### 6 · Flying skills
 

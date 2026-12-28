@@ -81,6 +81,7 @@ nav:
       - Firmware update 2026.12: 21-firmware-update.md
       - Ground station (PC): 30-ground-station.md
       - Scripted manoeuvres: 31-scripted-manoeuvres.md
+      - AI pilot: 34-ai-pilot.md
       - Velox flight log 2026-12-27: 32-velox-flight-log-2026-12-27.md
   - 6 · Deep dive:
       - Why these parts: 22-why-these-parts.md

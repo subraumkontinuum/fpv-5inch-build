@@ -106,7 +106,7 @@ Card **AI copilot** under the video. It looks at the FPV picture about 15 times 
 
 Throttle always stays with the pilot; the card only says "marker high: climb" or "low: descend". The bars show the copilot's steering (magenta) next to your own stick (blue), **pilot agrees** counts how often both point the same way: a good first check that the signs are right before it ever steers. Limits: **max steering** (default 30 %), **strength**, change at most 200 % per second, nothing after 0.3 s without the marker. The HUD shows the same box and arrow; sessions record the copilot's output (`ai_rud`, `ai_ele`).
 
-Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [roadmap](26-roadmap.md#5b-ai-pilot).
+Tested with a generated video of a moving gate: corners found in every frame, yaw always the right way, ≈ 2–3 ms per frame. Next stages: [AI pilot](34-ai-pilot.md).
 
 ## FPV video on the same page
 

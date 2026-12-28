@@ -131,6 +131,7 @@ config/
   liftoff/            TelemetryConfiguration.json for the simulator
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
+ai/                   AI pilot: whoop simulator, gate-mask camera, PPO training, ONNX export
 tools/                bbl_summary.py, tuning_report.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html (+ app manifest, sw.js, icons)
 site-tools/           website build hook, EdgeTX model generator, footers, plot and diagram scripts
 ```

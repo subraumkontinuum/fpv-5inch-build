@@ -213,4 +213,4 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 
 ---
 
-<sub>← [Ground station: live telemetry, video and log tools on the PC](30-ground-station.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
+<sub>← [Ground station: live telemetry, video and log tools on the PC](30-ground-station.md) · [Overview](../README.md#how-this-repo-is-organised) · [AI pilot: from copilot to a whoop that races by itself](34-ai-pilot.md) →</sub>
