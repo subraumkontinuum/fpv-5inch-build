@@ -2930,8 +2930,20 @@ The decoder was checked against `blackbox_decode`: identical values on the three
 |---|---|
 | Pocket not in the port list | On the radio choose **USB Serial (VCP)** when plugging in (Joystick and Storage have no COM port); try another cable (charge-only cables exist). |
 | "Failed to open serial port" / port busy | Another program holds the port. Close Betaflight App, EdgeTX Companion, slicers (Cura, PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, other tabs of this page; quit them in the tray next to the clock too. Use **Edge or Chrome**, not Opera, Vivaldi or Brave. Replug the radio. |
+| **Port exists but its Windows driver does not start** (Device Manager: yellow mark, code 10; found on this PC on 2026-12-29) | Not busy at all. In serial mode EdgeTX describes itself in a way that makes Windows split the port into two halves, and neither starts. Fix below: [Windows driver for the Pocket](#windows-driver-for-the-pocket-code-10). [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) shows the state of every port by double-click. |
 | Still busy | Check without the browser: close all browsers, then `python -m serial.tools.miniterm COM8 115200`. Opens: the port is free and the browser is the problem (use Edge, or the Python tool). "Access denied": find the program with Microsoft's **Process Explorer** (as administrator): Find → Find Handle or DLL → `USBSER`. |
 | Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen. The status log says which step is missing. |
+
+#### Windows driver for the Pocket (code 10)
+
+Once per PC, no download. The Pocket stays plugged in as **USB Serial (VCP)**, the whoop is unplugged.
+
+1. Device Manager → **Universal Serial Bus controllers**. Find the **USB Composite Device** (German: USB-Verbundgerät) whose *Properties → Details → Hardware Ids* contain `VID_0483&PID_5740`. Only this one.
+2. Right-click → **Update driver** → **Browse my computer** → **Let me pick from a list** → **Have Disk**.
+3. Path `C:\Windows\INF\usbser.inf`, OK, pick **USB Serial Device**, accept the warning.
+4. Unplug and replug the radio. The port must now show without a mark.
+
+Undo: uninstall the device in Device Manager and replug the radio. Source: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver); the EdgeTX side is in [pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082). To be confirmed on this PC.
 
 ### Good to know
 
@@ -3982,7 +3994,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 ### 3 · Ground station, manoeuvres, tuning
 
-- [ ] **Ground station on the real Pocket:** COM8 (USB 0483:5740) reported busy on 2026-12-27 and 2026-12-28. Next: all browsers closed, `python -m serial.tools.miniterm COM8 115200`; on "access denied" find the program holding the port with Process Explorer (`USBSER`), else use Edge ([connection problems](30-ground-station.md#connection-problems))
+- [ ] **Ground station on the real Pocket:** COM8 was never busy: its Windows driver does not start (found 2026-12-29). Next: [driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10), then connect
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
 - [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
@@ -4133,7 +4145,7 @@ Weather decides H; everything else is indoors or at the PC and can move freely.
 Needs: Pocket, USB-C data cable, Windows PC.
 
 1. Pocket: *SYS → Hardware → USB-VCP = LUA*. Plug in, choose **USB Serial (VCP)**.
-2. Close every browser. `python -m serial.tools.miniterm COM8 115200`: lines with `T,` scroll = the port works, the browser was holding it.
+2. [Driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10) if the port has a yellow mark. Close every browser. `python -m serial.tools.miniterm COM8 115200`: lines with `T,` scroll = the port works, the browser was holding it.
 3. "Access denied": Process Explorer → *Find handle* `USBSER` → close that program. Then open the page in **Edge**.
 4. Page: **Connect radio**, telemetry and the manoeuvre screen react. Start one manoeuvre from the page **in the radio simulator** (props off / not bound) and stop it with a stick.
 

@@ -126,3 +126,4 @@
 | 2026-12-29 | Meteor75: first test picture with the stock OSD; video page: VLC only for checking, too much delay for flying |
 | 2026-12-29 | `Low latency video.bat`: Skydroid picture through ffplay by double-click; note in the Latency tab |
 | 2026-12-29 | Meteor75: second log. The drift comes mostly from the gyro warming up, not from a crooked level: gyro calibration at first arming, trim 8 / −20 (to be tested) |
+| 2026-12-29 | The "busy" COM port of the Pocket explained: Windows driver does not start (code 10). Fix documented, `Check COM ports.bat` added |

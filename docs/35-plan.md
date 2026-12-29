@@ -41,7 +41,7 @@ Weather decides H; everything else is indoors or at the PC and can move freely.
 Needs: Pocket, USB-C data cable, Windows PC.
 
 1. Pocket: *SYS → Hardware → USB-VCP = LUA*. Plug in, choose **USB Serial (VCP)**.
-2. Close every browser. `python -m serial.tools.miniterm COM8 115200`: lines with `T,` scroll = the port works, the browser was holding it.
+2. [Driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10) if the port has a yellow mark. Close every browser. `python -m serial.tools.miniterm COM8 115200`: lines with `T,` scroll = the port works, the browser was holding it.
 3. "Access denied": Process Explorer → *Find handle* `USBSER` → close that program. Then open the page in **Edge**.
 4. Page: **Connect radio**, telemetry and the manoeuvre screen react. Start one manoeuvre from the page **in the radio simulator** (props off / not bound) and stop it with a stick.
 

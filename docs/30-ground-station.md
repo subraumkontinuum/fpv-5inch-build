@@ -263,8 +263,20 @@ The decoder was checked against `blackbox_decode`: identical values on the three
 |---|---|
 | Pocket not in the port list | On the radio choose **USB Serial (VCP)** when plugging in (Joystick and Storage have no COM port); try another cable (charge-only cables exist). |
 | "Failed to open serial port" / port busy | Another program holds the port. Close Betaflight App, EdgeTX Companion, slicers (Cura, PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, other tabs of this page; quit them in the tray next to the clock too. Use **Edge or Chrome**, not Opera, Vivaldi or Brave. Replug the radio. |
+| **Port exists but its Windows driver does not start** (Device Manager: yellow mark, code 10; found on this PC on 2026-12-29) | Not busy at all. In serial mode EdgeTX describes itself in a way that makes Windows split the port into two halves, and neither starts. Fix below: [Windows driver for the Pocket](#windows-driver-for-the-pocket-code-10). [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) shows the state of every port by double-click. |
 | Still busy | Check without the browser: close all browsers, then `python -m serial.tools.miniterm COM8 115200`. Opens: the port is free and the browser is the problem (use Edge, or the Python tool). "Access denied": find the program with Microsoft's **Process Explorer** (as administrator): Find → Find Handle or DLL → `USBSER`. |
 | Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen. The status log says which step is missing. |
+
+### Windows driver for the Pocket (code 10)
+
+Once per PC, no download. The Pocket stays plugged in as **USB Serial (VCP)**, the whoop is unplugged.
+
+1. Device Manager → **Universal Serial Bus controllers**. Find the **USB Composite Device** (German: USB-Verbundgerät) whose *Properties → Details → Hardware Ids* contain `VID_0483&PID_5740`. Only this one.
+2. Right-click → **Update driver** → **Browse my computer** → **Let me pick from a list** → **Have Disk**.
+3. Path `C:\Windows\INF\usbser.inf`, OK, pick **USB Serial Device**, accept the warning.
+4. Unplug and replug the radio. The port must now show without a mark.
+
+Undo: uninstall the device in Device Manager and replug the radio. Source: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver); the EdgeTX side is in [pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082). To be confirmed on this PC.
 
 ## Good to know
 

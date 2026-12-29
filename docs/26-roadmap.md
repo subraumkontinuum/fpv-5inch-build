@@ -32,7 +32,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 ## 3 · Ground station, manoeuvres, tuning
 
-- [ ] **Ground station on the real Pocket:** COM8 (USB 0483:5740) reported busy on 2026-12-27 and 2026-12-28. Next: all browsers closed, `python -m serial.tools.miniterm COM8 115200`; on "access denied" find the program holding the port with Process Explorer (`USBSER`), else use Edge ([connection problems](30-ground-station.md#connection-problems))
+- [ ] **Ground station on the real Pocket:** COM8 was never busy: its Windows driver does not start (found 2026-12-29). Next: [driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10), then connect
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
 - [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
