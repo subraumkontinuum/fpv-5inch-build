@@ -269,14 +269,17 @@ The decoder was checked against `blackbox_decode`: identical values on the three
 
 ### Windows driver for the Pocket (code 10)
 
-Once per PC, no download. The Pocket stays plugged in as **USB Serial (VCP)**, the whoop is unplugged.
+Once per PC. In the Device Manager the Pocket shows up as **two** halves with yellow marks (*Radiomaster Pocket Serial Port* and *USB Serial Device (COMx)*) under one *USB Composite Device*. **Confirmed on Windows 11 on 2026-12-29:** after this the page connected at once.
 
-1. Device Manager → **Universal Serial Bus controllers**. Find the **USB Composite Device** (German: USB-Verbundgerät) whose *Properties → Details → Hardware Ids* contain `VID_0483&PID_5740`. Only this one.
-2. Right-click → **Update driver** → **Browse my computer** → **Let me pick from a list** → **Have Disk**.
-3. Path `C:\Windows\INF\usbser.inf`, OK, pick **USB Serial Device**, accept the warning.
-4. Unplug and replug the radio. The port must now show without a mark.
+1. Radio plugged in as **USB Serial (VCP)**, quad unplugged. Start [Zadig](https://zadig.akeo.ie) (no installation).
+2. **Options:** tick *List All Devices*, **untick** *Ignore Hubs or Composite Parents* (otherwise only the halves appear).
+3. Choose **Radiomaster Pocket Serial Port (Composite Parent)**. Check: USB ID **0483 5740** with no third field, driver *usbccgp*. Not *Interface 0* or *Interface 1*, and never another device: a keyboard or mouse would stop working.
+4. Right of the arrow, step to **USB Serial (CDC)** (not WinUSB) → **Replace Driver**, confirm, wait for the success message.
+5. Unplug and replug the radio, choose USB Serial, then **Connect radio** in Chrome or Edge.
 
-Undo: uninstall the device in Device Manager and replug the radio. Source: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver); the EdgeTX side is in [pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082). To be confirmed on this PC.
+Undo: uninstall the device in the Device Manager (tick *remove driver*) and replug.
+
+The way without a download (Update driver → Have Disk → `C:\Windows\INF\usbser.inf`) was refused on this PC, with and without *Show compatible hardware*. Background: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver), [EdgeTX pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082).
 
 ## Good to know
 
