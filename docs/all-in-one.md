@@ -1373,7 +1373,7 @@ The model `Meteor75` is the Velox model with 1S limits:
 | Please land | `RxBt` < **3.5 V** for 2 s | "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND" |
 | Link | `RQly` < 70 % | spoken LQ |
 
-**Raised on 2026-12-29** (before: 3.4 / 3.3 V). The first log shows that this pack sags only ≈ 0.08 V while hovering, so the old limits stayed silent until the pack was empty (3.52 V at rest without a warning).
+**Raised on 2026-12-29** (before: 3.4 / 3.3 V). The first log shows that this pack sags only ≈ 0.08 V while hovering, so the old limits spoke up only when the pack was nearly empty (3.52 V at rest). The callout itself works on this quad (heard on 2026-12-29 with the old limits).
 
 A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
 
