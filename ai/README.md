@@ -1,6 +1,6 @@
 # AI pilot: simulators and training
 
-Two networks that fly through gates and see only a 64 × 48 gate mask (like tAInyPilot). Guide, safety rules and homelab setup: [docs/34-ai-pilot.md](../docs/34-ai-pilot.md).
+Two networks that fly through gates and see only a 64 × 48 gate mask (inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)). Guide, safety rules and homelab setup: [docs/34-ai-pilot.md](../docs/34-ai-pilot.md).
 
 **For the built-in simulator of the ground station page** (start here):
 

@@ -63,7 +63,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 ## 5b · AI pilot
 
-Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (like tAInyPilot).
+Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)).
 
 - [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-control))
 - [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look

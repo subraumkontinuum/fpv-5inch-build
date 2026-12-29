@@ -112,3 +112,4 @@
 | 2026-12-29 | **The AI flies Acro** in the built-in simulator. Before, it gave tilt commands where Acro expects turn rates, and tumbled. The rules pilot now levels by itself and may lean up to 28° (practised: oval in 20.8 s), and there is an own trained network for Acro. Both fly all five courses without touching a gate; the AI also saves a quad handed over rolled by 65° |
 | 2026-12-29 | Built-in simulator: after a crash you start behind the last gate, not below it (taking off hit its lower edge again), and the lap clock no longer jumps back (wrong lap times, error with the ghost). `./homelab.sh --mode acro` trains the Acro network |
 | 2026-12-29 | [Lessons learned](docs/34-ai-pilot.md#lessons-learned) of the AI pilot in one place; Acro in roadmap, plan and training guide |
+| 2026-12-29 | Credits: [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha) as the inspiration for the AI pilot, in the README and the AI guide |

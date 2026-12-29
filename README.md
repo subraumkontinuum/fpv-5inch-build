@@ -27,6 +27,8 @@ Two self-built 5" 6S quads and a small whoop, all on one RadioMaster Pocket, doc
 
 ## The AI pilot
 
+Inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha): his tiny whoop flies through gates by itself and races him. His videos are where the idea for this part came from.
+
 ![Page with the built-in simulator, the trained network is flying](docs/images/ground-station-game.png)
 
 | Pilot | How it flies | Oval, Angle | Oval, Acro |
@@ -161,6 +163,10 @@ Every change: [changelog](CHANGELOG.md).
 ## Contributing
 
 Questions about the build or errors in the docs: open an [issue](https://github.com/subraumkontinuum/fpv-5inch-build/issues/new/choose). [Tests](.github/workflows/tests.yml) run on every push: radio models and script, AI bridge, simulators, the page in a headless browser (you, the AI and the network fly every course), tables and links. The website is built from `docs/` with MkDocs Material (`pip install "mkdocs<2" mkdocs-material`, `mkdocs serve`).
+
+## Credits
+
+- **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)** for the idea of the AI pilot: a small network that sees only the gates and learned to fly in a simulator. Thank you for the inspiration and the kind words! The code here is written from scratch, not taken from his project.
 
 ## Related projects
 

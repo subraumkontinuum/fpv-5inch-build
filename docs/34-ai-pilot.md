@@ -10,7 +10,7 @@ The AI steers the quad itself, in the page's built-in simulator, in Liftoff (vir
 
 ![Flight paths of the trained network on the five courses and what it sees](images/ai-network-flights.png)
 
-**Goal:** the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model is **tAInyPilot**, an AI whoop that races a human. Its network sees only a **64 × 48 gate mask** and the number of the next gate, was trained by reinforcement learning in its own simulator and reacts within a few milliseconds.
+**Goal:** the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The inspiration is **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)**, an AI whoop that races a human. Its network sees only a **64 × 48 gate mask** and the number of the next gate, was trained by reinforcement learning in its own simulator and reacts within a few milliseconds.
 
 | Stage | What | Status |
 |---|---|---|
