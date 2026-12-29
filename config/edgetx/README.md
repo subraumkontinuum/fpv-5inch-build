@@ -43,8 +43,8 @@ Without the files the radio still speaks the voltage and vibrates.
 
 
 1. **Back up first:** Pocket on, USB-C, **USB Storage (SD)**, copy the whole `MODELS/` folder and `RADIO/radio.yml` to the PC.
-2. Copy `model10.yml`, `model11.yml`, `model12.yml` into `MODELS/` and `mnvr.lua` into `SCRIPTS/TELEMETRY/` on the SD card, next to the existing `model00.yml`–`model03.yml` (POCKET, FPV DRONE, DELTA, HELI), eject, unplug.
-3. MDL → model select: the three models appear. Select `Velox 5in`.
+2. Copy `model10.yml`, `model11.yml`, `model12.yml`, `model13.yml` into `MODELS/` and `mnvr.lua` into `SCRIPTS/TELEMETRY/` on the SD card, next to the existing `model00.yml`–`model03.yml` (POCKET, FPV DRONE, DELTA, HELI), eject, unplug.
+3. MDL → model select: the three models appear, plus `Meteor75`. Select the one for your quad.
 4. **Check before binding, props off:** channel monitor: throttle stick down = **−100 in every dial position**, dial left with stick up = 0, dial right = +100; switches SA–SD move CH5–CH8.
 5. Bind: easiest with a **binding phrase** flashed into the Pocket and both receivers ([quick setup](../../docs/15-radio.md#quick-setup-hardly-touching-the-radio)). Then continue with [step 5](../../docs/15-radio.md#step-5-check-in-betaflight) and [step 6](../../docs/15-radio.md#step-6-telemetry-alarms-and-callouts).
 
