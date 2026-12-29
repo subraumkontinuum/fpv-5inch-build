@@ -34,7 +34,15 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 | OBS Studio | source "Video Capture Device" → Skydroid |
 | VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms. Works (Meteor75, 2026-12-29), but the delay is clearly noticeable: **only to check the picture, not to fly** |
 | [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. The **Latency** tab measures the delay |
-| ffmpeg (lowest latency) | see below |
+| ffplay (picture only, very little buffering) | double-click `Low latency video.bat`, [below](#smallest-delay-ffplay) |
+
+### Smallest delay: ffplay
+
+The browser cannot start ffmpeg itself, so there is a starter: double-click [`tools/Low latency video.bat`](../tools/low_latency_video.ps1) (Windows; it needs the `.ps1` next to it, both are in the [tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). It finds ffmpeg or offers to install it with winget (asks first), lists the cameras and opens the chosen one without a player buffer. **F** = full screen, **Q** = close.
+
+It shows the picture only; telemetry, recording and the AI need the ground station page. Close VLC, OBS and the camera in the browser first. To compare the ways: ground station → **Latency** → **Counter mode**, point the quad at the counter and photograph counter and picture together; the difference is the delay. Not measured yet with this receiver.
+
+By hand:
 
 ```
 ffmpeg -list_devices true -f dshow -i dummy

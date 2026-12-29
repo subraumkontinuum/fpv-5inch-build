@@ -145,6 +145,7 @@ site-tools/           website, tests, generators, screenshots
 |---|---|
 | [live_telemetry.html](tools/live_telemetry.html) | the ground station page, also alone in Chrome or Edge |
 | [live_telemetry.py](tools/live_telemetry.py) | serves the page with data from the Pocket or Liftoff (`--liftoff`), writes a CSV log, `--vjoy` lets the AI steer Liftoff |
+| [Low latency video.bat](tools/low_latency_video.ps1) | FPV picture alone with very little delay (ffplay, Windows) |
 | [Setup Liftoff AI.bat](tools/setup_liftoff.ps1) | sets up Liftoff and the AI on Windows by double-click |
 | [ai/homelab.sh](ai/README.md) | trains the AI network: sets up, trains, measures, exports; run it again to continue |
 | [ai_bridge.py](tools/ai_bridge.py), [mcp_server.py](tools/mcp_server.py) | Pocket + AI → virtual joystick; [LLM access](docs/34-ai-pilot.md#stage-6-an-llm-on-top) over MCP |

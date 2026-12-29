@@ -124,3 +124,4 @@
 | 2026-12-29 | Meteor75: battery alarms raised to 3.6 / 3.5 V (radio) and 3.50 / 3.30 V (OSD); the old ones came too late |
 | 2026-12-29 | Meteor75: level trim narrowed down (roll between 15 and 25), lessons of the first day |
 | 2026-12-29 | Meteor75: first test picture with the stock OSD; video page: VLC only for checking, too much delay for flying |
+| 2026-12-29 | `Low latency video.bat`: Skydroid picture through ffplay by double-click; note in the Latency tab |

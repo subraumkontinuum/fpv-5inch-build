@@ -372,6 +372,7 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
       </ol>
       <div class="ctl"><select id="lcam"></select><button class="go" id="lstart">Start</button><button id="lstop">Stop</button><button id="lmode">Counter mode</button></div>
       <div id="lres" class="lres">–</div><div class="mute" id="linfo">Measures the whole loop: screen → camera → video transmitter → receiver → USB → browser. Screen lag (≈ 5–20 ms) is included, so the real glass-to-glass value is a bit lower.</div>
+      <div class="mute">Too slow? VLC buffers and is only good for checking the picture. On Windows, <a href="https://github.com/subraumkontinuum/fpv-5inch-build/blob/main/docs/17-video.md#smallest-delay-ffplay" target="_blank" rel="noopener">ffplay</a> shows the bare picture with very little buffering (without telemetry). Compare the two with <b>Counter mode</b> and a phone photo. Only one program can use the receiver at a time.</div>
       <canvas id="lhist" class="cv wide" height="110"></canvas>
     </div>
     <div class="card"><h2>Target and video</h2>

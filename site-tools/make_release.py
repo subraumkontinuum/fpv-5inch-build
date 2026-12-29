@@ -42,7 +42,7 @@ def main():
     a = ap.parse_args()
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
-    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'mcp_server.py', 'requirements.txt', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat',
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'mcp_server.py', 'requirements.txt', 'low_latency_video.ps1', 'Low latency video.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat',
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
            ('fpv-ground-station/README.txt', GS_README)]
