@@ -50,11 +50,11 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 ## 4b · Meteor75 Pro II
 
-- [x] Ordered (2026-12-28) with Gemfan 45 mm props, LAVA II 680 mAh packs and the ISDT E625
+- [x] Arrived (2026-12-29) with LAVA II 680 mAh packs and the ISDT E625
 - [ ] On arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
 - [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
 - [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
-- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.80 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
+- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [ ] First packs indoors on the stock tune; calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ## 5 · Velox firmware (optional)

@@ -1274,7 +1274,7 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 
 The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly (BNF), not built. 28 g, props in ducts, flown with the **same Pocket, the same switches and the same taming dial** as the two 5" quads. It is the practice quad: indoors in winter, in the garden, for the manoeuvres and for the ground station, with nothing that can really hurt.
 
-**Status (2026-12-28):** chosen with its accessories (Amazon), not here yet. Nothing below is tested on this quad yet; the values come from the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) and the stock CLI of the O4 version.
+**Status (2026-12-29):** arrived with its packs and the charger. Nothing below is tested on this quad yet; the values come from the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) and the stock CLI of the O4 version.
 
 ### At a glance
 
@@ -1379,7 +1379,7 @@ The [scripted manoeuvres](31-scripted-manoeuvres.md) work on this quad too (same
 | Per port | up to 2.5 A and 10 W charging, discharge 8 W in total |
 | Modes | LiPo 4.20 V, **LiHV 4.35 V**, storage 3.70 / 3.80 / 3.85 V |
 
-**Settings for the LAVA II packs:** **LiHV (4.35 V)**, **0.7 A** (1C for 680 mAh; gentle and still ≈ 1 h), **storage 3.80 V** when the packs rest more than a day or two (the manual: never store full for more than 3 days). Never charge a normal LiPo in LiHV mode. Note the mAh put back, as for the 6S packs: it calibrates the current sensor.
+**Settings for the LAVA II packs:** **LiHV (4.35 V)**, **0.7 A** (1C for 680 mAh; gentle and still ≈ 1 h), **storage 3.85 V** (BETAFPV's value) when the packs rest more than a day or two (the manual: never store full for more than 3 days). Never charge a normal LiPo in LiHV mode. The other way round is harmless: on 4.20 V the charger stops at ≈ 4.17 V, the pack is just not full. The display shows the limit under **SET**: it has to say 4.35 V. Note the mAh put back, as for the 6S packs: it calibrates the current sensor.
 
 ### Ground station
 
@@ -3885,11 +3885,11 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 ### 4b · Meteor75 Pro II
 
-- [x] Ordered (2026-12-28) with Gemfan 45 mm props, LAVA II 680 mAh packs and the ISDT E625
+- [x] Arrived (2026-12-29) with LAVA II 680 mAh packs and the ISDT E625
 - [ ] On arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
 - [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
 - [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
-- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.80 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
+- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [ ] First packs indoors on the stock tune; calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ### 5 · Velox firmware (optional)
@@ -4057,7 +4057,7 @@ Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
 1. Betaflight: factory `diff all` → `config/meteor75-pro-ii/stock-diff.txt`.
 2. Receiver to ELRS **LBT** with the binding phrase (WiFi), bind, model **Meteor75** (model 13) on the Pocket.
 3. Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt); check Modes, Receiver, Motors tabs; VTX 25 mW, channel on the Skydroid.
-4. E625: LiHV 4.35 V, 0.7 A, storage 3.80 V.
+4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
 
 Done when: arms on the bench with SA, all switches as on the 5" quads, picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
 
