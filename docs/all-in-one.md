@@ -2810,7 +2810,7 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **How it sees a gate:** a patch of the colour with a hole and at least three sides; an opening closed all around by the colour (so gates that touch in the picture stay separate); or four corner markers. A gate cut off at the edge is completed from the side that is visible. **How it flies:** with the simulator's telemetry it turns the picture position into a real direction (camera tilt, FOV, pitch and roll taken out), then controls speed, sideways drift and climb. Without telemetry it only keeps the gate in the middle.
 
-**Two settings must match the game:** camera tilt and FOV under the picture. In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode; the list says so when it does not level itself.
+**Two settings must match the game:** camera tilt and FOV under the picture. In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode (Liftoff: **LEVEL**, key A); the list says so when it does not level itself.
 
 **Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
@@ -3238,7 +3238,7 @@ The AI steers the quad itself, in the page's built-in simulator, in Liftoff (vir
 | Stage | What | Status |
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-control)) |
-| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
+| 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); first AI flights in Liftoff on 2026-12-29: it takes the gates, but not cleanly yet ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; the Pocket talks to the page since 2026-12-29, first test with props off next ([plan](26-roadmap.md#2-ai-on-the-meteor75)) |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Trained network** on gate masks | a first one flies all five courses of the built-in simulator; longer training on the homelab next |
@@ -3270,9 +3270,38 @@ Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does 
 
 Tested here without Windows: mixing logic and the hardware loop with stand-ins for the Pocket and vJoy ([`site-tools/ai_bridge_test.py`](../site-tools/ai_bridge_test.py)): SB up, stale data, the 30 % cap, the pilot override and pass-through of throttle and buttons.
 
+#### First AI flight in Liftoff (2026-12-29)
+
+The whole chain runs: game picture, gate found, vJoy, Liftoff. The AI flies through gates, but not as cleanly as in the built-in simulator. What was in the way:
+
+| Seen | Cause | Fix |
+|---|---|---|
+| The tool says **READY**, the Pocket moves in `joy.cpl`, *vJoy Device* does not | `pyvjoy` brings its own `vJoyInterface.dll` 2.1.8, the driver was 2.2.2. The device opens and every write is reported as good, but nothing arrives | since then the bridge loads the DLL of the installed driver and warns when the versions do not fit. By hand: close the tool, copy `C:\Program Files\vJoy\x64\vJoyInterface.dll` over the one in `site-packages\pyvjoy\utils\x64` |
+| *the radio is gone from USB* | the Pocket was off USB for a moment; its Windows driver (`HidUsb`) was fine | plug in again, **USB Joystick (HID)** |
+| The quad stays tilted, *Angle mode* is orange | Liftoff was in ACRO. Angle is called **LEVEL** there | key **A** in the Liftoff window, or a switch (not SB); the picture shows LEVEL top left |
+| *Drone disarmed. Move THROTTLE down to arm* | Liftoff's own arming. The red ARMED in the page does not know about it | click into the Liftoff window, SB up, throttle a little up and all the way down |
+| Target and tick boxes are empty again | the page was reloaded | **Find gate**, **Start**, tick the boxes again |
+
+Check the versions in PowerShell; `True 0x222 0x222` is good, `False 0x218 0x222` was the fault:
+
+```powershell
+python -c "import ctypes as c,pyvjoy._sdk as s;a=c.c_ushort();b=c.c_ushort();print(bool(s._vj.DriverMatch(c.byref(a),c.byref(b))),hex(a.value),hex(b.value))"
+```
+
+(This shows the DLL of `pyvjoy` itself, not the one the bridge picks.)
+
+**Why it flies worse than in the browser** (assumed, not measured yet): the network learned on the built-in flight model. Hover throttle, tilt per stick and delay of the Liftoff quad are different, and camera tilt and FOV only fit when they are entered by hand. Practised values stay in the built-in simulator and do not help here.
+
+**Next: train on the Liftoff quad.**
+
+1. Record it: `python tools/record_liftoff.py` instead of `Liftoff AI.bat`. It saves every telemetry packet (`liftoff-raw-<date>.csv`); the normal log has 5 rows per second, too few to measure motor lag. Tested with simulated packets only so far.
+2. Fly about 3 minutes in LEVEL with SB up: 20 s hover, 5 throttle steps, 5 full short steps each of pitch and roll, 3 of yaw, 3 long fast runs with a roll-out.
+3. Measure thrust, hover throttle, drag, tilt and lag from it, add the quad as a craft in `ai/gamesim.py`.
+4. Train on from the network that is there, compare old and new on all courses, then T6 again.
+
 ### Manoeuvres, macros and the copilot in Liftoff
 
-- **Copilot:** page → `live_telemetry.py` → vJoy, added to the Pocket's sticks (roll, pitch, yaw; throttle stays yours). Fly the sim quad in **Angle** mode: the copilot gives tilt commands; in Acro the same stick is a rotation rate and the quad keeps rolling.
+- **Copilot:** page → `live_telemetry.py` → vJoy, added to the Pocket's sticks (roll, pitch, yaw; throttle stays yours). Fly the sim quad in **Angle** mode (Liftoff calls it **LEVEL**, key A): the copilot gives tilt commands; in Acro the same stick is a rotation rate and the quad keeps rolling.
 - **AI throttle (simulator only):** tick **AI throttle too (simulator)** next to *steer for real*. The AI then flies the throttle as well: it holds the height it had when it took over, moves that height with the target (target above the middle of the picture: climb) and learns the hover throttle; a policy trained with `--axes 4` gives the throttle itself. Take it back by **moving the throttle stick** (it stays yours until SB goes up) or **flipping SB up**. It only goes to the vJoy bridge, never to the radio: on a real quad the throttle stays the pilot's (stage 4 at the earliest).
 - **Manoeuvres and macros** run in `mnvr.lua` on the radio and reach Liftoff through the USB joystick and the bridge. With the Pocket as joystick the PC cannot reach the script, so start them **on the radio** (manoeuvre screen, SB down); the page's Start button says so.
 - **Macro replay** adds the recorded sticks after the radio's inputs, so the recording takes the stick travel of the taming dial (GV2) into account: what you flew is what replays (fixed 2026-12-28; before, roll and pitch replayed 1/GV2 times stronger, e.g. 1.7× at 60 % travel). Throttle is never replayed: hold it as during the recording.
@@ -3312,7 +3341,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 | *ai-slalom* | 5 gates, 2 m left and right of the line |
 | *ai-oval* | 6 gates in a circle of 34 m, always turning right |
 
-They are written by [`site-tools/liftoff_tracks.py`](../site-tools/liftoff_tracks.py) (sizes and layouts are a few numbers there) and were flown in the closed-loop bench with these dimensions: no gate missed or touched. Not loaded in Liftoff yet. The file format comes from [liftoff-autolobby](https://github.com/barhoomi/liftoff-autolobby) and [haltere](https://github.com/skulitom/haltere). For an own track: square gates in **one strong colour** that is nowhere else in the picture.
+They are written by [`site-tools/liftoff_tracks.py`](../site-tools/liftoff_tracks.py) (sizes and layouts are a few numbers there) and were flown in the closed-loop bench with these dimensions: no gate missed or touched. The file format comes from [liftoff-autolobby](https://github.com/barhoomi/liftoff-autolobby) and [haltere](https://github.com/skulitom/haltere). For an own track: square gates in **one strong colour** that is nowhere else in the picture.
 
 **Game settings.** Windowed or borderless (fullscreen often captures black), the window not minimised, camera angle and FOV of the sim quad written into the page profile (**camera tilt**, **FOV**), angle mode on the sim quad, as on the copilot's real quads.
 
@@ -3432,7 +3461,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 - **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 20.8 s against 29.4 s).
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept. For that the training simulator must be the same as the page: a test compares both flight models, Angle and Acro.
 - **Practising depends on luck:** the oval ended between 20.8 and 38 s after five to seven tries. Let it run longer, or start again with *Forget all of it*.
-- **Still only a simulator:** no wind, propwash, video noise or battery sag. Nothing of this has flown in Liftoff or on a real quad yet.
+- **Still only a simulator:** no wind, propwash, video noise or battery sag. In Liftoff the AI flew for the first time on 2026-12-29, not on a real quad yet.
 
 ### Stage 6: an LLM on top
 
@@ -3997,7 +4026,9 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 
 Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](34-ai-pilot.md#test-plan-in-a-simulator).
 
-- [ ] Install the ready-made tracks (`Install Liftoff tracks.bat`) and check in the game that they load and the gates are orange
+- [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
+- [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
+- [ ] Record the Liftoff quad (`tools/record_liftoff.py`), add it to `ai/gamesim.py`, train on
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?

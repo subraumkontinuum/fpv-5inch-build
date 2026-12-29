@@ -4,6 +4,9 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-29 | **First AI flight in Liftoff:** it takes the gates, not cleanly yet. [What was in the way and what comes next](docs/34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29) |
+| 2026-12-29 | **Fix:** vJoy stayed still although the bridge said READY: `pyvjoy` brings an old DLL (2.1.8) that does not fit driver 2.2.2. The bridge now loads the DLL of the installed driver and warns when the versions do not fit |
+| 2026-12-29 | New: `tools/record_liftoff.py` saves every Liftoff telemetry packet, to measure the Liftoff quad for training |
 | 2026-12-29 | **Gate flying rebuilt.** The old gate mode only knew gates with three or more coloured corners and never saw an ordinary coloured frame, so the AI did not fly. Now: frames, openings and corners, **Find gate** sets colour and tolerance by itself, real direction from camera tilt, FOV and attitude, speed / drift / climb control, straight on through the gate, then the next one, looks around when there is none. New closed-loop test bench in CI (0 gates before, all 12 on three tracks and laps on the oval now) |
 | 2026-12-29 | **Ground station refreshed:** the picture is the stage, AI panel beside it with a list of what is still missing before it steers, read-outs under the picture, cards without data disappear, colours have one meaning each (magenta AI, blue pilot). About a quarter less load in the browser with the AI running; the track is sent piece by piece, one open connection for the AI, runs on behind the game window, lets go when the picture stands still |
 | 2026-12-29 | Fix: the *Predicted flight path* card was mirrored for every course but north; space bar works in text fields again; two copies of the tool can no longer share the port on Windows |

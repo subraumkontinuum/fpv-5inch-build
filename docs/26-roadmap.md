@@ -55,7 +55,9 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 
 Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](34-ai-pilot.md#test-plan-in-a-simulator).
 
-- [ ] Install the ready-made tracks (`Install Liftoff tracks.bat`) and check in the game that they load and the gates are orange
+- [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
+- [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
+- [ ] Record the Liftoff quad (`tools/record_liftoff.py`), add it to `ai/gamesim.py`, train on
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?

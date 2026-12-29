@@ -111,3 +111,13 @@ assert abs(o[2] + 0.2) < 1e-6, 'SB up: pilot throttle at once'
 m.set_ai(0, 0, 10.8, 0, thr=30); o = m.mix(list(base), 11.5)
 assert abs(o[2] + 0.2) < 1e-6, 'stale AI data: pilot throttle'
 print('OK: AI throttle in the sim, the pilot takes it back with the throttle stick or SB')
+
+# the DLL of the installed vJoy driver replaces the old one of pyvjoy, and a misfit is noticed
+from ai_bridge import match_driver
+def fake_dll(ver, drv=0x222):
+    def match(a, b): a._obj.value, b._obj.value = ver, drv; return int(ver == drv)
+    return types.SimpleNamespace(DriverMatch=match)
+sdk = types.SimpleNamespace(_vj=fake_dll(0x218))
+assert match_driver(sdk) == (False, '218', '222'), 'old DLL of pyvjoy with a new driver is noticed'
+assert match_driver(sdk, 'vJoyInterface.dll', load=lambda p: fake_dll(0x222)) == (True, '222', '222'), 'DLL of the driver is used'
+print('OK: vJoy DLL and driver are matched')

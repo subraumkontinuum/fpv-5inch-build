@@ -228,10 +228,41 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
             time.sleep(1.0 / rate)
 
 
+def installed_dll():
+    """vJoyInterface.dll that came with the installed driver, or None."""
+    import os
+    import sys
+    arch = 'x64' if sys.maxsize > 2 ** 32 else 'x86'
+    for var in ('ProgramW6432', 'ProgramFiles', 'ProgramFiles(x86)'):
+        p = os.path.join(os.environ.get(var) or '', 'vJoy', arch, 'vJoyInterface.dll')
+        if os.environ.get(var) and os.path.isfile(p):
+            return p
+    return None
+
+
+def match_driver(sdk, dll=None, load=None):
+    """pyvjoy brings its own vJoyInterface.dll (2.1.8). With a newer driver (2.2.2) it opens the device and reports every
+    write as good, but no axis moves. So use the DLL of the installed driver. Returns (fits, dll version, driver version)."""
+    import ctypes
+    if dll:
+        try:
+            sdk._vj = (load or ctypes.cdll.LoadLibrary)(dll)
+        except OSError as e:
+            say(f'{dll} does not load ({e}), using the one of pyvjoy')
+    a, b = ctypes.c_ushort(), ctypes.c_ushort()
+    fits = bool(sdk._vj.DriverMatch(ctypes.byref(a), ctypes.byref(b)))
+    return fits, f'{a.value:x}', f'{b.value:x}'
+
+
 def open_vjoy(device, mixer=None, quiet=False):
     """vJoy device and its 8 axis usages, or (None, None) with a hint why."""
     try:
         import pyvjoy
+        if hasattr(pyvjoy, '_sdk'):
+            fits, dll, drv = match_driver(pyvjoy._sdk, installed_dll())
+            if not fits and not quiet:
+                say(f'WARNING: vJoy DLL {dll} and driver {drv} do not fit, the axes may stay still. Check with --vjoy-test and joy.cpl; '
+                    'reinstall vJoy if they do not move')
         vj = pyvjoy.VJoyDevice(device)
     except Exception as e:
         why = e.__class__.__name__
@@ -239,7 +270,7 @@ def open_vjoy(device, mixer=None, quiet=False):
             say(f'cannot use vJoy device {device} ({why}: {e}). Trying again every 3 s.')
             print('  - no other program may hold device %d: close old black windows of this tool' % device)
             print('  - "Configure vJoy": device %d ticked (Enable vJoy), 8 axes, then Apply' % device)
-            print('  - driver and pyvjoy fit: vJoy 2.1.9 / 2.2.x from github.com/BrunnerInnovation/vJoy, then "pip install --force-reinstall pyvjoy"')
+            print('  - driver and pyvjoy fit: vJoy 2.1.9 / 2.2.x from github.com/BrunnerInnovation/vJoy')
         _off(mixer, f'vJoy: {why}, close old black windows')
         return None, None
     usages = [pyvjoy.HID_USAGE_X, pyvjoy.HID_USAGE_Y, pyvjoy.HID_USAGE_Z, pyvjoy.HID_USAGE_RX,
