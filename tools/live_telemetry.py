@@ -332,6 +332,12 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
             name, ctype = APP_FILES[self.path.split('?')[0]]
             body = PAGE.with_name(name).read_bytes()
+        elif self.path.split('?')[0] == '/policy.onnx':  # trained gate network: next to this script, or from the repo
+            f = next((p for p in (PAGE.with_name('policy.onnx'), PAGE.parents[1] / 'ai/models/policy.onnx') if p.is_file()), None)
+            if f is None:
+                self.send_error(404)
+                return
+            body, ctype = f.read_bytes(), 'application/octet-stream'
         else:
             body, ctype = PAGE.read_bytes(), 'text/html; charset=utf-8'
         self.reply(body, ctype)

@@ -80,8 +80,9 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
 - **Stage 5, learned policy** (the way tAInyPilot races): a small network, trained by reinforcement learning in the own simulator, sees only a 64 × 48 gate mask and the next gate's number and gives the sticks. Trained on the homelab GPU, then flown in Liftoff or VelociDrone through the window capture (test T6), then on the whoop
 - [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
-- [ ] Train on the homelab (CT `whoop-ai`, 20 M steps), compare with the baseline, policy into the ground station (test T6)
-- [ ] Gate counter for the policy in the page (now fixed at the first gate)
+- [ ] Train on the homelab (CT `whoop-ai`, `ai/homelab.sh`), race it against the practised AI in the built-in simulator, then Liftoff (test T6)
+- [x] Gate counter for the policy in the page
+- [x] The AI practises in the built-in simulator: keeps what was faster and clean
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 

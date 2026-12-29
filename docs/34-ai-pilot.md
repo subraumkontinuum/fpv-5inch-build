@@ -10,7 +10,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
-| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready; train on the homelab |
+| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready, one command for the homelab; train there |
 | 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | control API and MCP server built ([below](#stage-6-an-llm-on-top)) |
 
 ## Safety rules (all stages)
@@ -111,25 +111,43 @@ Checked here: the environment passes Gymnasium's checks, ≈ 500 steps per secon
 
 ![Baseline: flight paths from above and the gate masks](images/ai-baseline-eval.png)
 
+### The network for the built-in simulator
+
+[`ai/gamesim.py`](../ai/gamesim.py) is the page's built-in simulator once more, for training: same courses, gates, flight model, camera and 30 % limit, but hundreds of quads at the same time on the graphics card. A test compares the two on every push (8 s of flight, at most 5 cm apart). [`ai/learn.py`](../ai/learn.py) trains in two steps:
+
+1. **Copying:** a teacher that knows where every gate is flies along; the network sees only the gate mask and learns to do the same. The network soon flies itself and the teacher corrects it, so it also learns to get out of its own mistakes.
+2. **On its own (PPO):** points for progress and gates, minus points for touching something. Now it may become faster than the teacher.
+
+| The network gets | |
+|---|---|
+| picture | the last three gate masks, 64 × 48 |
+| next gate | its number (modulo 8), counted in the page: a gate gets big and is gone = flown through |
+| telemetry | pitch, roll, climb, speed ahead and sideways, height |
+| its last sticks | |
+
+It gives roll, pitch, throttle and yaw. Half of the training flights are on changed courses (mirrored, stretched, gates moved and turned), with other weights, thrust, delay and camera angle, and in a third of them the gate number is wrong or missing, so a miscount does not throw it off. There are also things of the gate colour that are no gates. The first network had never seen any: on the race track it left the course after gate 5 and flew to the red barn.
+
 ### Training on the homelab
 
-The simulator runs on CPU cores, the small network on the GPU. With 16 simulators on the 20 threads of the Xeon about 8,000 steps per second, so 20 million steps take about 45 minutes.
-
-1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 16 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
+1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 8 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
 2. **GPU into the container:** copy the NVIDIA lines (`lxc.cgroup2.devices.allow`, `lxc.mount.entry` for `/dev/nvidia*`) from the Strata container's config (`/etc/pve/lxc/103.conf`) into `/etc/pve/lxc/106.conf`, start the container, install the same NVIDIA driver **without kernel module** (`./NVIDIA-Linux-x86_64-<version>.run --no-kernel-module`), check with `nvidia-smi`.
-3. **Software:**
+3. **Start** (in `tmux`, so it goes on when you close the window):
    ```bash
    apt install -y git python3-venv tmux
    git clone https://github.com/subraumkontinuum/fpv-5inch-build && cd fpv-5inch-build/ai
-   python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-   python -c "import torch; print(torch.cuda.is_available())"
+   tmux new -s ai ./homelab.sh
    ```
-4. **Train** (in `tmux`, so it keeps running): `python train.py --envs 16 --steps 20e6 --device cuda`. Progress: `tensorboard --logdir runs --bind_all` → http://<container IP>:6006 (gates per episode should climb).
-5. **Check and export:** `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. Copy `policy.onnx` (≈ 1 MB) into `ai/models/` and push it.
+   The script installs what it needs, says which GPU it found and how much memory is free, trains, measures and exports. Every five minutes a line with gates, crashes and speed on all five courses; `*` = best so far, saved at once. Stop with Ctrl+C whenever you like: the same command continues.
+4. **Try it:** `runs/game/policy.onnx` is there after the first line already. In the page: **Play**, mode **Learned policy**, **Load policy.onnx**, SB down (or key B).
+5. **Keep it:** copy it to `ai/models/policy.onnx` and push. Then the website, the Python tool and the ZIP bring it along and the page loads it by itself.
 
-Strata (CT 103) uses both GPUs. The policy network needs well under 1 GB of graphics memory; if the GPU is full, stop Strata while training or train with `--device cpu` (for a network this small nearly as fast).
+Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: stop Strata while training, or `./homelab.sh --envs 256`. How fast it is on the RTX 2000 Ada is not measured yet; the script shows it.
 
-**In the page:** copilot mode **Learned policy (ONNX, gate colour)**, **Load policy.onnx …**, pick the gate colour, **Start**. The page builds the 64 × 48 gate mask from the colour (the small picture shows what the network sees), keeps the last three, runs the network about 15 times a second (onnxruntime-web, loaded once from the internet) and steers roll, pitch and yaw through the same paths and limits as the copilot. Checked with a test network: it loads, steers, and gives the same sticks as Python (difference 6e-8). The gate counter is fixed at the first gate for now.
+**The network that comes with the page** was trained on two CPU cores: about 0.9 million steps of copying, half an hour. It flies all five courses in the page without touching a gate, at about 17 km/h. Step 2 (on its own) was only tried for ten minutes there: it stayed clean, but got hardly faster. Whether it clearly beats the teacher is what the homelab run has to show; the 30 % stick limit caps the speed at roughly 20 km/h anyway. If it unlearns something, the script goes back to the best network by itself.
+
+**The whoop network** (`train.py`, the table above) is the second track: small gates, fisheye, for the Meteor75 later. `python train.py --envs 16 --steps 20e6 --device cuda`, `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. The page recognises which of the two networks it gets.
+
+**In the page:** mode **Learned policy**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
 
 ---
 

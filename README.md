@@ -12,7 +12,7 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 | **Fly safely** | a very tame base config, a stepless **taming dial** on the radio (50 → 100 %), preflight checklist and field cheat sheet |
 | **Radio** | ready-made **EdgeTX models** for the Pocket (battery warnings, callouts) and a Lua script with **31 manoeuvres**: tuning tests, figures, training |
 | **Ground station** | one browser page, from the Pocket over USB or the **Liftoff** simulator: flight display with predicted flight line, map, home arrow, voice, recording and **replay**, **HUD**, offline; blackbox analysis, config check, battery logbook, video latency ([how](docs/30-ground-station.md)) |
-| **AI control** | the AI steers roll, pitch and yaw, three ways: a **copilot** that follows a colour marker, a gate or a marked object (an RC car); a **learned network** trained in an own whoop simulator (PPO on the homelab) that runs in the page; and an **LLM agent** that gives commands over an API and MCP server (follow this, fly that manoeuvre, stop). Output to **Liftoff** through a virtual joystick or to the **real quad** through the radio. Always capped (30 %), only with SB down, throttle stays with the pilot, any stick takes over at once ([how](docs/34-ai-pilot.md)) |
+| **AI control** | the AI steers roll, pitch and yaw, three ways: a **copilot** that follows a colour marker, a gate or a marked object (an RC car) and gets faster by practising in the built-in simulator; a **trained network** that learned to fly from scratch and sees only the gate colour (one comes with the page, `ai/homelab.sh` trains better ones); and an **LLM agent** that gives commands over an API and MCP server (follow this, fly that manoeuvre, stop). Output to **Liftoff** through a virtual joystick or to the **real quad** through the radio. Always capped (30 %), only with SB down, throttle stays with the pilot, any stick takes over at once ([how](docs/34-ai-pilot.md)) |
 | **Tuning and numbers** | blackbox test settings, a **tuning report** (step and frequency response), analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md), flight math with measured hover current, noise and filters |
 | **Video** | analog 5.8 GHz on laptop, phone and Meta Quest 2 |
 
@@ -147,7 +147,7 @@ data/hangar.yml       numbers of every aircraft; the comparison tables are writt
   liftoff/            TelemetryConfiguration.json for the simulator
 hardware/velox-5in/   wiring diagram (HTML) and pad photos
 hardware/argus-5in/   wiring diagram (HTML, planned), build photos to come
-ai/                   AI pilot: whoop simulator, gate-mask camera, PPO training, ONNX export
+ai/                   AI pilot: training simulators, learning (homelab.sh), trained network
 tools/                bbl_summary.py, tuning_report.py, flight_calc.py, fpv_view.py, live_telemetry.py + .html (+ app manifest, sw.js, icons)
 site-tools/           website build hook, EdgeTX model generator, footers, plot and diagram scripts
 ```
@@ -165,7 +165,7 @@ site-tools/           website build hook, EdgeTX model generator, footers, plot 
 | [tools/setup_liftoff.ps1](tools/setup_liftoff.ps1) | Windows setup for Liftoff + AI copilot (double-click `Setup Liftoff AI.bat`): Python packages, Liftoff telemetry file, vJoy check, start script and desktop shortcut |
 | [tools/mcp_server.py](tools/mcp_server.py) | AI pilot stage 6: MCP server for an LLM agent (Hermes with Strata, Claude): telemetry, copilot mode and target, manoeuvres; never the sticks ([how](docs/34-ai-pilot.md#stage-6-an-llm-on-top)) |
 | [tools/ai_bridge.py](tools/ai_bridge.py) | AI pilot stage 2: Pocket joystick + copilot steering → vJoy for Liftoff, pilot always overriding ([how](docs/34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge)) |
-| [ai/](ai/README.md) | whoop simulator, gate-mask camera, Gymnasium environment, PPO training, evaluation, ONNX export ([how](docs/34-ai-pilot.md#stage-5-mini-simulator-and-training)) |
+| [ai/](ai/README.md) | two training simulators (the page's built-in one, a whoop), learning from a teacher and on its own (PPO), one command for the homelab, a trained network ([how](docs/34-ai-pilot.md#the-network-for-the-built-in-simulator)) |
 
 ## Contributing
 

@@ -70,11 +70,11 @@ Done when: T4 and T5 passed; the flight line bends the right way.
 ## D · Training on the homelab (≈ 1 h work, then overnight)
 
 1. CT 106 `whoop-ai` with the GPU lines from CT 103 ([setup](34-ai-pilot.md#training-on-the-homelab)).
-2. `python ai/train.py --envs 16 --steps 20000000 --device cuda` in `tmux`; check TensorBoard the next morning.
-3. `python ai/evaluate.py` against the baseline (gates per track), then `python ai/export_onnx.py` → `policy.onnx`.
+2. `./homelab.sh` in `ai/`, in `tmux`; the next morning look at the last lines (gates and crashes per course).
+3. `runs/game/policy.onnx` into the built-in simulator (mode **Learned policy**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
 4. **T6** in Liftoff (after C): steering off first, then on at 15 %.
 
-Done when: the policy beats the baseline in the mini simulator and passes gates in Liftoff with only your throttle.
+Done when: the network flies all five courses without touching a gate and passes gates in Liftoff.
 
 ## E · Meteor75 on the bench (≈ 1.5 h, at home, props off)
 
@@ -131,7 +131,6 @@ Needs: A (or Liftoff), Strata and Hermes running. `live_telemetry.py --bind 0.0.
 
 ## Still to build in the repo
 
-- [ ] Gate counter for the learned policy in the page (now fixed at the first gate)
 - [ ] Liftoff: Micro Drones UDP telemetry check (if it has the same telemetry file as Liftoff)
 - [ ] Session comparison: two recorded sessions side by side (T2 by hand vs T5 with the copilot)
 - [ ] Release on GitHub with the three ZIPs (`gh release create` on the PC)

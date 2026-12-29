@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""ai/gamesim.py is the same world as the built-in simulator of the page: same courses, same craft, same flight.
+
+Takes the flight code out of tools/live_telemetry.html, runs it in Node with the same stick movements and compares the flight paths.
+"""
+import json, math, re, subprocess, sys
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'ai'))
+import gamesim as G  # noqa: E402
+from learn import Net  # noqa: E402
+
+html = (ROOT / 'tools/live_telemetry.html').read_text(encoding='utf-8')
+game = html[html.index('<script id="gs-game">'):]
+
+
+def part(start, end):
+    i = game.index(start)
+    return game[i:game.index(end, i)]
+
+
+js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle'}; let gates = [], hit = null; const X = {}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
+    + part('const CRAFT =', 'const COL =') + part('const norm =', 'function reset(') + part('function turn(', '// ---- laps') .split('function crash')[0].split('// ---- practising')[0] + """
+const job = JSON.parse(require('fs').readFileSync(0)), out = [];
+for (const [craft, sticks] of job.runs) { const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
+  for (const [ail, ele, thr, rud] of sticks) { gates[0].x = S.x + 90; gates[0].z = S.z + 90; let a = 1 / 30; while (a > 1e-6) { const h = Math.min(a, 1 / 400); step(S, C, {ail, ele, rud, thr: thr * 100}, h); a -= h; } path.push([S.x, S.y, S.z, ...S.F, ...S.U]); } out.push(path); }
+const c = {}; for (const k in COURSES) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
+
+# a flight with smooth random sticks, recorded in gamesim
+runs, paths = [], []
+for craft in G.CRAFT:
+    s = G.Sim(1, randomise=False, course='straight', craft=craft, seed=3, noise=False)
+    s.gates[:] = 900; s.gates[..., 1] = 2; s.reset = lambda m: None
+    s.pos[:] = torch.tensor([0, 3.0, 0]); s.vel[:] = 0; s.T[:] = 9.81; hov = G.CRAFT[craft][1] * 2 - 1; s.out[:, 2] = hov; s.queue[..., 2] = hov
+    gen, a, log, path = torch.Generator().manual_seed(5), torch.zeros(4), [], []
+    for i in range(240):
+        a = 0.92 * a + 0.08 * torch.randn(4, generator=gen) * 4; act = a.clone(); act[2] = hov + 0.12 * (3 - float(s.pos[0, 1])) - 0.1 * float(s.vel[0, 1]) + 0.05 * a[2]
+        s.step(act[None]); log.append(s.queue[0, 3 - int(s.delay[0])].tolist()); path.append([*s.pos[0].tolist(), *s.F[0].tolist(), *s.U[0].tolist()])
+    runs.append([craft, log]); paths.append(path)
+r = subprocess.run(['node', '-e', js], input=json.dumps({'runs': runs}), capture_output=True, text=True)
+assert r.returncode == 0, r.stderr[-1500:]
+r = json.loads(r.stdout)
+
+assert (r['IN'], r['OUT'], r['DEEP']) == (G.IN, G.OUT, G.DEEP), 'gate size differs'
+for k, c in r['CRAFT'].items():
+    assert (c['tw'], c['hov'], c['k'], c['q'], c['r'], c['lag']) == G.CRAFT[k], f'craft {k} differs'
+assert list(r['c']) == G.NAMES, 'other courses'
+for k, c in r['c'].items():
+    loop, gs = G.COURSES[k]; assert loop == c['loop'] and len(gs) == len(c['gates']), k
+    for a, b in zip(gs, c['gates']):
+        assert max(abs(x - y) for x, y in zip(a[:3], b)) < 1e-6 and abs(math.sin(a[3] - math.radians(b[3]))) < 1e-6, f'{k}: gate {a} / {b}'
+for (craft, _), p, q in zip(runs, paths, r['out']):
+    way = sum(math.dist(p[i][:3], p[i - 1][:3]) for i in range(1, len(p))); d = max(math.dist(a[:3], b[:3]) for a, b in zip(p, q)); turned = max(math.dist(a[3:6], b[3:6]) for a, b in zip(p, q))
+    print(f'{craft}: {way:.0f} m of flight in 8 s, at most {d:.2f} m and {math.degrees(turned):.1f} deg apart'); assert way > 10 and d < 0.03 * way and turned < 0.1, 'the flight models differ'
+
+s = G.Sim(48, seed=2); got = bad = 0                                 # the teacher gets round, the network fits the observation
+for _ in range(240):
+    _, _, _, i = s.step(G.teacher(s, 5.0)); got += int(i['got'].sum()); bad += int((i['crash'] | i['gone']).sum())
+m, v = s.obs(); a = Net(s.state().shape[1])(m.float(), v); assert a.shape == (48, 4) and m.shape == (48, 3, 48, 64) and v.shape == (48, 18)
+assert got > 40 and bad < got * 0.08, (got, bad)
+print(f'gamesim ok: teacher flew {got} gates, {bad} lost')

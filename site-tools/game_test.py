@@ -10,6 +10,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+NET = ROOT / 'ai/models/policy.onnx'
 FAIL = []
 PADS = """window.__ax = [0, 0, -1, 0, -1, -1, -1, -1];
 navigator.getGamepads = () => { const b = Array.from({length: 24}, () => ({pressed: false, value: 0})); return [
@@ -28,9 +29,10 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            ok = self.path.split('?')[0] == '/'; self.send_response(200 if ok else 404); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers()
-            if ok:
-                self.wfile.write(html)
+            path = self.path.split('?')[0]; body = html if path == '/' else NET.read_bytes() if path == '/policy.onnx' and NET.is_file() else None
+            self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
+            if body:
+                self.wfile.write(body)
 
         def do_POST(self):
             posts.append(self.path); self.send_response(404); self.end_headers()
@@ -46,6 +48,8 @@ async def main(a):
             await q.add_init_script(PADS + f"\nif (!localStorage.getItem('game')) localStorage.setItem('game', '{opt}');")
             if a.leaflet:
                 await q.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
+            if a.ort:
+                await q.route('https://cdn.jsdelivr.net/npm/onnxruntime-web@*/dist/**', lambda r: r.fulfill(path=str(Path(a.ort) / r.request.url.split('/dist/')[1])))
             await q.route(lambda u: 'arcgisonline' in u or 'cartocdn' in u, lambda r: r.fulfill(status=404, body=''))
             await q.goto(f'http://localhost:{srv.server_address[1]}/'); await q.wait_for_timeout(700)
             check(await q.evaluate("!document.getElementById('aisend').checked"), 'steering is off before Play') if opt == '{}' else None
@@ -102,24 +106,41 @@ async def main(a):
             if await q.evaluate("GAME.S.state === 'wait' && !COP.on && document.getElementById('gwatch').getBoundingClientRect().height > 0"):
                 break
         check(await q.evaluate("GAME.S.state === 'wait' && GAME.S.y < 0.2 && !COP.on"), '"Land" brings it down and stops'); check(not errs, f'no page errors {errs[:3]}'); await c.close()
+        # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
+        q = await page('{"course":"straight"}'); await q.click('#gpractise')
+        for _ in range(240):
+            await q.wait_for_timeout(1000); r = await q.evaluate("(() => { const D = GAME.coach.D; return {n: D.log.length, kept: D.log.filter(e => e.res === 'kept').length, start: D.start, t: D.t, crashes: GAME.crashes}; })()")
+            if r['kept'] >= 3 or r['n'] >= 25:
+                break
+        check(r['kept'] >= 2 and r['t'] < r['start'] * 0.97, f'the AI practises and gets faster ({r})')
+        await q.click('#gpractise'); r = await q.evaluate("({on: GAME.coach.on, game: COP.P.speed, base: COP.BASE.speed, text: document.getElementById('gptext').textContent, vis: document.getElementById('gpcv').getBoundingClientRect().height})")
+        check(not r['on'] and r['game'] != r['base'] and '% faster' in r['text'] and r['vis'] > 60, f"practised values stay, curve and text are there ({r})")
+        await q.reload(); await q.wait_for_timeout(700); await q.click('#vgame'); await q.wait_for_timeout(700); check(await q.evaluate('COP.P.speed') == r['game'], 'and after a reload'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # 3: the AI flies every course
-        runs = [] if a.only_extra else [('straight', '', 4), ('slalom', '', 5), ('hills', '', 5), ('oval', '', 6), ('race', '', 5)]
+        runs = [] if a.only_extra or a.only_net else [('straight', '', 4), ('slalom', '', 5), ('hills', '', 5), ('oval', '', 6), ('race', '', 5)]
         if a.full or a.only_extra:
             runs += [('oval', '"craft":"meteor"', 5), ('slalom', '"color":"blue"', 5), ('race', '"light":"evening"', 5), ('oval', '"color":"pink","light":"overcast"', 6), ('race', '"craft":"meteor","color":"pink"', 5), ('oval', '"fast":1', 9)]
 
         async def fly(course, extra, need):
+            net = '"pilot":"policy"' in extra
             q = await page('{"course":"%s"%s}' % (course, ',' + extra if extra else '')); await q.wait_for_timeout(1500)
             if 'fast' in extra:
                 await q.evaluate("document.getElementById('aispd').value = 25")
+            for _ in range(80 if net else 0):
+                await q.wait_for_timeout(250)
+                if 'loaded' in await q.text_content('#aipolinfo'):
+                    break
             await q.evaluate("window.__ax[5] = 1"); r = None
             for _ in range(a.seconds * 4):
-                await q.wait_for_timeout(1000); r = await q.evaluate("({p: GAME.passed, h: GAME.hits, m: GAME.missed, c: GAME.crashes, l: GAME.laps.map(x => [+x.t.toFixed(1), x.who, x.clean]), st: COP.state, fps: Math.round(COP.fps), t: +GAME.S.t.toFixed(0)})")
+                await q.wait_for_timeout(1000); r = await q.evaluate("({p: GAME.passed, h: GAME.hits, m: GAME.missed, c: GAME.crashes, l: GAME.laps.map(x => [+x.t.toFixed(1), x.who, x.clean]), st: COP.state, fps: Math.round(COP.fps), cnt: COP.count.n, t: +GAME.S.t.toFixed(0)})")
                 if r['c'] > 1 or r['t'] >= a.seconds or r['p'] >= need + 1 or r['l'] and course in ('straight', 'slalom', 'hills'):
                     break
             if a.shot:
                 await q.screenshot(path=f'{a.shot}-{course}{len(extra)}.png')
             print(f"      {course:9s}{extra:34s} gates {r['p']} hit {r['h']} missed {r['m']} crashes {r['c']} laps {r['l']} {r['fps']} looks/s, {r['t']} s, {r['st']} {q.errs[:2] or ''}"); await q.context.close()
-            return r['p'] >= need and not r['c']
+            return r['p'] >= need and not r['c'] and (not net or abs(r['cnt'] - r['p']) <= 1)
+        if a.ort and NET.is_file():                                     # the trained network that comes with the page; its gate counter agrees with the game
+            runs += [(c, '"pilot":"policy"', n) for c, n in (('straight', 4), ('slalom', 5), ('hills', 5), ('oval', 9), ('race', 9))]
         for course, extra, need in runs:
             ok = await fly(course, extra, need) or await fly(course, extra, need); check(ok, f'AI flies {course} {extra}: at least {need} gates, no crash')
         await b.close()
@@ -127,5 +148,5 @@ async def main(a):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--leaflet'); ap.add_argument('--full', action='store_true'); ap.add_argument('--only-extra', action='store_true'); ap.add_argument('--shot'); ap.add_argument('--seconds', type=int, default=45)
+    ap = argparse.ArgumentParser(); ap.add_argument('--leaflet'); ap.add_argument('--ort'); ap.add_argument('--only-net', action='store_true'); ap.add_argument('--full', action='store_true'); ap.add_argument('--only-extra', action='store_true'); ap.add_argument('--shot'); ap.add_argument('--seconds', type=int, default=45)
     asyncio.run(main(ap.parse_args()))

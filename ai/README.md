@@ -1,13 +1,26 @@
-# AI pilot: mini simulator and training
+# AI pilot: simulators and training
 
-Whoop simulator with a gate-mask camera, a Gymnasium environment and a PPO training pipeline, for a policy that flies through gates using only a 64 × 48 gate mask (like tAInyPilot). Guide, safety rules and homelab setup: [docs/34-ai-pilot.md](../docs/34-ai-pilot.md).
+Two networks that fly through gates and see only a 64 × 48 gate mask (like tAInyPilot). Guide, safety rules and homelab setup: [docs/34-ai-pilot.md](../docs/34-ai-pilot.md).
+
+**For the built-in simulator of the ground station page** (start here):
+
+```bash
+./homelab.sh                              # sets up, trains, measures, exports; run it again to continue
+```
+
+| File | What |
+|---|---|
+| `gamesim.py` | the page's simulator for training, many quads at once in torch; `python gamesim.py` shows its speed and the teacher |
+| `learn.py` | copies the teacher, then learns on its own (PPO); measures on all five courses, writes `runs/<name>/policy.onnx` and `progress.csv` |
+
+**For the whoop** (small gates, fisheye; `whoopsim/`):
 
 ```bash
 pip install -r requirements.txt
 python evaluate.py baseline                                   # the simple rule, for comparison
-python train.py --envs 16 --steps 20e6 --device cuda          # homelab
+python train.py --envs 16 --steps 20e6 --device cuda
 python evaluate.py runs/gates/best.zip
 python export_onnx.py runs/gates/best.zip                     # -> runs/gates/policy.onnx
 ```
 
-`runs/` is not in git; trained models worth keeping go to `models/`.
+`runs/` is not in git. A network worth keeping goes to `models/policy.onnx`: website, Python tool and ZIP then bring it along.
