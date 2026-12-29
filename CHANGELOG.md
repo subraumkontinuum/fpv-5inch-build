@@ -129,3 +129,4 @@
 | 2026-12-29 | The "busy" COM port of the Pocket explained: Windows driver does not start (code 10). Fix documented, `Check COM ports.bat` added |
 | 2026-12-29 | Pocket connected to the ground station for the first time: driver fix with Zadig confirmed on Windows 11 |
 | 2026-12-29 | Video latency measured with the real quad: 59 ms in the ground station page. Sticks and switches of the Pocket live on the page |
+| 2026-12-29 | Meteor75: current sensor estimated (scale 490), battery limits set, switch directions noted |

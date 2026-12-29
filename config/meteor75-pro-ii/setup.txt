@@ -48,8 +48,9 @@ set gyro_cal_on_first_arm = ON
 set vbat_max_cell_voltage = 440
 set vbat_warning_cell_voltage = 350
 set vbat_min_cell_voltage = 330
-# current sensor: factory values (ibata_offset -600) stay until it is calibrated with the charger's mAh
-# (docs/24-flight-math.md#7-current-sensor-calibration)
+# current sensor: factory scale 750 reads too little; 490 = review value, and an estimate from this quad's log gives 480.
+# ibata_offset -600 stays. Capacity (680) only after the next log confirms it.
+set ibata_scale = 490
 
 # --- Blackbox: 16 MB flash ---
 set blackbox_sample_rate = 1/4

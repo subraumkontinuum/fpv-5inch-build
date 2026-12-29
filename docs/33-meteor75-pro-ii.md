@@ -83,7 +83,7 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 | Angle limit | 35° (Angle only) | calm indoors; the dial's stick travel tames further |
 | Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
 | Battery | warning 3.50 V, minimum 3.30 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
-| Current | factory values kept | the review uses `ibata_scale = 490`; **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
+| Current | `ibata_scale = 490`, offset −600 kept | the factory scale (750) reads too little; see [current sensor](#current-sensor) |
 | Blackbox | 1/4 rate, 16 MB flash | enough for several flights of tuning data |
 | Craft name | `METEOR` | in the OSD and the logs |
 
@@ -91,7 +91,7 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 
 **6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning **props out** (front left and rear right counter-clockwise from above); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
 
-**Which way is "up"?** Trust the number, not the word: depending on how the Pocket is held, up and down swap. Before every start **AUX 1 to AUX 4 all read 1000** (SA off, SB Angle, SC and SD normal) and all four levers point the same way. 2000 on AUX 1 is armed, 2000 on AUX 2 starts manoeuvres.
+**Which way is "up"?** Trust the number, not the word: depending on how the Pocket is held, up and down swap. Seen on the first day: with this Pocket as its pilot holds it, SB pointing **down** reads 1000 (Angle) and **up** reads 2000 (manoeuvres). Before every start **AUX 1 to AUX 4 all read 1000** (SA off, SB Angle, SC and SD normal) and all four levers point the same way. 2000 on AUX 1 is armed, 2000 on AUX 2 starts manoeuvres.
 
 **7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
 
@@ -178,6 +178,10 @@ save
 - **Charger:** hold START/STOP until the voltage blinks, ADJUST changes it, START/STOP again for the current.
 - **OSD (stock layout):** channel and power top left; signal, link quality, voltage and current bottom left; throttle, mode and timer bottom right. Link quality 100 % in the room.
 - **Pets out of the room:** ducts do not keep out paws and tails.
+
+## Current sensor
+
+The E625 showed no charged mAh here, so the usual calibration (charger against log) does not work with it. Estimate instead: the second pack went from 4.28 V to 3.57 V in hover, roughly 590 of its 680 mAh, while the log counted 345 mAh at the factory scale of 750 with offset −600 mA. That gives a scale of ≈ 480; the [review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) uses **490** on the same model. Good to about 10 %. If the next log agrees: capacity 680 and used mAh in the OSD.
 
 ## Angle and Acro
 

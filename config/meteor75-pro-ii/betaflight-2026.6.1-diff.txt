@@ -1,5 +1,6 @@
 # State: 2026-12-29 17:25, factory configuration + setup.txt (Angle and Acro on SB). First flights the same day.
-# Changed since then: acc_trim_roll / acc_trim_pitch (level trim, docs/33-meteor75-pro-ii.md); battery limits 3.50 / 3.30 V planned.
+# Changed since then (same evening, not in the lines below): gyro_cal_on_first_arm = ON, acc_trim_roll = 8, acc_trim_pitch = -20,
+# vbat_warning_cell_voltage = 350, vbat_min_cell_voltage = 330. Suggested next: ibata_scale = 490.
 # Restore: paste the whole file into the Betaflight CLI and press Enter.
 
 # diff all

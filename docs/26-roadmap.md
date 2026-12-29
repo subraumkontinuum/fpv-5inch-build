@@ -60,7 +60,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 - [x] First flights on the stock tune (2026-12-29)
 - [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
 - [ ] Test `gyro_cal_on_first_arm = ON` with trim 8 / −20 and 30–60 s warm-up ([why](33-meteor75-pro-ii.md#second-log-the-gyro-drifts-as-it-warms-up)); check the front left prop
-- [ ] New `model13.yml` (alarms 3.6 / 3.5 V) on the Pocket, OSD limits 3.50 / 3.30 V on the quad
+- [x] Battery callouts heard ("Battery low" and "Please land"), OSD limits 3.50 / 3.30 V set (2026-12-29)
+- [ ] `ibata_scale = 490`: check against the next log, then capacity 680 and mAh in the OSD
 - [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ## 5 · Velox firmware (optional)
