@@ -121,11 +121,19 @@ async def main(a):
             await q.wait_for_timeout(200)
             if await q.evaluate('GAME.passed >= 2'):
                 break
-        t = await q.evaluate("(() => { const S = GAME.S; S.y = 0.3; S.vy = -9; S.vx = S.vz = 0; return S.t; })()"); await q.wait_for_timeout(9000)
+        t = await q.evaluate("(() => { const S = GAME.S; S.y = 0.3; S.vy = -9; S.vx = S.vz = 0; return S.t; })()")
+        for _ in range(300):                                       # game time, not seconds: slow machines
+            await q.wait_for_timeout(200)
+            if await q.evaluate(f'GAME.passed >= 3 || GAME.crashes > 1 || GAME.S.t > {t + 25}'):
+                break
         r = await q.evaluate("({c: GAME.crashes, h: GAME.hits, p: GAME.passed, t: GAME.S.t})"); check(r['c'] == 1 and r['h'] == 0 and r['p'] >= 3 and r['t'] > t, f'after a crash it goes on from the gate before ({r}, clock was {t:.1f})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # Acro: the AI takes over a quad that is tilted far over and saves it
         q = await page('{"course":"oval","mode":"acro"}'); await q.evaluate("window.__ax = null; navigator.getGamepads = () => []"); await q.click('#ghand'); await q.wait_for_timeout(5000)
-        await q.evaluate("(() => { const S = GAME.S, a = 65 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = S.R, U = S.U; S.y = 9; S.R = R.map((v, i) => v * c - U[i] * s); S.U = U.map((v, i) => v * c + R[i] * s); })()"); await q.wait_for_timeout(5000)
+        await q.evaluate("(() => { const S = GAME.S, a = 65 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = S.R, U = S.U; S.y = 9; S.R = R.map((v, i) => v * c - U[i] * s); S.U = U.map((v, i) => v * c + R[i] * s); window.__t0 = S.t; })()")
+        for _ in range(150):
+            await q.wait_for_timeout(200)
+            if await q.evaluate('GAME.S.t > __t0 + 4 || GAME.crashes > 0'):
+                break
         r = await q.evaluate("({up: GAME.S.U[1], y: GAME.S.y, crashes: GAME.crashes, net: COP.state})"); check(r['up'] > 0.8 and not r['crashes'], f'Acro: the AI saves a quad rolled over by 65 deg ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
         q = await page('{"course":"straight"}'); await q.click('#gpractise')
