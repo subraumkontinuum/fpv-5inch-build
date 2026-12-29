@@ -16,7 +16,7 @@ Everything is in English, tested on every push, and also readable as a **[docs w
 | **Tuning and numbers** | blackbox test settings, a **tuning report** (step and frequency response), analysed [flight logs](docs/32-velox-flight-log-2026-12-27.md), flight math with measured hover current, noise and filters |
 | **Video** | analog 5.8 GHz on laptop, phone and Meta Quest 2 |
 
-**Where to start:** [what is planned and in which order](docs/35-plan.md) · [all docs on one page](docs/all-in-one.md) · [try the ground station without a quad](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html)
+**Where to start:** [what is planned and in which order](docs/35-plan.md) · [all docs on one page](docs/all-in-one.md) · [fly the built-in simulator, also against the AI](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play)
 
 ## Screenshots
 

@@ -66,6 +66,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 
 | Simulator | Why | Link to the ground station |
 |---|---|---|
+| **Built-in** (button **Play**) | nothing to install, five courses, lap times of you and the AI, ghost ([how](30-ground-station.md#built-in-simulator)) | everything inside the page |
 | **Liftoff** (5") | already set up; race tracks with gates, track editor | telemetry over UDP (`--liftoff`), window capture, vJoy |
 | **Liftoff: Micro Drones** | indoor rooms and a whoop like the Meteor75, track editor | window capture, vJoy; UDP telemetry not checked yet |
 | **VelociDrone** | many gate tracks; the simulator of the tAInyPilot videos | window capture, vJoy |

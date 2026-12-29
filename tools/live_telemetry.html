@@ -75,6 +75,16 @@ main{padding:14px 20px 20px;display:flex;flex-direction:column;gap:14px}
 #vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
 .vctl{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);font-size:14px;color:var(--mute)}
 .vctl input[type=number]{width:62px;padding:3px 6px;margin-left:4px}.vctl select{padding:4px 8px}#vinfo{margin-left:auto}
+/* built-in simulator */
+#gcv,#ghud,#gsay,#gamebar{display:none}.game #gcv{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.game #ghud{display:flex;gap:16px;position:absolute;left:16px;top:12px;font-size:17px;white-space:pre;text-shadow:0 1px 3px #000,0 0 8px #000a}#gwho{color:#8fd2ff}#gwho.ai{color:#ff9cf6}
+.game #gsay:not([hidden]){display:block;position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:8px 18px;background:#000b;border-radius:6px;font-size:20px;text-align:center}
+.game #gamebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#gamebar label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}#gamebar .gchk{flex-direction:row;align-items:center;padding-bottom:7px}#gamebar select{color:var(--ink);padding:5px 8px}
+.gbest{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px;color:var(--mute)}.gbest b{color:var(--acc);font-weight:600}.gbest span+span b{color:var(--ai)}.gdev{margin-left:auto;display:flex;gap:10px;align-items:center}
+.game #vsel,.game #vinfo,.game #p_demo,.game .srconly{display:none}
+.vwrap:fullscreen{display:flex;align-items:center}.vwrap:fullscreen #vid{max-height:none;height:100vh}
+#vgame{background:#1f4a66;color:#d6eeff}#vgame:hover{background:#28608a}
 /* read-outs under the picture */
 #annun{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border-radius:8px;overflow:hidden}
 .ann{flex:1 1 92px;padding:8px 14px 9px;background:var(--panel);color:var(--mute);font-size:13px}
@@ -149,7 +159,7 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
   <span class="spacer"></span>
   <div class="tools">
     <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
-    <button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
     <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
     <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
   </div>
@@ -158,7 +168,11 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
   <div id="stage">
     <div id="picture">
     <div class="card" id="vidcard">
-      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="vov"></canvas><canvas id="aiov"></canvas></div>
+      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div></div>
+      <div id="gamebar"><label>course<select id="gcourse"></select></label><label>craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label>flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label>
+        <label>gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label>ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label>
+        <button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button><label class="gchk"><input type="checkbox" id="gsound">sound</label>
+        <div class="gbest"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span class="gdev"><span id="gpad"></span><button id="gwiz">Set up sticks</button></span></div></div>
       <div class="vctl"><select id="vsel" title="Where the picture comes from"></select><label><input type="checkbox" id="vovon" checked>flight line</label>
         <label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label>
         <button id="vbig">Bigger</button><span id="vinfo"></span></div></div>
@@ -435,7 +449,7 @@ if (typeof L !== 'undefined') window.CachedTiles = L.TileLayer.extend({
 const $ = id => document.getElementById(id);
 const TPWR = [0, 10, 25, 100, 500, 1000, 2000, 250, 50];   // ELRS power index -> mW
 const HIST = 600;
-const cellsOf = d => d.link === 'liftoff' || !window.PROF ? (d.cells || 6) : (PROF.cells || d.cells || 6);                                          // 2 min at 5 Hz
+const cellsOf = d => d.link === 'liftoff' || d.link === 'game' || !window.PROF ? (d.cells || 6) : (PROF.cells || d.cells || 6);                                          // 2 min at 5 Hz
 const hist = {volt: [], amp: [], rqly: [], alt: []};
 let armedSince = null, armedTotal = 0, home = null, minCell = null, maxAlt = null, maxSpd = null, lastFrames = -1;
 
@@ -776,7 +790,7 @@ function predOnMap(P, d) {
 function annunciators(d) {
   const live = d.age != null && d.age < 2, cells = cellsOf(d), cell = d.volt ? d.volt / cells : null, sats = d.sats;
   const st = (v, warn, bad, lowIsBad = true) => v == null ? '' : lowIsBad ? (v < bad ? 'bad' : v < warn ? 'warn' : 'ok') : (v > bad ? 'bad' : v > warn ? 'warn' : 'ok');
-  const sim = d.link === 'liftoff', big = (v, u) => [v, u];
+  const sim = d.link === 'liftoff' || d.link === 'game', big = (v, u) => [v, u];
   const items = [
     ['Speed', d.gspd_kmh == null ? null : big(Math.round(d.gspd_kmh), 'km/h'), ''],
     ['Height', d.alt == null ? null : big(d.alt.toFixed(1), 'm'), ''],
@@ -818,7 +832,7 @@ function update(d) {
   pill($('p_link'), live ? 'LIVE' : 'NO DATA', live ? 'ok' : 'bad');
   $('nodata').style.display = live || d.frames === 0 ? 'none' : 'block';
 
-  document.body.classList.toggle('sim', d.link === 'liftoff'); document.body.classList.toggle('novolt', d.link === 'liftoff' && d.volt == null);
+  const simulated = d.link === 'liftoff' || d.link === 'game'; document.body.classList.toggle('sim', simulated); document.body.classList.toggle('novolt', simulated && d.volt == null);
   // armed: Betaflight appends "*" to the mode text while disarmed
   const mode = d.mode || '';
   const armed = mode && !mode.endsWith('*') && !['WAIT', '!ERR', '!FS!'].includes(mode);
@@ -898,7 +912,7 @@ function update(d) {
 
   manoeuvres(d.mnvr);
   if (window.GSX) GSX.update(d);
-  $('foot').textContent = `${d.link ? ({lua: 'radio script (LUA)', liftoff: 'Liftoff simulator', replay: 'replay'}[d.link] || 'telemetry mirror (CRSF)') + ' · ' : ''}frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
+  $('foot').textContent = `${d.link ? ({lua: 'radio script (LUA)', liftoff: 'Liftoff simulator', game: 'built-in simulator', replay: 'replay'}[d.link] || 'telemetry mirror (CRSF)') + ' · ' : ''}frames ${d.frames} · CRC errors ${d.bad_crc} · log ${d.log} · ${cells}S`;
 }
 
 // Manoeuvres: commands go to live_telemetry.py, which writes them to the radio script over USB
@@ -1127,7 +1141,7 @@ $('mnsize').oninput = () => $('mnsizev').textContent = $('mnsize').value + ' %';
 $('mnstart').onclick = () => cmd({cmd: 'start', n: +$('mnsel').value, size: +$('mnsize').value});
 $('mnstop').onclick = () => cmd({cmd: 'stop'});
 $('mnrec').onclick = () => cmd({cmd: $('mnrec').dataset.rec ? 'stop' : 'record'});
-document.addEventListener('keydown', e => { const typing = e.target.closest && e.target.closest('input,textarea,select,button,summary'); if (e.code === 'Escape' || (e.code === 'Space' && !typing)) { e.preventDefault(); cmd({cmd: 'stop'}); } });
+document.addEventListener('keydown', e => { if (window.GAME && GAME.on) return; const typing = e.target.closest && e.target.closest('input,textarea,select,button,summary'); if (e.code === 'Escape' || (e.code === 'Space' && !typing)) { e.preventDefault(); cmd({cmd: 'stop'}); } });
 function manoeuvres(m) {
   const on = m && (Date.now() / 1000 - m.t) < 2;
   const st = on ? m.state : null;
@@ -1163,7 +1177,7 @@ async function listCams() {
 // the picture is the stage; without one the flight display takes its place
 const PFD = document.querySelector('.pfdcard');
 function showVideo(on) { $('vidcard').classList.toggle('on', on); if (on) $('c1').prepend(PFD); else $('vidcard').after(PFD); }
-function stopVideo() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+function stopVideo() { if (window.GAME) GAME.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startVideo() {
   stopVideo();
   try {
@@ -1207,6 +1221,7 @@ const TRK = {n: 0, pts: [], drawn: 0, reset: true};
 const FAST = {d: null, n: 0, t0: 0, t: -1e9, hz: 0, drawn: true};
 async function tick() {
   if (window.RP && RP.on) { update(RP.data()); return; }
+  if (window.GAME && GAME.on) { update(GAME.data()); return; }
   if (WS.port || (!SERVED && !DEMO)) { update(wsData()); return; }
   if (DEMO) { update(demoData()); return; }
   if (tick.busy) return; tick.busy = true;
@@ -1233,6 +1248,7 @@ function fastDraw() {
 if (SERVED && window.EventSource) {
   const es = new EventSource('/stream');
   es.onmessage = e => {
+    if (window.GAME && GAME.on) return;
     try { FAST.d = JSON.parse(e.data); } catch (err) { return; }
     FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
     if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
@@ -2005,6 +2021,7 @@ const PDEF = {
   velox: {name: 'Velox 5in', cells: 6, cap: 1300, use: 80, cellv: '3.6 / 3.5', tilt: 25, fov: 120, angle: 55, k: 0.25, tau: 0.15, maxDist: 300, maxAlt: 120},
   argus: {name: 'Argus 5in', cells: 6, cap: 1300, use: 80, cellv: '3.6 / 3.5', tilt: 25, fov: 120, angle: 55, k: 0.25, tau: 0.15, maxDist: 300, maxAlt: 120},
   meteor: {name: 'Meteor75', cells: 1, cap: 680, use: 80, cellv: '3.4 / 3.3', tilt: 15, fov: 160, angle: 35, k: 0.6, tau: 0.1, maxDist: 0, maxAlt: 0},
+  game: {name: 'Built-in simulator', cells: 6, cap: 1300, use: 80, cellv: '3.6 / 3.5', tilt: 20, fov: 120, angle: 55, k: 0.3, tau: 0.12, maxDist: 0, maxAlt: 0},
   liftoff: {name: 'Liftoff (sim)', cells: 6, cap: 1300, use: 80, cellv: '3.6 / 3.5', tilt: 30, fov: 120, angle: 55, k: 0.25, tau: 0.15, maxDist: 0, maxAlt: 0},
 };
 let PROFS = jget('profiles');
@@ -2087,7 +2104,7 @@ function callouts(d) {
   if (G.landSince && t - G.landSince > 3000) say('Land now', 'land', 15000);
   else if (G.lowSince && t - G.lowSince > 3000) say('Battery low', 'low', 30000);
   if (d.rqly != null && armed) { if (d.rqly < 50) say('Link critical', 'lq', 8000); else if (d.rqly < 70) say('Link low', 'lq', 20000); }
-  if (d.sats != null && d.link !== 'liftoff') { if (d.sats >= 6) G.gpsOk = true; else if (G.gpsOk) { G.gpsOk = false; say('GPS lost', 'gps', 20000); } }
+  if (d.sats != null && d.link !== 'liftoff' && d.link !== 'game') { if (d.sats >= 6) G.gpsOk = true; else if (G.gpsOk) { G.gpsOk = false; say('GPS lost', 'gps', 20000); } }
   const z = zoneState(d);
   if (z.fd >= 1) say('Distance limit', 'zd', 10000); else if (z.fd >= 0.9) say('Approaching distance limit', 'zd9', 30000);
   if (z.fa >= 1) say('Height limit', 'za', 10000);
@@ -2157,7 +2174,7 @@ const newRec = () => ({id: Date.now(), frames: [], lastF: -1, saved: 0, src: '',
 let REC = newRec();
 function record(d) {
   if (RP.on || d.age == null || d.age >= 2 || d.frames === REC.lastF) return;
-  REC.lastF = d.frames; REC.src = DEMO ? 'demo' : d.link === 'liftoff' ? 'Liftoff' : SERVED ? 'Python tool' : 'radio (USB)';
+  REC.lastF = d.frames; REC.src = DEMO ? 'demo' : d.link === 'liftoff' ? 'Liftoff' : d.link === 'game' ? 'built-in simulator' : SERVED ? 'Python tool' : 'radio (USB)';
   const p = lastPos(d), k = d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : {};
   const r = Object.assign({}, d, {t: Date.now(), lat: d.lat ?? (p && p[0]), lon: d.lon ?? (p && p[1]), ail: k.ail, ele: k.ele, thr: k.thr, rud: k.rud, sb: k.sb,
     ai_rud: window.COP && COP.out ? COP.out.rud : null, ai_ele: window.COP && COP.out ? COP.out.ele : null, ai_ail: window.COP && COP.out ? COP.out.ail : null});
@@ -2462,7 +2479,9 @@ const night = on => { document.body.classList.toggle('night', on); $('nightbtn')
 $('nightbtn').onclick = () => night(!document.body.classList.contains('night')); night(localStorage.getItem('night') === '1');
 
 // ===== hook called by update() =====
+let beforeGame = null;
 window.GSX = {
+  play(on) { if (on) { beforeGame = pid; pid = 'game'; } else if (pid === 'game') pid = beforeGame || 'velox'; applyProfile(); if (on) try { localStorage.setItem('profile', beforeGame); } catch (e) {} },   // the game has its own camera and limits; a reload comes back with the real craft
   wind: windNow, pfdPanes, annItems,
   fast(d) { G.d = d; window.GSX.d = d; hudDraw(d); },   // fast lane: newest values between the full updates
   update(d) {
@@ -2699,6 +2718,9 @@ function setOn(on) {
   $('aion').textContent = on ? 'Stop' : 'Start'; $('aion').classList.toggle('stop', on); $('ailock').disabled = !on;
 }
 $('aion').onclick = () => setOn(!C.on);
+C.setOn = on => { if (on !== C.on) setOn(on); };
+C.reset = () => { C.last = C.next = null; C.el = C.nextEl = null; C.phase = C.on ? 'track' : 'off'; lostSince = null; prev = {rud: 0, ele: 0, ail: 0}; TH.on = false; };       // the quad was put somewhere else
+C.forget = () => { C.hsv = null; setOn(false); };
 $('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
 for (const [id, unit] of [['aimax', ' %'], ['aispd', ' km/h'], ['aitol', '°'], ['aigain', '']]) { const show = () => { $(id + 'v').textContent = $(id).value + unit; }; $(id).addEventListener('input', show); show(); }
 
@@ -2710,7 +2732,10 @@ function find(f) {
     const g = gates(f); if (!g.length) return {found: false, n: C.nPatch};
     // the biggest clean gate; while following one, prefer what is where it was and about as big
     for (const t of g) { t.score = t.q * Math.sqrt(t.size); if (L) t.score *= 0.25 + Math.exp(-((near(t, L) / 0.35) ** 2)) * Math.exp(-(Math.log(t.size / L.size) ** 2)); }
-    g.sort((a, b) => b.score - a.score); const t = g[0]; if (!L && t.size < 0.06 && t.q < 0.8) return {found: false, n: C.nPatch};      // too small to be sure: no new target from it
+    g.sort((a, b) => b.score - a.score); let t = g[0];
+    // following one far away while a clearly nearer one stands there for a few pictures: take the nearer one
+    const nr = L && !L.big ? g.filter(o => o !== t && o.q > 0.65 && o.size > t.size * 1.5 && o.edge < 2).sort((a, b) => b.size - a.size)[0] : null; C.nearer = nr ? (C.nearer || 0) + 1 : 0; if (C.nearer >= 4) { t = nr; C.nearer = 0; C.last = null; }
+    if (!L && t.size < 0.06 && t.q < 0.8) return {found: false, n: C.nPatch};      // too small to be sure: no new target from it
     const big = g.filter(o => o !== t).sort((a, b) => b.size - a.size)[0];
     return {found: true, gate: true, ...t, area: t.size * t.size * f.w / f.h, next: big ? {nx: big.nx, ny: big.ny, box: big.box, size: big.size} : null};
   }
@@ -2764,7 +2789,8 @@ function direction(nx, ny, f, d) {
   return {az: Math.atan2(r0, fw) / D2R, el: Math.atan2(up, Math.hypot(r0, fw)) / D2R};
 }
 const fresh = d => d && d.age != null && d.age < 1;
-const inSim = () => SERVED && !WS.port && $('aisend').checked && $('aithr').checked;               // the AI has all sticks: only through the vJoy bridge
+const playing = () => !!(window.GAME && GAME.on), simLink = () => playing() || (SERVED && !WS.port);   // built-in simulator, or Liftoff through the bridge
+const inSim = () => simLink() && $('aisend').checked && $('aithr').checked;               // the AI has all sticks: only through the vJoy bridge
 // throttle (simulator only): fly the wanted climb rate, learn the hover throttle on the way
 const TH = {on: false, base: 0, i: 0, alt: null};
 function aiThrottle(d, climb, dt) {
@@ -2774,7 +2800,7 @@ function aiThrottle(d, climb, dt) {
   if (climb == null) climb = clamp(1.2 * (TH.alt - d.alt), 1.5); else TH.alt = d.alt;               // no target: hold the height
   if (d.alt < 0.8) climb = Math.max(climb, 0.6);
   const e = climb - (d.vspd || 0), tilt = Math.max(0.6, Math.cos((d.pitch || 0) * D2R) * Math.cos((d.roll || 0) * D2R));
-  TH.i = clamp(TH.i + 7 * e * dt, 40);
+  TH.i = clamp(TH.i + (d.alt < 0.4 ? 25 : 7) * e * dt, 80);                                       // from the ground quickly up to the hover throttle
   return clamp((TH.base + TH.i + 100) / tilt - 100 + clamp(10 * e, 35), 100);
 }
 // does the sim fly in Angle mode? sticks let go and still tilted = no
@@ -2792,7 +2818,7 @@ function step() {
   let s = 0; for (let i = 0; i < f.p32.length; i += 37) s = (s * 31 + f.p32[i]) | 0; if (s !== sig) { sig = s; sigT = t0; } C.frozen = t0 - sigT > 1000;   // the same picture for a second: game paused or minimised
   const r = find(f), dt = tPrev ? Math.min(0.3, (t0 - tPrev) / 1000) : 0.05; tPrev = t0;
   const max = Math.min(+$('aimax').value, C.bridge && C.bridge.max || 100), k = +$('aigain').value / 8, L = C.last && C.last.found ? C.last : null;
-  const tele = fresh(d) && d.pitch != null && d.gspd_kmh != null && SERVED && !WS.port;            // full telemetry of the simulator
+  const tele = fresh(d) && d.pitch != null && d.gspd_kmh != null && simLink();            // full telemetry of the simulator
   const v = tele ? d.gspd_kmh / 3.6 : 0, rel = tele && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0, vf = v * Math.cos(rel), vr = v * Math.sin(rel);
   const run = want => clamp((12 * (want - vf) + 4 * want) * k, 100), drift = want => clamp(14 * (want - vr) * k, 100);
   let rud = 0, ele = 0, ail = 0, climb = null, seen = r.found;
@@ -2855,6 +2881,7 @@ function step() {
 let pending = false;
 function send() {
   if (!$('aisend').checked || !C.out || pending) return;
+  if (playing()) { GAME.ai(C.out); C.reply = 'ok'; C.bridge = GAME.bridge; return; }                          // stays in the page, whatever else is connected
   if (WS.port) { wsSend(`A,${C.out.ail || 0},${C.out.ele},${C.out.rud}\n`); C.reply = 'radio'; return; }        // radio on Web Serial: never throttle
   if (!SERVED) { C.reply = null; return; }
   pending = true;
@@ -2865,16 +2892,16 @@ function send() {
 
 // ---- what stands between the AI and the quad: the first open point is the next thing to do
 function points(d) {
-  const br = C.bridge || (d && d.ai_bridge), rad = !!WS.port, send = $('aisend').checked, vid = $('vidcard').classList.contains('on') && $('vid').videoWidth > 0, sb = rad ? d && d.sticks && d.sticks.sb === 1 : br && (br.sb ?? br.active), blocked = br && br.blocked || [];
+  const br = C.bridge || (d && d.ai_bridge), rad = !!WS.port && !playing(), send = $('aisend').checked, vid = $('vidcard').classList.contains('on') && $('vid').videoWidth > 0, sb = rad ? d && d.sticks && d.sticks.sb === 1 : br && (br.sb ?? br.active), blocked = br && br.blocked || [];
   const nm = {ail: 'roll', ele: 'pitch', rud: 'yaw', thr: 'throttle'};
   return [
-    ['Picture', vid && !C.frozen, C.frozen ? 'stands still: game paused or minimised' : vid ? `${$('vid').videoWidth} × ${$('vid').videoHeight}` : 'show the game or camera', !vid && 'vwin', 'Game window'],
+    ['Picture', vid && !C.frozen, C.frozen ? 'stands still: game paused or minimised' : vid ? `${$('vid').videoWidth} × ${$('vid').videoHeight}` : 'play here, or show a game or camera', !vid && 'vgame', 'Play'],
     ['Target', C.on ? !!(C.last && C.last.found) || C.phase === 'pass' : mode() === 'object' ? !!T.tpl : !!C.hsv, C.on ? C.state : C.hsv ? 'chosen' : mode() === 'object' ? 'draw a box around it' : 'let the page find the gate, or pick its colour', vid && !C.hsv && (mode() === 'object' ? 'aipick' : 'aifind'), mode() === 'object' ? 'Mark object' : 'Find gate'],
     ['AI running', C.on, C.on ? `${C.fps.toFixed(0)} looks per second` : 'press Start', false],
     ['Steering', send, send ? (rad ? 'through the radio' : $('aithr').checked ? 'all sticks, simulator' : 'throttle stays with you') : 'only showing what it would do', !send && 'aisend', 'Turn on'],
-    ['Connection', rad || !!(br && (br.ready ?? true)), rad ? 'radio on USB' : br ? (br.ready === false ? 'vJoy is not open: see the black window' : 'vJoy bridge') : SERVED ? 'no bridge: start with --vjoy ("Liftoff AI" on the desktop)' : 'open the page from live_telemetry.py, or connect the radio', false],
+    ['Connection', rad || !!(br && (br.ready ?? true)), rad ? 'radio on USB' : br ? (br.ready === false ? 'vJoy is not open: see the black window' : playing() ? 'built-in simulator' : 'vJoy bridge') : SERVED ? 'no bridge: start with --vjoy ("Liftoff AI" on the desktop)' : 'open the page from live_telemetry.py, or connect the radio', false],
     ['Angle mode', ANG.state === 'acro' ? false : ANG.state === 'angle' ? true : null, ANG.state === 'acro' ? 'the quad stays tilted: switch it to Angle in the game' : ANG.state === 'angle' ? 'levels itself' : 'not checked yet: let go of the sticks for 3 s', false],
-    ['SB down', !!sb, sb ? 'AI may steer' : 'flip SB down to hand over', false],
+    ['SB down', !!sb, sb ? 'AI may steer' : playing() ? 'flip SB down, or press B' : 'flip SB down to hand over', false],
     ['Sticks', sb ? blocked.length === 0 : null, blocked.length && sb ? `you hold ${blocked.map(x => nm[x]).join(', ')}: let go` + (blocked.includes('thr') ? ', then SB up and down' : '') : 'centred', false],
   ];
 }
@@ -2885,7 +2912,7 @@ function drawChain(d) {
     let r = rows[i]; if (!r) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), a = document.createElement('button'); li.append(b, s, a); chain.append(li); b.textContent = name; r = rows[i] = {li, s, a, k: ''}; a.onclick = () => { const e = $(r.act); if (e) e.click(); }; }
     const cls = ok === true ? 'yes' : ok === null ? 'open' : i === open ? 'now' : 'no', k = cls + text + act; if (r.k === k) return; r.k = k; r.li.className = cls; r.s.textContent = text; r.act = act; r.a.hidden = !act; r.a.textContent = label || '';
   });
-  const fly = open < 0 && C.on, head = fly ? (C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : $('aithr').checked && !WS.port ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'Steering' ? 'turn on steering' : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'show the game' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
+  const fly = open < 0 && C.on, head = fly ? (C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : $('aithr').checked && simLink() ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'Steering' ? 'turn on steering' : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'choose a picture' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
   say('aihead', head); $('aicard').classList.toggle('flying', fly);
 }
 
@@ -2969,6 +2996,193 @@ const armFrame = () => { const v = $('vid'); if (!chained && v.requestVideoFrame
 const beat = () => { runStep(60); armFrame(); };
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); w.onmessage = beat; w.onerror = () => setInterval(beat, 33); } catch (e) { setInterval(beat, 33); }
 labels();
+})();
+</script>
+<script id="gs-game">
+// ---- built-in simulator: fly gates with the Pocket (USB joystick), a gamepad or the keyboard, hand over to the AI with SB.
+// The AI gets only the picture and the telemetry, as with Liftoff. Its sticks stay inside this page: nothing goes to vJoy or a radio.
+const GAME = window.GAME = (() => {
+const cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot;
+// Velox: hover at 18 % throttle and 10 : 1 thrust, both from the hangar (hover measured); Meteor75: maker / review figures, hover throttle assumed
+const CRAFT = {velox: {name: 'Velox 5in', tw: 10, hov: 0.18, k: 0.25, q: 0.05, r: 0.16, lag: 0.05}, meteor: {name: 'Meteor75', tw: 4.5, hov: 0.35, k: 0.5, q: 0.06, r: 0.06, lag: 0.035}};
+const LOOP = (n, f) => Array.from({length: n}, (_, i) => { const a = i / n * 2 * Math.PI, p = f(a), q = f(a + 0.01); return [p[0], p[1], p[2], Math.atan2(q[0] - p[0], q[2] - p[2]) / D2R]; });
+const COURSES = {
+  straight: {name: 'Four in a row', gates: [[0, 2.2, 10, 0], [0, 2.2, 21, 0], [0, 2.2, 32, 0], [0, 2.2, 43, 0]]},
+  slalom: {name: 'Slalom', gates: [[1.8, 2.2, 10, 0], [-1.8, 2.2, 21, 0], [1.8, 2.2, 32, 0], [-1.8, 2.2, 43, 0], [1.8, 2.2, 54, 0]]},
+  hills: {name: 'Up and down', gates: [[0, 2.2, 10, 0], [0, 3.8, 22, 0], [0, 2.2, 34, 0], [0, 4, 46, 0], [0, 2.2, 58, 0]]},
+  oval: {name: 'Oval', loop: true, gates: LOOP(8, a => [18 - 18 * Math.cos(a), 2.2, 24 * Math.sin(a)])},
+  race: {name: 'Race track', loop: true, gates: LOOP(12, a => { const r = 30 + 6 * Math.cos(2 * a) + 3 * Math.sin(3 * a); return [36 - r * Math.cos(a), 2.6 + 0.9 * Math.sin(2 * a), 1.1 * r * Math.sin(a)]; })},
+};
+const IN = 1.1, OUT = 1.45, DEEP = 0.12;
+const COL = {orange: [1, 0.36, 0.08], pink: [1, 0.2, 0.64], blue: [0.1, 0.42, 1]};
+const LIGHT = {day: {sun: [0.45, 0.8, -0.4], sunC: [1, 0.97, 0.9], amb: 0.6, top: [0.27, 0.52, 0.86], low: [0.74, 0.86, 0.95]}, evening: {sun: [-0.85, 0.28, 0.45], sunC: [1, 0.72, 0.45], amb: 0.42, top: [0.22, 0.28, 0.5], low: [0.98, 0.7, 0.48]}, overcast: {sun: [0.1, 1, 0.1], sunC: [0.55, 0.57, 0.6], amb: 0.62, top: [0.6, 0.65, 0.7], low: [0.78, 0.81, 0.83]}};
+const opt = Object.assign({course: 'oval', craft: 'velox', mode: 'angle', color: 'orange', light: 'day', ghost: 'ai', sound: false}, (() => { try { return JSON.parse(localStorage.getItem('game')) || {}; } catch (e) { return {}; } })());
+const keep = () => { try { localStorage.setItem('game', JSON.stringify(opt)); } catch (e) {} };
+const cv = $('gcv'), X = {on: false, S: null, opt, COURSES, passed: 0, hits: 0, missed: 0, crashes: 0, laps: [], best: {}, bridge: {ready: true, sb: false, max: 30, active: false, blocked: [], thr: null, why: 'SB up'}, truth: null};
+let gates = [], start = null;
+
+// ---- drawing: plain WebGL, everything that stands still is one mesh ---------------------------------------------------------
+let gl = null, P = null, SKY = null, mesh = null, shadow = null, quadM = null, arrowM = null, res = 1;
+const VS = 'attribute vec3 p,n;attribute vec4 c;uniform mat4 m,w;varying vec3 vn,vp;varying vec4 vc;void main(){vec4 q=w*vec4(p,1.);vp=q.xyz;vn=mat3(w)*n;vc=c;gl_Position=m*q;}';
+const FS = `precision highp float;varying vec3 vn,vp;varying vec4 vc;uniform vec3 eye,sun,sunC,low;uniform float amb;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 c=vc.rgb;float d=distance(vp,eye);
+if(vc.a>1.5){float near=exp(-d*.03);c=mix(vec3(.33,.47,.2),vec3(.42,.54,.24),step(.5,fract(vp.x*.125)));c*=.82+.36*ns(vp.xz*.35);c*=1.+(ns(vp.xz*7.)-.5)*.5*near;c=mix(c,vec3(.6,.52,.3),smoothstep(.62,.8,ns(vp.xz*.06+3.))*.7);c*=vc.r;}
+float l=vc.a>1.5?max(sun.y,.35):max(dot(normalize(vn),sun),0.);c*=amb+(1.05-amb)*l*sunC;if(vc.a<.9)c=vc.rgb;c=mix(c,low,1.-exp(-d*d*.000022));gl_FragColor=vec4(c,1);}`;
+const SV = 'attribute vec2 p;uniform mat3 r;uniform vec2 f;varying vec3 d;void main(){d=r*vec3(p*f,1.);gl_Position=vec4(p,.9999,1);}';
+const SF = 'precision mediump float;varying vec3 d;uniform vec3 top,low,sun,sunC;void main(){vec3 n=normalize(d);vec3 c=mix(low,top,smoothstep(-.02,.55,n.y));c+=sunC*(pow(max(dot(n,sun),0.),600.)*.9+pow(max(dot(n,sun),0.),12.)*.16);gl_FragColor=vec4(c,1);}';
+function prog(v, f) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+  gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return {p, u, a: k => gl.getAttribLocation(p, k)}; }
+const upload = v => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); return {b, n: v.length / 10}; };
+function quadF(out, a, b, c, d, col) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = hyp(...n) || 1; n = n.map(x => x / l); for (const p of [a, b, c, a, c, d]) out.push(...p, ...n, ...col); }
+function box(out, [cx, cy, cz], [hx, hy, hz], yaw, col) {
+  const s = Math.sin(yaw * D2R), c = Math.cos(yaw * D2R), P = (x, y, z) => [cx + x * hx * c + z * hz * s, cy + y * hy, cz - x * hx * s + z * hz * c], k = [...col, 1];
+  for (const f of [[[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]], [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]]]) quadF(out, ...f.map(a => P(...a)), k); }
+function cone(out, x, y, z, r, h, col) { const N = 7, k = [...col, 1]; for (let i = 0; i < N; i++) { const a = i / N * 6.283, b = (i + 1) / N * 6.283, A = [x + r * Math.cos(a), y, z + r * Math.sin(a)], B = [x + r * Math.cos(b), y, z + r * Math.sin(b)], T = [x, y + h, z], m = (a + b) / 2, n = [Math.cos(m) * 0.9, 0.44, Math.sin(m) * 0.9]; for (const p of [A, T, B]) out.push(...p, ...n, ...k); } }
+function build() {
+  const v = [], c = COL[opt.color]; let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, free = (x, z, m) => gates.every(g => hyp(g.x - x, g.z - z) > m) && gates.every((g, i) => { const h = gates[(i + 1) % gates.length], n = 8; for (let k = 1; k < n; k++) if (hyp(g.x + (h.x - g.x) * k / n - x, g.z + (h.z - g.z) * k / n - z) < m) return false; return true; }) && hyp(start.x - x, start.z - z) > m;
+  const mid = [gates.reduce((a, g) => a + g.x, 0) / gates.length, gates.reduce((a, g) => a + g.z, 0) / gates.length];
+  for (const g of gates) { const sn = Math.sin(g.yaw * D2R), cs = Math.cos(g.yaw * D2R), at = (u, y) => [g.x + u * cs, g.y + y, g.z - u * sn], w = (OUT - IN) / 2, m = (OUT + IN) / 2;
+    box(v, at(0, m), [OUT, w, DEEP], g.yaw, c); box(v, at(0, -m), [OUT, w, DEEP], g.yaw, c); box(v, at(-m, 0), [w, IN, DEEP], g.yaw, c); box(v, at(m, 0), [w, IN, DEEP], g.yaw, c);
+    const foot = g.y - OUT; if (foot > 0.05) for (const u of [-m, m]) box(v, [at(u, 0)[0], foot / 2, at(u, 0)[2]], [0.05, foot / 2, 0.05], g.yaw, [0.75, 0.77, 0.78]); }
+  for (let i = 0; i < 260; i++) { const a = rnd() * 6.283, d = 14 + rnd() * 130, x = mid[0] + Math.cos(a) * d, z = mid[1] + Math.sin(a) * d, h = 4 + rnd() * 6; if (!free(x, z, 9)) continue; const gr = 0.75 + rnd() * 0.4; box(v, [x, h * 0.12, z], [0.16, h * 0.12, 0.16], 0, [0.36, 0.25, 0.16]); cone(v, x, h * 0.2, z, h * 0.27, h * 0.5, [0.13 * gr, 0.33 * gr, 0.15 * gr]); cone(v, x, h * 0.45, z, h * 0.2, h * 0.55, [0.16 * gr, 0.4 * gr, 0.18 * gr]); }
+  for (let i = 0; i < 40; i++) { const x = mid[0] + (rnd() - 0.5) * 110, z = mid[1] + (rnd() - 0.5) * 110; if (free(x, z, 4)) box(v, [x, 0.55, z], [0.9, 0.55, 0.6], rnd() * 180, [0.82, 0.66, 0.32]); }
+  const barn = [mid[0] + 60, mid[1] + 40]; box(v, [barn[0], 3, barn[1]], [7, 3, 5], 20, [0.55, 0.2, 0.16]); box(v, [barn[0], 6.4, barn[1]], [7.4, 0.5, 5.4], 20, [0.3, 0.3, 0.32]);
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const s0 = Math.sin(start.yaw * D2R), c0 = Math.cos(start.yaw * D2R); box(v, [start.x + (a * c0 + b * s0) * 0.5, 0.01, start.z + (b * c0 - a * s0) * 0.5], a ? [0.03, 0.01, 0.53] : [0.53, 0.01, 0.03], start.yaw, [0.9, 0.92, 0.93]); }
+  // shadows: the same mesh pressed flat along the sun's direction, drawn as darker ground
+  const S = LIGHT[opt.light].sun, sh = []; for (let i = 0; i < v.length; i += 10) { const y = v[i + 1]; sh.push(v[i] - S[0] / S[1] * Math.min(y, 14), 0, v[i + 2] - S[2] / S[1] * Math.min(y, 14), 0, 1, 0, 0.55, 0, 0, 2); }
+  const B = 700, G = []; quadF(G, [-B, 0, -B], [-B, 0, B], [B, 0, B], [B, 0, -B], [1, 0, 0, 2]); for (const m of [mesh, shadow]) if (m) gl.deleteBuffer(m.b); mesh = upload(G.concat(v)); shadow = opt.light === 'overcast' ? null : upload(sh);
+}
+function init() {
+  gl = cv.getContext('webgl', {antialias: true, alpha: false, powerPreference: 'high-performance'}); if (!gl) return false;
+  P = prog(VS, FS); SKY = prog(SV, SF); SKY.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, SKY.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const q = []; for (const a of [45, -45]) box(q, [0, 0, 0], [0.16, 0.012, 0.02], a, [0.15, 0.16, 0.18]); box(q, [0, 0.03, 0], [0.05, 0.03, 0.09], 0, [1, 1, 1]); for (const [x, z] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) box(q, [x * 0.113, 0.03, z * 0.113], [0.065, 0.004, 0.065], 0, [1, 1, 1]); for (let i = 9; i < q.length; i += 10) q[i] = 0.5; quadM = upload(q);
+  const w = []; quadF(w, [-0.45, 0.45, 0], [0, 0, 0], [0.45, 0.45, 0], [0, 0.28, 0], [1, 1, 1, 0.5]); quadF(w, [-0.45, 0.45, 0], [0, 0.28, 0], [0.45, 0.45, 0], [0, 0, 0], [1, 1, 1, 0.5]); arrowM = upload(w); return true;
+}
+const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], place = (x, y, z, yaw, k = 1) => { const s = Math.sin(yaw * D2R) * k, c = Math.cos(yaw * D2R) * k; return [c, 0, -s, 0, 0, k, 0, 0, s, 0, c, 0, x, y, z, 1]; };
+function render() {
+  const S = X.S, L = LIGHT[opt.light], ln = hyp(...L.sun), sun = L.sun.map(v => v / ln), w = Math.round(1280 * res / 16) * 16, h = Math.round(w * 9 / 16); if (cv.width !== w) { cv.width = w; cv.height = h; }
+  const ct = Math.cos(CAM.tilt * D2R), st = Math.sin(CAM.tilt * D2R), F = S.F.map((v, i) => v * ct + S.U[i] * st), U = S.U.map((v, i) => v * ct - S.F[i] * st), R = S.R, e = [S.x, S.y + 0.03, S.z], fx = 1 / Math.tan(CAM.fov / 2 * D2R), fy = fx * w / h, n = 0.04, f = 900, A = (f + n) / (f - n), B = -2 * f * n / (f - n), t = a => -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]);
+  const M = []; for (let i = 0; i < 3; i++) M.push(fx * R[i], fy * U[i], A * F[i], F[i]); M.push(fx * t(R), fy * t(U), A * t(F) + B, t(F));
+  gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(SKY.p); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, SKY.b); const sp = SKY.a('p'); gl.enableVertexAttribArray(sp); gl.vertexAttribPointer(sp, 2, gl.FLOAT, false, 0, 0);
+  gl.uniformMatrix3fv(SKY.u.r, false, [...R, ...U, ...F]); gl.uniform2f(SKY.u.f, 1 / fx, 1 / fy); gl.uniform3fv(SKY.u.top, L.top); gl.uniform3fv(SKY.u.low, L.low); gl.uniform3fv(SKY.u.sun, sun); gl.uniform3fv(SKY.u.sunC, opt.light === 'overcast' ? [0, 0, 0] : L.sunC); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
+  gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.m, false, M); gl.uniform3fv(P.u.eye, e); gl.uniform3fv(P.u.sun, sun); gl.uniform3fv(P.u.sunC, L.sunC); gl.uniform3fv(P.u.low, L.low); gl.uniform1f(P.u.amb, L.amb);
+  const draw = (m, W) => { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); [['p', 3, 0], ['n', 3, 12], ['c', 4, 24]].forEach(([k, z, o]) => { const l = P.a(k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 40, o); }); gl.uniformMatrix4fv(P.u.w, false, W); gl.drawArrays(gl.TRIANGLES, 0, m.n); };
+  draw(mesh, ID); if (shadow) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); draw(shadow, place(0, 0.015, 0, 0)); gl.disable(gl.POLYGON_OFFSET_FILL); }
+  const g = gates[S.next]; if (g) { draw(arrowM, place(g.x, g.y + OUT + 0.25 + 0.12 * Math.sin(S.t * 4), g.z, g.yaw)); const c = [g.x - e[0], g.y - e[1], g.z - e[2]], d = a => a[0] * c[0] + a[1] * c[1] + a[2] * c[2], z = d(F); X.truth = z > 0.3 ? [fx * d(R) / z, -fy * d(U) / z, z] : null; }
+  const gh = ghost(); if (gh) draw(quadM, place(...gh, 3));
+}
+
+// ---- controls ------------------------------------------------------------------------------------------------------------
+const RADIO = /radiomaster|pocket|edgetx|opentx|frsky|jumper|betafpv|tango|boxer|zorro|taranis|tx16|radio/i, keys = {}; let sbKey = false, wiz = null, padId = '', btnWas = false;
+const maps = (() => { try { return JSON.parse(localStorage.getItem('gamepads')) || {}; } catch (e) { return {}; } })();
+function pad() { const l = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected && !/vjoy/i.test(p.id)); return l.find(p => maps[p.id]) || l.find(p => RADIO.test(p.id)) || l.find(p => p.mapping === 'standard') || l.find(p => p.axes.length >= 4) || null; }
+// EdgeTX "USB Joystick (HID)": channel 1 to 8 on axes 0 to 7: roll, pitch, throttle, yaw, arm, SB
+const mapOf = p => maps[p.id] || (p.mapping === 'standard' ? {ail: [2, 1], ele: [3, -1], thr: [1, -1], rud: [0, 1], spring: true} : {ail: [0, 1], ele: [1, 1], thr: [2, 1], rud: [3, 1], sb: [5, 1]});
+function pilot() {                                              // sticks -1..1; spring = throttle returns to the middle, so it commands climb and the height is held
+  const p = pad(); padId = p ? p.id : ''; if (p) { const m = mapOf(p), g = k => m[k] ? cl((p.axes[m[k][0]] || 0) * m[k][1], 1) : 0, dz = v => Math.abs(v) < 0.04 ? 0 : v, b = m.spring && p.buttons[0] && p.buttons[0].pressed; if (b && !btnWas) sbKey = !sbKey; btnWas = b;
+    const use = Object.values(keys).some(Boolean); if (!use) return {ail: m.spring ? dz(g('ail')) : g('ail'), ele: m.spring ? dz(g('ele')) : g('ele'), rud: m.spring ? dz(g('rud')) : g('rud'), thr: m.spring ? dz(g('thr')) : g('thr'), spring: !!m.spring, sb: m.sb ? g('sb') > 0.5 || sbKey : sbKey}; }
+  const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), to = pilot.k = pilot.k || {ail: 0, ele: 0, rud: 0, thr: 0}, want = {ail: k('ArrowRight', 'ArrowLeft') * 0.5, ele: k('ArrowUp', 'ArrowDown') * 0.5, rud: k('KeyD', 'KeyA') * 0.35, thr: k('KeyW', 'KeyS') * 0.8};
+  for (const i in to) to[i] += (want[i] - to[i]) * 0.18; return {...to, spring: true, sb: sbKey}; }
+document.addEventListener('keydown', e => { if (!X.on || (e.target.closest && e.target.closest('input,select,textarea'))) return; if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyB') { sbKey = !sbKey; } if (e.code === 'KeyR') reset(true); if (e.code === 'KeyF') full(); });
+document.addEventListener('keyup', e => { keys[e.code] = false; }); window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+const STEPS = [['thr', 'Push the throttle stick all the way up'], ['rud', 'Push the yaw stick all the way right'], ['ele', 'Push the pitch stick all the way forward'], ['ail', 'Push the roll stick all the way right'], ['sb', 'Flip the switch that hands over to the AI (SB down)']];
+function wizard() {                                             // learn axis and direction of each stick, kept per controller
+  const p = pad(); if (!p) { say(''); wiz = null; return; } const now = performance.now(), W = wiz;
+  if (!W.rest) { say('Throttle down, the other sticks in the middle, SB up'); if (now - W.t > 2500) { W.rest = [...p.axes]; W.i = 0; W.m = {}; W.hold = 0; } return; }
+  const [k, text] = STEPS[W.i]; say(text + (k === 'sb' ? ', or press Skip' : '')); let b = -1, m = 0.55; p.axes.forEach((v, i) => { const d = Math.abs(v - W.rest[i]); if (d > m && !Object.values(W.m).some(a => a[0] === i)) { m = d; b = i; } });
+  if (b < 0) { W.hold = 0; return; } if (!W.hold) W.hold = now; if (now - W.hold < 350) return; W.m[k] = [b, Math.sign(p.axes[b] - W.rest[b])]; W.hold = 0; if (k === 'thr' && Math.abs(W.rest[b]) < 0.4) W.m.spring = true; W.i++; if (W.i >= STEPS.length) finish(); }
+function finish() { const p = pad(); if (p && wiz.m && wiz.m.ail) { maps[p.id] = wiz.m; try { localStorage.setItem('gamepads', JSON.stringify(maps)); } catch (e) {} } wiz = null; say(''); $('gwiz').textContent = 'Set up sticks'; reset(true); }
+
+// ---- flight --------------------------------------------------------------------------------------------------------------
+const norm = a => { const l = hyp(...a) || 1; return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function pose(yaw) { const s = Math.sin(yaw * D2R), c = Math.cos(yaw * D2R); return {F: [s, 0, c], R: [c, 0, -s], U: [0, 1, 0]}; }
+function reset(all) {                                           // all: back to the start; otherwise to the gate before
+  const o = X.S, i = !all && o ? o.next : 0, g = all || !o || i === 0 || !gates[i - 1] ? start : {x: gates[i - 1].x, y: 0.08, z: gates[i - 1].z, yaw: gates[i - 1].yaw};
+  X.S = {...g, ...pose(g.yaw), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 0, next: i, t: 0, state: 'wait', lap: all || !o ? null : o.lap, st: {ail: 0, ele: 0, rud: 0, thr: -100}, dead: 0};
+  if (X.S.lap) X.S.lap.clean = false; ai.t = -9; if (window.COP && COP.reset) COP.reset(); }
+const ai = {ail: 0, ele: 0, rud: 0, thr: null, t: -9}, block = {ail: -9, ele: -9, rud: -9, ref: null, thr: false};
+function mix(p, now, C) {                                       // the same rules as the vJoy bridge: AI adds up to 30 %, a stick the pilot moves is his, SB up ends it
+  const S = X.S, fresh = now - ai.t < 0.3, on = p.sb && fresh, out = {ail: p.ail, ele: p.ele, rud: p.rud}; let why = on ? 'steering' : p.sb ? 'no data from the AI' : 'SB up', thr;
+  for (const k of ['ail', 'ele', 'rud']) { if (Math.abs(p[k]) > 0.25) block[k] = now + 0.5; if (on && now >= block[k]) out[k] = cl(p[k] + cl(ai[k] / 100, 0.3), 1); else if (on) why = 'pilot has ' + k; }
+  const hold = climb => { const tilt = Math.max(0.5, S.U[1]), a = Math.max(0, 9.81 + 4 * (climb - S.vy)) / 9.81 / tilt; return cl01(C.hov * Math.pow(a, 1 / C.p)) * 200 - 100; };
+  if (p.spring) { if (Math.abs(p.thr) > 0.1 || S.h == null) S.h = S.y; thr = hold(Math.abs(p.thr) > 0.1 ? p.thr * 3.5 : cl(1.5 * (S.h - S.y), 1.5)); } else thr = p.thr * 100;
+  if (!p.sb) { block.ref = null; block.thr = false; } else if (on && ai.thr != null && !block.thr) { if (block.ref == null) block.ref = p.thr; if (Math.abs(p.thr - block.ref) > 0.3) { block.thr = true; } else { thr = ai.thr; S.h = S.y; } }
+  const bl = ['ail', 'ele', 'rud'].filter(k => now < block[k]).concat(block.thr ? ['thr'] : []), took = on && ai.thr != null && !block.thr;
+  X.bridge = {ready: true, sb: p.sb, max: 30, active: on, blocked: bl, ail: Math.round((out.ail - p.ail) * 100), ele: Math.round((out.ele - p.ele) * 100), rud: Math.round((out.rud - p.rud) * 100), thr: took ? Math.round(ai.thr) : null, why};
+  return {...out, thr, ai: on}; }
+function turn(S, r, p, y) { const {R, U, F} = S; const u1 = U.map((v, i) => v + R[i] * r - F[i] * p), f1 = F.map((v, i) => v + U[i] * p + R[i] * y); S.F = norm(f1); const k = dot(u1, S.F); S.U = norm(u1.map((v, i) => v - S.F[i] * k)); const [a, b, c] = S.U, [d, e, f] = S.F; S.R = [b * f - c * e, c * d - a * f, a * e - b * d]; }
+const rate = v => v * (200 + 470 * v * v);
+function step(S, C, c, h) {
+  const roll = Math.atan2(-S.R[1], S.U[1]) / D2R, pitch = Math.asin(cl(S.F[1], 1)) / D2R; let wr, wp;
+  if (opt.mode === 'angle') { wr = cl((c.ail * 55 - roll) * 9, 500); wp = cl((-c.ele * 55 - pitch) * 9, 500); } else { wr = rate(c.ail); wp = -rate(c.ele); }
+  const a = h / 0.03; S.wr += (wr - S.wr) * a; S.wp += (wp - S.wp) * a; S.wy += (rate(c.rud) - S.wy) * a; turn(S, S.wr * D2R * h, S.wp * D2R * h, S.wy * D2R * h);
+  const u = Math.max(0.02, cl01((c.thr + 100) / 200)); S.T += (9.81 * C.tw * Math.pow(u, C.p) - S.T) * h / C.lag; const v = hyp(S.vx, S.vy, S.vz), dr = C.k + C.q * v, px = S.x, py = S.y, pz = S.z;
+  S.vx += (S.U[0] * S.T - dr * S.vx) * h; S.vy += (S.U[1] * S.T - 9.81 - dr * S.vy) * h; S.vz += (S.U[2] * S.T - dr * S.vz) * h; S.x += S.vx * h; S.y += S.vy * h; S.z += S.vz * h;
+  if (S.y < 0.08) { if (S.vy < -3.5 || S.U[1] < 0.5 || hyp(S.vx, S.vz) > 6) return crash('ground'); S.y = 0.08; if (S.vy < 0) S.vy = 0; const f = Math.exp(-6 * h); S.vx *= f; S.vz *= f; const y = Math.atan2(S.F[0], S.F[2]) / D2R; if (S.T < 9.81) Object.assign(S, pose(y), {wr: 0, wp: 0}); }
+  for (let i = 0; i < gates.length; i++) { const g = gates[i], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R), dx = S.x - g.x, dz = S.z - g.z, w = dx * s + dz * k; if (Math.abs(w) > 3) continue; const uu = dx * k - dz * s, vv = S.y - g.y, m = Math.max(Math.abs(uu), Math.abs(vv));
+    if (Math.abs(w) < DEEP + C.r && m > IN - C.r && m < OUT + C.r) { X.hits++; if (v > 3.5) return crash('gate'); const n = Math.abs(uu) > Math.abs(vv) ? [k * Math.sign(uu), 0, -s * Math.sign(uu)] : [0, Math.sign(vv), 0], side = m < (IN + OUT) / 2 ? -1 : 1; S.x = px; S.y = py; S.z = pz; S.vx = n[0] * side * 1.2; S.vy = n[1] * side * 1.2; S.vz = n[2] * side * 1.2; if (S.lap) S.lap.clean = false; return; }
+    const w0 = (px - g.x) * s + (pz - g.z) * k; if (i === S.next && w0 < 0 && w >= 0) { if (m < IN) gatePassed(S, i); else if (m < 5) X.missed++; } }
+  if (hyp(S.x - gates[0].x, S.z - gates[0].z) > 260 || S.y > 80) crash('too far away'); }
+function crash(why) { const S = X.S; if (S.state === 'crash') return; X.crashes++; S.state = 'crash'; S.dead = 0; S.why = why; if (S.lap) S.lap.clean = false; beep(90, 0.25); }
+// ---- laps and ghosts: best clean run per course and craft, for you and for the AI
+const bkey = () => `gamebest:${opt.course}:${opt.craft}`; const clock = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+function loadBest() { try { X.best = JSON.parse(localStorage.getItem(bkey())) || {}; } catch (e) { X.best = {}; } }
+function gatePassed(S, i) {
+  X.passed++; beep(880, 0.06); const L = S.lap, done = COURSES[opt.course].loop ? i === 0 && L && L.n >= gates.length : i === gates.length - 1 && L;
+  if (L) L.n++; if (done) { const t = S.t - L.t0, share = L.ai / Math.max(1, L.steps), who = share > 0.9 ? 'ai' : share < 0.05 ? 'you' : 'both', r = {t, who, clean: L.clean}; X.laps.push(r); beep(1320, 0.18);
+    if (who !== 'both' && L.clean && (!X.best[who] || t < X.best[who].t)) { X.best[who] = {t, path: L.path}; r.best = true; try { localStorage.setItem(bkey(), JSON.stringify(X.best)); } catch (e) {} }
+    S.lap = null; if (!COURSES[opt.course].loop) { S.next = 0; S.state = 'done'; S.dead = 0; return; } }
+  if (i === 0) S.lap = {t0: S.t, n: 1, ai: 0, steps: 0, clean: true, path: [], tp: -1}; S.next = (i + 1) % gates.length; }
+function ghost() { const S = X.S, b = X.best[opt.ghost], L = S.lap; if (!b || !L || !b.path) return null; const k = (S.t - L.t0) * 10, i = Math.floor(k); if (i + 1 >= b.path.length) return null; const a = b.path[i], c = b.path[i + 1], f = k - i; if (hyp(a[0] - S.x, a[2] - S.z) < 0.7) return null; return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f, a[3]]; }
+// ---- sound: motors follow the throttle
+let ac = null, osc = null, gain = null;
+function sound() { if (!opt.sound || !X.on) { if (gain) gain.gain.value = 0; return; } if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); osc.type = 'sawtooth'; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400; gain = ac.createGain(); gain.gain.value = 0; osc.connect(f).connect(gain).connect(ac.destination); osc.start(); } }
+function beep(f, d) { if (!ac || !opt.sound) return; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); }
+
+// ---- loop ----------------------------------------------------------------------------------------------------------------
+let last = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
+const say = t => { if (msg === t) return; msg = t; $('gsay').textContent = t; $('gsay').hidden = !t; };
+function loop(now) {
+  if (!X.on) return; requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0); slow += ((now - last) - slow) * 0.05; last = now; frames++;
+  if (frames > 90 && frames % 60 === 0) { if (slow > 24 && res > 0.5) res = Math.max(0.5, res - 0.15); else if (slow < 14 && res < 1.25) res = Math.min(1.25, res + 0.1); }          // keep it fluid: fewer pixels on a slow machine
+  const C = CRAFT[opt.craft], p = pilot(), t = performance.now() / 1000; let S = X.S; C.p = Math.log(1 / C.tw) / Math.log(C.hov); if (wiz) { p.sb = false; wizard(); }
+  const c = mix(p, t, C); S.st = c;
+  if (!wiz) {
+    if (S.state === 'wait') {                                    // on the ground: the AI, a push on a springy stick, or throttle down and then up (radio)
+      if (!p.spring && p.thr < -0.9) S.low = true; if (p.sb ? c.ai : p.spring ? p.thr > 0.2 : S.low && p.thr > -0.85) S.state = 'fly';
+      say(S.state === 'fly' ? '' : p.sb ? 'AI is looking for the gate' : p.spring ? (padId ? 'Left stick up to take off' : 'Press W to take off') : S.low ? 'Throttle up to fly' : 'Throttle all the way down first'); }
+    else if (S.state === 'crash') { S.dead += dt; say(S.why === 'gate' ? 'Hit the gate' : S.why === 'ground' ? 'Crashed' : 'Too far away'); S.vy -= 9.81 * dt; S.y = Math.max(0.08, S.y + S.vy * dt); turn(S, 6 * dt, 3 * dt, 2 * dt); if (S.dead > 1.1) { reset(false); S = X.S; } }
+    else if (S.state === 'done') { S.dead += dt; const r = X.laps[X.laps.length - 1]; say(`${clock(r.t)}${r.best ? ', new best' : ''}`); if (S.dead > 2.5) { reset(true); S = X.S; } }
+    if (S.state === 'fly') { say(''); acc += dt; while (acc > 0 && S.state === 'fly') { step(S, C, c, 1 / 400); acc -= 1 / 400; S.t += 1 / 400; const L = S.lap; if (L) { L.steps++; if (c.ai && c.thr === ai.thr) L.ai++; else if (c.ai) L.ai += 0.5; if (S.t - L.t0 >= L.path.length * 0.1) L.path.push([+S.x.toFixed(2), +S.y.toFixed(2), +S.z.toFixed(2), Math.round(Math.atan2(S.F[0], S.F[2]) / D2R)]); } } } else acc = 0;
+  }
+  if (p.sb && !wiz && window.COP && !COP.on && t - aiTry > 1) { aiTry = t; if (['gate', 'policy'].includes($('aimode').value)) COP.setOn(true); }                 // SB down in the game also starts the AI
+  render(); if (gain && opt.sound) { gain.gain.value = S.state === 'fly' ? 0.025 : 0; osc.frequency.value = 90 + 420 * cl01((c.thr + 100) / 200); }
+  tele = telemetry(); FAST.d = tele; FAST.n++; FAST.t = now; if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; } fastDraw();
+  if (now - tBar > 100) { tBar = now; bar(); }
+}
+function telemetry() {
+  const S = X.S, v = hyp(S.vx, S.vz), s = Date.now() / 1000, yaw = (Math.atan2(S.F[0], S.F[2]) / D2R + 360) % 360, la = 50 + S.z / 111320, lo = 10 + S.x / (111320 * Math.cos(50 * D2R)), l = track[track.length - 1]; if (!l || hyp((l[0] - la) * 111320, (l[1] - lo) * 71500) > 0.5) { track.push([la, lo]); if (track.length > 1500) track = track.slice(-1000); }
+  return {age: 0, last: s, frames, bad_crc: 0, cells: 6, link: 'game', log: 'built-in simulator', mode: (opt.mode === 'angle' ? 'ANGL' : 'ACRO') + (S.state === 'fly' ? '' : '*'), sats: 99, rqly: 100, alt: Math.max(0, S.y - 0.08), vspd: S.vy, gspd_kmh: v * 3.6, hdg: v > 0.5 ? (Math.atan2(S.vx, S.vz) / D2R + 360) % 360 : yaw, yaw, pitch: Math.asin(cl(S.F[1], 1)) / D2R, roll: Math.atan2(-S.R[1], S.U[1]) / D2R, lat: la, lon: lo, volt: null, mnvr: null,
+    sticks: {ail: Math.round(S.st.ail * 100), ele: Math.round(S.st.ele * 100), rud: Math.round(S.st.rud * 100), thr: Math.round(S.st.thr), dial: null, sa: 1, sb: X.bridge.sb ? 1 : -1, sc: null, sd: null, t: s}, ai_bridge: X.bridge}; }
+const put = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } };
+function bar() { const S = X.S, L = S.lap, b = X.best, r = X.laps[X.laps.length - 1]; put('glap', `Gate ${S.next + 1} of ${gates.length}` + (L ? `   ${clock(S.t - L.t0)}` : '') + (r ? `   last ${clock(r.t)} ${{ai: 'AI', you: 'you', both: 'shared'}[r.who]}${r.clean ? '' : ' (with contact)'}` : ''));
+  put('gyou', b.you ? clock(b.you.t) : 'no clean run yet'); put('gai', b.ai ? clock(b.ai.t) : 'no clean run yet'); put('gpad', padId ? padId.replace(/\s*\(.*$/, '').slice(0, 34) : 'Keyboard: W S height, A D turn, arrows tilt'); $('gwiz').hidden = !padId; $('gwho').className = X.bridge.active ? 'ai' : ''; put('gwho', X.bridge.active ? 'AI flies' : X.bridge.sb ? 'AI is getting ready' : 'You fly'); }
+function course() { const c = COURSES[opt.course]; gates = c.gates.map(([x, y, z, yaw]) => ({x, y, z, yaw})); const g = gates[0], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R); start = {x: g.x - 8 * s, y: 0.08, z: g.z - 8 * k, yaw: g.yaw}; X.gates = gates; if (opt.course !== 'oval' && opt.course !== 'race') start.x = 0; loadBest(); X.passed = X.hits = X.missed = X.crashes = 0; X.laps = []; track = []; build(); reset(true); }
+function full() { const w = document.querySelector('.vwrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen().catch(() => {}); }
+X.start = () => { $('vgame').blur();
+  if (X.on) return; stopVideo(); if (window.RP && RP.on) $('rpclose').click(); try { if (!gl && !init()) throw new Error('no WebGL'); } catch (e) { showVideo(true); $('vinfo').textContent = 'The simulator needs WebGL (graphics acceleration in the browser settings): ' + e.message; return; }
+  X.on = true; document.body.classList.add('game'); GSX.play(true); course(); render(); stream = cv.captureStream(); $('vid').srcObject = stream; $('vid').play().catch(() => {}); showVideo(true); $('vbtn').textContent = 'Stop picture'; $('vinfo').textContent = ''; stopDemo('built-in simulator');
+  sbKey = false; block.thr = false; for (const id of ['aisend', 'aithr']) if (!$(id).checked) $(id).click(); sound(); last = performance.now(); frames = 0; requestAnimationFrame(loop); slog('Built-in simulator started. SB down (or key B) hands over to the AI; nothing leaves this page.', 'ok'); };
+X.stop = () => { if (!X.on) return; X.on = false; wiz = null; say(''); document.body.classList.remove('game'); if (document.fullscreenElement) document.exitFullscreen(); if (window.COP) COP.setOn(false); GSX.play(false); for (const id of ['aisend', 'aithr']) if ($(id).checked) $(id).click(); sound(); FAST.d = null; if (WS.port || !SERVED) FAST.t = -1e9; };      // steering for real never carries over from the game to a quad
+X.ai = o => { Object.assign(ai, {ail: o.ail || 0, ele: o.ele || 0, rud: o.rud || 0, thr: o.thr, t: performance.now() / 1000}); };
+X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
+$('vgame').onclick = () => X.on ? reset(true) : X.start(); $('gfull').onclick = full; $('greset').onclick = () => reset(true); $('gwiz').onclick = () => { if (wiz) { if (wiz.i === 4) finish(); else { wiz = null; say(''); $('gwiz').textContent = 'Set up sticks'; } } else { wiz = {t: performance.now()}; $('gwiz').textContent = 'Skip'; } };
+$('gcourse').innerHTML = Object.entries(COURSES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+for (const [id, k] of [['gcourse', 'course'], ['gcraft', 'craft'], ['gmode', 'mode'], ['gcolor', 'color'], ['glight', 'light'], ['gghost', 'ghost']]) { if (![...$(id).options].some(o => o.value === opt[k])) opt[k] = $(id).options[0].value; $(id).value = opt[k]; $(id).onchange = () => { opt[k] = $(id).value; keep(); $(id).blur(); if (!X.on) return; if (k === 'color' && window.COP) COP.forget(); if (k === 'course') course(); else if (k === 'craft') { loadBest(); reset(true); } else if (k === 'color' || k === 'light') build(); }; }
+$('gsound').checked = opt.sound; $('gsound').onchange = () => { opt.sound = $('gsound').checked; keep(); sound(); };
+if (new URLSearchParams(location.search).has('play')) X.start();
+return X;
 })();
 </script>
 </body>

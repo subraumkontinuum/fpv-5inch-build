@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""The built-in simulator (button Play), with a stand-in for the Pocket as USB joystick.
+
+Checks: the Pocket is picked (not a gear shifter or vJoy), throttle down-then-up takes off, sticks move the quad the right way, SB down hands
+over to the AI, a stick and the throttle take back, SB up ends it, nothing is ever sent to the tool or a radio, and the AI flies every course.
+  python site-tools/game_test.py [--leaflet DIR] [--full] [--shot PREFIX]      (--full: whoop, other colours and light, faster)
+"""
+import argparse, asyncio, http.server, sys, threading
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+FAIL = []
+PADS = """window.__ax = [0, 0, -1, 0, -1, -1, -1, -1];
+navigator.getGamepads = () => { const b = Array.from({length: 24}, () => ({pressed: false, value: 0})); return [
+  {id: 'T500 RS Gear Shift (Vendor: 044f)', index: 0, connected: true, mapping: '', axes: [0, 0], buttons: b}, {id: 'vJoy - Virtual Joystick', index: 1, connected: true, mapping: '', axes: [0, 0, 0, 0, 0, 0, 0, 0], buttons: b},
+  {id: 'Radiomaster Pocket Joystick (Vendor: 1209 Product: 4f54)', index: 2, connected: true, mapping: '', axes: window.__ax, buttons: b}]; };"""
+
+
+def check(ok, what):
+    print(('ok    ' if ok else 'FAIL  ') + what)
+    if not ok:
+        FAIL.append(what)
+
+
+async def main(a):
+    html = (ROOT / 'tools/live_telemetry.html').read_bytes(); posts = []
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            ok = self.path.split('?')[0] == '/'; self.send_response(200 if ok else 404); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers()
+            if ok:
+                self.wfile.write(html)
+
+        def do_POST(self):
+            posts.append(self.path); self.send_response(404); self.end_headers()
+
+        def log_message(self, *x): pass
+    srv = http.server.ThreadingHTTPServer(('localhost', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+
+        async def page(opt='{}'):
+            c = await b.new_context(viewport={'width': 1500, 'height': 950}); q = await c.new_page(); q.errs = []
+            q.on('pageerror', lambda e: q.errs.append(str(e)[:200]))
+            await q.add_init_script(PADS + f"\nif (!localStorage.getItem('game')) localStorage.setItem('game', '{opt}');")
+            if a.leaflet:
+                await q.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
+            await q.route(lambda u: 'arcgisonline' in u or 'cartocdn' in u, lambda r: r.fulfill(status=404, body=''))
+            await q.goto(f'http://localhost:{srv.server_address[1]}/'); await q.wait_for_timeout(700)
+            check(await q.evaluate("!document.getElementById('aisend').checked"), 'steering is off before Play') if opt == '{}' else None
+            await q.click('#vgame'); await q.wait_for_timeout(1500); return q
+        # 1: the pilot
+        q = await page()
+        S = lambda e: q.evaluate(f"(() => {{ const S = GAME.S; return {e}; }})()")
+
+        async def ax(**k):
+            await q.evaluate("k => { const n = {ail: 0, ele: 1, thr: 2, rud: 3, sb: 5}; for (const i in k) window.__ax[n[i]] = k[i]; }", k)
+        check('Pocket' in await q.text_content('#gpad'), 'the Pocket is picked: ' + await q.text_content('#gpad'))
+        check(await q.evaluate("document.getElementById('profsel').value") == 'game' and await q.evaluate("localStorage.getItem('profile')") == 'velox', 'own camera profile, the real craft stays remembered')
+        await ax(thr=-0.3); await q.wait_for_timeout(700)
+        check(await S('S.state') == 'fly' and await S('S.y') > 0.3, f"throttle down, then up: takes off ({await S('S.y'):.1f} m)")
+        for name, k, expr in (('forward', {'ele': 0.4}, '-Math.asin(S.F[1]) * 57.3'), ('right', {'ail': 0.4}, 'Math.atan2(-S.R[1], S.U[1]) * 57.3')):
+            await ax(**k); await q.wait_for_timeout(500); v = await S(expr); check(15 < v < 30, f'stick {name} 40 %: tilts {v:.0f} deg'); await ax(**{i: 0 for i in k})
+        y0 = await S('Math.atan2(S.F[0], S.F[2])'); await ax(rud=0.3); await q.wait_for_timeout(300); await ax(rud=0); check(((await S('Math.atan2(S.F[0], S.F[2])') - y0 + 9.42) % 6.283) - 3.14 > 0.1, 'yaw right turns right')
+        # 2: hand over and take back
+        await q.click('#greset'); await ax(thr=-1); await q.wait_for_timeout(500); await ax(sb=1); await q.wait_for_timeout(6000)
+        r = await q.evaluate("({on: COP.on, act: GAME.bridge.active, thr: GAME.bridge.thr, y: GAME.S.y, head: document.getElementById('aihead').textContent})")
+        check(r['on'] and r['act'] and r['thr'] is not None and r['y'] > 1, f'SB down: the AI starts by itself and takes off ({r})')
+        await ax(ail=-0.6); await q.wait_for_timeout(400); r = await q.evaluate("({b: GAME.bridge.blocked, s: GAME.S.st.ail})"); check('ail' in r['b'] and abs(r['s'] + 0.6) < 0.01, f'a moved stick is the pilot\'s at once: {r}'); await ax(ail=0)
+        await ax(thr=-0.3); await q.wait_for_timeout(200); r = await q.evaluate("({b: GAME.bridge.blocked, t: GAME.S.st.thr})"); check('thr' in r['b'] and abs(r['t'] + 30) < 1, f'the throttle stick takes the throttle back: {r}')
+        await ax(sb=-1); await q.wait_for_timeout(150); check(not await q.evaluate('GAME.bridge.active'), 'SB up: the AI is out')
+        await q.click('#vbtn'); await q.wait_for_timeout(300)
+        check(not await q.evaluate("GAME.on || COP.on || document.getElementById('aisend').checked || document.getElementById('aithr').checked"), 'leaving the game switches steering off again')
+        check('/ai' not in posts and '/cmd' not in posts, 'nothing was sent to the tool'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
+        # 3: the AI flies every course
+        runs = [] if a.only_extra else [('straight', '', 4), ('slalom', '', 5), ('hills', '', 5), ('oval', '', 6), ('race', '', 5)]
+        if a.full or a.only_extra:
+            runs += [('oval', '"craft":"meteor"', 5), ('slalom', '"color":"blue"', 5), ('race', '"light":"evening"', 5), ('oval', '"color":"pink","light":"overcast"', 6), ('race', '"craft":"meteor","color":"pink"', 5), ('oval', '"fast":1', 9)]
+
+        async def fly(course, extra, need):
+            q = await page('{"course":"%s"%s}' % (course, ',' + extra if extra else '')); await q.wait_for_timeout(1500)
+            if 'fast' in extra:
+                await q.evaluate("document.getElementById('aispd').value = 25")
+            await q.evaluate("window.__ax[5] = 1"); r = None
+            for _ in range(a.seconds):
+                await q.wait_for_timeout(1000); r = await q.evaluate("({p: GAME.passed, h: GAME.hits, m: GAME.missed, c: GAME.crashes, l: GAME.laps.map(x => [+x.t.toFixed(1), x.who, x.clean]), st: COP.state, fps: Math.round(COP.fps), t: +GAME.S.t.toFixed(0)})")
+                if r['c'] > 1 or r['l'] and course in ('straight', 'slalom', 'hills'):
+                    break
+            if a.shot:
+                await q.screenshot(path=f'{a.shot}-{course}{len(extra)}.png')
+            print(f"      {course:9s}{extra:34s} gates {r['p']} hit {r['h']} missed {r['m']} crashes {r['c']} laps {r['l']} {r['fps']} looks/s, {r['t']} s, {r['st']} {q.errs[:2] or ''}"); await q.context.close()
+            return r['p'] >= need and not r['c']
+        for course, extra, need in runs:
+            ok = await fly(course, extra, need) or await fly(course, extra, need); check(ok, f'AI flies {course} {extra}: at least {need} gates, no crash')
+        await b.close()
+    print('FAILED: ' + '; '.join(FAIL) if FAIL else 'ALL OK'); sys.exit(1 if FAIL else 0)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('--leaflet'); ap.add_argument('--full', action='store_true'); ap.add_argument('--only-extra', action='store_true'); ap.add_argument('--shot'); ap.add_argument('--seconds', type=int, default=45)
+    asyncio.run(main(ap.parse_args()))

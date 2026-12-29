@@ -2675,6 +2675,23 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Tested as a loop** ([`site-tools/closed_loop_test.py`](../site-tools/closed_loop_test.py), on every push): the page flies a drawn stand-in with simple physics, orange gates over a straw-coloured field with bales. Straight, slalom and up-and-down tracks: 4 of 4 gates each; oval: 5 gates in 30 s at 12 km/h, 8 at 25 km/h; no frame touched. The version before flew through none of them: it looked for three coloured corners and did not see an ordinary frame. The stand-in is not Liftoff: motor lag, light and real scenery are missing. More: [AI control](34-ai-pilot.md).
 
+### Built-in simulator
+
+**Play** in the top bar: a small FPV simulator inside the page, to fly yourself and to test the AI without Liftoff, vJoy or Python. It also runs on the [website](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play).
+
+![Built-in simulator, the AI flies the race track](images/ground-station-game.png)
+
+- **Pocket:** USB, choose **USB Joystick (HID)**, move a stick so the browser sees it. Throttle all the way down, then up. The roll, pitch, throttle, yaw and SB channels are known; other radios and mixed-up sticks: **Set up sticks** asks for one stick after the other and remembers it. A gamepad works too (the left stick commands climb, button A hands over).
+- **Keyboard:** W S height, A D turn, arrows tilt, **B** hands over to the AI, **R** restart, **F** full screen.
+- **SB down** hands over: the AI looks for the gate by itself, takes off and flies. The same rules as with the vJoy bridge: at most 30 %, a stick you move is yours at once, SB up ends it.
+- **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox (measured hover throttle 18 %, 10 : 1 thrust) and the Meteor75 (from maker and review figures, hover throttle assumed).
+- **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
+- **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
+
+The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model is simple (thrust, drag, motor lag, gravity, contact with gates and ground); no propwash, wind or battery sag, so it is for practice and for testing the AI, not for tuning the quad.
+
+**Tested** ([`site-tools/game_test.py`](../site-tools/game_test.py), on every push): with a stand-in for the Pocket (taking off, stick directions, handing over, taking back) and the AI on all five courses without touching a gate; also with the whoop, blue and pink gates, evening and overcast light, and at 25 km/h.
+
 ### FPV video on the same page
 
 **Camera** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC), **Game window** a simulator; the flight line lies over it. The picture is the stage of the page; without one the flight display takes its place. Under it you choose another camera; the browser asks once for permission and remembers it. **Bigger** uses the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
@@ -3063,6 +3080,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 
 | Simulator | Why | Link to the ground station |
 |---|---|---|
+| **Built-in** (button **Play**) | nothing to install, five courses, lap times of you and the AI, ghost ([how](30-ground-station.md#built-in-simulator)) | everything inside the page |
 | **Liftoff** (5") | already set up; race tracks with gates, track editor | telemetry over UDP (`--liftoff`), window capture, vJoy |
 | **Liftoff: Micro Drones** | indoor rooms and a whoop like the Meteor75, track editor | window capture, vJoy; UDP telemetry not checked yet |
 | **VelociDrone** | many gate tracks; the simulator of the tAInyPilot videos | window capture, vJoy |
