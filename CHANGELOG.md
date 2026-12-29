@@ -119,3 +119,4 @@
 | 2026-12-29 | Meteor75 setup checked against the printed manual and the Betaflight source: no profile switch any more, spare mode slots emptied, factory modes and buzzer pads noted |
 | 2026-12-29 | Meteor75: Angle and Acro on SB (up / middle), air mode only in Acro; SB down stays Angle for manoeuvres and the AI |
 | 2026-12-29 | Meteor75 factory `diff all` saved; setup.txt compared with it. Corrected: the quad flies props out; the current sensor keeps its factory values until calibrated |
+| 2026-12-29 | Meteor75 set up: bound without flashing, modes and video tested, first flights. New section on drift and level trim; switch positions given as numbers |

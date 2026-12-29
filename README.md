@@ -78,7 +78,7 @@ Next come longer training on the homelab GPU, Liftoff, and then the whoop indoor
 | Performance | ≈ 10 : 1 thrust-to-weight, ≈ 150 km/h, ≈ 12 min hover (measured) | ≈ 140–150 km/h (review) | ≈ 85 km/h, 6–11 min on 680 mAh (review / maker) |
 | Taming dial (S1) | 50 → 100 % throttle | 55 → 100 % throttle | 50 → 100 % throttle |
 | Legal (EU) | A3 (privately built, > 250 g) | A3 (privately built, > 250 g) | under 250 g with camera: registration and insurance ([rules](docs/33-meteor75-pro-ii.md#rules)) |
-| Status | **flying**, tamed, hover test done | parts arriving soon | here since 2026-12-29, setup next |
+| Status | **flying**, tamed, hover test done | parts arriving soon | set up and first flights 2026-12-29 |
 | Docs | [parts](docs/03-velox-parts.md) · [wiring](docs/04-velox-wiring.md) · [Betaflight](docs/05-velox-betaflight.md) · [taming](docs/06-velox-taming-the-beast.md) | [parts](docs/09-argus-parts.md) · [wiring](docs/10-argus-wiring.md) · [Betaflight](docs/11-argus-betaflight.md) · [first flight](docs/12-argus-first-flight.md) | [setup, radio, charging, tuning](docs/33-meteor75-pro-ii.md) |
 <!-- /hangar:readme -->
 
@@ -94,7 +94,7 @@ All of them share the radio, one switch layout, the [base configuration](config/
 
 - **Velox 5in:** flying, tamed, always in Angle. Hover test done, current sensor calibrated
 - **Argus 5in:** parts arriving, build planned on Betaflight 2026.12 with a hold button
-- **Meteor75 Pro II:** arrived with packs and charger, [setup](docs/33-meteor75-pro-ii.md#setup-step-by-step) is next
+- **Meteor75 Pro II:** set up, video tested and first flights done on 2026-12-29; next: [level calibration](docs/33-meteor75-pro-ii.md#drifts-to-one-side) and the first blackbox log
 - **AI:** flies all five courses of the built-in simulator. In Liftoff picture, telemetry and the virtual joystick work, gate flying there is the next test. Not flown on a real quad yet
 - **Open:** the direct USB link to the Pocket reports the COM port as busy ([connection problems](docs/30-ground-station.md#connection-problems))
 

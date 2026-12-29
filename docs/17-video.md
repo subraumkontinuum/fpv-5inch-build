@@ -32,7 +32,7 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 |---|---|
 | Windows Camera app | switch cameras until the Skydroid image appears |
 | OBS Studio | source "Video Capture Device" → Skydroid |
-| VLC | Media → Open Capture Device |
+| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms (tested with the Meteor75, 2026-12-29) |
 | ffmpeg (lowest latency) | see below |
 
 ```

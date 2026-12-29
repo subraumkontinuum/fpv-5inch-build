@@ -45,7 +45,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Video link | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, 1080p live, ≈ 120 ms |
 | Control | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (onboard) | DJI RC / RC Motion 2 |
 | Lost-model help | JHE42B finder buzzer (to fit), GPS position in the OSD and radio | GPS position | motor beeps | DJI Fly app, last position |
-| **Status** | flying | parts arriving | setup next | flying |
+| **Status** | flying | parts arriving | first flights done | flying |
 | Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
 <!-- /hangar:compare -->
 
@@ -59,7 +59,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV with GPS, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (dial fully left) | this repo |
 | **Argus 5in** | self-built 5" 6S FPV with GPS (Manta5 SE V2 DC parts), 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | parts arriving soon | [Argus docs 09–14](09-argus-parts.md) |
-| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | here since 2026-12-29, setup next | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
+| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | set up and first flights 2026-12-29 | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ## Controllers

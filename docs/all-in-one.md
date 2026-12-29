@@ -1274,7 +1274,7 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 
 The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly (BNF), not built. 28 g, props in ducts, flown with the **same Pocket, the same switches and the same taming dial** as the two 5" quads. It is the practice quad: indoors in winter, in the garden, for the manoeuvres and for the ground station, with nothing that can really hurt.
 
-**Status (2026-12-29):** arrived with its packs and the charger. Factory configuration saved, setup in progress, not flown yet; the values come from this quad's `diff all`, the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/).
+**Status (2026-12-29):** arrived, **set up and flown the same day.** Tested: binding, modes, sticks and dial in Betaflight, video on the Skydroid (VLC), first flights. Open: it drifts to one side in Angle ([level calibration](#drifts-to-one-side)), blackbox log, Acro. The values below come from this quad's `diff all`, the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/).
 
 ### At a glance
 
@@ -1336,7 +1336,7 @@ All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from th
 2. **ExpressLRS Configurator:** target *BETAFPV 2.4 GHz AIO RX* (the one the WiFi page names), same **major version** as the Pocket (3.x), **Regulatory Domain LBT**, **same binding phrase** as the other quads. Flash via WiFi.
 3. Pocket on, Meteor model selected, battery in: the receiver LED goes **solid green**. Without the phrase: plug the battery in and out three times quickly (LED double-blinks), then **ELRS Lua → Bind** on the Pocket, within 8 s.
 
-The manual's own binding (three power cycles, or **Bind Receiver** in the Receiver tab of the Betaflight App) works without flashing only if the receiver already runs LBT. Trying it first costs a minute: solid green = done, otherwise flash.
+The manual's own binding (three power cycles, or **Bind Receiver** in the Receiver tab of the Betaflight App) works without flashing only if the receiver already runs LBT. Trying it first costs a minute: solid green = done, otherwise flash. **On this quad it worked right away (2026-12-29), no flashing needed:** in the Receiver tab *Bind Receiver*, then *SYS → ExpressLRS → Bind* on the Pocket, all over USB without a battery.
 
 **Do not fly on the factory modes:** there SB up is Angle, SB middle Horizon and **SB down Acro**, and turtle sits on SC down. Step 4 replaces them.
 
@@ -1359,6 +1359,8 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 
 **6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning **props out** (front left and rear right counter-clockwise from above); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
 
+**Which way is "up"?** Trust the number, not the word: depending on how the Pocket is held, up and down swap. Before every start **AUX 1 to AUX 4 all read 1000** (SA off, SB Angle, SC and SD normal) and all four levers point the same way. 2000 on AUX 1 is armed, 2000 on AUX 2 starts manoeuvres.
+
 **7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
 
 ### Radio: alarms for 1S
@@ -1372,6 +1374,23 @@ The model `Meteor75` is the Velox model with 1S limits:
 | Link | `RQly` < 70 % | spoken LQ |
 
 A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
+
+### Drifts to one side
+
+Some drift in Angle is normal: no GPS, no height sensor, and indoors the quad's own air pushes it away from walls. If it always slides the **same** way:
+
+1. No battery, quad on a really level surface (spirit level), USB, Setup tab → **Calibrate accelerometer**, do not touch it.
+2. Hover in the middle of the room at 1 m, **camera pointing away from you**, let go of roll and pitch.
+3. Still sliding? Trim in the CLI, then `save` (10 = 1°; calibrate first, trim after):
+
+| Slides (seen from the quad) | Trim |
+|---|---|
+| left | `set acc_trim_roll = 10` |
+| right | `set acc_trim_roll = -10` |
+| forwards | `set acc_trim_pitch = -10` |
+| backwards | `set acc_trim_pitch = 10` |
+
+More than about 30 (3°) is not a trim problem: look at the battery position, bent props and hair on the motor shafts.
 
 ### Angle and Acro
 
@@ -2099,7 +2118,7 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 |---|---|
 | Windows Camera app | switch cameras until the Skydroid image appears |
 | OBS Studio | source "Video Capture Device" → Skydroid |
-| VLC | Media → Open Capture Device |
+| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms (tested with the Meteor75, 2026-12-29) |
 | ffmpeg (lowest latency) | see below |
 
 ```
@@ -3915,10 +3934,12 @@ None of these block flying. Ordered by priority. **In which order and in which s
 
 - [x] Arrived (2026-12-29) with LAVA II 680 mAh packs and the ISDT E625
 - [x] Factory `diff all` saved as [`stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) (2026-12-29, Betaflight 2026.6.1)
-- [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
-- [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
+- [x] Receiver bound to the Pocket without flashing, model `Meteor75` on the radio (2026-12-29)
+- [x] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes and Receiver tabs checked; VTX R6 25 mW, picture on the Skydroid (2026-12-29)
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
-- [ ] First packs indoors on the stock tune; calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
+- [x] First flights on the stock tune (2026-12-29)
+- [ ] Drift to one side: read the blackbox, then [level calibration](33-meteor75-pro-ii.md#drifts-to-one-side)
+- [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ### 5 · Velox firmware (optional)
 
@@ -4083,8 +4104,8 @@ Done when: the network flies all five courses without touching a gate and passes
 Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
 
 1. ~~Betaflight: factory `diff all`~~ done 2026-12-29 ([file](../config/meteor75-pro-ii/stock-diff.txt)).
-2. Receiver to ELRS **LBT** with the binding phrase (WiFi), bind, model **Meteor75** (model 13) on the Pocket.
-3. Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt); check Modes, Receiver, Motors tabs; VTX 25 mW, channel on the Skydroid.
+2. ~~Bind, model **Meteor75** (model 13) on the Pocket~~ done 2026-12-29, no flashing needed.
+3. ~~Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt), check the tabs, picture on the Skydroid~~ done 2026-12-29.
 4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
 
 Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle = Acro on this one), picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
@@ -4294,7 +4315,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Video link | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, 1080p live, ≈ 120 ms |
 | Control | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (onboard) | DJI RC / RC Motion 2 |
 | Lost-model help | JHE42B finder buzzer (to fit), GPS position in the OSD and radio | GPS position | motor beeps | DJI Fly app, last position |
-| **Status** | flying | parts arriving | setup next | flying |
+| **Status** | flying | parts arriving | first flights done | flying |
 | Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
 <!-- /hangar:compare -->
 
@@ -4308,7 +4329,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 |---|---|---|---|---|---|
 | **Velox 5in** | self-built 5" 6S FPV with GPS, 676 g | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | flying, tamed (dial fully left) | this repo |
 | **Argus 5in** | self-built 5" 6S FPV with GPS (Manta5 SE V2 DC parts), 448 g dry | RadioMaster Pocket (ELRS) | analog 5.8 GHz → Skydroid | parts arriving soon | [Argus docs 09–14](09-argus-parts.md) |
-| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | here since 2026-12-29, setup next | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
+| **Meteor75 Pro II** | BETAFPV 1S brushless whoop (BNF, analog, ELRS), 28 g dry, 75 mm class | RadioMaster Pocket (ELRS), model `Meteor75` | analog 5.8 GHz, 25 mW → Skydroid | set up and first flights 2026-12-29 | [Meteor75 Pro II](33-meteor75-pro-ii.md) |
 | **DJI Mini 3 Pro** | camera drone, under 250 g class (C0), camo skin | DJI RC (with screen) or DJI RC Motion 2 | DJI O3 digital → DJI RC / DJI Goggles 2 | flying | DJI |
 
 ### Controllers

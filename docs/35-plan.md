@@ -82,8 +82,8 @@ Done when: the network flies all five courses without touching a gate and passes
 Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
 
 1. ~~Betaflight: factory `diff all`~~ done 2026-12-29 ([file](../config/meteor75-pro-ii/stock-diff.txt)).
-2. Receiver to ELRS **LBT** with the binding phrase (WiFi), bind, model **Meteor75** (model 13) on the Pocket.
-3. Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt); check Modes, Receiver, Motors tabs; VTX 25 mW, channel on the Skydroid.
+2. ~~Bind, model **Meteor75** (model 13) on the Pocket~~ done 2026-12-29, no flashing needed.
+3. ~~Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt), check the tabs, picture on the Skydroid~~ done 2026-12-29.
 4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
 
 Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle = Acro on this one), picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)

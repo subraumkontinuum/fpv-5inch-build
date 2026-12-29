@@ -1,7 +1,7 @@
 # Meteor75 Pro II (BETAFPV, Matrix 1S 5IN1 II, BETAFPVG473_V2): fitted into the hangar's switch layout
 # Paste into the CLI AFTER saving the factory "diff all" as stock-diff.txt (docs/33-meteor75-pro-ii.md, step 1).
 # Keeps BETAFPV's hardware setup and tune (ports, board alignment, motor direction, filters, PIDs, rates, OSD).
-# Compared with this quad's factory diff (Betaflight 2026.6.1) on 2026-12-29; not flown yet: check every line in the Modes, Receiver and Motors tabs with props off.
+# Compared with this quad's factory diff (Betaflight 2026.6.1) on 2026-12-29 and flown the same day: check every line in the Modes, Receiver and Motors tabs with props off.
 
 # --- Features ---
 # off as a feature: air mode comes with Acro only (SB middle, below)

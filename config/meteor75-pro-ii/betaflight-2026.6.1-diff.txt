@@ -1,4 +1,4 @@
-# State: 2026-12-29 17:25, factory configuration + setup.txt (Angle and Acro on SB). Not flown yet.
+# State: 2026-12-29 17:25, factory configuration + setup.txt (Angle and Acro on SB). First flights the same day.
 # Restore: paste the whole file into the Betaflight CLI and press Enter.
 
 # diff all
