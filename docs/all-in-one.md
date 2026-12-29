@@ -1328,7 +1328,7 @@ All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from th
 | telemetry off | setup.txt switches it on, otherwise no battery warning on the radio |
 | `small_angle = 180` | arms in any position, even upside down or in the hand: SA up before touching it |
 | profile "GF 1811", rates 600 / 600 / 550 °/s, `thr_mid` 25, `thr_hover` 18 | kept |
-| battery warning 3.45 V | 3.30 V with setup.txt, below the radio's 3.4 V warning |
+| battery warning 3.45 V | 3.50 V with setup.txt |
 
 **2. Receiver: LBT and binding phrase.** The Pocket and the RP3 receivers run ExpressLRS **LBT** with the binding phrase ([radio](15-radio.md#quick-setup-hardly-touching-the-radio)). A BNF whoop usually ships with FCC firmware, and LBT and FCC never bind. So flash the whoop's receiver once:
 
@@ -1350,7 +1350,7 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 | Airmode | off in Angle, on in Acro (SB middle) | tame start and landing in Angle; in Acro the quad stays controllable at zero throttle |
 | Angle limit | 35° (Angle only) | calm indoors; the dial's stick travel tames further |
 | Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
-| Battery | warning 3.30 V, minimum 3.10 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
+| Battery | warning 3.50 V, minimum 3.30 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
 | Current | factory values kept | the review uses `ibata_scale = 490`; **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
 | Blackbox | 1/4 rate, 16 MB flash | enough for several flights of tuning data |
 | Craft name | `METEOR` | in the OSD and the logs |
@@ -1369,9 +1369,11 @@ The model `Meteor75` is the Velox model with 1S limits:
 
 | Alarm | Threshold | What happens |
 |---|---|---|
-| Battery low | `RxBt` < **3.4 V** for 3 s | "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen |
-| Please land | `RxBt` < **3.3 V** for 2 s | "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND" |
+| Battery low | `RxBt` < **3.6 V** for 3 s | "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen |
+| Please land | `RxBt` < **3.5 V** for 2 s | "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND" |
 | Link | `RQly` < 70 % | spoken LQ |
+
+**Raised on 2026-12-29** (before: 3.4 / 3.3 V). The first log shows that this pack sags only ≈ 0.08 V while hovering, so the old limits stayed silent until the pack was empty (3.52 V at rest without a warning).
 
 A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
 
@@ -4127,7 +4129,7 @@ Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle
 
 ### F · Meteor75 indoors (≈ 1 h, a free room)
 
-1. First packs on the stock tune, Angle; note flight time and land at 3.4 V ("Please land" at 3.3 V).
+1. First packs on the stock tune, Angle; note flight time and land at 3.6 V ("Please land" at 3.5 V).
 2. Recharge, compare the charger's mAh with `Capa` → current sensor scale.
 3. One manoeuvre from the radio, then one from the page (A done).
 4. Build a real gate: tubes or a hula hoop with **pink corners** (tape or printed on the Anycubic).

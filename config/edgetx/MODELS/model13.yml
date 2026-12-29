@@ -413,7 +413,7 @@ mixData:
 logicalSw:
   0:
     func: FUNC_VNEG
-    def: tele(10),33
+    def: tele(10),35
     delay: 20
     duration: 0
     andsw: L16
@@ -479,7 +479,7 @@ logicalSw:
     andsw: NONE
   19:
     func: FUNC_VNEG
-    def: tele(10),34
+    def: tele(10),36
     delay: 30
     duration: 0
     andsw: L21

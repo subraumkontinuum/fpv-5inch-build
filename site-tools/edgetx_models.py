@@ -65,7 +65,7 @@ def mix(ch, src, weight=100, offset=0, mltpx='ADD', name='', sw='NONE'):
 
 
 def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210):
-    # warn / land: RxBt in 0.1 V (6S: 21.6 / 21.0 V, 1S: 3.4 / 3.3 V)
+    # warn / land: RxBt in 0.1 V (6S: 21.6 / 21.0 V, 1S: 3.6 / 3.5 V)
     dial_cond = '"!L3"' if hold else 'ON'
     expos = (expo('Ail', 0, 'GV2', name='Ail') + expo('Ele', 1, 'GV2', name='Ele') + expo('Thr', 2, name='Thr')
              + expo('Rud', 3, name='Rud') + expo('P1', 4, dial_w, dial_o, 'Dial') + expo('P1', 5, 20, 80, 'DialS'))
@@ -364,6 +364,6 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for fn, args in {'model10.yml': ('Velox 5in', 25, 75, True, False), 'model11.yml': ('Argus 5in', 23, 77),
                      'model12.yml': ('Sim', 25, 75, False, False),
-                     'model13.yml': ('Meteor75', 25, 75, True, False, 34, 33)}.items():
+                     'model13.yml': ('Meteor75', 25, 75, True, False, 36, 35)}.items():
         (OUT / fn).write_text(model(*args), encoding='utf-8')
         print('wrote', fn)

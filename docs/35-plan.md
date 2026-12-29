@@ -90,7 +90,7 @@ Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle
 
 ## F · Meteor75 indoors (≈ 1 h, a free room)
 
-1. First packs on the stock tune, Angle; note flight time and land at 3.4 V ("Please land" at 3.3 V).
+1. First packs on the stock tune, Angle; note flight time and land at 3.6 V ("Please land" at 3.5 V).
 2. Recharge, compare the charger's mAh with `Capa` → current sensor scale.
 3. One manoeuvre from the radio, then one from the page (A done).
 4. Build a real gate: tubes or a hula hoop with **pink corners** (tape or printed on the Anycubic).

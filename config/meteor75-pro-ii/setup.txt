@@ -43,8 +43,8 @@ set angle_limit = 35
 
 # --- Battery: 1S LiHV (LAVA II) ---
 set vbat_max_cell_voltage = 440
-set vbat_warning_cell_voltage = 330
-set vbat_min_cell_voltage = 310
+set vbat_warning_cell_voltage = 350
+set vbat_min_cell_voltage = 330
 # current sensor: factory values (ibata_offset -600) stay until it is calibrated with the charger's mAh
 # (docs/24-flight-math.md#7-current-sensor-calibration)
 
