@@ -1392,6 +1392,20 @@ Some drift in Angle is normal: no GPS, no height sensor, and indoors the quad's 
 
 More than about 30 (3°) is not a trim problem: look at the battery position, bent props and hair on the motor shafts.
 
+#### First log (2026-12-29)
+
+18 logs of this quad (259 s in the air, all Angle, one pack from 4.27 to 3.77 V) plus 11 factory test logs from before delivery:
+
+| Finding | Value | Meaning |
+|---|---|---|
+| Average lean the pilot had to hold | roll **+1.9°** (right), pitch **−1.3°** (back) | it slides left and forwards; roll was the same in the factory flights (+1.9°) |
+| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, so **trim directly**: `acc_trim_roll = 15`, `acc_trim_pitch = -10`, then refine (to be tested) |
+| Front motors against rear motors | +20 % command until log 25, +5 % after | nose heavy, probably the battery position; keep it further back |
+| Front left motor (M4) | 8 % fewer rpm at the same command from log 25 on, after the crash in log 23 | check its prop and shaft (hair, bent blade, prop not fully seated) |
+| Hover throttle | ≈ 1190 (19 %) | matches `thr_hover = 18` |
+| Vibration | filtered gyro calm in steady hover | stock filters are fine |
+| Flash | **full** (16 MB, ≈ 9 min at 1/4 rate) | download and erase after every two packs |
+
 ### Angle and Acro
 
 | SB | Mode | Sticks |
@@ -3938,7 +3952,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 - [x] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes and Receiver tabs checked; VTX R6 25 mW, picture on the Skydroid (2026-12-29)
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [x] First flights on the stock tune (2026-12-29)
-- [ ] Drift to one side: read the blackbox, then [level calibration](33-meteor75-pro-ii.md#drifts-to-one-side)
+- [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
+- [ ] Test the level trim (`acc_trim_roll = 15`, `acc_trim_pitch = -10`); check the front left prop; erase the flash
 - [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ### 5 · Velox firmware (optional)

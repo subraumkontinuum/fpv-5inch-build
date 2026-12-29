@@ -56,7 +56,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 - [x] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes and Receiver tabs checked; VTX R6 25 mW, picture on the Skydroid (2026-12-29)
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [x] First flights on the stock tune (2026-12-29)
-- [ ] Drift to one side: read the blackbox, then [level calibration](33-meteor75-pro-ii.md#drifts-to-one-side)
+- [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
+- [ ] Test the level trim (`acc_trim_roll = 15`, `acc_trim_pitch = -10`); check the front left prop; erase the flash
 - [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ## 5 · Velox firmware (optional)
