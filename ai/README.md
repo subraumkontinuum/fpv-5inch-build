@@ -6,12 +6,13 @@ Two networks that fly through gates and see only a 64 × 48 gate mask (like tAIn
 
 ```bash
 ./homelab.sh                              # sets up, trains, measures, exports; run it again to continue
+./homelab.sh --mode acro                  # the same for Acro
 ```
 
 | File | What |
 |---|---|
 | `gamesim.py` | the page's simulator for training, many quads at once in torch; `python gamesim.py` shows its speed and the teacher |
-| `learn.py` | copies the teacher, then learns on its own (PPO); measures on all five courses, writes `runs/<name>/policy.onnx` and `progress.csv` |
+| `learn.py` | copies the teacher, then learns on its own (PPO); measures on all five courses, and on hard flights, writes `runs/<name>/policy.onnx` (Acro: `policy-acro.onnx`) and `progress.csv` |
 
 **For the whoop** (small gates, fisheye; `whoopsim/`):
 
@@ -23,4 +24,4 @@ python evaluate.py runs/gates/best.zip
 python export_onnx.py runs/gates/best.zip                     # -> runs/gates/policy.onnx
 ```
 
-`runs/` is not in git. A network worth keeping goes to `models/policy.onnx`: website, Python tool and ZIP then bring it along.
+`runs/` is not in git. A network worth keeping goes to `models/policy.onnx` or `models/policy-acro.onnx`: website, Python tool and ZIP then bring it along.

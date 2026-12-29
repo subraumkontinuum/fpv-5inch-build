@@ -3203,6 +3203,24 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 
 **In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
 
+### Lessons learned
+
+| What went wrong | Why | What helped |
+|---|---|---|
+| The network left the race track after gate 5 | the red barn counts as gate colour, and in training everything of that colour was a gate | things of the gate colour that are no gates, in every training |
+| The AI tumbled in Acro | it gave tilt commands, Acro expects turn rates | the rules pilot turns to the tilt it wants; an own network for Acro |
+| The best Acro network of the training touched gates in the page | it was picked on five clean courses, where the fastest wins | a calmer teacher at the end, and hard flights (changed courses, crooked starts) count when picking |
+| The network flew worse on a slow computer | pictures came further apart than in training | fixed step of 1/30 s: a slow machine flies slower, not worse |
+| Learning alone (PPO) suddenly lost the race track | steps too big | smaller steps, and back to the best network when it stays worse |
+| Practising crept forward in tiny steps | the first good direction was tiny and was repeated as it was | when a direction works again, the next step is bigger |
+| A crash was followed by the next one | the restart was below the gate, taking off hit its lower edge | restart behind the gate |
+
+- **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
+- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 20.8 s against 29.4 s).
+- **Good numbers in training prove little.** Every network has to fly in the page before it is kept. For that the training simulator must be the same as the page: a test compares both flight models, Angle and Acro.
+- **Practising depends on luck:** the oval ended between 20.8 and 38 s after five to seven tries. Let it run longer, or start again with *Forget all of it*.
+- **Still only a simulator:** no wind, propwash, video noise or battery sag. Nothing of this has flown in Liftoff or on a real quad yet.
+
 ### Stage 6: an LLM on top
 
 A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
@@ -3858,6 +3876,9 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Train on the homelab (CT `whoop-ai`, `ai/homelab.sh`), race it against the practised AI in the built-in simulator, then Liftoff (test T6)
 - [x] First trained network comes with the page and flies all five courses (2026-12-29), with a gate counter
 - [x] The AI practises in the built-in simulator: keeps what was faster and clean
+- [x] Acro in the built-in simulator: rules pilot and an own trained network, all five courses without touching a gate (2026-12-29) ([lessons](34-ai-pilot.md#lessons-learned))
+- [ ] Acro network on the homelab (`./homelab.sh --mode acro`): faster than 28.7 s on the oval and still clean in the slalom
+- [ ] Wind, propwash and video noise in the simulator and the training, before anything flies for real
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 
@@ -3978,6 +3999,7 @@ Done when: T4 and T5 passed; the flight line bends the right way.
 1. CT 106 `whoop-ai` with the GPU lines from CT 103 ([setup](34-ai-pilot.md#training-on-the-homelab)).
 2. `./homelab.sh` in `ai/`, in `tmux`; the next morning look at the last lines (gates and crashes per course).
 3. `runs/game/policy.onnx` into the built-in simulator (AI pilot **trained network**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
+   The same for Acro: `./homelab.sh --mode acro`, result `runs/acro/policy-acro.onnx`.
 4. **T6** in Liftoff (after C): steering off first, then on.
 
 Done when: the network flies all five courses without touching a gate and passes gates in Liftoff.

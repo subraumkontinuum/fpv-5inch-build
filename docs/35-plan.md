@@ -72,6 +72,7 @@ Done when: T4 and T5 passed; the flight line bends the right way.
 1. CT 106 `whoop-ai` with the GPU lines from CT 103 ([setup](34-ai-pilot.md#training-on-the-homelab)).
 2. `./homelab.sh` in `ai/`, in `tmux`; the next morning look at the last lines (gates and crashes per course).
 3. `runs/game/policy.onnx` into the built-in simulator (AI pilot **trained network**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
+   The same for Acro: `./homelab.sh --mode acro`, result `runs/acro/policy-acro.onnx`.
 4. **T6** in Liftoff (after C): steering off first, then on.
 
 Done when: the network flies all five courses without touching a gate and passes gates in Liftoff.

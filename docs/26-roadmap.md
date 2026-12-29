@@ -83,6 +83,9 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [ ] Train on the homelab (CT `whoop-ai`, `ai/homelab.sh`), race it against the practised AI in the built-in simulator, then Liftoff (test T6)
 - [x] First trained network comes with the page and flies all five courses (2026-12-29), with a gate counter
 - [x] The AI practises in the built-in simulator: keeps what was faster and clean
+- [x] Acro in the built-in simulator: rules pilot and an own trained network, all five courses without touching a gate (2026-12-29) ([lessons](34-ai-pilot.md#lessons-learned))
+- [ ] Acro network on the homelab (`./homelab.sh --mode acro`): faster than 28.7 s on the oval and still clean in the slalom
+- [ ] Wind, propwash and video noise in the simulator and the training, before anything flies for real
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
 

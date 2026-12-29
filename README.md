@@ -41,7 +41,7 @@ Two self-built 5" 6S quads and a small whoop, all on one RadioMaster Pocket, doc
 |---|---|
 | ![Curve: lap time falls from 10.4 to 6.2 seconds](docs/images/ground-station-practise.png) | <img src="docs/images/ground-station-game-mobile.png" alt="Built-in simulator on a phone" width="260"> |
 
-Practised after five to seven tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator. Next come longer training on the homelab GPU, Liftoff, and then the whoop indoors ([stages and safety rules](docs/34-ai-pilot.md), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
+Practised after five to seven tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator. Next come longer training on the homelab GPU, Liftoff, and then the whoop indoors ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
 
 ## The ground station
 
@@ -154,7 +154,7 @@ site-tools/           website, tests, generators, screenshots
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
 | 2026-12-28 | First hover log analysed, current sensor calibrated; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II chosen as the third quad; AI copilot, vJoy bridge, radio path and LLM access; tests on every push |
-| 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and a first trained network flies them too, a little faster on the oval |
+| 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle and Acro fly them too |
 
 Every change: [changelog](CHANGELOG.md).
 
