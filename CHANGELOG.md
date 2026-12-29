@@ -4,6 +4,7 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | Plan for the network in Liftoff, in stages with a number each; found: our tracks have bigger gates than the training and the game picture is squeezed ([plan](docs/34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)) |
 | 2026-12-29 | **First AI flight in Liftoff:** it takes the gates, not cleanly yet. [What was in the way and what comes next](docs/34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29) |
 | 2026-12-29 | **Fix:** vJoy stayed still although the bridge said READY: `pyvjoy` brings an old DLL (2.1.8) that does not fit driver 2.2.2. The bridge now loads the DLL of the installed driver and warns when the versions do not fit |
 | 2026-12-29 | New: `tools/record_liftoff.py` saves every Liftoff telemetry packet, to measure the Liftoff quad for training |

@@ -67,14 +67,37 @@ python -c "import ctypes as c,pyvjoy._sdk as s;a=c.c_ushort();b=c.c_ushort();pri
 
 (This shows the DLL of `pyvjoy` itself, not the one the bridge picks.)
 
-**Why it flies worse than in the browser** (assumed, not measured yet): the network learned on the built-in flight model. Hover throttle, tilt per stick and delay of the Liftoff quad are different, and camera tilt and FOV only fit when they are entered by hand. Practised values stay in the built-in simulator and do not help here.
+### Plan: the network flies Liftoff cleanly
 
-**Next: train on the Liftoff quad.**
+**Why it flies worse than in the browser.** Checked in the code on 2026-12-30, the network gets things in Liftoff it never saw in training:
 
-1. Record it: close *Liftoff AI*, double-click `tools/Record Liftoff.bat`, load *ai-straight* in LEVEL (key A) and take off. A voice (English or German, whichever Windows has) says what to fly, counts along and repeats an exercise after a reset or when the quad was in ACRO: 20 s hover, 5 throttle steps, 5 full pushes each of pitch and roll, 3 of yaw, 3 fast runs with a roll-out, about 3 minutes. The AI is off.
-2. At the end it checks the recording (packets per second, every exercise done, full stick travel, LEVEL) and packs it as `liftoff-recording-<date>.zip` in the same folder: every telemetry packet with the sticks sent at that moment, because the normal log has 5 rows per second, too few to measure motor lag. Tested with a simulated Liftoff and pilot ([`site-tools/record_liftoff_test.py`](../site-tools/record_liftoff_test.py)), not in the game yet.
-3. Measure thrust, hover throttle, drag, tilt and lag from it, add the quad as a craft in `ai/gamesim.py`.
-4. Train on from the network that is there, compare old and new on all courses, then T6 again.
+| | Learned on | In Liftoff today |
+|---|---|---|
+| Gate opening / outside | 2.2 m / 2.9 m, never anything else | 3 m / 4 m (our own tracks): every gate looks about a quarter closer than it is |
+| Shape of the picture | 16:9 | 1920 × 822 (2.3:1), squeezed into the same 64 × 48 grid |
+| Camera | FOV 115 to 125°, tilt 16 to 24° | whatever is set in the game |
+| Quad | our flight model, delay 33 to 100 ms | thrust, hover throttle, tilt per stick and delay not measured |
+
+The tracks were only tried with the rules pilot, which looks at the middle of the gate and does not care about its size.
+
+**Stages.** Each one ends with a number, and the next one starts only when it is reached.
+
+| Stage | What | Who | Done when |
+|---|---|---|---|
+| **0 Same conditions** | tracks with gates as in training (opening 2 m, outside 3 m from 0.5 m cubes, middle at 2.2 m) and the same courses; the page cuts the game picture to 16:9; Liftoff at FOV 120°, tilt 20°. Laps counted by position: Liftoff sends it, the gates are known | code, then 15 min of flying | baseline: gates taken and touched in 5 laps per track, with today's network |
+| **1 Measure** | `Record Liftoff.bat`, twice: one to build with, one to check with | pilot, 10 min | both recordings say GOOD |
+| **2 Twin** | thrust curve, drag, tilt per stick, motor lag and delay fitted to the first recording, new craft `liftoff` in `ai/gamesim.py`. The sticks of the second recording are replayed in it. Only if that is not close enough: a small network learns what is left over (as in [Swift](https://www.nature.com/articles/s41586-023-06419-4)) | code | at most 0.3 m off after 1 s |
+| **3 Train** | first copy the teacher, then trial and error (`learn.py`), on the homelab GPU. Varied in training: gate opening 2 to 3 m, FOV, tilt, delay, thrust ± 15 % | one night | no touch on all courses, also the changed ones; then the same in the page |
+| **4 In the game** | 10 laps per track, counted as in stage 0 | pilot watches, 20 min | at least 95 % of the gates, no crash |
+| **5 Teacher in the game** | only if stage 4 misses its number. The network flies by picture; a teacher that knows position and gates writes down what the sticks should be; the network learns from that and flies again (teacher and student, [Zurich 2024](https://arxiv.org/abs/2403.12203)) | 2 to 3 rounds of 30 min in the game, training in between | number of stage 4 |
+| **6 Faster** | simulator only: more than 30 % stick, then Acro | nights | faster than the pilot's best clean lap |
+| **7 Whoop** | the same recipe with blackbox logs instead of the recorder and a gate of known size in the room. The network steers roll, pitch and yaw at 15 %, throttle stays with the pilot ([safety](#safety-rules-all-stages)); props off first | room | three clean passes, every takeover works |
+
+**Why this order.** Stages 0 and 1 cost minutes and remove errors no training can repair. Training before the twin fits would teach the wrong quad once more. Stage 5 needs the least flying of all methods, but only works where the exact position is known, so in the game, not on the whoop.
+
+**The recording (stage 1):** close *Liftoff AI*, double-click `tools/Record Liftoff.bat`, load a track in LEVEL (key A) and take off. A voice (English or German, whichever Windows has) says what to fly, counts along and repeats an exercise after a reset or when the quad was in ACRO: 20 s hover, 5 throttle steps, 5 full pushes each of pitch and roll, 3 of yaw, 3 fast runs with a roll-out. The AI is off. At the end it checks the recording and packs it as `liftoff-recording-<date>.zip`: every telemetry packet with the sticks sent at that moment, because the normal log has only 5 rows per second. Tested with a simulated Liftoff and pilot ([`site-tools/record_liftoff_test.py`](../site-tools/record_liftoff_test.py)), not in the game yet.
+
+**The homelab for stage 3:** container `whoop-ai` with a GPU ([setup](#training-on-the-homelab)). Strata uses both GPUs, so it pauses for that night, and with it Hermes and Open WebUI. How fast the RTX 2000 Ada trains is not measured yet; the first five minutes show it.
 
 ## Manoeuvres, macros and the copilot in Liftoff
 
