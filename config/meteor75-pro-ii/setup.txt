@@ -23,14 +23,18 @@ aux 2 35 2 1300 1700 0 0
 aux 3 13 2 1825 2100 0 0
 # BEEPER         AUX4 (SD) down (the 5" quads have GPS Rescue here; no GPS on the whoop)
 aux 4 13 3 1625 2100 0 0
-# remove any other factory mode slots (5..19) in the Modes tab if they show up
+# The factory has five ranges (ARM, ANGLE, HORIZON, BEEPER, FLIP OVER); the lines above replace slots 0..4.
+# Empty the next slots too, so no factory range (Horizon on SB middle) can survive
+aux 5 0 0 900 900 0 0
+aux 6 0 0 900 900 0 0
+aux 7 0 0 900 900 0 0
 
 # --- Failsafe: no GPS, motors off ---
 set failsafe_procedure = DROP
 set failsafe_delay = 10
 
 # --- Feel: tame start; the radio's taming dial does throttle and stick travel ---
-rateprofile 0
+# angle_limit belongs to the active PID profile; no profile is switched here, so BETAFPV's tune stays selected
 set angle_limit = 35
 
 # --- Battery: 1S LiHV (LAVA II) ---

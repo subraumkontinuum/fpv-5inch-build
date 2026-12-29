@@ -112,7 +112,7 @@ crafts:
     dial: '50 → 100 % throttle'
     legal: "under 250 g with camera: registration and insurance ([rules](33-meteor75-pro-ii.md#rules))"
     status: 'here since 2026-12-29, setup next'
-    status_short: 'chosen'
+    status_short: 'setup next'
     docs: "[setup, radio, charging, tuning](33-meteor75-pro-ii.md)"
     docs_short: "[Meteor75 Pro II](33-meteor75-pro-ii.md)"
   mini3:

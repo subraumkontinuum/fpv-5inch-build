@@ -116,3 +116,4 @@
 | 2026-12-29 | **The cube:** Saqoosha's (tAInyPilot) tube cube in its real size as a level for the Meteor75, three routes, times in hundredths, a time to beat. Own training simulator (`ai/cubesim.py`, `./homelab.sh --world cube`) and network: 26 laps in a row without touching a pipe, 1.6 s each. Parts list for the real cube |
 | 2026-12-29 | All networks: even steps of 1/60 s and a look exactly every 1/30 s, and they get their newest stick command back, not the one before |
 | 2026-12-29 | Meteor75 Pro II, packs and charger arrived. Charging: check that the E625 shows 4.35 V under SET, storage 3.85 V |
+| 2026-12-29 | Meteor75 setup checked against the printed manual and the Betaflight source: no profile switch any more, spare mode slots emptied, factory modes and buzzer pads noted |

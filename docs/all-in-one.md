@@ -1293,7 +1293,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 | Flight time | up to 11:30 with 680 mAh (manufacturer, calm flying); ≈ 6 min with 680 mAh flown hard (review) |
 | Top speed | ≈ 85 km/h (review) |
 
-Compared with the 5" quads: no GPS, no compass, no baro, no buzzer. The motors beep for "lost" (Betaflight beeper over the motors).
+Compared with the 5" quads: no GPS, no compass, no baro, no buzzer. The motors beep for "lost" (Betaflight beeper over the motors); a small buzzer can be soldered to the BZ+ / BZ− pads later.
 
 ### Inventory
 
@@ -1326,7 +1326,9 @@ All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from th
 2. **ExpressLRS Configurator:** target *BETAFPV 2.4 GHz AIO RX* (the one the WiFi page names), same **major version** as the Pocket (3.x), **Regulatory Domain LBT**, **same binding phrase** as the other quads. Flash via WiFi.
 3. Pocket on, Meteor model selected, battery in: the receiver LED goes **solid green**. Without the phrase: plug the battery in and out three times quickly (LED double-blinks), then **ELRS Lua → Bind** on the Pocket, within 8 s.
 
-The manual's own binding (three power cycles) works too, but only after the LBT flash.
+The manual's own binding (three power cycles, or **Bind Receiver** in the Receiver tab of the Betaflight App) works without flashing only if the receiver already runs LBT. Trying it first costs a minute: solid green = done, otherwise flash.
+
+**Do not fly on the factory modes:** there SB up is Angle, SB middle Horizon and **SB down Acro**, and turtle sits on SC down. Step 4 replaces them.
 
 **3. Radio model.** Copy `MODELS/model13.yml` (**Meteor75**) from [`config/edgetx/`](../config/edgetx/README.md) to the Pocket's SD card. Same sticks, switches and taming dial as the 5" models, 1S battery alarms (below). Only one quad powered at a time (Model Match is off).
 
@@ -4266,7 +4268,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Video link | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | analog 5.8 GHz, 25 mW → Skydroid | DJI O3 digital, 1080p live, ≈ 120 ms |
 | Control | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (RP3) | Pocket, ELRS 2.4 GHz (onboard) | DJI RC / RC Motion 2 |
 | Lost-model help | JHE42B finder buzzer (to fit), GPS position in the OSD and radio | GPS position | motor beeps | DJI Fly app, last position |
-| **Status** | flying | parts arriving | chosen | flying |
+| **Status** | flying | parts arriving | setup next | flying |
 | Docs | [parts](03-velox-parts.md), [flight math](24-flight-math.md) | [parts](09-argus-parts.md) | [Meteor75 Pro II](33-meteor75-pro-ii.md) | DJI |
 <!-- /hangar:compare -->
 
