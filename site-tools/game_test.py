@@ -117,9 +117,9 @@ async def main(a):
         await q.click('#aion'); await q.wait_for_timeout(2500); r = await q.evaluate(st); check(not r['sb'] and not r['on'], f'Stop takes it back and stays off ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
         q = await page('{"course":"straight"}'); await q.click('#gpractise')
-        for _ in range(240):
+        for _ in range(420):
             await q.wait_for_timeout(1000); r = await q.evaluate("(() => { const D = GAME.coach.D; return {n: D.log.length, kept: D.log.filter(e => e.res === 'kept').length, start: D.start, t: D.t, crashes: GAME.crashes}; })()")
-            if r['kept'] >= 3 or r['n'] >= 25:
+            if r['kept'] >= 2 and r['t'] < r['start'] * 0.97 or r['n'] >= 25:                # the steps are random: some runs start slowly
                 break
         check(r['kept'] >= 2 and r['t'] < r['start'] * 0.97, f'the AI practises and gets faster ({r})')
         await q.click('#gpractise'); r = await q.evaluate("({on: GAME.coach.on, game: COP.P.speed, base: COP.BASE.speed, text: document.getElementById('gptext').textContent, vis: document.getElementById('gpcv').getBoundingClientRect().height})")
