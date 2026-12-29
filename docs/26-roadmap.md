@@ -51,7 +51,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 ## 4b · Meteor75 Pro II
 
 - [x] Arrived (2026-12-29) with LAVA II 680 mAh packs and the ISDT E625
-- [ ] On arrival: factory `diff all` saved as `config/meteor75-pro-ii/stock-diff.txt`
+- [x] Factory `diff all` saved as [`stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) (2026-12-29, Betaflight 2026.6.1)
 - [ ] Receiver flashed to ELRS **LBT** with the binding phrase (WiFi), bound to the Pocket; model `Meteor75` on the radio
 - [ ] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes, Receiver and Motors tabs checked with props off; VTX 25 mW, channel found on the Skydroid
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares

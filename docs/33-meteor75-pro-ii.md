@@ -2,7 +2,7 @@
 
 The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly (BNF), not built. 28 g, props in ducts, flown with the **same Pocket, the same switches and the same taming dial** as the two 5" quads. It is the practice quad: indoors in winter, in the garden, for the manoeuvres and for the ground station, with nothing that can really hurt.
 
-**Status (2026-12-29):** arrived with its packs and the charger. Nothing below is tested on this quad yet; the values come from the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) and the stock CLI of the O4 version.
+**Status (2026-12-29):** arrived with its packs and the charger. Factory configuration saved, setup in progress, not flown yet; the values come from this quad's `diff all`, the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/).
 
 ## At a glance
 
@@ -13,7 +13,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 | Flight controller | **Matrix 1S 5IN1 II**: FC + 4 × 12 A ESC (Bluejay) + ELRS receiver + 5.8 GHz VTX + OSD on one board; STM32G473, 16 MB blackbox, target `BETAFPVG473_V2` |
 | Gyro | varies by batch (ICM42688P, ICM42622, BMI270 or LSM6DSK320X): flash only BETAFPV's firmware for the gyro on the board |
 | Motors | BETAFPV 1102 (2026), 21000 KV, 1.5 mm shaft, JST1.25 plugs, 66.6 g thrust each with GF 1811 |
-| Props | Gemfan **1811** 3-blade (45 mm, 1.8" pitch, 1.5 mm hole), "props in" |
+| Props | Gemfan **1811** 3-blade (45 mm, 1.8" pitch, 1.5 mm hole), **props out** (`yaw_motors_reversed = ON` in the factory diff): seen from above, front left and rear right turn counter-clockwise, front right and rear left clockwise |
 | Camera | Air Camera, 16:9, 173° field of view, fixed tilt |
 | VTX | 5.8 GHz, 48 channels, 25 / 100 / 200 / 400 mW + pit mode; **factory R6 (5843 MHz) at 25 mW** |
 | Receiver | onboard serial ELRS 2.4 GHz on UART3 (CRSF), firmware 3.5.x in the review unit |
@@ -46,7 +46,17 @@ Compared with the 5" quads: no GPS, no compass, no baro, no buzzer. The motors b
 
 All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from the box).
 
-**1. Back up the factory config.** Betaflight App → CLI → `diff all` → save as `config/meteor75-pro-ii/stock-diff.txt`. That file is the way back to the factory tune.
+**1. Back up the factory config.** Betaflight App → CLI → `diff all` → save as `config/meteor75-pro-ii/stock-diff.txt`. That file is the way back to the factory tune. **Done 2026-12-29** ([file](../config/meteor75-pro-ii/stock-diff.txt)):
+
+| Factory value | Meaning |
+|---|---|
+| Betaflight 2026.6.1, `BETAFPVG473_V2` | newer than the reviewed unit (2025.12.5); do not flash anything |
+| R6 (5843 MHz), power level 1 = 25 mW | already right for the EU. Stay on **R3 to R6**: the other raceband channels, band L and band E lie outside 5725–5875 MHz |
+| `yaw_motors_reversed = ON` | props out |
+| telemetry off | setup.txt switches it on, otherwise no battery warning on the radio |
+| `small_angle = 180` | arms in any position, even upside down or in the hand: SA up before touching it |
+| profile "GF 1811", rates 600 / 600 / 550 °/s, `thr_mid` 25, `thr_hover` 18 | kept |
+| battery warning 3.45 V | 3.30 V with setup.txt, below the radio's 3.4 V warning |
 
 **2. Receiver: LBT and binding phrase.** The Pocket and the RP3 receivers run ExpressLRS **LBT** with the binding phrase ([radio](15-radio.md#quick-setup-hardly-touching-the-radio)). A BNF whoop usually ships with FCC firmware, and LBT and FCC never bind. So flash the whoop's receiver once:
 
@@ -69,13 +79,13 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 | Angle limit | 35° (Angle only) | calm indoors; the dial's stick travel tames further |
 | Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
 | Battery | warning 3.30 V, minimum 3.10 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
-| Current | `ibata_scale = 490` | value from the review, **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
+| Current | factory values kept | the review uses `ibata_scale = 490`; **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
 | Blackbox | 1/4 rate, 16 MB flash | enough for several flights of tuning data |
 | Craft name | `METEOR` | in the OSD and the logs |
 
 **5. Video.** Video Transmitter tab: check **25 mW** and pick a channel that the Skydroid finds (factory R6 5843 MHz). Mount the antenna so it does not flap against the canopy (a dab of E6000 glue, per the review).
 
-**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning as in the manual's diagram ("props in"); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
+**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning **props out** (front left and rear right counter-clockwise from above); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
 
 **7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
 
@@ -135,7 +145,7 @@ The page works with the Meteor like with the 5" quads (same radio script, same t
 |---|---|---|
 | Does not bind, LED never solid green | FCC firmware on the receiver (the Pocket is LBT), or another binding phrase | flash LBT + the binding phrase via WiFi (step 2) |
 | Will not arm | throttle not fully down, no link, or arming flags | Betaflight App → Setup tab shows the flag; Receiver tab: SA moves AUX1 |
-| Flips at once on arming | props swapped or on the wrong motors | props as in the manual, "props in" |
+| Flips at once on arming | props swapped or on the wrong motors | props out: front left and rear right counter-clockwise from above |
 | No picture | goggles/Skydroid on another channel | scan on the Skydroid; VTX tab shows the channel |
 | OSD empty | display port | CLI: `set osd_displayport_device = MAX7456`, `set vcd_video_system = NTSC`, `save` (BETAFPV's own hint for this board) |
 | Short flight time | VTX above 25 mW, pack not charged to 4.35 V, full-throttle flying | 25 mW, LiHV mode, gentler throttle |
@@ -146,7 +156,7 @@ The page works with the Meteor like with the 5" quads (same radio script, same t
 | File | Content |
 |---|---|
 | [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) | CLI: switch layout, tame start, 1S battery, failsafe, blackbox |
-| `config/meteor75-pro-ii/stock-diff.txt` | factory `diff all` (save it yourself in step 1) |
+| [`config/meteor75-pro-ii/stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) | factory `diff all` of this quad (2026-12-29), the way back to stock |
 | [`config/edgetx/MODELS/model13.yml`](../config/edgetx/MODELS/model13.yml) | Pocket model "Meteor75" |
 
 Sources: [manual (PDF)](https://www.rotorama.com/assets/docs/7a0a8b8354bc4d21b8dd0ad365f50894/45865-1/meteor75-pro-ii-manual-en_6ad5f8887f987.pdf), [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/), [Gemfan 1811](https://betafpv.com/products/gemfan-1811-3-blade-propellers-1-5mm-shaft), [1102 motors (2026)](https://betafpv.com/products/1102-brushless-motors-2026), [ISDT E625](https://www.isdt.co/e625.html?lang=en).
