@@ -332,7 +332,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
             name, ctype = APP_FILES[self.path.split('?')[0]]
             body = PAGE.with_name(name).read_bytes()
-        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx'):  # trained gate networks: next to this script, or from the repo
+        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx'):  # trained gate networks: next to this script, or from the repo
             name = self.path.split('?')[0][1:]
             f = next((p for p in (PAGE.with_name(name), PAGE.parents[1] / 'ai/models' / name) if p.is_file()), None)
             if f is None:

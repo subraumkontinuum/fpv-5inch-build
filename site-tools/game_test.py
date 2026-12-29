@@ -29,7 +29,7 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx') and net.is_file() else None
+            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx') and net.is_file() else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -135,6 +135,13 @@ async def main(a):
             if await q.evaluate('GAME.S.t > __t0 + 4 || GAME.crashes > 0'):
                 break
         r = await q.evaluate("({up: GAME.S.U[1], y: GAME.S.y, crashes: GAME.crashes, net: COP.state})"); check(r['up'] > 0.8 and not r['crashes'], f'Acro: the AI saves a quad rolled over by 65 deg ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
+        # the cube: a whoop, its own colour, collisions with thin pipes, sides in order, lap time to beat; everything as before afterwards
+        q = await page('{"course":"cube-spin","craft":"velox"}'); await q.evaluate("window.__ax = null; navigator.getGamepads = () => []"); await q.fill('#gbeat', '1,9')
+        r = await q.evaluate("""(async () => { const o = {craft: GAME.opt.craft, hidden: ['gcraft', 'gpilot', 'gpractise'].every(i => !document.getElementById(i).getBoundingClientRect().width)};
+          const go = async (x, z, vx, vz) => { const S = GAME.S, t = GAME.S.t; Object.assign(S, {x, y: 0.9, z, vx, vy: 0, vz, state: 'fly', T: 9.81}); for (let i = 0; i < 100 && GAME.S.t < t + 0.25 && GAME.S.state === 'fly'; i++) await new Promise(r => setTimeout(r, 50)); return [GAME.passed, GAME.hits, GAME.crashes]; };
+          o.through = [await go(0, -0.4, 0, 1.2), await go(0.2, 0, 1.2, 0), await go(0, -0.4, 0, 1.2)]; o.beat = document.getElementById('gbeatinfo').textContent; o.touch = await go(0.31, -0.45, 0, 1); o.crash = await go(0.31, -0.6, 0, 4); return o; })()""")
+        check(r['craft'] == 'meteor' and r['hidden'] and r['through'] == [[1, 0, 0], [2, 0, 0], [3, 0, 0]] and 'beaten by' in r['beat'], f'cube: in, out, lap ({r})'); check(r['touch'][1] >= 1 and r['touch'][2] == 0 and r['crash'][2] == 1, 'cube: touching a pipe bounces, hitting it fast is a crash')
+        await q.select_option('#gcourse', 'oval'); await q.wait_for_timeout(400); r = await q.evaluate("[GAME.opt.craft, document.getElementById('aimode').value, GAME.bridge.max]"); check(r[:2] == ['velox', 'gate'], f'after the cube everything is as before ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
         q = await page('{"course":"straight"}'); await q.click('#gpractise')
         for _ in range(420):
@@ -167,11 +174,13 @@ async def main(a):
             if a.shot:
                 await q.screenshot(path=f'{a.shot}-{course}{len(extra)}.png')
             print(f"      {course:9s}{extra:34s} gates {r['p']} hit {r['h']} missed {r['m']} crashes {r['c']} laps {r['l']} {r['fps']} looks/s, {r['t']} s, {r['st']} {q.errs[:2] or ''}"); await q.context.close()
-            return r['p'] >= need and not r['c'] and (not net or abs(r['cnt'] - r['p']) <= 1)
+            return r['p'] >= need and not r['c'] and (not net or 'cube' in course or abs(r['cnt'] - r['p']) <= 1)
         runs += [] if a.only_net else [(c, '"mode":"acro"', n) for c, n in (('slalom', 5), ('hills', 5), ('oval', 6))]      # Acro: nothing levels by itself, the AI has to
         if a.ort and NET.is_file():                                     # the trained network that comes with the page; its gate counter agrees with the game
             runs += [(c, '"mode":"acro","pilot":"policy"', n) for c, n in (('slalom', 5), ('oval', 8), ('race', 8))]
             runs += [(c, '"pilot":"policy"', n) for c, n in (('straight', 4), ('slalom', 5), ('hills', 5), ('oval', 9), ('race', 9))]
+        if a.ort and NET.with_name('policy-cube.onnx').is_file():
+            runs += [(c, '"pilot":"policy"', n) for c, n in (('cube-spin', 10), ('cube-weave', 10), ('cube-clover', 10))]
         for course, extra, need in runs:
             ok = await fly(course, extra, need) or await fly(course, extra, need); check(ok, f'AI flies {course} {extra}: at least {need} gates, no crash')
         await b.close()

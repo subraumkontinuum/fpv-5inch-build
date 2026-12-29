@@ -43,6 +43,7 @@ COURSES = {
     'race': (True, loop(12, _race)),
 }
 NAMES = list(COURSES)
+FULL = {k: len(v[1]) for k, v in COURSES.items()}                             # gates for full marks
 
 
 def unit(v):

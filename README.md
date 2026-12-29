@@ -18,7 +18,7 @@ Two self-built 5" 6S quads and a small whoop, all on one RadioMaster Pocket, doc
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) with battery callouts, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
 | **Ground station** | [one browser page](docs/30-ground-station.md): flight display, predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
-| **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, two craft, lap times and a ghost to race |
+| **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube for the whoop, two craft, lap times and a ghost to race |
 | **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
 | **Numbers** | [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, [flight log analysis](docs/32-velox-flight-log-2026-12-27.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
 | **Video** | [analog 5.8 GHz](docs/17-video.md) on laptop, phone and [Meta Quest 2](docs/18-mixed-reality-quest.md) |
@@ -43,7 +43,13 @@ Inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha): his tiny
 |---|---|
 | ![Curve: lap time falls from 10.4 to 6.2 seconds](docs/images/ground-station-practise.png) | <img src="docs/images/ground-station-game-mobile.png" alt="Built-in simulator on a phone" width="260"> |
 
-Practised after five to seven tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator. Next come longer training on the homelab GPU, Liftoff, and then the whoop indoors ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
+Practised after five to seven tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator.
+
+**The cube.** Saqoosha's tube cube in its real size, for the Meteor75 indoors: 61 cm wide, in on one side and out on the next. The network flies it lap after lap without touching a pipe, **1.6 s** a lap ([try it](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin), [how](docs/30-ground-station.md#the-cube)). Next: build it for real ([parts](docs/34-ai-pilot.md#building-the-real-cube)) and let the whoop fly.
+
+![The network flies through the cube](docs/images/ai-cube-flying.webp)
+
+Next come longer training on the homelab GPU, Liftoff, and then the whoop indoors ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
 
 ## The ground station
 
@@ -156,7 +162,7 @@ site-tools/           website, tests, generators, screenshots
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
 | 2026-12-28 | First hover log analysed, current sensor calibrated; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II chosen as the third quad; AI copilot, vJoy bridge, radio path and LLM access; tests on every push |
-| 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle and Acro fly them too |
+| 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle, Acro and the cube fly too |
 
 Every change: [changelog](CHANGELOG.md).
 

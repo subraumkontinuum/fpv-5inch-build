@@ -222,11 +222,11 @@ async def main(a):
 async def game(a):
     """The built-in simulator: the trained network on the race track (picture and animation), practising, phone."""
     import http.server, threading
-    html, net = (ROOT / 'tools/live_telemetry.html').read_bytes(), (ROOT / 'ai/models/policy.onnx').read_bytes()
+    html = (ROOT / 'tools/live_telemetry.html').read_bytes()
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            body = {'/': html, '/policy.onnx': net}.get(self.path.split('?')[0])
+            path = self.path.split('?')[0]; body = html if path == '/' else (ROOT / 'ai/models' / path[1:]).read_bytes() if path in ('/policy.onnx', '/policy-cube.onnx', '/policy-acro.onnx') else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if self.path[1:2] in ('', '?') else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -256,24 +256,30 @@ async def game(a):
                 await pg.wait_for_timeout(200)
             print('  waited in vain for', js); return False
 
+        async def film(pg, name, ms, size=(640, 360)):
+            frames, last, start = [], 0, await pg.evaluate('GAME.clock'); r = await pg.evaluate("(() => { const r = document.getElementById('gcv').getBoundingClientRect(), w = Math.min(r.width, r.height * 16 / 9), h = w * 9 / 16; return {x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, width: w, height: h}; })()")
+            await pg.evaluate("(() => { window.__q = []; window.requestAnimationFrame = f => { __q.push(f); return 0; }; window.__step = () => { const q = __q; __q = []; for (const f of q) f(performance.now()); }; })()")
+            while last < ms:                                          # the page draws only when told to: three steps of the simulator per picture of the animation
+                for _ in range(3):
+                    await pg.wait_for_timeout(35); await pg.evaluate('__step()')
+                last = await pg.evaluate('GAME.clock') - start
+                im = Image.open(io.BytesIO(await pg.screenshot(clip=r, type='jpeg', quality=92))).convert('RGB').resize(size, Image.LANCZOS); frames.append((im, last))
+            ims = [f for f, _ in frames]; dur = [max(40, int(b_[1] - a_[1])) for a_, b_ in zip(frames, frames[1:])] + [120]; f = OUT / name
+            ims[0].save(f, save_all=True, append_images=ims[1:], duration=dur, loop=0, quality=62, method=6); print('animation', len(ims), 'pictures', f.stat().st_size // 1024, 'KB', await pg.evaluate('[GAME.passed, GAME.hits]'))
+
         # the trained network flies the race track: one picture of the page, then an animation of the FPV picture
         pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1500, 'height': 900})
         await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.evaluate("document.getElementById('gcv').style.imageRendering = 'auto'")
         await pg.click('#ghand'); await until(pg, 'GAME.passed >= 2'); await until(pg, 'COP.count.last && COP.count.last.size > 0.14 && COP.count.last.size < 0.35', 20)
         await pg.screenshot(path=str(OUT / 'ground-station-game.png')); print('game', await pg.evaluate('[GAME.passed, GAME.hits, COP.state]'))
-        await until(pg, 'GAME.passed >= 3'); frames, last, start = [], 0, await pg.evaluate('GAME.clock'); r = await pg.evaluate("(() => { const r = document.getElementById('gcv').getBoundingClientRect(), w = Math.min(r.width, r.height * 16 / 9), h = w * 9 / 16; return {x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, width: w, height: h}; })()")
-        await pg.evaluate("(() => { window.__q = []; window.requestAnimationFrame = f => { __q.push(f); return 0; }; window.__step = () => { const q = __q; __q = []; for (const f of q) f(performance.now()); }; })()")
-        while last < 9000:                                          # the page draws only when told to: three steps of the simulator per picture of the animation
-            for _ in range(3):
-                await pg.wait_for_timeout(35); await pg.evaluate('__step()')
-            last = await pg.evaluate('GAME.clock') - start
-            im = Image.open(io.BytesIO(await pg.screenshot(clip=r, type='jpeg', quality=92))).convert('RGB').resize((640, 360), Image.LANCZOS); frames.append((im, last))
-        ims = [f for f, _ in frames]; dur = [max(40, int(b_[1] - a_[1])) for a_, b_ in zip(frames, frames[1:])] + [120]; f = OUT / 'ai-network-flying.webp'
-        ims[0].save(f, save_all=True, append_images=ims[1:], duration=dur, loop=0, quality=62, method=6); print('animation', len(ims), 'pictures', f.stat().st_size // 1024, 'KB', await pg.evaluate('[GAME.passed, GAME.hits]'))
+        await until(pg, 'GAME.passed >= 3'); await film(pg, 'ai-network-flying.webp', 9000)
         await pg.context.close()
         # practising: real tries, no drawn curve
         pg = await page({'course': 'straight'}, viewport={'width': 1500, 'height': 900}); await pg.click('#gpractise'); await until(pg, 'GAME.coach.D.log.length >= 16', 420)
         await (await pg.query_selector('#gprac')).screenshot(path=str(OUT / 'ground-station-practise.png')); print('practise', await pg.text_content('#gptext')); await pg.context.close()
+        # the cube: the network after a few laps
+        pg = await page({'course': 'cube-spin'}, viewport={'width': 1500, 'height': 940}); await until(pg, "document.getElementById('aipolinfo').textContent.includes('cube')"); await pg.click('#ghand')
+        await until(pg, 'GAME.laps.length >= 6 && GAME.S.next === 0 && GAME.S.since > 0.6', 90); await pg.screenshot(path=str(OUT / 'ground-station-cube.png')); await film(pg, 'ai-cube-flying.webp', 5000); await pg.context.close()
         # full-screen head-up display over the simulator
         pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1440, 'height': 810}); await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.click('#ghand'); await pg.click('#hudbtn')
         await until(pg, 'GAME.passed >= 3 && COP.count.last && COP.count.last.size > 0.14 && COP.count.last.size < 0.4', 60); await pg.screenshot(path=str(OUT / 'ground-station-hud.png')); print('hud'); await pg.context.close()

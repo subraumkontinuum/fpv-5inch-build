@@ -16,7 +16,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from gamesim import COURSES, NAMES, Sim, teacher
+import gamesim as W                                              # the world it learns in; --world cube: cubesim
 
 HERE = Path(__file__).parent
 
@@ -40,31 +40,31 @@ class Net(nn.Module):
 @torch.no_grad()
 def measure(net, dev, n=4, seconds=45, craft='velox', mode='angle'):
     """{course: (gates per flight, crashes + misses per flight, average speed m/s)} on the unchanged courses"""
-    N = n * len(NAMES); s = Sim(N, dev, randomise=False, course=[k for k in NAMES for _ in range(n)], craft=craft, seed=7, seconds=seconds, mode=mode)
+    N = n * len(W.NAMES); s = W.Sim(N, dev, randomise=False, course=[k for k in W.NAMES for _ in range(n)], craft=craft, seed=7, seconds=seconds, mode=mode)
     live = torch.ones(N, dtype=torch.bool, device=s.dev); got, bad, dist, t = (torch.zeros(N, device=s.dev) for _ in range(4))
     for _ in range(seconds * 30 - 1):
         m, v = s.obs(); dist += s.vel.norm(dim=1) * live; t += live; _, _, over, i = s.step(net.mean(m, v)); got += i['got'] & live; bad += (i['crash'] | i['gone']) & live; live &= ~over
         if not live.any():
             break
     f = lambda x: x.reshape(-1, n).mean(1).tolist()
-    return {k: x for k, x in zip(NAMES, zip(f(got), f(bad), f(dist / t.clamp_min(1))))}
+    return {k: x for k, x in zip(W.NAMES, zip(f(got), f(bad), f(dist / t.clamp_min(1))))}
 
 
 @torch.no_grad()
 def hard(net, dev, mode, n=64, seconds=8):
     """share of gates lost on changed courses with crooked starts, other craft and noise: the page is never exactly the training"""
-    s = Sim(n, dev, seed=11, mode=mode, seconds=60); got = bad = 0
+    s = W.Sim(n, dev, seed=11, mode=mode, seconds=60); got = bad = 0
     for _ in range(seconds * 30):
         m, v = s.obs(); _, _, _, i = s.step(net.mean(m, v)); got += int(i['got'].sum()); bad += int((i['crash'] | i['gone']).sum())
     return bad / max(1, got + bad)
 
 
 def a_file(mode):
-    return 'policy-acro.onnx' if mode == 'acro' else 'policy.onnx'
+    return 'policy-cube.onnx' if W.__name__ == 'cubesim' else 'policy-acro.onnx' if mode == 'acro' else 'policy.onnx'
 
 
 def score(r):                                                     # speed counts only as far as the course was flown
-    return sum(min(1, g / len(COURSES[k][1])) * (10 + 0.8 * v) - 6 * b for k, (g, b, v) in r.items()) / len(r)
+    return sum(min(1, g / W.FULL[k]) * (10 + 0.8 * v) - 6 * b for k, (g, b, v) in r.items()) / len(r)
 
 
 def show(r):
@@ -84,20 +84,23 @@ def export(net, path):
 class Run:
     def __init__(self, a):
         self.a, self.dev, self.dir = a, a.device, HERE / 'runs' / a.name; self.dir.mkdir(parents=True, exist_ok=True)
-        self.sim = Sim(a.envs, a.device, seed=a.seed, mode=a.mode); self.net = Net(self.sim.state().shape[1]).to(a.device); self.opt = torch.optim.Adam(self.net.parameters(), lr=7e-4)
+        self.sim = W.Sim(a.envs, a.device, seed=a.seed, mode=a.mode); self.net = Net(self.sim.state().shape[1]).to(a.device); self.opt = torch.optim.Adam(self.net.parameters(), lr=7e-4)
         self.copied = self.flown = 0; self.best = -1e9; self.t0 = time.time(); last = self.dir / 'last.pt'
         if last.exists() and not a.fresh:
             c = torch.load(last, map_location=a.device, weights_only=True); self.net.load_state_dict(c['net']); self.opt.load_state_dict(c['opt']); self.copied, self.flown, self.best = c['copied'], c['flown'], c['best']
             print(f'continuing {a.name}: {self.copied:,} steps copied, {self.flown:,} steps flown')
         elif a.start:
-            self.net.load_state_dict(torch.load(a.start, map_location=a.device, weights_only=True)['net'])
+            old = torch.load(a.start, map_location=a.device, weights_only=True)['net']; self.net.load_state_dict({**self.net.state_dict(), **{k: v for k, v in old.items() if not k.startswith('val')}})
         self.off = torch.zeros(a.envs, dtype=torch.long, device=self.dev); self.blank = torch.zeros(a.envs, dtype=torch.bool, device=self.dev); self.shuffle(torch.ones(a.envs, dtype=torch.bool, device=self.dev))
 
     def shuffle(self, m):                                           # the page counts gates in the picture and can miscount: a third of the flights get a wrong or no number
         r = self.sim.rand(self.a.envs); self.off[m] = torch.where(r < 0.2, self.sim.randint(1, 8, self.a.envs), torch.zeros_like(self.off))[m]; self.blank[m] = (r > 0.87)[m]
 
     def obs(self):
-        m, v = self.sim.obs(); one = v[:, 4:12]; i = (one.argmax(1) + self.off) % 8
+        m, v = self.sim.obs()
+        if a_file('') == 'policy-cube.onnx':                       # pace notes instead of a gate number
+            return m, v
+        one = v[:, 4:12]; i = (one.argmax(1) + self.off) % 8
         v = v.clone(); v[:, 4:12] = torch.nn.functional.one_hot(i, 8).float() * (~self.blank)[:, None]; return m, v
 
     def save(self, stage, **more):
@@ -117,7 +120,7 @@ class Run:
         while self.copied < a.copy:
             with torch.no_grad():
                 for _ in range(chunk):
-                    m, v = self.obs(); want = teacher(s, a.teacher); own = self.copied / a.copy; p = self.net.mean(m, v)
+                    m, v = self.obs(); want = W.teacher(s, a.teacher); own = self.copied / a.copy; p = self.net.mean(m, v)
                     if B is None:
                         B = [torch.zeros(cap, *x.shape, dtype=x.dtype, device='cpu' if n * cap > 4e5 else self.dev) for x in (m, v, want)]
                     for b, x in zip(B, (m, v, want)):
@@ -182,10 +185,15 @@ if __name__ == '__main__':
     ap.add_argument('--copy', type=float, default=4e6 if g else 4e5, help='steps of copying the teacher'); ap.add_argument('--steps', type=float, default=2e8 if g else 0, help='steps of trial and error after that')
     ap.add_argument('--teacher', type=float, default=6.0, help='speed of the teacher, m/s'); ap.add_argument('--lr', type=float, default=1e-4); ap.add_argument('--every', type=float, default=5, help='minutes between two measurements')
     ap.add_argument('--device', default=d); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--fresh', action='store_true', help='start over'); ap.add_argument('--start', help='start from another best.pt'); ap.add_argument('--mode', choices=['angle', 'acro'], default='angle', help='flight mode it learns; the page loads models/policy.onnx in Angle and models/policy-acro.onnx in Acro'); ap.add_argument('--measure', action='store_true')
-    a = ap.parse_args(); torch.manual_seed(a.seed); run = Run(a)
+    ap.add_argument('--world', choices=['gates', 'cube'], default='gates', help='cube: the tube cube with the whoop (cubesim.py), result policy-cube.onnx')
+    a = ap.parse_args(); torch.manual_seed(a.seed)
+    if a.world == 'cube':
+        import cubesim as W
+        a.teacher = a.teacher if a.teacher != 6.0 else 6.5
+    run = Run(a)
     if a.measure:
         run.net.load_state_dict({**run.net.state_dict(), **torch.load(run.dir / 'best.pt', map_location=a.device, weights_only=True)['net']})
-        for c in ('velox', 'meteor'):
+        for c in (('meteor',) if a.world == 'cube' else ('velox', 'meteor')):
             print(c + ':', show(measure(run.net, a.device, n=16, craft=c, mode=a.mode)))
     else:
         print(f'{a.name}: {a.envs} quads on {a.device}, {a.copy:,.0f} steps copying, then {a.steps:,.0f} steps on its own; stop with Ctrl+C, the same command continues', flush=True); run.copy(); run.fly(); print(f'done: {run.dir / a_file(a.mode)}')

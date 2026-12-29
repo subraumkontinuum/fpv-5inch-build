@@ -85,6 +85,10 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [x] The AI practises in the built-in simulator: keeps what was faster and clean
 - [x] Acro in the built-in simulator: rules pilot and an own trained network, all five courses without touching a gate (2026-12-29) ([lessons](34-ai-pilot.md#lessons-learned))
 - [ ] Acro network on the homelab (`./homelab.sh --mode acro`): faster than 28.7 s on the oval and still clean in the slalom
+- [x] The cube of Saqoosha (tAInyPilot) in its real size as a simulator level, with an own network: *spin* in 1.6 s a lap (2026-12-29)
+- [ ] His route and lap time: ask, enter as **to beat**, adjust the route
+- [ ] Build the [real cube](34-ai-pilot.md#building-the-real-cube), fly it by hand, match the simulator to it, train again
+- [ ] Know from picture and gyro which side was passed (the simulator tells it now), before the cube network can fly the real whoop
 - [ ] Wind, propwash and video noise in the simulator and the training, before anything flies for real
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis

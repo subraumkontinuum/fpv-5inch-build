@@ -22,12 +22,12 @@ def part(start, end):
     return game[i:game.index(end, i)]
 
 
-js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle'}; let gates = [], hit = null; const X = {}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
+js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle', course: 'oval'}; let gates = [], hit = null; const X = {}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
     + part('const CRAFT =', 'const COL =') + part('const norm =', 'function reset(') + part('function turn(', '// ---- laps') .split('function crash')[0].split('// ---- practising')[0] + """
 const job = JSON.parse(require('fs').readFileSync(0)), out = [];
 for (const [craft, sticks, mode] of job.runs) { opt.mode = mode; const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
   for (const [ail, ele, thr, rud] of sticks) { gates[0].x = S.x + 90; gates[0].z = S.z + 90; let a = 1 / 30; while (a > 1e-6) { const h = Math.min(a, 1 / 400); step(S, C, {ail, ele, rud, thr: thr * 100}, h); a -= h; } path.push([S.x, S.y, S.z, ...S.F, ...S.U]); } out.push(path); }
-const c = {}; for (const k in COURSES) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
+const c = {}; for (const k in COURSES) if (!COURSES[k].cube) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
 
 # a flight with smooth random sticks, recorded in gamesim
 runs, paths = [], []
@@ -65,3 +65,22 @@ for _ in range(240):
 m, v = s.obs(); a = Net(s.state().shape[1])(m.float(), v); assert a.shape == (48, 4) and m.shape == (48, 3, 48, 64) and v.shape == (48, 18)
 assert got > 40 and bad < got * 0.08, (got, bad)
 print(f'gamesim ok: teacher flew {got} gates, {bad} lost')
+
+# ---- the cube: same size, same routes, same distances to the pipes, same picture size
+import cubesim as Q  # noqa: E402
+js = "const D2R = Math.PI / 180, cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {course: 'cube-spin'};\n" + part('const LOOP =', 'const IN =') + """
+const pts = JSON.parse(require('fs').readFileSync(0)), o = {EDGE, MID, PIPE, JOINT, near: pts.map(p => near(...p).d), r: {}};
+for (const k in COURSES) if (COURSES[k].cube) o.r[k] = {gates: COURSES[k].gates, turns: COURSES[k].turns, line: route(COURSES[k])}; console.log(JSON.stringify(o));"""
+pts = (torch.rand(300, 3, generator=torch.Generator().manual_seed(1)) * 1.2 - 0.6 + torch.tensor([0, Q.MID, 0]))
+r = subprocess.run(['node', '-e', js], input=json.dumps(pts.tolist()), capture_output=True, text=True); assert r.returncode == 0, r.stderr[-1500:]; r = json.loads(r.stdout)
+assert all(abs(a - b) < 1e-9 for a, b in ((r['EDGE'], Q.EDGE), (r['MID'], Q.MID), (r['PIPE'], Q.PIPE), (r['JOINT'], Q.JOINT))), 'cube size differs'
+c = Q.Cube(24, randomise=False, seed=1); d = (c.gap(pts) - torch.tensor(r['near'])).abs().max(); assert d < 1e-4, f'distance to the pipes differs by {d}'
+assert list(r['r']) == Q.NAMES, 'other cube routes'
+for k, x in r['r'].items():
+    assert x['turns'] == Q.ROUTES[k][1] and all(abs(a - b) < 1e-6 for g, h in zip(x['gates'], Q.COURSES[k][1]) for a, b in zip([*g[:3], math.radians(g[3])], h)), k
+    a, b = torch.tensor(x['line']), Q.line(k)[:, :2]; assert a.shape == b.shape and (a - b).abs().max() < 0.005, f'{k}: the line differs'
+got = bad = 0
+for _ in range(240):
+    _, _, _, i = c.step(Q.teacher(c, 6.0)); got += int(i['got'].sum()); bad += int((i['crash'] | i['gone']).sum())
+m, v = c.obs(); a = Net(c.state().shape[1])(m.float(), v); assert a.shape == (24, 4) and got > 150 and bad == 0, (got, bad)
+print(f'cubesim ok: same cube as the page, teacher flew {got} sides, {bad} lost')

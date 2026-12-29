@@ -137,6 +137,28 @@ It gives roll, pitch, throttle and yaw. Half of the training flights are on chan
 
 **Acro** has its own network (`policy-acro.onnx`): the same input, but its sticks are turn rates and nothing levels by itself. It started with the eyes of the Angle network and copied a teacher that turns to the tilt it wants, 2 million steps in an hour and a quarter on two CPU cores. The first version was faster (oval 24.2 s), but touched gates in the slalom; the one in the page had a calmer teacher at the end: all five courses without touching a gate, oval 28.7 s. On changed courses with crooked starts it loses 1.6 % of the gates, the faster one lost 5 to 6 %. The training now counts such hard flights when it picks the best network.
 
+### The network for the cube
+
+[`ai/cubesim.py`](../ai/cubesim.py) is the [cube](30-ground-station.md#the-cube) for training. The task is different: thin pipes instead of frames, only 23 cm of room on each side of the whoop, and turns so tight that the cube is out of the picture for half of every loop.
+
+- **It sees** the pipes as a mask, 64 × 48 as before. The page and the training simulator draw the same picture; compared pose by pose, more than 90 % of the points match within one point.
+- **Pace notes** instead of a gate number, like a rally driver gets them: does the next side lead in or out, how far is there still to turn, what comes after it, how long ago was the last side. The simulator tells it when a side was passed. On the real whoop this has to come from the picture and the gyro: still to build.
+- **The teacher** flies a line through the cube, leans into the curve a little early and keeps the nose turned inwards, so the cube comes back into view sooner.
+- **Result** after about 2 million steps (an hour on two CPU cores): 26 laps of *spin* in a row in 45 s, *weave* and *clover* clean as well. On hard flights (crooked starts close to a pipe, other weights and delays) it still loses 5 % of the sides.
+- **Faster:** the teacher can do *spin* in 1.5 s, trying on its own (PPO) may do better. That is a job for the GPU.
+- `./homelab.sh --world cube` trains it, result `runs/cube/policy-cube.onnx`.
+
+### Building the real cube
+
+| Part | What |
+|---|---|
+| 12 pipes | light PVC or carbon tube, cut so that the pipe centres end up **61 cm** apart (61 cm minus what the joint adds, measure one joint first) |
+| 8 joints | printed; Saqoosha offers his for free on the tAInyPilot Discord |
+| Stand | lower bars **57 cm** above the floor: four legs, or hung from the ceiling |
+| Colour | one strong colour that is nowhere else in the room, pink works well. The network here was trained on coloured pipes and joints, so tape or paint the pipes too |
+
+Then in this order: fly the simulator level by hand, fly the real cube by hand, compare the lap times, tune the simulator until they match, train again, and only then let the AI steer. The way out of trouble stays the same: SB up or any stick.
+
 ### Training on the homelab
 
 1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 8 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
@@ -170,6 +192,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | The network flew worse on a slow computer | pictures came further apart than in training | fixed step of 1/30 s: a slow machine flies slower, not worse |
 | Learning alone (PPO) suddenly lost the race track | steps too big | smaller steps, and back to the best network when it stays worse |
 | Practising crept forward in tiny steps | the first good direction was tiny and was repeated as it was | when a direction works again, the next step is bigger |
+| The cube network touched pipes in the page, never in training | the page told it its last stick command one step late (33 ms, 8 cm of flight), and its looks came 25 to 40 ms apart instead of 33 | logged what it sees in the page, compared it number by number with the training, fixed both: 26 clean laps |
 | A crash was followed by the next one | the restart was below the gate, taking off hit its lower edge | restart behind the gate |
 
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.

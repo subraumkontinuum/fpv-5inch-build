@@ -113,3 +113,5 @@
 | 2026-12-29 | Built-in simulator: after a crash you start behind the last gate, not below it (taking off hit its lower edge again), and the lap clock no longer jumps back (wrong lap times, error with the ghost). `./homelab.sh --mode acro` trains the Acro network |
 | 2026-12-29 | [Lessons learned](docs/34-ai-pilot.md#lessons-learned) of the AI pilot in one place; Acro in roadmap, plan and training guide |
 | 2026-12-29 | Credits: [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha) as the inspiration for the AI pilot, in the README and the AI guide |
+| 2026-12-29 | **The cube:** Saqoosha's (tAInyPilot) tube cube in its real size as a level for the Meteor75, three routes, times in hundredths, a time to beat. Own training simulator (`ai/cubesim.py`, `./homelab.sh --world cube`) and network: 26 laps in a row without touching a pipe, 1.6 s each. Parts list for the real cube |
+| 2026-12-29 | All networks: even steps of 1/60 s and a look exactly every 1/30 s, and they get their newest stick command back, not the one before |

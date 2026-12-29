@@ -85,6 +85,7 @@ main{padding:14px 20px 20px;display:flex;flex-direction:column;gap:14px}
 #gamebar label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}#gamebar .gchk{flex-direction:row;align-items:center;padding-bottom:7px}#gamebar select{color:var(--ink);padding:5px 8px}
 .gbest{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px;color:var(--mute)}.gbest b{color:var(--acc);font-weight:600}.gbest span+span b{color:var(--ai)}.gdev{margin-left:auto;display:flex;gap:10px;align-items:center}
 #gpractise{background:#4a2146;color:#ffd7f9}#gpractise:hover{background:#60305b}#gprac{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(200px,1fr);gap:8px 18px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}#gprac[hidden]{display:none}#gpcv{width:100%;height:130px}#gprac>div{display:flex;flex-direction:column;gap:6px}#gprac b{font-weight:600}#gprac span{color:var(--mute)}.gpctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:auto}#gprac .gpctl .gchk{padding:0}@media(max-width:760px){#gprac{grid-template-columns:minmax(0,1fr)}}
+.game.cube #ailand,.game.cube #vov,.game.cube #aiov,.game.cube .nocube,.game.cube #gprac,.game:not(.cube) .oncube{display:none!important}.gbest a{color:var(--acc)}#gbeat{width:64px;padding:3px 6px;margin:0 6px}
 .game .nogame,.game #vsel,.game #vinfo,.game #p_demo,.game .srconly{display:none}
 .vwrap:fullscreen{display:flex;align-items:center}.game .vwrap:fullscreen #vid{max-height:none;height:100vh;aspect-ratio:auto}
 .fakefull .vwrap{position:fixed;inset:0;z-index:60}.game.fakefull #vid{max-height:none;height:100%;aspect-ratio:auto}.fakefull #gx,.vwrap:fullscreen #gx{display:block;position:absolute;right:10px;top:10px;font-size:20px;padding:4px 14px;opacity:.7}
@@ -173,10 +174,10 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
     <div id="picture">
     <div class="card" id="vidcard">
       <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><button id="gx" title="Leave full screen">×</button></div>
-      <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><label title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label>course<select id="gcourse"></select></label><label>craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label>flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label>
+      <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" class="nocube" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><label class="nocube" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label>course<select id="gcourse"></select></label><label class="nocube">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label>flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label>
         <label>gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label>ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label>
-        <button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button><label class="gchk"><input type="checkbox" id="gsound">sound</label>
-        <div class="gbest"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span class="gdev"><span id="gpad"></span><button id="gwiz">Set up sticks</button></span></div>
+        <button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button><label class="gchk oncube"><input type="checkbox" id="gline">route</label><label class="gchk"><input type="checkbox" id="gsound">sound</label>
+        <div class="gbest"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="oncube">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span><span class="gdev"><span id="gpad"></span><button id="gwiz">Set up sticks</button></span></div>
         <div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div></div>
       <div class="vctl"><select id="vsel" title="Where the picture comes from"></select><label><input type="checkbox" id="vovon" checked>flight line</label>
         <label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label>
@@ -2734,6 +2735,7 @@ C.look = () => runStep(22);
 $('ailand').onclick = () => C.land(!C.landing);
 C.setOn = on => { if (on !== C.on) setOn(on); };
 C.reset = (gate = 0) => { count.n = gate; count.last = null; POL.out = null; POL.fill = true; C.last = C.next = null; C.el = C.nextEl = C.nextHd = null; C.phase = C.on ? 'track' : 'off'; lostSince = null; prev = {rud: 0, ele: 0, ail: 0}; TH.on = false; };       // the quad was put somewhere else
+C.paint = ([r, g, b]) => { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; C.hsv = [h * 60, d / mx, mx]; C.sk = 0.55; $('aion').disabled = false; };                // the colour is known: no need to look for a gate
 C.forget = () => { C.hsv = null; setOn(false); };
 $('ailock').onclick = () => { if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
 for (const [id, unit] of [['aimax', ' %'], ['aispd', ' km/h'], ['aitol', '°'], ['aigain', '']]) { const show = () => { $(id + 'v').textContent = $(id).value + unit; }; $(id).addEventListener('input', show); show(); }
@@ -2772,14 +2774,14 @@ function loadOrt() {
 async function usePolicy(bytes, name) {
   const o = await loadOrt(), s = await o.InferenceSession.create(bytes, {executionProviders: ['wasm']}); let n = 0;
   for (const k of [18, 12]) try { await s.run({mask: new o.Tensor('float32', new Float32Array(9216), [1, 3, 48, 64]), vec: new o.Tensor('float32', new Float32Array(k), [1, k])}); n = k; break; } catch (e) {}      // 18: trained in the built-in simulator (ai/learn.py), 12: whoop policy (ai/train.py)
-  if (!n) throw new Error('not a gate policy from ai/'); POL.sess = s; POL.n = n; POL.out = null; POL.mode = /acro/i.test(name) ? 'acro' : 'angle';
+  if (!n) throw new Error('not a gate policy from ai/'); POL.sess = s; POL.n = n; POL.out = null; POL.mode = /cube/i.test(name) ? 'cube' : /acro/i.test(name) ? 'acro' : 'angle';
   $('aipolinfo').textContent = `${name} loaded (${(bytes.length / 1024).toFixed(0)} KB)`; $('aion').disabled = false; if (window.slog) slog(`AI: policy ${name} loaded`);
 }
 C.usePolicy = usePolicy;
 // the network that comes with the page, if there is one next to it
 async function ownPolicy() {
-  const want = acro() ? 'acro' : 'angle'; if (POL.tried || POL.sess && (POL.mine || POL.want === want)) return; POL.tried = true; POL.want = want; if (POL.mode === 'acro') POL.sess = null; $('aipolinfo').textContent = 'loading …';
-  try { let a = await fetch(want === 'acro' ? 'policy-acro.onnx' : 'policy.onnx'), nm = want === 'acro' ? 'trained network for Acro' : 'trained network'; if (!a.ok && want === 'acro') { a = await fetch('policy.onnx'); nm = 'trained network'; } if (!a.ok) throw 0; await usePolicy(new Uint8Array(await a.arrayBuffer()), nm); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { POL.tried = false; if (POL.sess && POL.want !== (acro() ? 'acro' : 'angle')) ownPolicy(); }
+  const want = netFor(); if (POL.tried || POL.sess && (POL.mine && (POL.mode === 'cube') === (want === 'cube') || POL.want === want)) return; POL.tried = true; POL.want = want; if (POL.mode !== 'angle' || want === 'cube') POL.sess = null; $('aipolinfo').textContent = 'loading …';
+  try { let a = await fetch(want === 'angle' ? 'policy.onnx' : `policy-${want}.onnx`), nm = {acro: 'trained network for Acro', cube: 'trained network for the cube', angle: 'trained network'}[want]; if (!a.ok && want === 'acro') { a = await fetch('policy.onnx'); nm = 'trained network'; } if (!a.ok) throw 0; await usePolicy(new Uint8Array(await a.arrayBuffer()), nm); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { POL.tried = false; if (POL.sess && POL.want !== netFor()) ownPolicy(); }
 }
 C.ownPolicy = () => { if (mode() === 'policy') ownPolicy(); };
 $('aionnx').onchange = async () => {
@@ -2796,21 +2798,23 @@ function countGate(f) {
   if (L && L.big && (!g.found || g.size < L.size * 0.6)) { count.n++; count.t = t; count.last = null; C.gates++; return; }
   if (g.found) { g.big = g.size > 0.45 || g.edge >= 2; count.last = g; count.miss = 0; } else if (L && ++count.miss > 8) count.last = null;
 }
+// the sticks it has just decided on, as they go out in this very step: in training the network knows its last command, not the one before
+function coming() { const lim = (atCube() ? 1000 : 300) / 30, max = atCube() ? 100 : 30, e = (to, was) => was + clamp(clamp(to * 100, max) - was, lim); return {ail: e(POL.out[0], prev.ail), ele: e(POL.out[1], prev.ele), rud: e(POL.out[2], prev.rud), thr: POL.thr == null ? null : clamp(POL.thr * 100, 100)}; }
 function policy(f) {
-  if (!POL.sess || POL.n === 18 && !simLink() || POL.mode === 'acro' && !acro()) return {found: false};                        // the one trained in the built-in simulator has the throttle too: never a real quad
+  if (!POL.sess || POL.n === 18 && !simLink() || POL.mode === 'acro' && !acro() || (POL.mode === 'cube') !== atCube()) return {found: false};                        // the one trained in the built-in simulator has the throttle too: never a real quad
   setLut(C.hsv, +$('aitol').value, C.sk); const m = new Float32Array(3072); let n = 0;      // any matching pixel in a cell counts, like the simulator's camera
   for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (lut[idx(f.p32[y * f.w + x])]) { const k = Math.min(47, (y * 48 / f.h) | 0) * 64 + Math.min(63, (x * 64 / f.w) | 0); if (!m[k]) n++; m[k] = 255; }
-  POL.frames = POL.fill ? [m, m, m] : [POL.frames[1], POL.frames[2], m]; POL.fill = false; const d = now_(); countGate(f);
+  POL.frames = POL.fill ? [m, m, m] : [POL.frames[1], POL.frames[2], m]; POL.fill = false; const d = now_(); if (!atCube()) countGate(f);
   if (!POL.busy) {
     POL.busy = true; const t = performance.now();
     const mask = new Float32Array(9216); mask.set(POL.frames[0], 0); mask.set(POL.frames[1], 3072); mask.set(POL.frames[2], 6144);
-    const vec = new Float32Array(POL.n), total = playing() ? GAME.gates.length : +$('aicount').value || 8; vec[4 + count.n % total % 8] = 1;
-    if (POL.n === 18) { const o = C.out ? (acro() && POL.mode !== 'acro' ? {...C.out, ...C.want} : C.out) : {ail: 0, ele: 0, rud: 0, thr: d && d.sticks ? d.sticks.thr : -100}, v = d ? (d.gspd_kmh || 0) / 3.6 : 0, a = d && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0;      // its own sticks and the telemetry, scaled as in ai/gamesim.py
+    const vec = new Float32Array(POL.n), total = playing() ? GAME.gates.length : +$('aicount').value || 8; if (atCube()) vec.set(GAME.notes(), 4); else vec[4 + count.n % total % 8] = 1;
+    if (POL.n === 18) { const o = C.out ? (acro() && POL.mode !== 'acro' ? {...C.out, ...C.want} : POL.out && !C.landing ? coming() : C.out) : {ail: 0, ele: 0, rud: 0, thr: d && d.sticks ? d.sticks.thr : -100}, v = d ? (d.gspd_kmh || 0) / 3.6 : 0, a = d && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0;      // its own sticks and the telemetry, scaled as in ai/gamesim.py
       vec.set([o.ail / 100, o.ele / 100, (o.thr ?? (d && d.sticks ? d.sticks.thr : -100)) / 100, o.rud / 100], 0); if (d) vec.set([(d.pitch || 0) / 45, (d.roll || 0) / 45, (d.vspd || 0) / 3, v * Math.cos(a) / 8, v * Math.sin(a) / 4, (d.alt || 0) / 5].map(x => clamp(x, 3)), 12);
     } else vec.set(POL.prev, 0);
     POL.sess.run({mask: new ort.Tensor('float32', mask, [1, 3, 48, 64]), vec: new ort.Tensor('float32', vec, [1, POL.n])})
       .then(r => { const a = r.sticks.data;                       // 3 outputs: roll, pitch, yaw; 4 (trained with --axes 4): roll, pitch, throttle, yaw
-        if (a.length >= 4) { const g = POL.n === 18 ? 0.3 : 1; POL.out = [a[0] * g, a[1] * g, a[3] * g]; POL.thr = a[2]; POL.prev = [a[0], a[1], a[2], a[3]]; }
+        if (a.length >= 4) { const g = POL.n === 18 && POL.mode !== 'cube' ? 0.3 : 1; POL.out = [a[0] * g, a[1] * g, a[3] * g]; POL.thr = a[2]; POL.prev = [a[0], a[1], a[2], a[3]]; }
         else { POL.out = [a[0], a[1], a[2]]; POL.thr = null; POL.prev = [a[0], a[1], a[2], 0]; }
         POL.ms = performance.now() - t; })
       .catch(e => { $('aipolinfo').textContent = 'run failed: ' + e.message; }).finally(() => { POL.busy = false; });
@@ -2843,6 +2847,7 @@ function aiThrottle(d, climb, dt) {
   return clamp((TH.base + TH.i + 100) / tilt - 100 + clamp(10 * e, 35), 100);
 }
 // Acro in the built-in simulator; stickFor: the stick for a turn rate in deg/s (rate = v (200 + 470 v^2), as in the simulator)
+const atCube = () => playing() && GAME.cube(), netFor = () => atCube() ? 'cube' : acro() ? 'acro' : 'angle';
 const acro = () => playing() && GAME.mode() === 'acro', stickFor = w => { let v = w / 200; for (let i = 0; i < 4; i++) v = w / (200 + 470 * v * v); return v; };
 // does the sim fly in Angle mode? sticks let go and still tilted = no
 const ANG = {since: 0, state: null};
@@ -2858,7 +2863,8 @@ function step() {
   const t0 = clk(), w0 = performance.now(), P = playing() && C.P || BASE, f = grab(); if (!f) { C.state = 'no picture'; draw(d); return; }
   let s = 0; for (let i = 0; i < f.p32.length; i += 37) s = (s * 31 + f.p32[i]) | 0; if (s !== sig) { sig = s; sigT = t0; } C.frozen = t0 - sigT > 1000 && !C.landing;   // the same picture for a second: game paused or minimised
   const r = C.landing ? {found: false} : find(f), dt = tPrev ? Math.max(0.004, Math.min(0.3, (t0 - tPrev) / 1000)) : 0.05; tPrev = t0;
-  const max = Math.min(+$('aimax').value, C.bridge && C.bridge.max || 100), k = +$('aigain').value / 8, L = C.last && C.last.found ? C.last : null;
+  const max = atCube() ? 100 : Math.min(+$('aimax').value, C.bridge && C.bridge.max || 100),       // the cube needs full sticks: only in the built-in simulator
+     k = +$('aigain').value / 8, L = C.last && C.last.found ? C.last : null;
   const tele = fresh(d) && d.pitch != null && d.gspd_kmh != null && simLink();            // full telemetry of the simulator
   const v = tele ? d.gspd_kmh / 3.6 : 0, rel = tele && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0, vf = v * Math.cos(rel), vr = v * Math.sin(rel);
   const run = want => clamp((P.run * (want - vf) + 4 * want) * k, 100), drift = want => clamp(P.drift * (want - vr) * k, 100), kmh = +$('aispd').value / 3.6 * P.speed;
@@ -2915,7 +2921,7 @@ function step() {
   C.want = {ail: clamp(ail, max), ele: clamp(ele, max), rud: clamp(rud, max)};
   if (acro() && !(r.policy && POL.mode === 'acro')) {           // Acro: a stick is a turn rate and nothing levels by itself, so the AI turns to the tilt it wants (up to 28 deg) and stops there
     const lean = (x, now) => 100 * stickFor(clamp(4.5 * (clamp(clamp(x, 100) * 0.55, r.policy ? max * 0.55 : 28) - now), 72)); ail = lean(ail, d.roll || 0); ele = lean(ele, -(d.pitch || 0)); }
-  const lim = 300 * dt, ease = (to, was) => was + clamp(clamp(to, max) - was, lim);                // at most 300 % per second change
+  const lim = (atCube() ? 1000 : 300) * dt, ease = (to, was) => was + clamp(clamp(to, max) - was, lim);                // at most 300 % per second change
   rud = ease(rud, prev.rud); ele = ease(ele, prev.ele); ail = ease(ail, prev.ail); prev = {rud, ele, ail};
   const thr = C.frozen ? null : r.policy ? (inSim() && POL.thr != null ? clamp(POL.thr * 100, 100) : null) : aiThrottle(d, climb, dt);
   if (r.found || C.landing || C.phase === 'lost' && !r.coast || C.phase === 'search') C.last = r; C.next = r.next || null;
@@ -3064,6 +3070,20 @@ const COURSES = {
   oval: {name: 'Oval', loop: true, gates: LOOP(8, a => [18 - 18 * Math.cos(a), 2.2, 24 * Math.sin(a)])},
   race: {name: 'Race track', loop: true, gates: LOOP(12, a => { const r = 30 + 6 * Math.cos(2 * a) + 3 * Math.sin(3 * a); return [36 - r * Math.cos(a), 2.6 + 0.9 * Math.sin(2 * a), 1.1 * r * Math.sin(a)]; })},
 };
+// Saqoosha's (tAInyPilot) tube cube in its real size: 61 cm between the pipe centres, lower bars 57 cm above the floor. Pipes (22 mm) and joints (6 cm) are assumed. Same numbers in ai/cubesim.py
+const EDGE = 0.61, HE = EDGE / 2, MID = 0.57 + HE, PIPE = 0.011, JOINT = 0.03, FACE = {S: [0, -HE], N: [0, HE], E: [HE, 0], W: [-HE, 0]};
+const CUBE = (name, sides, turns, segs, at) => ({name, loop: true, cube: true, turns, gates: sides.map(([f, h]) => [FACE[f][0], MID, FACE[f][1], h]), segs, at});       // sides in flying order with the heading, turn to the next side (right = plus), line: [turn, length or radius]
+COURSES['cube-spin'] = CUBE('Cube: spin', [['S', 0], ['E', 90]], [90, 270], [[360, Math.hypot(HE + 0.37, 0.35)]], [HE + 0.35 - Math.hypot(HE + 0.37, 0.35), -HE - 0.35]);
+COURSES['cube-weave'] = CUBE('Cube: weave', [['S', 0], ['E', 90], ['N', 180], ['W', 270]], [90, -270, 90, -270], [0, 1].flatMap(() => [[90, 0.28], [0, 0.32], [-270, 0.6], [0, 0.32]]), [0, -0.28]);
+COURSES['cube-clover'] = CUBE('Cube: clover', [['S', 0], ['N', 0], ['E', 270], ['W', 270], ['N', 180], ['S', 180], ['W', 90], ['E', 90]], [0, 270, 0, 270, 0, 270, 0, 270], [0, 1, 2, 3].flatMap(() => [[0, 1.7], [270, 0.85]]), [0, -0.85]);
+const CORNERS = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(c => [a * HE, MID + b * HE, c * HE]))), PIPES = CORNERS.flatMap((a, i) => CORNERS.slice(i + 1).filter(b => a.filter((v, k) => Math.abs(v - b[k]) > 1e-6).length === 1).map(b => [a, b]));
+const ROOM = 3.4, TOP = 2.5, cube = () => !!COURSES[opt.course].cube, color = () => cube() ? opt.cubeColor || 'pink' : opt.color;
+function route(c) { let [x, z] = c.at, h = 0; const P = []; for (const [a, r] of c.segs) { const L = a ? Math.abs(a) * D2R * r : r, n = Math.max(1, Math.round(L / 0.02)), k = a ? Math.sign(a) / r : 0; for (let i = 0; i < n; i++) { P.push([x, z]); const m = h + k * L / n / 2; x += Math.sin(m) * L / n; z += Math.cos(m) * L / n; h += k * L / n; } } return P; }
+// nearest pipe, joint or wall: distance to its surface and the direction away from it
+function near(x, y, z) { let d = 9, n = null; const see = (px, py, pz, r) => { const a = [x - px, y - py, z - pz], l = hyp(...a) || 1e-6; if (l - r < d) { d = l - r; n = a.map(v => v / l); } };
+  for (const [a, b] of PIPES) { const u = b.map((v, i) => v - a[i]), t = cl01(((x - a[0]) * u[0] + (y - a[1]) * u[1] + (z - a[2]) * u[2]) / (EDGE * EDGE)); see(a[0] + t * u[0], a[1] + t * u[1], a[2] + t * u[2], PIPE); } for (const c of CORNERS) see(...c, JOINT * 1.15);
+  for (const [w, m] of [[ROOM - x, [-1, 0, 0]], [ROOM + x, [1, 0, 0]], [ROOM - z, [0, 0, -1]], [ROOM + z, [0, 0, 1]], [TOP - y, [0, -1, 0]]]) if (w < d) { d = w; n = m; } return {d, n}; }
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), nose = S => Math.atan2(S.F[0], S.F[2]);
 const IN = 1.1, OUT = 1.45, DEEP = 0.12;
 const COL = {orange: [1, 0.36, 0.08], pink: [1, 0.2, 0.64], blue: [0.1, 0.42, 1]};
 const LIGHT = {day: {sun: [0.45, 0.8, -0.4], sunC: [1, 0.97, 0.9], amb: 0.6, top: [0.27, 0.52, 0.86], low: [0.74, 0.86, 0.95]}, evening: {sun: [-0.85, 0.28, 0.45], sunC: [1, 0.72, 0.45], amb: 0.42, top: [0.22, 0.28, 0.5], low: [0.98, 0.7, 0.48]}, overcast: {sun: [0.1, 1, 0.1], sunC: [0.55, 0.57, 0.6], amb: 0.62, top: [0.6, 0.65, 0.7], low: [0.78, 0.81, 0.83]}};
@@ -3090,8 +3110,19 @@ function box(out, [cx, cy, cz], [hx, hy, hz], yaw, col) {
   const s = Math.sin(yaw * D2R), c = Math.cos(yaw * D2R), P = (x, y, z) => [cx + x * hx * c + z * hz * s, cy + y * hy, cz - x * hx * s + z * hz * c], k = [...col, 1];
   for (const f of [[[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]], [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]]]) quadF(out, ...f.map(a => P(...a)), k); }
 function cone(out, x, y, z, r, h, col) { const N = 7, k = [...col, 1]; for (let i = 0; i < N; i++) { const a = i / N * 6.283, b = (i + 1) / N * 6.283, A = [x + r * Math.cos(a), y, z + r * Math.sin(a)], B = [x + r * Math.cos(b), y, z + r * Math.sin(b)], T = [x, y + h, z], m = (a + b) / 2, n = [Math.cos(m) * 0.9, 0.44, Math.sin(m) * 0.9]; for (const p of [A, T, B]) out.push(...p, ...n, ...k); } }
+function room() {                                               // the cube stands (hangs) in a room
+  const v = [], c = COL[color()], q = [], j = c.map(x => x * 0.82); for (const [a, b] of PIPES) box(q, a.map((x, i) => (x + b[i]) / 2), a.map((x, i) => Math.abs(x - b[i]) / 2 + PIPE), 0, c); for (const k of CORNERS) box(q, k, [JOINT, JOINT, JOINT], 0, j);
+  for (const x of [-HE, HE]) for (const z of [-HE, HE]) box(q, [x, 0.27, z], [0.007, 0.27, 0.007], 0, [0.78, 0.8, 0.82]);
+  for (let x = -4; x < 4; x++) for (let z = -4; z < 4; z++) { const g = (x + z) & 1 ? 0.5 : 0.56; quadF(v, [x, 0, z], [x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, 0, z], [g * 1.04, g, g * 0.94, 1]); }
+  const w = ROOM + 0.1, W = [0.8, 0.8, 0.77]; box(v, [w, 1.3, 0], [0.05, 1.3, w], 0, W); box(v, [-w, 1.3, 0], [0.05, 1.3, w], 0, W); box(v, [0, 1.3, w], [w, 1.3, 0.05], 0, [0.72, 0.77, 0.8]); box(v, [0, 1.3, -w], [w, 1.3, 0.05], 0, [0.72, 0.77, 0.8]); box(v, [0, 2.65, 0], [w, 0.05, w], 0, [0.86, 0.86, 0.86]);
+  for (const x of [-1.8, 1.8]) { box(v, [x, 1.5, w - 0.06], [0.75, 0.6, 0.03], 0, [0.95, 0.95, 0.95]); box(v, [x, 1.5, w - 0.08], [0.68, 0.53, 0.03], 0, [0.62, 0.8, 0.95]); } box(v, [w - 0.35, 0.36, 1.2], [0.3, 0.36, 0.9], 0, [0.42, 0.3, 0.2]); box(v, [w - 0.3, 1, 1.2], [0.05, 0.28, 0.5], 0, [0.12, 0.13, 0.15]); box(v, [-w + 0.5, 0.22, -0.6], [0.42, 0.22, 1], 0, [0.28, 0.36, 0.42]); box(v, [-w + 0.17, 0.5, -0.6], [0.12, 0.3, 1], 0, [0.25, 0.33, 0.39]); box(v, [0.4, 1, -w + 0.06], [0.45, 1, 0.03], 0, [0.6, 0.55, 0.47]);
+  box(v, [0, 0.005, start.z], [0.16, 0.005, 0.16], 0, [0.9, 0.92, 0.93]);
+  if (opt.line !== false) { const P = route(COURSES[opt.course]); for (let i = 0; i < P.length; i += 9) box(v, [P[i][0], MID, P[i][1]], [0.005, 0.005, 0.005], 45, [0.45, 0.85, 1]); }          // the route, for people; the AI only looks for the gate colour
+  const sh = []; for (let i = 0; i < q.length; i += 10) sh.push(q[i] + 0.12 * q[i + 1], 0, q[i + 2] - 0.1 * q[i + 1], 0, 1, 0, 0.4, 0.39, 0.37, 0.5);
+  for (const m of [mesh, shadow]) if (m) gl.deleteBuffer(m.b); mesh = upload(v.concat(q)); shadow = upload(sh);
+}
 function build() {
-  const v = [], c = COL[opt.color]; let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, free = (x, z, m) => gates.every(g => hyp(g.x - x, g.z - z) > m) && gates.every((g, i) => { const h = gates[(i + 1) % gates.length], n = 8; for (let k = 1; k < n; k++) if (hyp(g.x + (h.x - g.x) * k / n - x, g.z + (h.z - g.z) * k / n - z) < m) return false; return true; }) && hyp(start.x - x, start.z - z) > m;
+  if (cube()) return room(); const v = [], c = COL[opt.color]; let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, free = (x, z, m) => gates.every(g => hyp(g.x - x, g.z - z) > m) && gates.every((g, i) => { const h = gates[(i + 1) % gates.length], n = 8; for (let k = 1; k < n; k++) if (hyp(g.x + (h.x - g.x) * k / n - x, g.z + (h.z - g.z) * k / n - z) < m) return false; return true; }) && hyp(start.x - x, start.z - z) > m;
   const mid = [gates.reduce((a, g) => a + g.x, 0) / gates.length, gates.reduce((a, g) => a + g.z, 0) / gates.length];
   for (const g of gates) { const sn = Math.sin(g.yaw * D2R), cs = Math.cos(g.yaw * D2R), at = (u, y) => [g.x + u * cs, g.y + y, g.z - u * sn], w = (OUT - IN) / 2, m = (OUT + IN) / 2;
     box(v, at(0, m), [OUT, w, DEEP], g.yaw, c); box(v, at(0, -m), [OUT, w, DEEP], g.yaw, c); box(v, at(-m, 0), [w, IN, DEEP], g.yaw, c); box(v, at(m, 0), [w, IN, DEEP], g.yaw, c);
@@ -3120,8 +3151,8 @@ function render() {
   gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.m, false, M); gl.uniform3fv(P.u.eye, e); gl.uniform3fv(P.u.sun, sun); gl.uniform3fv(P.u.sunC, L.sunC); gl.uniform3fv(P.u.low, L.low); gl.uniform1f(P.u.amb, L.amb);
   const draw = (m, W) => { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); [['p', 3, 0], ['n', 3, 12], ['c', 4, 24]].forEach(([k, z, o]) => { const l = P.a(k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 40, o); }); gl.uniformMatrix4fv(P.u.w, false, W); gl.drawArrays(gl.TRIANGLES, 0, m.n); };
   draw(mesh, ID); if (shadow) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); draw(shadow, place(0, 0.015, 0, 0)); gl.disable(gl.POLYGON_OFFSET_FILL); }
-  const g = gates[S.next]; if (g && !(show && (show.t > 0 || COP.landing))) { draw(arrowM, place(g.x, g.y + OUT + 0.25 + 0.12 * Math.sin(S.t * 4), g.z, g.yaw)); const c = [g.x - e[0], g.y - e[1], g.z - e[2]], d = a => a[0] * c[0] + a[1] * c[1] + a[2] * c[2], z = d(F); X.truth = z > 0.3 ? [fx * d(R) / z, -fy * d(U) / z, z] : null; }
-  const gh = ghost(); if (gh) draw(quadM, place(...gh, 3));
+  const g = gates[S.next]; if (g && !(show && (show.t > 0 || COP.landing))) { draw(arrowM, cube() ? place(g.x, MID + HE + 0.07 + 0.02 * Math.sin(S.t * 6), g.z, g.yaw, 0.22) : place(g.x, g.y + OUT + 0.25 + 0.12 * Math.sin(S.t * 4), g.z, g.yaw)); const c = [g.x - e[0], g.y - e[1], g.z - e[2]], d = a => a[0] * c[0] + a[1] * c[1] + a[2] * c[2], z = d(F); X.truth = z > 0.3 ? [fx * d(R) / z, -fy * d(U) / z, z] : null; }
+  const gh = ghost(); if (gh) draw(quadM, place(...gh, cube() ? 0.35 : 3));
 }
 
 // ---- controls ------------------------------------------------------------------------------------------------------------
@@ -3149,32 +3180,40 @@ function finish() { const p = pad(); if (p && wiz.m && wiz.m.ail) { maps[p.id] =
 const norm = a => { const l = hyp(...a) || 1; return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function pose(yaw) { const s = Math.sin(yaw * D2R), c = Math.cos(yaw * D2R); return {F: [s, 0, c], R: [c, 0, -s], U: [0, 1, 0]}; }
 function reset(all) {                                           // all: back to the start; otherwise to the gate before, the clock goes on
-  const o = X.S, i = !all && o ? o.next : 0, g = all || !o || i === 0 || !gates[i - 1] ? start : (({x, z, yaw}) => ({x: x + 1.5 * Math.sin(yaw * D2R), y: 0.08, z: z + 1.5 * Math.cos(yaw * D2R), yaw}))(gates[i - 1]);        // behind the gate, not below it: taking off would hit its lower edge
+  if (cube()) all = true; const o = X.S, i = !all && o ? o.next : 0, g = all || !o || i === 0 || !gates[i - 1] ? start : (({x, z, yaw}) => ({x: x + 1.5 * Math.sin(yaw * D2R), y: 0.08, z: z + 1.5 * Math.cos(yaw * D2R), yaw}))(gates[i - 1]);        // behind the gate, not below it: taking off would hit its lower edge
   X.S = {...g, ...pose(g.yaw), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 0, next: i, t: all || !o ? 0 : o.t, state: 'wait', lap: all || !o ? null : o.lap, st: {ail: 0, ele: 0, rud: 0, thr: -100}, dead: 0};
-  if (X.S.lap) X.S.lap.clean = false; if (all && coach.on) { X.S.x += (Math.random() - 0.5) * 0.6; Object.assign(X.S, pose(g.yaw + (Math.random() - 0.5) * 8)); } ai.t = -9; if (window.COP && COP.reset) COP.reset(i); if (window.COP) COP.P = coach.values(); }
+  Object.assign(X.S, {wind: 0, since: 0, fresh: true, yaw1: g.yaw * D2R}); if (X.S.lap) X.S.lap.clean = false; if (all && coach.on) { X.S.x += (Math.random() - 0.5) * 0.6; Object.assign(X.S, pose(g.yaw + (Math.random() - 0.5) * 8)); } ai.t = -9; if (window.COP && COP.reset) COP.reset(i); if (window.COP) COP.P = coach.values(); }
 const ai = {ail: 0, ele: 0, rud: 0, thr: null, t: -9}, block = {ail: -9, ele: -9, rud: -9, ref: null, thr: false};
 function mix(p, now, C) {                                       // the same rules as the vJoy bridge: AI adds up to 30 %, a stick the pilot moves is his, SB up ends it
   const S = X.S, fresh = now - ai.t < 0.3, on = p.sb && fresh, out = {ail: p.ail, ele: p.ele, rud: p.rud}; let why = on ? 'steering' : p.sb ? 'no data from the AI' : 'SB up', thr;
-  for (const k of ['ail', 'ele', 'rud']) { if (Math.abs(p[k]) > 0.25) block[k] = now + 0.5; if (on && now >= block[k]) out[k] = cl(p[k] + cl(ai[k] / 100, 0.3), 1); else if (on) why = 'pilot has ' + k; }
+  for (const k of ['ail', 'ele', 'rud']) { if (Math.abs(p[k]) > 0.25) block[k] = now + 0.5; if (on && now >= block[k]) out[k] = cl(p[k] + cl(ai[k] / 100, cube() ? 1 : 0.3), 1); else if (on) why = 'pilot has ' + k; }
   const hold = climb => { const tilt = Math.max(0.5, S.U[1]), a = Math.max(0, 9.81 + 4 * (climb - S.vy)) / 9.81 / tilt; return cl01(C.hov * Math.pow(a, 1 / C.p)) * 200 - 100; };
   if (p.spring) { if (Math.abs(p.thr) > 0.1 || S.h == null) S.h = S.y; thr = hold(Math.abs(p.thr) > 0.1 ? p.thr * 3.5 : cl(1.5 * (S.h - S.y), 1.5)); } else thr = p.thr * 100;
   if (!p.sb) { block.ref = null; block.thr = false; } else if (on && ai.thr != null && !block.thr) { if (block.ref == null) block.ref = p.thr; if (Math.abs(p.thr - block.ref) > 0.3) { block.thr = true; } else { thr = ai.thr; S.h = S.y; } }
   const bl = ['ail', 'ele', 'rud'].filter(k => now < block[k]).concat(block.thr ? ['thr'] : []), took = on && ai.thr != null && !block.thr;
-  X.bridge = {ready: true, sb: p.sb, max: 30, active: on, blocked: bl, ail: Math.round((out.ail - p.ail) * 100), ele: Math.round((out.ele - p.ele) * 100), rud: Math.round((out.rud - p.rud) * 100), thr: took ? Math.round(ai.thr) : null, why};
+  X.bridge = {ready: true, sb: p.sb, max: cube() ? 100 : 30, active: on, blocked: bl, ail: Math.round((out.ail - p.ail) * 100), ele: Math.round((out.ele - p.ele) * 100), rud: Math.round((out.rud - p.rud) * 100), thr: took ? Math.round(ai.thr) : null, why};
   return {...out, thr, ai: on}; }
 function turn(S, r, p, y) { const {R, U, F} = S; const u1 = U.map((v, i) => v + R[i] * r - F[i] * p), f1 = F.map((v, i) => v + U[i] * p + R[i] * y); S.F = norm(f1); const k = dot(u1, S.F); S.U = norm(u1.map((v, i) => v - S.F[i] * k)); const [a, b, c] = S.U, [d, e, f] = S.F; S.R = [b * f - c * e, c * d - a * f, a * e - b * d]; }
 const rate = v => v * (200 + 470 * v * v);
 function step(S, C, c, h) {
   const roll = Math.atan2(-S.R[1], S.U[1]) / D2R, pitch = Math.asin(cl(S.F[1], 1)) / D2R; let wr, wp;
-  if (opt.mode === 'angle') { wr = cl((c.ail * 55 - roll) * 9, 500); wp = cl((-c.ele * 55 - pitch) * 9, 500); } else { wr = rate(c.ail); wp = -rate(c.ele); }
+  if (opt.mode === 'angle' || cube() && c.ai) { wr = cl((c.ail * 55 - roll) * 9, 500); wp = cl((-c.ele * 55 - pitch) * 9, 500); } else { wr = rate(c.ail); wp = -rate(c.ele); }
   const a = h / 0.03; S.wr += (wr - S.wr) * a; S.wp += (wp - S.wp) * a; S.wy += (rate(c.rud) - S.wy) * a; turn(S, S.wr * D2R * h, S.wp * D2R * h, S.wy * D2R * h);
   const u = Math.max(0.02, cl01((c.thr + 100) / 200)); S.T += (9.81 * C.tw * Math.pow(u, C.p) - S.T) * h / C.lag; const v = hyp(S.vx, S.vy, S.vz), dr = C.k + C.q * v, px = S.x, py = S.y, pz = S.z;
   S.vx += (S.U[0] * S.T - dr * S.vx) * h; S.vy += (S.U[1] * S.T - 9.81 - dr * S.vy) * h; S.vz += (S.U[2] * S.T - dr * S.vz) * h; S.x += S.vx * h; S.y += S.vy * h; S.z += S.vz * h;
   if (S.y < 0.08) { if (S.vy < -3.5 || S.U[1] < 0.5 || hyp(S.vx, S.vz) > 6) return crash('ground'); S.y = 0.08; if (S.vy < 0) S.vy = 0; const f = Math.exp(-6 * h); S.vx *= f; S.vz *= f; const y = Math.atan2(S.F[0], S.F[2]) / D2R; if (S.T < 9.81) Object.assign(S, pose(y), {wr: 0, wp: 0}); }
+  if (cube()) {
+    const o = near(S.x, S.y, S.z); if (o.d < C.r) { X.hits++; if (S.lap) S.lap.clean = false; if (v > 2) return crash('gate'); const w = S.vx * o.n[0] + S.vy * o.n[1] + S.vz * o.n[2]; S.x = px; S.y = py; S.z = pz; S.vx -= 1.4 * w * o.n[0]; S.vy -= 1.4 * w * o.n[1]; S.vz -= 1.4 * w * o.n[2]; return; }
+    const y = nose(S); S.wind += wrap(y - S.yaw1); S.yaw1 = y; S.since += h; if (S.fresh) S.wind = -wrap(gates[0].yaw * D2R - y);
+    if (c.ai && S.since > 8) return crash('lost');              // the AI does not find back into the cube
+    const g = gates[S.next], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R), w0 = (px - g.x) * s + (pz - g.z) * k, w = (S.x - g.x) * s + (S.z - g.z) * k, uu = (S.x - g.x) * k - (S.z - g.z) * s;
+    if (w0 < 0 && w >= 0 && Math.max(Math.abs(uu), Math.abs(S.y - g.y)) < HE) { S.wind = wrap(y - g.yaw * D2R); S.since = 0; S.fresh = false; gatePassed(S, S.next); } return; }
   for (let i = 0; i < gates.length; i++) { const g = gates[i], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R), dx = S.x - g.x, dz = S.z - g.z, w = dx * s + dz * k; if (Math.abs(w) > 3) continue; const uu = dx * k - dz * s, vv = S.y - g.y, m = Math.max(Math.abs(uu), Math.abs(vv));
     if (Math.abs(w) < DEEP + C.r && m > IN - C.r && m < OUT + C.r) { X.hits++; if (v > 3.5) return crash('gate'); const n = Math.abs(uu) > Math.abs(vv) ? [k * Math.sign(uu), 0, -s * Math.sign(uu)] : [0, Math.sign(vv), 0], side = m < (IN + OUT) / 2 ? -1 : 1; S.x = px; S.y = py; S.z = pz; S.vx = n[0] * side * 1.2; S.vy = n[1] * side * 1.2; S.vz = n[2] * side * 1.2; if (S.lap) S.lap.clean = false; return; }
     const w0 = (px - g.x) * s + (pz - g.z) * k; if (i === S.next && w0 < 0 && w >= 0) { if (m < IN) gatePassed(S, i); else if (m < 5) X.missed++; } }
   if (hyp(S.x - gates[0].x, S.z - gates[0].z) > 260 || S.y > 80) crash('too far away'); }
+// "pace notes" for the network at the cube, as in ai/cubesim.py: next side leads in or out, turn left to do, the turn after it, time since the last side
+X.notes = () => { const S = X.S, T = COURSES[opt.course].turns, n = T.length, t = S.fresh ? 0 : T[(S.next + n - 1) % n] * D2R; return [S.next % 2 ? 0 : 1, (t - S.wind) / (1.5 * Math.PI), T[S.next] * D2R / (1.5 * Math.PI), Math.min(1, S.since / 2), 0, 0, 0, 0]; };
 function crash(why) { const S = X.S; if (S.state === 'crash') return; if (coach.on) { coach.fail(why === 'gate' ? 'hit a gate' : why === 'ground' ? 'touched the ground' : 'got lost'); return; } X.crashes++; S.state = 'crash'; S.dead = 0; S.why = why; if (S.lap) S.lap.clean = false; beep(90, 0.25); }
 // ---- practising: the AI changes how it flies a little, flies the course, and keeps the change only if that was faster and clean, twice in a row
 const coach = X.coach = {on: false, fast: true, rate: 1, again: false, D: null, cur: null, first: null, idle: 0, n: 0, t: 0, hits: 0, missed: 0};
@@ -3220,15 +3259,15 @@ function drawCoach() {
   log.forEach((e, i) => { if (e.res === 'slower') { g.beginPath(); g.arc(x(i), y(Math.min(hi, e.t)), 2.5, 0, 7); g.fill(); } else if (e.res === 'fail') { g.fillRect(x(i) - 0.5, H - 14, 1.5, 6); } });      // grey: slower tries, ticks below: touched something or lost the gate
   g.strokeStyle = g.fillStyle = css.getPropertyValue('--ai'); g.lineWidth = 2; g.beginPath(); let b = null; log.forEach((e, i) => { if (e.res === 'kept') { if (b == null) g.moveTo(x(i), y(e.t)); else { g.lineTo(x(i), y(b)); g.lineTo(x(i), y(e.t)); } b = e.t; } }); if (b != null) g.lineTo(x(log.length - 1), y(b)); g.stroke(); log.forEach((e, i) => { if (e.res === 'kept') { g.beginPath(); g.arc(x(i), y(e.t), 4, 0, 7); g.fill(); } }); }
 // ---- laps and ghosts: best clean run per course and craft, for you and for the AI
-const bkey = () => `gamebest:${opt.course}:${opt.craft}`; const clock = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+const bkey = () => `gamebest:${opt.course}:${opt.craft}`; const clock = t => cube() ? `${t.toFixed(2)} s` : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function loadBest() {  try { X.best = JSON.parse(localStorage.getItem(bkey())) || {}; } catch (e) { X.best = {}; } }
 function gatePassed(S, i) {
   X.passed++; beep(880, 0.06); const L = S.lap, done = COURSES[opt.course].loop ? i === 0 && L && L.n >= gates.length : i === gates.length - 1 && L;
   if (L) L.n++; if (done) { coach.lap(S.t - L.t0, L.clean); const t = S.t - L.t0, share = L.ai / Math.max(1, L.steps), who = share > 0.9 ? 'ai' : share < 0.05 ? 'you' : 'both', r = {t, who, clean: L.clean}; X.laps.push(r); beep(1320, 0.18);
     if (who !== 'both' && L.clean && (!X.best[who] || t < X.best[who].t)) { X.best[who] = {t, path: L.path}; r.best = true; try { localStorage.setItem(bkey(), JSON.stringify(X.best)); } catch (e) {} }
-    S.lap = null; if (coach.on) { if (!COURSES[opt.course].loop) { coach.again = true; return; } } else if (show) { show.t = 1.1; S.next = COURSES[opt.course].loop ? 1 : 0; return; } if (!COURSES[opt.course].loop) { S.next = 0; S.state = 'done'; S.dead = 0; return; } }
+    S.lap = null; if (cube()) beat(); else if (coach.on) { if (!COURSES[opt.course].loop) { coach.again = true; return; } } else if (show) { show.t = 1.1; S.next = COURSES[opt.course].loop ? 1 : 0; return; } if (!COURSES[opt.course].loop) { S.next = 0; S.state = 'done'; S.dead = 0; return; } }
   if (i === 0) S.lap = {t0: S.t, n: 1, ai: 0, steps: 0, clean: true, path: [], tp: -1}; S.next = (i + 1) % gates.length; }
-function ghost() { const S = X.S, b = X.best[opt.ghost], L = S.lap; if (!b || !L || !b.path) return null; const k = (S.t - L.t0) * 10, i = Math.floor(k); if (i + 1 >= b.path.length) return null; const a = b.path[i], c = b.path[i + 1], f = k - i; if (hyp(a[0] - S.x, a[2] - S.z) < 0.7) return null; return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f, a[3]]; }
+function ghost() { const S = X.S, b = X.best[opt.ghost], L = S.lap; if (!b || !L || !b.path) return null; const k = (S.t - L.t0) * 10, i = Math.floor(k); if (i + 1 >= b.path.length) return null; const a = b.path[i], c = b.path[i + 1], f = k - i; if (hyp(a[0] - S.x, a[2] - S.z) < (cube() ? 0.35 : 0.7) || cube() && S.st.ai) return null; return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f, a[3]]; }
 // ---- sound: motors follow the throttle
 let ac = null, osc = null, gain = null;
 function sound() { if (!opt.sound || !X.on) { if (gain) gain.gain.value = 0; return; } if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); osc.type = 'sawtooth'; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400; gain = ac.createGain(); gain.gain.value = 0; osc.connect(f).connect(gain).connect(ac.destination); osc.start(); } }
@@ -3240,7 +3279,7 @@ function watch(on) {
   if (!on) { show = null; if (wake) { wake.release().catch(() => {}); wake = null; } return; }
   if (!X.on) X.start(); if (!X.on) return; show = {end: false, t: 0, idle: 0, n: 0, down: 0}; if ($('aimode').value !== 'policy') { $('aimode').value = 'gate'; $('aimode').onchange(); }
   COP.land(false); reset(true); try { navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {} }         // keeps the phone's screen on
-let last = 0, was = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
+let last = 0, was = 0, beatT = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
 const say = t => { if (msg === t) return; msg = t; $('gsay').textContent = t; $('gsay').hidden = !t; };
 function tick(dt) {
   const C = CRAFT[opt.craft], p = pilot(), t = X.clock / 1000; let S = X.S; C.p = Math.log(1 / C.tw) / Math.log(C.hov); if (show) p.sb = true; if (wiz) { p.sb = false; wizard(); }
@@ -3256,17 +3295,18 @@ function tick(dt) {
     if (S.state === 'wait') {                                    // on the ground: the AI, a push on a springy stick, or throttle down and then up (radio)
       if (!p.spring && p.thr < -0.9) S.low = true; if (p.sb ? c.ai : p.spring ? p.thr > 0.2 : S.low && p.thr > -0.85) S.state = 'fly';
       say(S.state === 'fly' ? '' : p.sb ? ($('aimode').value === 'policy' && !COP.on ? $('aipolinfo').textContent : 'AI is looking for the gate') : p.spring ? (padId ? 'Left stick up to take off' : TOUCH ? '' : 'Press B for the AI, W to fly yourself') : S.low ? 'Throttle up to fly' : 'Throttle all the way down first'); }
-    else if (S.state === 'crash') { S.dead += dt; say(S.why === 'gate' ? 'Hit the gate' : S.why === 'ground' ? 'Crashed' : 'Too far away'); S.vy -= 9.81 * dt; S.y = Math.max(0.08, S.y + S.vy * dt); turn(S, 6 * dt, 3 * dt, 2 * dt); if (S.dead > 1.1) { reset(false); S = X.S; } }
+    else if (S.state === 'crash') { S.dead += dt; say(S.why === 'gate' ? (cube() ? 'Hit the cube' : 'Hit the gate') : S.why === 'ground' ? 'Crashed' : S.why === 'lost' ? 'Lost its way' : 'Too far away'); S.vy -= 9.81 * dt; S.y = Math.max(0.08, S.y + S.vy * dt); turn(S, 6 * dt, 3 * dt, 2 * dt); if (S.dead > 1.1) { reset(false); S = X.S; } }
     else if (S.state === 'done') { S.dead += dt; const r = X.laps[X.laps.length - 1]; say(`${clock(r.t)}${r.best ? ', new best' : ''}`); if (S.dead > 2.5) { reset(true); S = X.S; } }
     if (S.state === 'fly') { say(''); acc += dt; while (acc > 0 && S.state === 'fly') { step(S, C, c, 1 / 400); acc -= 1 / 400; S.t += 1 / 400; const L = S.lap; if (L) { L.steps++; if (c.ai && c.thr === ai.thr) L.ai++; else if (c.ai) L.ai += 0.5; if (S.t - L.t0 >= L.path.length * 0.1) L.path.push([+S.x.toFixed(2), +S.y.toFixed(2), +S.z.toFixed(2), Math.round(Math.atan2(S.F[0], S.F[2]) / D2R)]); } } } else acc = 0;
   }
-  if (p.sb && X.bridge.sb && !wiz && window.COP && !COP.on && t - aiTry > 1) { aiTry = t; if (['gate', 'policy'].includes($('aimode').value)) COP.setOn(true); }                 // SB down in the game also starts the AI
+  if (p.sb && X.bridge.sb && !wiz && window.COP && !COP.on && t - aiTry > 1) { aiTry = t; if (['gate', 'policy'].includes($('aimode').value)) { if (cube() && !COP.hsv) COP.paint(COL[color()]); COP.setOn(true); } }                 // SB down in the game also starts the AI
   render(); eye.getContext('2d').drawImage(cv, 0, 0, eye.width, eye.height); if (window.COP) COP.look();
 }
 function loop(now) {
   if (!X.on) return; requestAnimationFrame(loop); const dt = Math.min($('aimode').value === 'policy' && COP.on ? 1 / 30 : 0.05, (now - last) / 1000 || 0); was = last; slow += ((now - last) - slow) * 0.05; last = now; frames++;
   if (coach.on && coach.fast) res = 0.5; else if (frames > 20 && frames % 20 === 0) { if (slow > 24 && res > 0.4) res = Math.max(0.4, res * (slow > 45 ? 0.6 : 0.85)); else if (slow < 14 && res < 1.25 && frames % 120 === 0) res = Math.min(1.25, res + 0.1); }          // keep it fluid: fewer pixels on a slow machine
   if (coach.on && coach.fast) { const t0 = performance.now(); let n = 0; do { X.clock += 1000 / 30; tick(1 / 30); n++; } while (n < 40 && performance.now() - t0 < 22 && X.on && coach.on); coach.rate += (n / 30 / Math.max(0.001, (now - was) / 1000) - coach.rate) * 0.1; }       // practising: as many looks per picture on the screen as the machine can do
+  else if ($('aimode').value === 'policy' && COP.on) { for (beatT += dt; beatT > 1 / 60 - 1e-4; beatT -= 1 / 60) { X.clock += 1000 / 60; tick(1 / 60); } }       // network: even steps, a look at every second one, exactly 30 a second as in training
   else { X.clock += dt * 1000; tick(dt); }
   const S = X.S, c = S.st;
   if (gain && opt.sound) { gain.gain.value = S.state === 'fly' ? 0.025 : 0; osc.frequency.value = 90 + 420 * cl01((c.thr + 100) / 200); }
@@ -3275,12 +3315,18 @@ function loop(now) {
 }
 function telemetry() {
   const S = X.S, v = hyp(S.vx, S.vz), s = Date.now() / 1000, yaw = (Math.atan2(S.F[0], S.F[2]) / D2R + 360) % 360, la = 50 + S.z / 111320, lo = 10 + S.x / (111320 * Math.cos(50 * D2R)), l = track[track.length - 1]; if (!l || hyp((l[0] - la) * 111320, (l[1] - lo) * 71500) > 0.5) { track.push([la, lo]); if (track.length > 1500) track = track.slice(-1000); }
-  return {age: 0, last: s, frames, bad_crc: 0, cells: 6, link: 'game', log: 'built-in simulator', mode: (opt.mode === 'angle' ? 'ANGL' : 'ACRO') + (S.state === 'fly' ? '' : '*'), sats: 99, rqly: 100, alt: Math.max(0, S.y - 0.08), vspd: S.vy, gspd_kmh: v * 3.6, hdg: v > 0.5 ? (Math.atan2(S.vx, S.vz) / D2R + 360) % 360 : yaw, yaw, pitch: Math.asin(cl(S.F[1], 1)) / D2R, roll: Math.atan2(-S.R[1], S.U[1]) / D2R, lat: la, lon: lo, volt: null, mnvr: null,
+  return {age: 0, last: s, frames, bad_crc: 0, cells: 6, link: 'game', log: 'built-in simulator', mode: (opt.mode === 'angle' || cube() && X.bridge.active ? 'ANGL' : 'ACRO') + (S.state === 'fly' ? '' : '*'), sats: 99, rqly: 100, alt: Math.max(0, S.y - 0.08), vspd: S.vy, gspd_kmh: v * 3.6, hdg: v > 0.5 ? (Math.atan2(S.vx, S.vz) / D2R + 360) % 360 : yaw, yaw, pitch: Math.asin(cl(S.F[1], 1)) / D2R, roll: Math.atan2(-S.R[1], S.U[1]) / D2R, lat: la, lon: lo, volt: null, mnvr: null,
     sticks: {ail: Math.round(S.st.ail * 100), ele: Math.round(S.st.ele * 100), rud: Math.round(S.st.rud * 100), thr: Math.round(S.st.thr), dial: null, sa: 1, sb: X.bridge.sb ? 1 : -1, sc: null, sd: null, t: s}, ai_bridge: X.bridge}; }
 const put = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } };
-function bar() { const S = X.S, L = S.lap, b = X.best, r = X.laps[X.laps.length - 1]; put('glap', `Gate ${S.next + 1} of ${gates.length}` + (L ? `   ${clock(S.t - L.t0)}` : '') + (r ? `   last ${clock(r.t)} ${{ai: 'AI', you: 'you', both: 'shared'}[r.who]}${r.clean ? '' : ' (with contact)'}` : ''));
-  put('gyou', b.you ? clock(b.you.t) : 'no clean run yet'); put('gai', b.ai ? clock(b.ai.t) : 'no clean run yet'); put('gpad', padId ? padId.replace(/\s*\(.*$/, '').slice(0, 34) : TOUCH ? '' : 'Keyboard: W S height, A D turn, arrows tilt, B hands over to the AI'); $('gwiz').hidden = !padId; { const h = $('ghand'); h.hidden = !!show || !!wiz; const mine = X.bridge.sb; if (h._m !== mine) { h._m = mine; h.classList.toggle('mine', mine); h.textContent = (mine ? 'Fly yourself' : 'Hand over to the AI') + (TOUCH ? '' : ' (B)'); } } $('gwho').className = X.bridge.active ? 'ai' : ''; $('gwatch').hidden = !!show || S.state !== 'wait' || !!wiz || X.bridge.sb; put('gshow', show ? (show.end ? 'Landing …' : 'Land') : 'Watch the AI'); put('gwho', X.bridge.active ? (COP.landed ? 'Landed' : COP.landing ? 'AI lands' : coach.on ? 'AI practises' : 'AI flies') : X.bridge.sb ? 'AI is getting ready' : 'You fly'); }
-function course() { const c = COURSES[opt.course]; gates = c.gates.map(([x, y, z, yaw]) => ({x, y, z, yaw})); const g = gates[0], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R); start = {x: g.x - 8 * s, y: 0.08, z: g.z - 8 * k, yaw: g.yaw}; X.gates = gates; if (opt.course !== 'oval' && opt.course !== 'race') start.x = 0; coach.D = null; loadBest(); coach.load(); X.passed = X.hits = X.missed = X.crashes = 0; X.laps = []; track = []; build(); reset(true); }
+// a time to beat at the cube, typed in by hand
+function beat() { const e = $('gbeat'), t = parseFloat(String(e.value).replace(',', '.')), b = X.best, f = r => !r ? '' : r.t < t ? `beaten by ${(t - r.t).toFixed(2)} s` : `${(r.t - t).toFixed(2)} s to go`; $('gbeatinfo').textContent = t > 0 ? [b.you && 'You: ' + f(b.you), b.ai && 'AI: ' + f(b.ai)].filter(Boolean).join(', ') : ''; }
+$('gbeat').oninput = () => { try { localStorage.setItem('beat:' + opt.course, $('gbeat').value); } catch (e) {} beat(); };
+function bar() { const S = X.S, L = S.lap, b = X.best, r = X.laps[X.laps.length - 1]; put('glap', (cube() ? (S.next % 2 ? 'Out of the cube' : 'Into the cube') : `Gate ${S.next + 1} of ${gates.length}`) + (L ? `   ${clock(S.t - L.t0)}` : '') + (r ? `   last ${clock(r.t)} ${{ai: 'AI', you: 'you', both: 'shared'}[r.who]}${r.clean ? '' : ' (with contact)'}` : ''));
+  put('gyou', b.you ? clock(b.you.t) : 'no clean run yet'); put('gai', b.ai ? clock(b.ai.t) : 'no clean run yet'); put('gpad', padId ? padId.replace(/\s*\(.*$/, '').slice(0, 34) : TOUCH ? '' : 'Keyboard: W S height, A D turn, arrows tilt, B hands over to the AI'); $('gwiz').hidden = !padId; { const h = $('ghand'); h.hidden = !!show || !!wiz; const mine = X.bridge.sb; if (h._m !== mine) { h._m = mine; h.classList.toggle('mine', mine); h.textContent = (mine ? 'Fly yourself' : 'Hand over to the AI') + (TOUCH ? '' : ' (B)'); } } $('gwho').className = X.bridge.active ? 'ai' : ''; $('gwatch').hidden = !!show || S.state !== 'wait' || !!wiz || X.bridge.sb; put('gshow', show ? (cube() ? 'Stop' : show.end ? 'Landing …' : 'Land') : 'Watch the AI'); put('gwho', X.bridge.active ? (COP.landed ? 'Landed' : COP.landing ? 'AI lands' : coach.on ? 'AI practises' : 'AI flies') : X.bridge.sb ? 'AI is getting ready' : 'You fly'); }
+function course() { const c = COURSES[opt.course]; gates = c.gates.map(([x, y, z, yaw]) => ({x, y, z, yaw})); const g = gates[0], s = Math.sin(g.yaw * D2R), k = Math.cos(g.yaw * D2R); start = {x: g.x - 8 * s, y: 0.08, z: g.z - 8 * k, yaw: g.yaw}; if (c.cube) start = {x: 0, y: 0.08, z: -HE - 1.6, yaw: 0}; X.gates = gates; cubeUI(); if (!c.loop) start.x = 0; coach.D = null; loadBest(); coach.load(); X.passed = X.hits = X.missed = X.crashes = 0; X.laps = []; track = []; build(); reset(true); }
+let craft0 = null;                                             // the cube is for the whoop and has its own network; afterwards everything is as before
+function cubeUI() { const on = cube(); document.body.classList.toggle('cube', on); $('gcolor').value = color(); if (on) { if (craft0 == null) craft0 = opt.craft; opt.craft = $('gcraft').value = 'meteor'; coach.stop(); try { $('gbeat').value = localStorage.getItem('beat:' + opt.course) || ''; } catch (e) {} } else if (craft0 != null) { opt.craft = $('gcraft').value = craft0; craft0 = null; }
+  if (!window.COP) return; const want = on ? 'policy' : opt.pilot || 'gate'; COP.setOn(false); COP.forget(); if (on) COP.paint(COL[color()]); if ($('aimode').value !== want) { $('aimode').value = want; $('aimode').onchange(); } else COP.ownPolicy(); $('gpilot').value = want; }
 function full() { const w = document.querySelector('.vwrap'); const fake = () => document.body.classList.toggle('fakefull'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.body.classList.contains('fakefull') || !w.requestFullscreen) fake(); else w.requestFullscreen().catch(fake); }          // iPhones have no real full screen for this
 X.start = () => { $('vgame').blur();
   if (X.on) return; stopVideo(); if (window.RP && RP.on) $('rpclose').click(); try { if (!gl && !init()) throw new Error('no WebGL'); } catch (e) { showVideo(true); $('vinfo').textContent = 'The simulator needs WebGL (graphics acceleration in the browser settings): ' + e.message; return; }
@@ -3289,19 +3335,20 @@ X.start = () => { $('vgame').blur();
   sbKey = false; block.thr = false; for (const id of ['aisend', 'aithr']) if (!$(id).checked) $(id).click(); sound(); last = performance.now(); X.clock = Math.max(X.clock, last); frames = 0; requestAnimationFrame(loop); slog('Built-in simulator started. SB down (or key B) hands over to the AI; nothing leaves this page.', 'ok'); };
 X.stop = () => { if (!X.on) return; X.on = false; coach.stop(); watch(false); $('gwatch').hidden = true; document.body.classList.remove('fakefull'); wiz = null; say(''); document.body.classList.remove('game'); if (document.fullscreenElement) document.exitFullscreen(); if (window.COP) COP.setOn(false); GSX.play(false); for (const id of ['aisend', 'aithr']) if ($(id).checked) $(id).click(); sound(); FAST.d = null; if (WS.port || !SERVED) FAST.t = -1e9; };      // steering for real never carries over from the game to a quad
 X.ai = o => { Object.assign(ai, {ail: o.ail || 0, ele: o.ele || 0, rud: o.rud || 0, thr: o.thr, t: X.clock / 1000}); };
-X.tele = telemetry; X.mode = () => opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
+X.tele = telemetry; X.cube = cube; X.mode = () => cube() ? 'angle' : opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
 $('gpractise').onclick = () => { if (coach.on) { coach.stop(); again(); reset(true); } else coach.start(); }; $('gpforget').onclick = coach.forget; $('gpfast').onchange = () => { coach.fast = $('gpfast').checked; }; window.addEventListener('resize', drawCoach);
 $('aion').addEventListener('click', () => { if (!X.on) return; if (show && !COP.on) { coach.stop(); watch(false); } if (!X.hasSB) sbKey = COP.on; });      // no SB: Start and Stop hand over and take back as well
 $('ghand').onclick = () => { sbKey = !sbKey; $('ghand').blur(); };
-$('gshow').onclick = () => { if (coach.on) coach.stop(); if (!show) watch(true); else { show.end = true; COP.land(true); } }; $('gwatch').onclick = () => watch(true); $('gx').onclick = full;
+$('gshow').onclick = () => { if (coach.on) coach.stop(); if (cube() && show) { watch(false); COP.setOn(false); reset(true); return; } if (!show) watch(true); else { show.end = true; COP.land(true); } }; $('gwatch').onclick = () => watch(true); $('gx').onclick = full;
 // a phone has nothing to steer with: Play means watch there
 $('vgame').onclick = () => TOUCH && !pad() ? watch(true) : X.on ? (watch(false), COP.setOn(false), reset(true)) : X.start(); if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $('vwin').hidden = true; $('gfull').onclick = full; const again = () => { if (show) { show.t = show.down = 0; show.end = false; COP.land(false); } }; $('greset').onclick = () => { if (coach.on) return coach.from(); again(); reset(true); }; $('gwiz').onclick = () => { if (wiz) { if (wiz.i === 4) finish(); else { wiz = null; say(''); $('gwiz').textContent = 'Set up sticks'; } } else { wiz = {t: performance.now()}; $('gwiz').textContent = 'Skip'; } };
 $('gcourse').innerHTML = Object.entries(COURSES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
-for (const [id, k] of [['gcourse', 'course'], ['gcraft', 'craft'], ['gmode', 'mode'], ['gcolor', 'color'], ['glight', 'light'], ['gghost', 'ghost']]) { if (![...$(id).options].some(o => o.value === opt[k])) opt[k] = $(id).options[0].value; $(id).value = opt[k]; $(id).onchange = () => { opt[k] = $(id).value; keep(); $(id).blur(); if (!X.on) return; const pr = coach.on; coach.stop(); if (k === 'color' && window.COP) COP.forget(); again(); if (k === 'course') course(); else if (k === 'craft') { loadBest(); coach.load(); reset(true); } else if (k === 'mode') { coach.load(); reset(true); if (window.COP) COP.ownPolicy(); } else if (k === 'color' || k === 'light') build(); if (pr) coach.start(); }; }
+for (const [id, k] of [['gcourse', 'course'], ['gcraft', 'craft'], ['gmode', 'mode'], ['gcolor', 'color'], ['glight', 'light'], ['gghost', 'ghost']]) { if (![...$(id).options].some(o => o.value === opt[k])) opt[k] = $(id).options[0].value; $(id).value = opt[k]; $(id).onchange = () => { if (k === 'color' && cube()) opt.cubeColor = $(id).value; else opt[k] = $(id).value; keep(); $(id).blur(); if (!X.on) return; const pr = coach.on; coach.stop(); if (k === 'color' && window.COP) COP.forget(); again(); if (k === 'course') course(); else if (k === 'craft') { loadBest(); coach.load(); reset(true); } else if (k === 'mode') { coach.load(); reset(true); if (window.COP) COP.ownPolicy(); } else if (k === 'color' || k === 'light') { build(); if (cube() && window.COP) COP.paint(COL[color()]); } if (pr) coach.start(); }; }
 $('gpilot').onchange = () => { opt.pilot = $('gpilot').value; keep(); $('gpilot').blur(); if (coach.on) coach.stop(); COP.setOn(false); $('aimode').value = opt.pilot; $('aimode').onchange(); if (X.on) { again(); reset(true); } };
-$('aimode').addEventListener('change', () => { if (X.on && ['gate', 'policy'].includes($('aimode').value)) { opt.pilot = $('gpilot').value = $('aimode').value; keep(); COP.setOn(false); } });
+$('aimode').addEventListener('change', () => { if (X.on && !cube() && ['gate', 'policy'].includes($('aimode').value)) { opt.pilot = $('gpilot').value = $('aimode').value; keep(); COP.setOn(false); } });
+$('gline').checked = opt.line !== false; $('gline').onchange = () => { opt.line = $('gline').checked; keep(); $('gline').blur(); if (X.on) build(); };
 $('gsound').checked = opt.sound; $('gsound').onchange = () => { opt.sound = $('gsound').checked; keep(); sound(); };
-{ const q = new URLSearchParams(location.search); if (q.has('watch')) watch(true); else if (q.has('play')) $('vgame').click(); }
+{ const q = new URLSearchParams(location.search), c = q.get('course'); if (COURSES[c]) opt.course = $('gcourse').value = c; if (q.has('watch')) watch(true); else if (q.has('play')) $('vgame').click(); }
 return X;
 })();
 </script>

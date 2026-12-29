@@ -156,6 +156,25 @@ The AI gets only the picture and the telemetry, not the gate positions. Its stic
 
 **Tested** ([`site-tools/game_test.py`](../site-tools/game_test.py), on every push): with a stand-in for the Pocket (taking off, stick directions, handing over, taking back) and the AI on all five courses without touching a gate; also with the whoop, blue and pink gates, evening and overcast light, and at 25 km/h.
 
+### The cube
+
+![The network flies through the cube](images/ground-station-cube.png)
+
+The tube cube of [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha) in its real size, in a room, for the Meteor75: 61 cm between the pipe centres, lower bars 57 cm above the floor. These two numbers are his; the thickness of pipes (22 mm) and joints (6 cm) is estimated.
+
+| Course | Route |
+|---|---|
+| **Cube: spin** | in at the front, out at the right side, around the corner and in again, always turning right. AI: 1.61 to 1.67 s a lap |
+| **Cube: weave** | in and out through all four sides, with a loop to the left between them. AI: 3.5 s |
+| **Cube: clover** | straight through, a loop to the right, crosswise through, eight sides a lap. AI: 7.8 s |
+
+Open it directly: [cube](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin).
+
+- **Route** shows the line as light blue dots; the AI does not see them. Which sides he flies, and how fast, is not known yet, so the routes are our own.
+- **To beat:** type in a lap time, the page shows how far you and the AI are from it. Times count in hundredths here.
+- **The AI** has its own network and always flies Angle here. It gets full sticks instead of 30 %, because the turns need it; this exists only in this simulator. Your stick still takes over at once.
+- Touching a pipe slowly bounces you off and the lap does not count; fast is a crash and you start again from the floor.
+
 ### The AI practises
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)

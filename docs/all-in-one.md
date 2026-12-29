@@ -2708,6 +2708,25 @@ The AI gets only the picture and the telemetry, not the gate positions. Its stic
 
 **Tested** ([`site-tools/game_test.py`](../site-tools/game_test.py), on every push): with a stand-in for the Pocket (taking off, stick directions, handing over, taking back) and the AI on all five courses without touching a gate; also with the whoop, blue and pink gates, evening and overcast light, and at 25 km/h.
 
+#### The cube
+
+![The network flies through the cube](images/ground-station-cube.png)
+
+The tube cube of [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha) in its real size, in a room, for the Meteor75: 61 cm between the pipe centres, lower bars 57 cm above the floor. These two numbers are his; the thickness of pipes (22 mm) and joints (6 cm) is estimated.
+
+| Course | Route |
+|---|---|
+| **Cube: spin** | in at the front, out at the right side, around the corner and in again, always turning right. AI: 1.61 to 1.67 s a lap |
+| **Cube: weave** | in and out through all four sides, with a loop to the left between them. AI: 3.5 s |
+| **Cube: clover** | straight through, a loop to the right, crosswise through, eight sides a lap. AI: 7.8 s |
+
+Open it directly: [cube](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin).
+
+- **Route** shows the line as light blue dots; the AI does not see them. Which sides he flies, and how fast, is not known yet, so the routes are our own.
+- **To beat:** type in a lap time, the page shows how far you and the AI are from it. Times count in hundredths here.
+- **The AI** has its own network and always flies Angle here. It gets full sticks instead of 30 %, because the turns need it; this exists only in this simulator. Your stick still takes over at once.
+- Touching a pipe slowly bounces you off and the lap does not count; fast is a crash and you start again from the floor.
+
 #### The AI practises
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)
@@ -3180,6 +3199,28 @@ It gives roll, pitch, throttle and yaw. Half of the training flights are on chan
 
 **Acro** has its own network (`policy-acro.onnx`): the same input, but its sticks are turn rates and nothing levels by itself. It started with the eyes of the Angle network and copied a teacher that turns to the tilt it wants, 2 million steps in an hour and a quarter on two CPU cores. The first version was faster (oval 24.2 s), but touched gates in the slalom; the one in the page had a calmer teacher at the end: all five courses without touching a gate, oval 28.7 s. On changed courses with crooked starts it loses 1.6 % of the gates, the faster one lost 5 to 6 %. The training now counts such hard flights when it picks the best network.
 
+#### The network for the cube
+
+[`ai/cubesim.py`](../ai/cubesim.py) is the [cube](30-ground-station.md#the-cube) for training. The task is different: thin pipes instead of frames, only 23 cm of room on each side of the whoop, and turns so tight that the cube is out of the picture for half of every loop.
+
+- **It sees** the pipes as a mask, 64 × 48 as before. The page and the training simulator draw the same picture; compared pose by pose, more than 90 % of the points match within one point.
+- **Pace notes** instead of a gate number, like a rally driver gets them: does the next side lead in or out, how far is there still to turn, what comes after it, how long ago was the last side. The simulator tells it when a side was passed. On the real whoop this has to come from the picture and the gyro: still to build.
+- **The teacher** flies a line through the cube, leans into the curve a little early and keeps the nose turned inwards, so the cube comes back into view sooner.
+- **Result** after about 2 million steps (an hour on two CPU cores): 26 laps of *spin* in a row in 45 s, *weave* and *clover* clean as well. On hard flights (crooked starts close to a pipe, other weights and delays) it still loses 5 % of the sides.
+- **Faster:** the teacher can do *spin* in 1.5 s, trying on its own (PPO) may do better. That is a job for the GPU.
+- `./homelab.sh --world cube` trains it, result `runs/cube/policy-cube.onnx`.
+
+#### Building the real cube
+
+| Part | What |
+|---|---|
+| 12 pipes | light PVC or carbon tube, cut so that the pipe centres end up **61 cm** apart (61 cm minus what the joint adds, measure one joint first) |
+| 8 joints | printed; Saqoosha offers his for free on the tAInyPilot Discord |
+| Stand | lower bars **57 cm** above the floor: four legs, or hung from the ceiling |
+| Colour | one strong colour that is nowhere else in the room, pink works well. The network here was trained on coloured pipes and joints, so tape or paint the pipes too |
+
+Then in this order: fly the simulator level by hand, fly the real cube by hand, compare the lap times, tune the simulator until they match, train again, and only then let the AI steer. The way out of trouble stays the same: SB up or any stick.
+
 #### Training on the homelab
 
 1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 8 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
@@ -3213,6 +3254,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | The network flew worse on a slow computer | pictures came further apart than in training | fixed step of 1/30 s: a slow machine flies slower, not worse |
 | Learning alone (PPO) suddenly lost the race track | steps too big | smaller steps, and back to the best network when it stays worse |
 | Practising crept forward in tiny steps | the first good direction was tiny and was repeated as it was | when a direction works again, the next step is bigger |
+| The cube network touched pipes in the page, never in training | the page told it its last stick command one step late (33 ms, 8 cm of flight), and its looks came 25 to 40 ms apart instead of 33 | logged what it sees in the page, compared it number by number with the training, fixed both: 26 clean laps |
 | A crash was followed by the next one | the restart was below the gate, taking off hit its lower edge | restart behind the gate |
 
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
@@ -3878,6 +3920,10 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [x] The AI practises in the built-in simulator: keeps what was faster and clean
 - [x] Acro in the built-in simulator: rules pilot and an own trained network, all five courses without touching a gate (2026-12-29) ([lessons](34-ai-pilot.md#lessons-learned))
 - [ ] Acro network on the homelab (`./homelab.sh --mode acro`): faster than 28.7 s on the oval and still clean in the slalom
+- [x] The cube of Saqoosha (tAInyPilot) in its real size as a simulator level, with an own network: *spin* in 1.6 s a lap (2026-12-29)
+- [ ] His route and lap time: ask, enter as **to beat**, adjust the route
+- [ ] Build the [real cube](34-ai-pilot.md#building-the-real-cube), fly it by hand, match the simulator to it, train again
+- [ ] Know from picture and gyro which side was passed (the simulator tells it now), before the cube network can fly the real whoop
 - [ ] Wind, propwash and video noise in the simulator and the training, before anything flies for real
 - [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
 - [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
