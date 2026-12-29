@@ -4023,12 +4023,13 @@ flowchart LR
 
 | | Session | Where | Time | Done when |
 |---|---|---|---|---|
-| 1 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
-| 2 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
-| 3 | [Liftoff with the copilot](#3-liftoff-with-the-copilot) | PC | 2 h | T2, T4 and T5 passed |
-| 4 | [Homelab training](#4-homelab-training) | PC, runs overnight | 1 h | faster than today's networks and still clean |
-| 5 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
-| 6 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
+| **1** | **Next (2026-12-30):** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
+| 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
+| 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
+| 4 | [Liftoff with the copilot](#3-liftoff-with-the-copilot) | PC | 2 h | T2, T4 and T5 passed |
+| 5 | [Homelab training](#4-homelab-training) | PC, runs overnight | 1 h | faster than today's networks and still clean |
+| 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
+| 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
 | later | [Argus](#7-argus-5in) · [the real cube](#5-the-cube) · [LLM](#8-later-and-ideas) · Quest | | | |
 
 ### 1. Meteor75: drift and sensors
@@ -4037,6 +4038,7 @@ flowchart LR
 - [ ] Check the prop and shaft of the front left motor
 - [ ] `ibata_scale = 490`: check against that log, then capacity 680 and used mAh in the OSD
 - [ ] Voltage and link quality live on the page with the quad powered
+- [ ] Video sometimes noisy: VTX to **B7 = 5847 MHz**, the channel the Skydroid shows (R6 is 4 MHz off), still 25 mW; then antennas and receiver position
 - [ ] Order Gemfan 1811 spares
 - [ ] Copy the new radio models and `mnvr.lua`, hear every flight mode once ([callouts](15-radio.md#flight-mode-callouts))
 - [ ] First Acro: simulator, then outdoors over grass
