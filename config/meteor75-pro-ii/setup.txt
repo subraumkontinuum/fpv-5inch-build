@@ -41,6 +41,9 @@ set failsafe_delay = 10
 # angle_limit belongs to the active PID profile; no profile is switched here, so BETAFPV's tune stays selected
 set angle_limit = 35
 
+# --- Level: the gyro zero moves while the board warms up, so zero it at the first arming (quad still on the ground) ---
+set gyro_cal_on_first_arm = ON
+
 # --- Battery: 1S LiHV (LAVA II) ---
 set vbat_max_cell_voltage = 440
 set vbat_warning_cell_voltage = 350

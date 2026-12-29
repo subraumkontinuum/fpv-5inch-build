@@ -125,3 +125,4 @@
 | 2026-12-29 | Meteor75: level trim narrowed down (roll between 15 and 25), lessons of the first day |
 | 2026-12-29 | Meteor75: first test picture with the stock OSD; video page: VLC only for checking, too much delay for flying |
 | 2026-12-29 | `Low latency video.bat`: Skydroid picture through ffplay by double-click; note in the Latency tab |
+| 2026-12-29 | Meteor75: second log. The drift comes mostly from the gyro warming up, not from a crooked level: gyro calibration at first arming, trim 8 / −20 (to be tested) |

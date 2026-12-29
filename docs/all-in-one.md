@@ -1405,7 +1405,7 @@ More than about 30 (3°) is not a trim problem: look at the battery position, be
 | Finding | Value | Meaning |
 |---|---|---|
 | Average lean the pilot had to hold | roll **+1.9°** (right), pitch **−1.3°** (back) | it slides left and forwards; roll was the same in the factory flights (+1.9°) |
-| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, so **trim directly** ([steps](#trim-step-by-step-2026-12-29)) |
+| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, tried with trim ([steps](#trim-step-by-step-2026-12-29)); the second log then showed the real cause |
 | Front motors against rear motors | +20 % command until log 25, +5 % after | nose heavy, probably the battery position; keep it further back |
 | Front left motor (M4) | 8 % fewer rpm at the same command from log 25 on, after the crash in log 23 | check its prop and shaft (hair, bent blade, prop not fully seated) |
 | Hover throttle | ≈ 1190 (19 %) | matches `thr_hover = 18` |
@@ -1419,9 +1419,26 @@ More than about 30 (3°) is not a trim problem: look at the battery position, be
 | 0 | 0 | slides left (log: also a little forwards) |
 | 15 | −10 | still left |
 | 25 | −10 | right and forwards |
-| **20** | **−18** | set next, to be confirmed |
+| 20 | −18 | suggested, then replaced by the result below |
 
-The direction flips between 15 and 25, so it is a trim matter and not a weak motor. Fine steps from here: roll ± 2, pitch ± 3. Good enough = it wanders in changing directions when the sticks are free. **Do not calibrate the accelerometer afterwards** (that changes the reference), and always seat the battery in the same place.
+#### Second log: the gyro drifts as it warms up
+
+Second pack, 8.5 minutes in the air, trim 25 / −10. This time the pilot held **1.5° left and 3.8° back**, in the first log 2.1° right and 1.3° back. A crooked level reference would stay the same, so a fixed trim alone cannot cure it.
+
+- **Cause (strong hint, correlation 0.8 over 17 flights):** the gyro's zero moves by up to ≈ 0.7 °/s after power-up. The self-levelling turns that into a wrong horizon, ≈ 0.6° of lean per 0.1 °/s. At the first take-off of a pack the resting gyro reads ≈ 0, later up to +0.8 or −0.3 °/s.
+- **Remedy, to be tested:** let the board warm up, then zero the gyro at the first arming, and set the trim to what is left at zero gyro offset:
+
+```
+set gyro_cal_on_first_arm = ON
+set acc_trim_roll = 8
+set acc_trim_pitch = -20
+save
+```
+
+- **New start routine:** battery in, quad **still on the ground** for 30–60 s, then arm. The first arming takes a second longer because the gyro is zeroed: do not touch the quad, throttle down.
+- Front and rear motors now carry about the same load: the battery position is right.
+- The front left motor still turns ≈ 5 % slower than the others at the same command: check prop and shaft.
+- The last flight hovered at 3.57 V: land earlier (3.6 V).
 
 #### Learned on the first day
 
@@ -3990,7 +4007,7 @@ None of these block flying. Ordered by priority. **In which order and in which s
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [x] First flights on the stock tune (2026-12-29)
 - [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
-- [ ] Confirm the level trim (`acc_trim_roll = 20`, `acc_trim_pitch = -18`, [steps](33-meteor75-pro-ii.md#trim-step-by-step-2026-12-29)) with a new log; check the front left prop
+- [ ] Test `gyro_cal_on_first_arm = ON` with trim 8 / −20 and 30–60 s warm-up ([why](33-meteor75-pro-ii.md#second-log-the-gyro-drifts-as-it-warms-up)); check the front left prop
 - [ ] New `model13.yml` (alarms 3.6 / 3.5 V) on the Pocket, OSD limits 3.50 / 3.30 V on the quad
 - [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
