@@ -106,6 +106,15 @@ async def main(a):
             if await q.evaluate("GAME.S.state === 'wait' && !COP.on && document.getElementById('gwatch').getBoundingClientRect().height > 0"):
                 break
         check(await q.evaluate("GAME.S.state === 'wait' && GAME.S.y < 0.2 && !COP.on"), '"Land" brings it down and stops'); check(not errs, f'no page errors {errs[:3]}'); await c.close()
+        # PC without a radio: no SB, so a button, key B and Start / Stop do it
+        q = await page('{"course":"straight"}'); await q.evaluate("window.__ax = null; navigator.getGamepads = () => []"); await q.wait_for_timeout(400); txt = await q.text_content('#aichain')
+        check('SB' not in txt and 'press B' in txt, 'without a radio nothing asks for SB'); st = "({sb: GAME.bridge.sb, ai: GAME.bridge.active, on: COP.on, y: GAME.S.y, btn: document.getElementById('ghand').textContent, head: document.getElementById('aihead').textContent})"
+        await q.click('#ghand'); await q.wait_for_timeout(5000); r = await q.evaluate(st); check(r['ai'] and r['y'] > 0.4 and 'Fly yourself' in r['btn'], f'the button hands over, the AI takes off ({r})')
+        await q.keyboard.press('b'); await q.wait_for_timeout(500); r = await q.evaluate(st); check(not r['ai'] and not r['sb'], f'key B takes it back ({r})')
+        if r['on']:
+            await q.click('#aion')
+        await q.click('#aion'); await q.wait_for_timeout(1500); r = await q.evaluate(st); check(r['sb'] and r['on'], f'Start hands over ({r})')
+        await q.click('#aion'); await q.wait_for_timeout(2500); r = await q.evaluate(st); check(not r['sb'] and not r['on'], f'Stop takes it back and stays off ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
         q = await page('{"course":"straight"}'); await q.click('#gpractise')
         for _ in range(240):
