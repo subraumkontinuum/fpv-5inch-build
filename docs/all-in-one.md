@@ -3294,8 +3294,8 @@ python -c "import ctypes as c,pyvjoy._sdk as s;a=c.c_ushort();b=c.c_ushort();pri
 
 **Next: train on the Liftoff quad.**
 
-1. Record it: `python tools/record_liftoff.py` instead of `Liftoff AI.bat`. It saves every telemetry packet (`liftoff-raw-<date>.csv`); the normal log has 5 rows per second, too few to measure motor lag. Tested with simulated packets only so far.
-2. Fly about 3 minutes in LEVEL with SB up: 20 s hover, 5 throttle steps, 5 full short steps each of pitch and roll, 3 of yaw, 3 long fast runs with a roll-out.
+1. Record it: close *Liftoff AI*, double-click `tools/Record Liftoff.bat`, load *ai-straight* in LEVEL (key A) and take off. A voice (English or German, whichever Windows has) says what to fly, counts along and repeats an exercise after a reset or when the quad was in ACRO: 20 s hover, 5 throttle steps, 5 full pushes each of pitch and roll, 3 of yaw, 3 fast runs with a roll-out, about 3 minutes. The AI is off.
+2. At the end it checks the recording (packets per second, every exercise done, full stick travel, LEVEL) and packs it as `liftoff-recording-<date>.zip` in the same folder: every telemetry packet with the sticks sent at that moment, because the normal log has 5 rows per second, too few to measure motor lag. Tested with a simulated Liftoff and pilot ([`site-tools/record_liftoff_test.py`](../site-tools/record_liftoff_test.py)), not in the game yet.
 3. Measure thrust, hover throttle, drag, tilt and lag from it, add the quad as a craft in `ai/gamesim.py`.
 4. Train on from the network that is there, compare old and new on all courses, then T6 again.
 
@@ -4028,7 +4028,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 
 - [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
 - [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
-- [ ] Record the Liftoff quad (`tools/record_liftoff.py`), add it to `ai/gamesim.py`, train on
+- [ ] Record the Liftoff quad (`Record Liftoff.bat`, 3 minutes, a voice says what to fly), add it to `ai/gamesim.py`, train on
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?

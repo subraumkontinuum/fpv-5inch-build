@@ -34,6 +34,8 @@ jobs:
         run: lua5.4 site-tools/mnvr_test.lua
       - name: AI bridge for Liftoff (pilot always wins)
         run: python site-tools/ai_bridge_test.py
+      - name: Liftoff recorder (simulated game and pilot)
+        run: python site-tools/record_liftoff_test.py
       - name: Liftoff telemetry config written by the tool
         run: python site-tools/liftoff_config_test.py
       - name: AI simulator

@@ -57,7 +57,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 
 - [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
 - [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
-- [ ] Record the Liftoff quad (`tools/record_liftoff.py`), add it to `ai/gamesim.py`, train on
+- [ ] Record the Liftoff quad (`Record Liftoff.bat`, 3 minutes, a voice says what to fly), add it to `ai/gamesim.py`, train on
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?
