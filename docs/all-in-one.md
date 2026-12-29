@@ -1428,6 +1428,7 @@ The page works with the Meteor like with the 5" quads (same radio script, same t
 | File | Content |
 |---|---|
 | [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) | CLI: switch layout, tame start, 1S battery, failsafe, blackbox |
+| [`config/meteor75-pro-ii/betaflight-2026.6.1-diff.txt`](../config/meteor75-pro-ii/betaflight-2026.6.1-diff.txt) | current state: factory + setup.txt (2026-12-29) |
 | [`config/meteor75-pro-ii/stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) | factory `diff all` of this quad (2026-12-29), the way back to stock |
 | [`config/edgetx/MODELS/model13.yml`](../config/edgetx/MODELS/model13.yml) | Pocket model "Meteor75" |
 
