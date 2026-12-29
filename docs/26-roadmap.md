@@ -33,7 +33,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 ## 3 · Ground station, manoeuvres, tuning
 
 - [x] **Ground station on the real Pocket** connected over USB (2026-12-29, after the [driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10)): radio script (LUA) answers at once
-- [ ] Same with the quad powered: sticks, switches, voltage and link live on the page
+- [x] Sticks and switches live on the page (2026-12-29, needs the current `mnvr.lua` on the radio)
+- [ ] Same with the quad powered: voltage and link live on the page
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
 - [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
@@ -123,8 +124,8 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [x] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings (Blackbox tab of the [ground station](30-ground-station.md#more-tools-in-the-same-page), 2026-12-27)
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
 - [x] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe) (Config check tab)
-- [ ] Measure the video latency with the Latency tab (quad camera at the screen, Skydroid on the PC)
-- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab; still to try with the real quad)
+- [x] Video latency measured with the Latency tab (Meteor75, Skydroid, Chrome, 2026-12-29): **59 ms** median, 47 to 78 ms
+- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab, tried with the real quad)
 - [x] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack (Batteries tab)
 - [ ] Object detection with GPS position per detection
 

@@ -2178,14 +2178,14 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 | Windows Camera app | switch cameras until the Skydroid image appears |
 | OBS Studio | source "Video Capture Device" → Skydroid |
 | VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms. Works (Meteor75, 2026-12-29), but the delay is clearly noticeable: **only to check the picture, not to fly** |
-| [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. The **Latency** tab measures the delay |
+| [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. **Measured: 59 ms** (Meteor75 → Skydroid → Chrome, 2026-12-29) |
 | ffplay (picture only, very little buffering) | double-click `Low latency video.bat`, [below](#smallest-delay-ffplay) |
 
 #### Smallest delay: ffplay
 
 The browser cannot start ffmpeg itself, so there is a starter: double-click [`tools/Low latency video.bat`](../tools/low_latency_video.ps1) (Windows; it needs the `.ps1` next to it, both are in the [tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). It finds ffmpeg or offers to install it with winget (asks first), lists the cameras and opens the chosen one without a player buffer. **F** = full screen, **Q** = close.
 
-It shows the picture only; telemetry, recording and the AI need the ground station page. Close VLC, OBS and the camera in the browser first. To compare the ways: ground station → **Latency** → **Counter mode**, point the quad at the counter and photograph counter and picture together; the difference is the delay. Not measured yet with this receiver.
+It shows the picture only; telemetry, recording and the AI need the ground station page. Close VLC, OBS and the camera in the browser first. To compare the ways: ground station → **Latency** → **Counter mode**, point the quad at the counter and photograph counter and picture together; the difference is the delay. ffplay is not measured yet; the ground station page in Chrome reached **59 ms** (median of 20 flashes, 47 to 78 ms, screen lag included).
 
 By hand:
 
@@ -3249,6 +3249,8 @@ Tested here without Windows: mixing logic and the hardware loop with stand-ins f
 
 ### Delays in the chain
 
+**Measured on the real chain (2026-12-29):** camera to browser **59 ms** (median; 47 to 78 ms, screen lag included). That lies inside the 33 to 133 ms the small whoop simulator trains with.
+
 | Step | How often | Delay |
 |---|---|---|
 | Game picture → page (window capture) | game frame rate (60/s) | ≈ 1 frame |
@@ -3999,7 +4001,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 ### 3 · Ground station, manoeuvres, tuning
 
 - [x] **Ground station on the real Pocket** connected over USB (2026-12-29, after the [driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10)): radio script (LUA) answers at once
-- [ ] Same with the quad powered: sticks, switches, voltage and link live on the page
+- [x] Sticks and switches live on the page (2026-12-29, needs the current `mnvr.lua` on the radio)
+- [ ] Same with the quad powered: voltage and link live on the page
 - [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
 - [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
 - [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
@@ -4089,8 +4092,8 @@ Goal: the Meteor75 flies laps through gates by itself, the pilot can take over a
 - [x] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings (Blackbox tab of the [ground station](30-ground-station.md#more-tools-in-the-same-page), 2026-12-27)
 - [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
 - [x] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe) (Config check tab)
-- [ ] Measure the video latency with the Latency tab (quad camera at the screen, Skydroid on the PC)
-- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab; still to try with the real quad)
+- [x] Video latency measured with the Latency tab (Meteor75, Skydroid, Chrome, 2026-12-29): **59 ms** median, 47 to 78 ms
+- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab, tried with the real quad)
 - [x] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack (Batteries tab)
 - [ ] Object detection with GPS position per detection
 

@@ -56,6 +56,8 @@ Tested here without Windows: mixing logic and the hardware loop with stand-ins f
 
 ## Delays in the chain
 
+**Measured on the real chain (2026-12-29):** camera to browser **59 ms** (median; 47 to 78 ms, screen lag included). That lies inside the 33 to 133 ms the small whoop simulator trains with.
+
 | Step | How often | Delay |
 |---|---|---|
 | Game picture → page (window capture) | game frame rate (60/s) | ≈ 1 frame |
