@@ -10,6 +10,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [06 Velox 5in: taming the beast](#velox-5in-taming-the-beast)
 - [07 Velox 5in: troubleshooting and findings](#velox-5in-troubleshooting-and-findings)
 - [08 Velox 5in: lessons learned](#velox-5in-lessons-learned)
+- [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [09 Argus 5in: parts and build](#argus-5in-parts-and-build)
 - [10 Argus 5in: wiring](#argus-5in-wiring)
 - [11 Argus 5in: Betaflight](#argus-5in-betaflight)
@@ -17,7 +18,8 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [13 Argus 5in: troubleshooting and findings](#argus-5in-troubleshooting-and-findings)
 - [14 Argus 5in: lessons learned](#argus-5in-lessons-learned)
 - [33 Meteor75 Pro II: 1S whoop for indoors and the garden](#meteor75-pro-ii-1s-whoop-for-indoors-and-the-garden)
-- [15 Radio: one Pocket for both quads](#radio-one-pocket-for-both-quads)
+- [36 Meteor75 flight log 2026-12-29: first day](#meteor75-flight-log-2026-12-29-first-day)
+- [15 Radio: one Pocket for all quads](#radio-one-pocket-for-all-quads)
 - [16 Tuning: in Betaflight or on the radio?](#tuning-in-betaflight-or-on-the-radio)
 - [17 Video](#video)
 - [18 Mixed-reality FPV with a Meta Quest](#mixed-reality-fpv-with-a-meta-quest)
@@ -27,13 +29,11 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [30 Ground station: live telemetry, video and log tools on the PC](#ground-station-live-telemetry-video-and-log-tools-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
 - [34 AI control: from copilot to a whoop that races by itself](#ai-control-from-copilot-to-a-whoop-that-races-by-itself)
-- [32 Velox flight log 2026-12-27: first hover test](#velox-flight-log-2026-12-27-first-hover-test)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
 - [24 Flight math](#flight-math)
 - [25 Gyro noise and filters](#gyro-noise-and-filters)
-- [26 Roadmap and open items](#roadmap-and-open-items)
-- [35 Plan: everything in order](#plan-everything-in-order)
+- [26 Plan and open items](#plan-and-open-items)
 - [27 Manuals and datasheets](#manuals-and-datasheets)
 - [28 Glossary](#glossary)
 - [29 Hangar: all aircraft and gear](#hangar-all-aircraft-and-gear)
@@ -744,7 +744,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 |---|---|---|
 | USB drops, red LED only, Code 43 | FC stuck in bootloader after reboot; likely loose GND, possibly BOOT button pressed | Re-soldered GND; keep wires off the BOOT button; wait after reboot, battery first |
 | Firmware flash fails | DFU device not recognised (Code 43) | Stayed on 4.5.1; test DFU detection before trying again |
-| Zadig warning | driver replaced on the wrong device | Only "STM32 BOOTLOADER" (0483:DF11) gets WinUSB, never the normal COM port (0483:5740) |
+| Zadig warning | driver replaced on the wrong device | Only "STM32 BOOTLOADER" (0483:DF11) gets WinUSB, never the flight controller's COM port (0483:5740). The Pocket is a case of its own: [driver fix](30-ground-station.md#windows-driver-for-the-pocket) |
 | RXLOSS, no channels | receiver not bound or bound wrong | Reset RP3 via WiFi and rebound |
 | Half-loaded tabs over Bluetooth | unstable BLE link | Do not save, reconnect; important changes over USB |
 | Grey "UUUU" image | camera unpowered, OSD font missing | Camera bridge to 5V, font uploaded |
@@ -758,7 +758,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Does not lift off, motors drift far apart, roll I-term climbs in a straight line | props on the wrong motors (2026-12-27) | Disarm, check props against motor direction ([below](#checking-prop-direction)) |
 | Arming callout, but motors do not spin | Betaflight refused to arm; the radio speaks on SA regardless | Look at the reason: Setup tab "Arming disable flags", or `FM` = `!ERR` in the radio telemetry; refused arms leave no blackbox log |
 | mAh counter far too low | current scale 200 not matched to the V70A | Fixed 2026-12-27: `ibata_scale = 94` ([calibration](24-flight-math.md#7-current-sensor-calibration)) |
-| Ground station page: "Failed to open serial port" | COM port held by another program, or the browser (Opera) | Use Edge or Chrome; close Betaflight App, Companion, slicers, Arduino IDE (also in the tray); replug. Still busy: find the program holding it ([connection problems](30-ground-station.md#connection-problems)) |
+| Ground station page: "Failed to open serial port" | the Windows driver for the Pocket did not start, or another program holds the port | [connection problems](30-ground-station.md#connection-problems) |
 
 ### Blackbox logs from 2026-12-24
 
@@ -857,6 +857,72 @@ Everything that went wrong or surprised us during the build and the first flight
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](08-velox-lessons-learned.md)</sub>
+
+---
+
+## Velox flight log 2026-12-27: first hover test
+
+First hover test of the Velox after the radio refresh and the three CLI blocks (base, unlock, blackbox test). One battery, three hovers in angle mode, about 8.5 minutes in the air. Blackbox at 1/2 rate (≈3.9 kHz), `debug_mode = GYRO_SCALED`. The charts come from logs 12 and 46–48 of that day.
+
+### Result in short
+
+| Topic | Finding | Action |
+|---|---|---|
+| Stability | calm hover, no oscillation, filtered gyro noise very low | nothing |
+| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
+| Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
+| Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
+| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |
+| First take-off try | props were mounted on the wrong motors: no lift, roll I-term wound up to −280, right motors ran away | fixed on site; check prop direction before every first flight |
+| "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
+
+### Battery, current and throttle
+
+![Voltage per cell, current and throttle over the whole pack](images/logs/velox-2026-12-27-1-battery.png)
+
+The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The short dips are throttle punches. Before this change the radio only spoke below 21.0 V (3.5 V/cell) for 2 s, which the hover never reached. It now has two stages (see [EdgeTX README](../config/edgetx/README.md)):
+
+- **21.6 V (3.6 V/cell) for 3 s:** "Battery low" and the voltage every 15 s, "BATTERY LOW" on the manoeuvre screen – start heading home.
+- **21.0 V (3.5 V/cell) for 2 s:** "Please land", the voltage and vibration every 10 s, flashing "PLEASE LAND" on the screen – land now.
+
+The current trace is far too low. The charger put **734 mAh** back in, the log counted 343 mAh, so the sensor read about half: `ibata_scale` goes from 200 to 200 × 343 ÷ 734 ≈ **94**. That means about 5 A average in hover and roughly 60 % of the pack used in 8.5 minutes, although the voltage already said 3.6 V per cell.
+
+### Motor balance
+
+![Motor output over time and median per motor in hover](images/logs/velox-2026-12-27-2-motors.png)
+
+M2 and M4 (front) sit at 25.5 %, M1 and M3 (rear) at 22 and 19 %. The quad is nose-heavy, and the pitch I-term holds it level the whole time. Moving the battery back takes that load off the I-term, so the quad will feel the same in both pitch directions.
+
+### Gyro noise
+
+![Gyro noise spectrum, unfiltered and filtered, per axis](images/logs/velox-2026-12-27-3-noise.png)
+
+The grey line is the raw gyro and the blue line is what the PID loop sees. The motor peak sits at about 165 Hz in hover, with a frame/prop hump around 500 Hz. After the filters almost nothing is left, so the filters are, if anything, a bit stronger than needed. Leave them for now. Once the quad flies in acro, the gyro filter slider can go up one step for less delay.
+
+### Stick input against response
+
+![Setpoint versus gyro for roll and pitch](images/logs/velox-2026-12-27-4-tracking.png)
+
+The quad follows the small hover corrections closely with a few milliseconds of lag. The step response below comes from [tuning_report.py](../tools/tuning_report.py): roll rises in 30 ms with 16 % overshoot, pitch in 35 ms with 17 %. Both are healthy for a stock tune. The yaw value is not meaningful because there was almost no yaw input in a hover. Better numbers need the scripted [tuning manoeuvres](31-scripted-manoeuvres.md) in angle mode.
+
+![Step response roll, pitch, yaw](images/logs/velox-2026-12-27-step.png)
+
+### First take-off try
+
+![Motors and roll I-term during the first take-off attempt](images/logs/velox-2026-12-27-5-first-takeoff.png)
+
+The props were mounted on the wrong motors for this first try, so the quad could not lift off. The motors pushed against each other, the quad sat still (roll gyro ≈ 0), and the PID loop kept trying to correct: the roll I-term grew in a straight line to −280, the right motors climbed to 70 % and the left ones dropped to 10 %. It was disarmed in time, the props were swapped, and every flight after that was normal.
+
+This is what swapped props look like in a log: throttle up, no movement on the gyro, motors drifting far apart, I-term in a straight line. Check the prop direction against the motor direction before every first flight ([pre-flight checklist](19-preflight-checklist.md)).
+
+### Next
+
+- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94`, saved and checked with `get ibata_scale` (verify: next log mAh ≈ next charger mAh)
+- [ ] Battery ≈ 1 cm back, then check motor balance in the next log
+- [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](32-velox-flight-log-2026-12-27.md)</sub>
 
 ---
 
@@ -1272,260 +1338,209 @@ What the Velox taught, applied to the Argus before the first flight, and space f
 
 ## Meteor75 Pro II: 1S whoop for indoors and the garden
 
-The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly (BNF), not built. 28 g, props in ducts, flown with the **same Pocket, the same switches and the same taming dial** as the two 5" quads. It is the practice quad: indoors in winter, in the garden, for the manoeuvres and for the ground station, with nothing that can really hurt.
+The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly. 28 g, props in ducts, flown with the same Pocket, switches and taming dial as the 5" quads. It is the practice quad: indoors in winter, for Acro, for the manoeuvres and for the AI, with nothing that can really hurt.
 
-**Status (2026-12-29):** arrived, **set up and flown the same day.** Tested: binding, modes, sticks and dial in Betaflight, video on the Skydroid (VLC), first flights. Open: it drifts to one side in Angle ([level calibration](#drifts-to-one-side)), blackbox log, Acro. The values below come from this quad's `diff all`, the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/).
+**Status (2026-12-29):** set up and flying. Tested: binding, modes, battery callouts, video. Next: check that the [drift](#drift-in-angle) is gone, then Acro. Numbers of the first day: [flight log](36-meteor75-flight-log-2026-12-29.md).
 
 ![Analog picture of the Meteor75 with the stock OSD: a white cat sits in front of the camera](images/meteor75-osd-cat.webp)
 
-*First test picture (2026-12-29) through the Skydroid: channel R6 at 25 mW, signal −33 dBm, Angle mode. The test pilot is on the ground crew: out of the room before arming.*
+*First test picture through the Skydroid. Top left channel and power (R6, 25 mW); bottom left signal, link quality, voltage, current; bottom right throttle, mode, timer. The test pilot leaves the room before arming: ducts do not keep out paws and tails.*
 
-### At a glance
+### Every flight
 
-| | Meteor75 Pro II |
-|---|---|
-| Type | 1S brushless tiny whoop, 75 mm class (80 mm wheelbase), BNF |
-| Weight | 27.98 g without battery (manual), ≈ 41 g with a 480 mAh pack (review); with the 680 mAh pack ≈ 45 g (estimate) |
-| Flight controller | **Matrix 1S 5IN1 II**: FC + 4 × 12 A ESC (Bluejay) + ELRS receiver + 5.8 GHz VTX + OSD on one board; STM32G473, 16 MB blackbox, target `BETAFPVG473_V2` |
-| Gyro | varies by batch (ICM42688P, ICM42622, BMI270 or LSM6DSK320X): flash only BETAFPV's firmware for the gyro on the board |
-| Motors | BETAFPV 1102 (2026), 21000 KV, 1.5 mm shaft, JST1.25 plugs, 66.6 g thrust each with GF 1811 |
-| Props | Gemfan **1811** 3-blade (45 mm, 1.8" pitch, 1.5 mm hole), **props out** (`yaw_motors_reversed = ON` in the factory diff): seen from above, front left and rear right turn counter-clockwise, front right and rear left clockwise |
-| Camera | Air Camera, 16:9, 173° field of view, fixed tilt |
-| VTX | 5.8 GHz, 48 channels, 25 / 100 / 200 / 400 mW + pit mode; **factory R6 (5843 MHz) at 25 mW** |
-| Receiver | onboard serial ELRS 2.4 GHz on UART3 (CRSF), firmware 3.5.x in the review unit |
-| Battery | 1S LiHV, BT2.0 plug: LAVA II 480 / 580 / 680 mAh |
-| Flight time | up to 11:30 with 680 mAh (manufacturer, calm flying); ≈ 6 min with 680 mAh flown hard (review) |
-| Top speed | ≈ 85 km/h (review) |
-
-Compared with the 5" quads: no GPS, no compass, no baro, no buzzer. The motors beep for "lost" (Betaflight beeper over the motors); a small buzzer can be soldered to the BZ+ / BZ− pads later.
-
-### Inventory
-
-| Item | Qty | Price | Note |
-|---|---|---|---|
-| BETAFPV Meteor75 Pro II, analog, ELRS 2.4 GHz (BNF) | 1 | 129.99 € | comes with spare props, screwdriver, canopy stickers, USB adapter (Type-C → SH1.0); **no battery** |
-| BETAFPV LAVA II 1S 680 mAh LiHV 3.8 V 95C, BT2.0 (2.58 Wh) | 4 | – | the biggest pack the battery bay takes (16.1 × 6.3 mm bay); LiHV = charge to 4.35 V |
-| ISDT E625 6-port 1S charger (BattGo) | 1 | – | see [charging](#charging-isdt-e625) |
-| Gemfan 45 mm 3-blade props, 1.5 mm hole, 16 pcs (BETAFPV) | 1 pack | 13.99 € | fit the 1102 motors and the ducts, but they are the **1.5" pitch** props of the first Meteor75 Pro. The Pro II ships with **Gemfan 1811** (1.8" pitch): use those as the main spares (≈ 5 € for 12), the 45 mm/1.5" set as softer, quieter indoor props |
-
-### Rules
-
-28 g with a camera, so it is a drone under 250 g **with a camera**:
-
-- **Registration:** needed (camera). Use the existing LBA operator e-ID; stick it on the Meteor too.
-- **Insurance:** check that the drone liability insurance covers this aircraft as well.
-- **Where:** outdoors the open category rules apply (max. 120 m, line of sight with a spotter when flying FPV, no flying over crowds). A BNF whoop bought new carries no C0 mark; how it is classified is the same open question as for the Argus, so ask the LBA or a club (DMFV, DAeC) before flying it near people. Indoors in your own rooms the EU drone regulation does not apply.
-- **VTX:** **25 mW only** (EU limit for 5.8 GHz); the factory setting is already 25 mW.
-- **Planned change:** the EU plans to lower some limits to 100 g; check dipul before the season. Details: [regulations](02-regulations.md).
-
-### Setup step by step
-
-All with **props off**, battery first, then USB (Type-C to SH1.0 adapter from the box).
-
-**1. Back up the factory config.** Betaflight App → CLI → `diff all` → save as `config/meteor75-pro-ii/stock-diff.txt`. That file is the way back to the factory tune. **Done 2026-12-29** ([file](../config/meteor75-pro-ii/stock-diff.txt)):
-
-| Factory value | Meaning |
-|---|---|
-| Betaflight 2026.6.1, `BETAFPVG473_V2` | newer than the reviewed unit (2025.12.5); do not flash anything |
-| R6 (5843 MHz), power level 1 = 25 mW | already right for the EU. Stay on **R3 to R6**: the other raceband channels, band L and band E lie outside 5725–5875 MHz |
-| `yaw_motors_reversed = ON` | props out |
-| telemetry off | setup.txt switches it on, otherwise no battery warning on the radio |
-| `small_angle = 180` | arms in any position, even upside down or in the hand: SA up before touching it |
-| profile "GF 1811", rates 600 / 600 / 550 °/s, `thr_mid` 25, `thr_hover` 18 | kept |
-| battery warning 3.45 V | 3.50 V with setup.txt |
-
-**2. Receiver: LBT and binding phrase.** The Pocket and the RP3 receivers run ExpressLRS **LBT** with the binding phrase ([radio](15-radio.md#quick-setup-hardly-touching-the-radio)). A BNF whoop usually ships with FCC firmware, and LBT and FCC never bind. So flash the whoop's receiver once:
-
-1. Plug the battery in, wait ≈ 60 s without a radio link: the receiver opens its **WiFi hotspot** (`ExpressLRS RX`, password `expresslrs`); the page at 10.0.0.1 shows the firmware and target.
-2. **ExpressLRS Configurator:** target *BETAFPV 2.4 GHz AIO RX* (the one the WiFi page names), same **major version** as the Pocket (3.x), **Regulatory Domain LBT**, **same binding phrase** as the other quads. Flash via WiFi.
-3. Pocket on, Meteor model selected, battery in: the receiver LED goes **solid green**. Without the phrase: plug the battery in and out three times quickly (LED double-blinks), then **ELRS Lua → Bind** on the Pocket, within 8 s.
-
-The manual's own binding (three power cycles, or **Bind Receiver** in the Receiver tab of the Betaflight App) works without flashing only if the receiver already runs LBT. Trying it first costs a minute: solid green = done, otherwise flash. **On this quad it worked right away (2026-12-29), no flashing needed:** in the Receiver tab *Bind Receiver*, then *SYS → ExpressLRS → Bind* on the Pocket, all over USB without a battery.
-
-**Do not fly on the factory modes:** there SB up is Angle, SB middle Horizon and **SB down Acro**, and turtle sits on SC down. Step 4 replaces them.
-
-**3. Radio model.** Copy `MODELS/model13.yml` (**Meteor75**) from [`config/edgetx/`](../config/edgetx/README.md) to the Pocket's SD card. Same sticks, switches and taming dial as the 5" models, 1S battery alarms (below). Only one quad powered at a time (Model Match is off).
-
-**4. Betaflight settings.** Paste [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) in the CLI. It keeps BETAFPV's hardware and tune (ports, board alignment, motor direction, filters, PIDs, rates, OSD) and changes only:
-
-| What | Setting | Why |
-|---|---|---|
-| Modes | ARM on SA (AUX1), **SB (AUX2): up = Angle, middle = Acro, down = Angle** (manoeuvres and the AI start there), turtle SC middle and beeper SC down (AUX3), beeper also on SD (AUX4) | same switch layout as the 5" quads, plus Acro: the whoop is the quad to learn it on; the manual's factory modes sit on the same AUX channels, the positions differ |
-| Airmode | off in Angle, on in Acro (SB middle) | tame start and landing in Angle; in Acro the quad stays controllable at zero throttle |
-| Angle limit | 35° (Angle only) | calm indoors; the dial's stick travel tames further |
-| Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
-| Battery | warning 3.50 V, minimum 3.30 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
-| Current | `ibata_scale = 490`, offset −600 kept | the factory scale (750) reads too little; see [current sensor](#current-sensor) |
-| Blackbox | 1/4 rate, 16 MB flash | enough for several flights of tuning data |
-| Craft name | `METEOR` | in the OSD and the logs |
-
-**5. Video.** Video Transmitter tab: check **25 mW** and pick a channel that the Skydroid finds (factory R6 5843 MHz). Mount the antenna so it does not flap against the canopy (a dab of E6000 glue, per the review).
-
-**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning **props out** (front left and rear right counter-clockwise from above); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
-
-**Which way is "up"?** Trust the number, not the word: depending on how the Pocket is held, up and down swap. Seen on the first day: with this Pocket as its pilot holds it, SB pointing **down** reads 1000 (Angle) and **up** reads 2000 (manoeuvres). Before every start **AUX 1 to AUX 4 all read 1000** (SA off, SB Angle, SC and SD normal) and all four levers point the same way. 2000 on AUX 1 is armed, 2000 on AUX 2 starts manoeuvres.
-
-**7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
-
-### Radio: alarms for 1S
-
-The model `Meteor75` is the Velox model with 1S limits:
-
-| Alarm | Threshold | What happens |
-|---|---|---|
-| Battery low | `RxBt` < **3.6 V** for 3 s | "Battery low" + voltage every 15 s, "BATTERY LOW" on the manoeuvre screen |
-| Please land | `RxBt` < **3.5 V** for 2 s | "Please land" + voltage + vibration every 10 s, flashing "PLEASE LAND" |
-| Link | `RQly` < 70 % | spoken LQ |
-
-**Raised on 2026-12-29** (before: 3.4 / 3.3 V). The first log shows that this pack sags only ≈ 0.08 V while hovering, so the old limits spoke up only when the pack was nearly empty (3.52 V at rest). The callout itself works on this quad (heard on 2026-12-29 with the old limits).
-
-A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
-
-### Drifts to one side
-
-Some drift in Angle is normal: no GPS, no height sensor, and indoors the quad's own air pushes it away from walls. If it always slides the **same** way:
-
-1. No battery, quad on a really level surface (spirit level), USB, Setup tab → **Calibrate accelerometer**, do not touch it.
-2. Hover in the middle of the room at 1 m, **camera pointing away from you**, let go of roll and pitch.
-3. Still sliding? Trim in the CLI, then `save` (10 = 1°; calibrate first, trim after):
-
-| Slides (seen from the quad) | Trim |
-|---|---|
-| left | `set acc_trim_roll = 10` |
-| right | `set acc_trim_roll = -10` |
-| forwards | `set acc_trim_pitch = -10` |
-| backwards | `set acc_trim_pitch = 10` |
-
-More than about 30 (3°) is not a trim problem: look at the battery position, bent props and hair on the motor shafts.
-
-#### First log (2026-12-29)
-
-18 logs of this quad (259 s in the air, all Angle, one pack from 4.27 to 3.77 V) plus 11 factory test logs from before delivery:
-
-| Finding | Value | Meaning |
-|---|---|---|
-| Average lean the pilot had to hold | roll **+1.9°** (right), pitch **−1.3°** (back) | it slides left and forwards; roll was the same in the factory flights (+1.9°) |
-| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, tried with trim ([steps](#trim-step-by-step-2026-12-29)); the second log then showed the real cause |
-| Front motors against rear motors | +20 % command until log 25, +5 % after | nose heavy, probably the battery position; keep it further back |
-| Front left motor (M4) | 8 % fewer rpm at the same command from log 25 on, after the crash in log 23 | check its prop and shaft (hair, bent blade, prop not fully seated) |
-| Hover throttle | ≈ 1190 (19 %) | matches `thr_hover = 18` |
-| Vibration | filtered gyro calm in steady hover | stock filters are fine |
-| Flash | **full** (16 MB, ≈ 9 min at 1/4 rate) | download and erase after every two packs |
-
-#### Trim, step by step (2026-12-29)
-
-| `acc_trim_roll` | `acc_trim_pitch` | Result in the air |
-|---|---|---|
-| 0 | 0 | slides left (log: also a little forwards) |
-| 15 | −10 | still left |
-| 25 | −10 | right and forwards |
-| 20 | −18 | suggested, then replaced by the result below |
-
-#### Second log: the gyro drifts as it warms up
-
-Second pack, 8.5 minutes in the air, trim 25 / −10. This time the pilot held **1.5° left and 3.8° back**, in the first log 2.1° right and 1.3° back. A crooked level reference would stay the same, so a fixed trim alone cannot cure it.
-
-- **Cause (strong hint, correlation 0.8 over 17 flights):** the gyro's zero moves by up to ≈ 0.7 °/s after power-up. The self-levelling turns that into a wrong horizon, ≈ 0.6° of lean per 0.1 °/s. At the first take-off of a pack the resting gyro reads ≈ 0, later up to +0.8 or −0.3 °/s.
-- **Remedy, to be tested:** let the board warm up, then zero the gyro at the first arming, and set the trim to what is left at zero gyro offset:
-
-```
-set gyro_cal_on_first_arm = ON
-set acc_trim_roll = 8
-set acc_trim_pitch = -20
-save
-```
-
-- **New start routine:** battery in, quad **still on the ground** for 30–60 s, then arm. The first arming takes a second longer because the gyro is zeroed: do not touch the quad, throttle down.
-- Front and rear motors now carry about the same load: the battery position is right.
-- The front left motor still turns ≈ 5 % slower than the others at the same command: check prop and shaft.
-- The last flight hovered at 3.57 V: land earlier (3.6 V).
-
-#### Learned on the first day
-
-- **Bound without flashing:** *Bind Receiver* in Betaflight, then *Bind* on the Pocket, over USB.
-- **Throttle ends at ≈ 1500 with the dial fully left.** That is the 50 % limit, not a fault; hover needs only ≈ 19 %.
-- **Check switches by number:** AUX 1 to 4 on 1000 before every start; "up" and "down" depend on how the radio is held.
-- **A full blackbox stops recording**, it does not overwrite: ≈ 9 minutes, so save and erase after two packs.
-- **Batteries:** the pack sags little in hover, so 3.5 V at rest is already empty. Land at 3.6 V.
-- **Charger:** hold START/STOP until the voltage blinks, ADJUST changes it, START/STOP again for the current.
-- **OSD (stock layout):** channel and power top left; signal, link quality, voltage and current bottom left; throttle, mode and timer bottom right. Link quality 100 % in the room.
-- **Pets out of the room:** ducts do not keep out paws and tails.
-
-### Current sensor
-
-The E625 showed no charged mAh here, so the usual calibration (charger against log) does not work with it. Estimate instead: the second pack went from 4.28 V to 3.57 V in hover, roughly 590 of its 680 mAh, while the log counted 345 mAh at the factory scale of 750 with offset −600 mA. That gives a scale of ≈ 480; the [review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) uses **490** on the same model. Good to about 10 %. If the next log agrees: capacity 680 and used mAh in the OSD.
+1. **Switches:** AUX 1 to 4 all on **1000**, all four levers the same way ([which way is up?](15-radio.md#switches-target-layout-every-model)). Dial fully left.
+2. Battery in, seated like last time. Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
+3. Arm with throttle down and do not touch it: the first arming takes a second longer, the gyro is zeroed.
+4. Take off and land in Angle. **SA off before you touch the quad:** it arms in any position, even in the hand.
+5. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
 
 ### Angle and Acro
 
 | SB | Mode | Sticks |
 |---|---|---|
-| up | **Angle** | stick = lean angle, centre = level |
-| middle | **Acro** (with air mode) | stick = turn rate, centre = keeps its lean; nothing levels it |
-| down | Angle | start of [manoeuvres](31-scripted-manoeuvres.md) and the AI |
+| 1000 | **Angle** | stick = lean angle, centre = level |
+| 1500 (middle) | **Acro** with air mode | stick = turn rate, centre = keeps its lean; nothing levels it |
+| 2000 | Angle | start of [manoeuvres](31-scripted-manoeuvres.md) and the AI |
 
-- **Way back: SB up.** Angle levels the quad at once; it needs a little height for it, throttle stays with you.
-- Arm, take off and land in Angle. First Acro in the [built-in simulator](30-ground-station.md#built-in-simulator) (choose Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
-- The dial's stick travel also lowers the Acro rates: fully left = 60 % of them.
-- SB middle also starts the macro recording when **MACRO** is selected on the TELE screen. On the Meteor that recording is flown in Acro but replayed in Angle, so do not record macros on this quad.
-- The 5" quads stay in Angle only.
+- **Way back: SB to Angle.** It levels at once and needs a little height for it; the throttle stays with you.
+- First Acro in the [built-in simulator](30-ground-station.md#built-in-simulator) (Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
+- The dial also lowers the Acro rates: fully left = 60 % of them. Throttle then ends at ≈ 1500 (50 %); hover needs 19 %.
+- Do not record macros on this quad: SB middle would record in Acro, the replay flies in Angle.
+
+### Drift in Angle
+
+Some drift is normal: no GPS, no height sensor, and indoors its own air pushes it away from walls. If it always slides the **same** way:
+
+1. **Warm up and zero the gyro** as in [every flight](#every-flight) (`gyro_cal_on_first_arm = ON`). On this quad the wandering gyro was the main cause ([how it was found](36-meteor75-flight-log-2026-12-29.md#why-it-drifts)).
+2. Look at the props (bent, hair on the shaft, not fully seated) and the battery position.
+3. What is left is trim, in steps of 5, then `save` (10 = 1°). Judge it with the **camera pointing away from you**:
+
+| Slides (seen from the quad) | Change |
+|---|---|
+| left / right | `acc_trim_roll` up / down |
+| forwards / backwards | `acc_trim_pitch` down / up |
+
+Set on this quad: **roll 8, pitch −20**, to be confirmed with the next log. Do not calibrate the accelerometer afterwards, that moves the reference. More than 30 is not a trim problem.
+
+### Setup step by step
+
+All with **props off**. Done on this quad on 2026-12-29; for a new one or after a reset.
+
+**1. Back up the factory config.** Betaflight App → CLI → `diff all` → save. Here: [`stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt), the way back to stock. Do not flash: only BETAFPV's own firmware knows the gyro on this board.
+
+**2. Radio model.** Copy `MODELS/model13.yml` (**Meteor75**) and `SCRIPTS/TELEMETRY/mnvr.lua` from [`config/edgetx/`](../config/edgetx/README.md) to the Pocket's SD card.
+
+**3. Bind.** Over USB, no battery needed: Betaflight → Receiver → **Bind Receiver**, right after it on the Pocket *SYS → ExpressLRS → Bind*. LED solid green = bound. This quad came with matching firmware. If one never binds, its receiver runs FCC instead of LBT: plug in the battery, wait 60 s for its WiFi (`ExpressLRS RX`, password `expresslrs`), and flash target *BETAFPV 2.4 GHz AIO RX* with the same major version as the Pocket and **Regulatory Domain LBT**.
+
+**4. Settings.** Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt) in the CLI. It keeps BETAFPV's tune, motor direction and OSD and changes only:
+
+| What | Setting | Why |
+|---|---|---|
+| Modes | ARM on SA; Angle / Acro / Angle on SB; turtle SC middle, beeper SC 2000 and SD | same layout as the 5" quads, plus Acro. On the factory modes one end of SB is Acro: do not fly on them |
+| Air mode | only in Acro | tame take-off and landing in Angle, control at zero throttle in Acro |
+| Angle limit | 35° | calm indoors |
+| Telemetry | on (factory: off) | without it no battery callout on the radio |
+| Failsafe | `DROP` after 1 s | no GPS: motors off |
+| Battery | warning 3.50 V, minimum 3.30 V, max 4.40 V | the pack sags little in hover, 3.5 V is already nearly empty |
+| Current | `ibata_scale = 490` | the factory scale reads too little ([why](36-meteor75-flight-log-2026-12-29.md#current-sensor)) |
+| Gyro | `gyro_cal_on_first_arm = ON` | against the drift |
+| Blackbox | 1/4 rate | ≈ 9 minutes in 16 MB |
+
+**5. Check in Betaflight.** Receiver: sticks move the right bars, centre 1500, throttle down 1000. Modes: SB lights ANGLE, then only AIR MODE, then ANGLE. Video Transmitter: R6 (5843 MHz), 25 mW.
+
+**6. Check with the battery.** Picture on the Skydroid; arm: all four motors run softly; SA off stops them. Only 2–3 minutes on the bench, the board gets hot without airflow.
+
+**7. Props on:** Gemfan 1811, **props out**. From above, front left and rear right turn counter-clockwise, front right and rear left clockwise. A swapped prop flips it at once.
+
+### Battery and charging
+
+| | LAVA II 680 mAh |
+|---|---|
+| Charge (E625) | **LiHV 4.35 V, 0.7 A.** The display must say 4.35 V under **SET**; on 4.20 V the pack is just not full |
+| Radio | "Battery low" below **3.6 V** for 3 s, "Please land" with vibration below **3.5 V** for 2 s, spoken link quality below 70 % |
+| Empty | 3.5 V at rest |
+| Storage | **3.85 V** when they rest longer than 2–3 days |
+
+**Set the E625:** hold START/STOP until the voltage blinks, ADJUST changes it, START/STOP again for the current, short START/STOP starts. Six 1S ports (BT2.0 and PH2.0), powered by a 65 W USB-C PD charger or a 6S pack on the XT60. **Never charge a normal LiPo in LiHV mode.** Stay in the room.
+
+### At a glance
+
+| | Meteor75 Pro II |
+|---|---|
+| Weight | 28 g without battery, ≈ 45 g with the 680 mAh pack (estimate) |
+| Flight controller | Matrix 1S 5IN1 II (`BETAFPVG473_V2`): FC, 4 × 12 A ESC, ELRS receiver, VTX and OSD on one board, 16 MB blackbox, Betaflight 2026.6.1 |
+| Motors, props | BETAFPV 1102 (2026), 21000 KV; Gemfan 1811 3-blade, 1.5 mm shaft |
+| Camera, video | Air Camera 16:9, 173°; 5.8 GHz, 25 to 400 mW, **run at 25 mW on R6** |
+| Flight time | 8.5 minutes of indoor flying (measured); up to 11:30 (maker), ≈ 6 minutes flown hard (review) |
+| Top speed | ≈ 85 km/h (review) |
+| Missing | GPS, compass, baro, buzzer. The motors beep instead; pads BZ+ / BZ− for a small buzzer |
+
+**Channel:** stay on **R3 to R6**. The other raceband channels, band E and band L lie outside the allowed 5725–5875 MHz.
+
+### Inventory
+
+| Item | Price | Note |
+|---|---|---|
+| Meteor75 Pro II, analog, ELRS (BNF) | 129.99 € | with spare props, screwdriver, USB adapter (Type-C to SH1.0) |
+| 4 × LAVA II 1S 680 mAh LiHV, BT2.0 | – | the biggest pack that fits the bay |
+| ISDT E625 charger | – | [charging](#battery-and-charging) |
+| Gemfan 45 mm props, 16 pcs | 13.99 € | 1.5" pitch, softer and quieter spares. Main spares: **Gemfan 1811** (≈ 5 € for 12) |
+
+### Rules
+
+A drone under 250 g **with a camera**:
+
+- **Registration** needed: the existing LBA operator e-ID goes on the Meteor too. **Insurance:** check that it covers this aircraft.
+- **Outdoors** the open category applies: max. 120 m, spotter when flying FPV, no crowds. It carries no C0 mark; ask the LBA or a club (DMFV, DAeC) how it is classified before flying near people. Indoors at home the EU drone regulation does not apply.
+- **25 mW** on 5.8 GHz. The EU plans to lower some limits to 100 g; check dipul before the season ([regulations](02-regulations.md)).
 
 ### Tuning
 
-1. **Fly the stock tune first** (profile "GF 1811", conservative). It is made for the stock props and is smoother in wind.
-2. Blackbox is on (16 MB): fly two packs, check noise and motor temperature with the [Blackbox tab](30-ground-station.md#more-tools-in-the-same-page) or [`tools/tuning_report.py`](../tools/tuning_report.py).
-3. Only then: the review raised the gains and lowered filtering for a snappier feel in calm air. Change one thing per flight, write it down here.
-4. Other props (the 45 mm / 1.5" set): less thrust and speed, quieter; the stock tune flies them, check motor temperatures.
-
-The [scripted manoeuvres](31-scripted-manoeuvres.md) work on this quad too (same radio script): the best place to try them, a calm garden or a big room, before any 5" quad.
-
-### Charging (ISDT E625)
-
-| | |
-|---|---|
-| Ports | 6 independent 1S ports, each **BT2.0 and PH2.0** (no adapter) |
-| Power in | USB-C PD (9 / 12 / 15 / 20 V) or XT60, 8–30 V, max. 5 A. For six ports at once ≈ 60 W: a **65 W USB-C PD** charger. At the field a 6S pack on the XT60 works too (25.2 V full is inside 8–30 V) |
-| Per port | up to 2.5 A and 10 W charging, discharge 8 W in total |
-| Modes | LiPo 4.20 V, **LiHV 4.35 V**, storage 3.70 / 3.80 / 3.85 V |
-
-**Settings for the LAVA II packs:** **LiHV (4.35 V)**, **0.7 A** (1C for 680 mAh; gentle and still ≈ 1 h), **storage 3.85 V** (BETAFPV's value) when the packs rest more than a day or two (the manual: never store full for more than 3 days). Never charge a normal LiPo in LiHV mode. The other way round is harmless: on 4.20 V the charger stops at ≈ 4.17 V, the pack is just not full. The display shows the limit under **SET**: it has to say 4.35 V. Note the mAh put back, as for the 6S packs: it calibrates the current sensor.
-
-### Ground station
-
-The page works with the Meteor like with the 5" quads (same radio script, same telemetry). Pick the profile **Meteor75** at the top: 1S, 680 mAh, 1S warnings, no distance limit. Without GPS there is no map, home arrow or predicted path; the flight display, battery, link, sticks, recording and the blackbox tab all work.
+Stock tune first (profile "GF 1811"): calm in the first log, no reason to change it. Later, one thing per flight: the review raised gains and lowered filtering for a snappier feel in calm air. Logs: [Blackbox tab](30-ground-station.md#more-tools-in-the-same-page) or [`tuning_report.py`](../tools/tuning_report.py). On the [ground station](30-ground-station.md) pick the profile **Meteor75**; without GPS there is no map and no predicted path, everything else works.
 
 ### Troubleshooting
 
-| Problem | Cause | Fix |
-|---|---|---|
-| Does not bind, LED never solid green | FCC firmware on the receiver (the Pocket is LBT), or another binding phrase | flash LBT + the binding phrase via WiFi (step 2) |
-| Will not arm | throttle not fully down, no link, or arming flags | Betaflight App → Setup tab shows the flag; Receiver tab: SA moves AUX1 |
-| Flips at once on arming | props swapped or on the wrong motors | props out: front left and rear right counter-clockwise from above |
-| No picture | goggles/Skydroid on another channel | scan on the Skydroid; VTX tab shows the channel |
-| OSD empty | display port | CLI: `set osd_displayport_device = MAX7456`, `set vcd_video_system = NTSC`, `save` (BETAFPV's own hint for this board) |
-| Short flight time | VTX above 25 mW, pack not charged to 4.35 V, full-throttle flying | 25 mW, LiHV mode, gentler throttle |
-| Antenna rattles, jello | loose antenna hits the canopy | fix it with a dab of glue |
+| Problem | Fix |
+|---|---|
+| Will not arm | throttle fully down, SC on 1000; the reason stands in the OSD and in the Setup tab. USB plugged in also blocks it |
+| Flips at once | a prop is on the wrong motor ([step 7](#setup-step-by-step)) |
+| Slides to one side | [drift](#drift-in-angle) |
+| OSD on grey, no camera picture | only USB is connected: the camera needs the battery |
+| `CRASHFLIP SW` and `AIR` in the OSD | the Pocket is off; without a link the switches count as "middle" |
+| No picture | search button on the Skydroid (it shows 5847 MHz for R6) |
+| OSD empty | `set osd_displayport_device = MAX7456`, `set vcd_video_system = NTSC`, `save` |
+| Blackbox log missing | flash full: erase it |
+| Antenna rattles, picture shakes | a dab of glue |
 
 ### Files
 
 | File | Content |
 |---|---|
-| [`config/meteor75-pro-ii/setup.txt`](../config/meteor75-pro-ii/setup.txt) | CLI: switch layout, tame start, 1S battery, failsafe, blackbox |
-| [`config/meteor75-pro-ii/betaflight-2026.6.1-diff.txt`](../config/meteor75-pro-ii/betaflight-2026.6.1-diff.txt) | current state: factory + setup.txt (2026-12-29) |
-| [`config/meteor75-pro-ii/stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) | factory `diff all` of this quad (2026-12-29), the way back to stock |
-| [`config/edgetx/MODELS/model13.yml`](../config/edgetx/MODELS/model13.yml) | Pocket model "Meteor75" |
+| [`setup.txt`](../config/meteor75-pro-ii/setup.txt) | the settings above, to paste |
+| [`betaflight-2026.6.1-diff.txt`](../config/meteor75-pro-ii/betaflight-2026.6.1-diff.txt) | read out after pasting it (2026-12-29) |
+| [`stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) | factory configuration |
+| [`model13.yml`](../config/edgetx/MODELS/model13.yml) | Pocket model |
 
-Sources: [manual (PDF)](https://www.rotorama.com/assets/docs/7a0a8b8354bc4d21b8dd0ad365f50894/45865-1/meteor75-pro-ii-manual-en_6ad5f8887f987.pdf), [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/), [Gemfan 1811](https://betafpv.com/products/gemfan-1811-3-blade-propellers-1-5mm-shaft), [1102 motors (2026)](https://betafpv.com/products/1102-brushless-motors-2026), [ISDT E625](https://www.isdt.co/e625.html?lang=en).
-
----
+Sources: [manual (PDF)](https://www.rotorama.com/assets/docs/7a0a8b8354bc4d21b8dd0ad365f50894/45865-1/meteor75-pro-ii-manual-en_6ad5f8887f987.pdf), [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/), [Gemfan 1811](https://betafpv.com/products/gemfan-1811-3-blade-propellers-1-5mm-shaft), [1102 motors](https://betafpv.com/products/1102-brushless-motors-2026), [ISDT E625](https://www.isdt.co/e625.html?lang=en).
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](33-meteor75-pro-ii.md)</sub>
 
 ---
 
-## Radio: one Pocket for both quads
+## Meteor75 flight log 2026-12-29: first day
 
-The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
+Two packs indoors on the day the quad arrived, all on the stock tune in Angle, blackbox at 1/4 rate. What it led to is in the [Meteor75 guide](33-meteor75-pro-ii.md); this page keeps the numbers behind it.
+
+| Log | Content |
+|---|---|
+| 1 | 18 logs, 4.3 minutes in the air, one pack from 4.27 to 3.77 V, no trim. Also 11 factory test logs from before delivery (2.4 minutes) |
+| 2 | 9 logs, 8.5 minutes in the air, one pack from 4.28 to 3.57 V in hover, trim roll 25 / pitch −10 |
+
+### Result in short
+
+| Topic | Finding | Action |
+|---|---|---|
+| **Drift** | the lean the pilot has to hold changes from flight to flight | gyro zero wanders while warming up ([below](#why-it-drifts)): zero it at the first arming |
+| Hover throttle | ≈ 19 % | matches the factory value `thr_hover = 18` |
+| Battery | sags only ≈ 0.08 V in hover; 3.52 V at rest is nearly empty | radio warns at 3.6 / 3.5 V instead of 3.4 / 3.3 V |
+| Current sensor | counted 345 mAh for a pack that gave ≈ 590 | `ibata_scale` 750 → 490 ([below](#current-sensor)) |
+| Balance | front motors +20 % at first, +5 % after moving the battery back, even in log 2 | keep the battery where it is now |
+| Front left motor | after a crash 8 % fewer rpm at the same command, 5 % in log 2 | check prop and shaft: hair, bent blade, not fully seated |
+| Vibration | calm in steady hover | stock filters stay |
+| Blackbox | 16 MB are full after ≈ 9 minutes, then it **stops**, it does not overwrite | save and erase after two packs |
+| Video delay | 59 ms from camera to browser (median of 20, 47 to 78 ms) | fly with the [ground station page](30-ground-station.md), not with VLC |
+
+### Why it drifts
+
+First guess: the level reference is crooked. Then one trim would cure it. It did not:
+
+| `acc_trim_roll` | `acc_trim_pitch` | In the air |
+|---|---|---|
+| 0 | 0 | slides left and a little forwards |
+| 15 | −10 | still left |
+| 25 | −10 | right and forwards |
+
+The logs show why. In log 1 the pilot held 2.1° to the **right** on average, in log 2 1.5° to the **left**. The level reference had not changed, the gyro had: its zero moves by up to 0.8 °/s after power-up, and the self-levelling turns every 0.1 °/s into about 0.6° of wrong horizon.
+
+![Lean held by the pilot against the gyro offset, one dot per flight](images/logs/meteor75-2026-12-29-gyro-drift.png)
+
+*One dot per flight, 17 flights, correlation 0.8. A strong hint, not a proof: the next log with the new settings has to confirm it.*
+
+At a gyro offset of zero the line leaves 0.8° right and 2.3° back. That is the real level error, and the trim that is set now (roll 8, pitch −20).
+
+### Current sensor
+
+The E625 shows no charged mAh here, so the usual way (charger against log, [flight math](24-flight-math.md#7-current-sensor-calibration)) does not work. Estimate instead: 4.28 V down to 3.57 V in hover is roughly 590 of 680 mAh, the log counted 345 mAh at scale 750 and offset −600 mA. That gives a scale of ≈ 480; the [review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/) uses 490 on the same model. Good to about 10 %.
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](36-meteor75-flight-log-2026-12-29.md)</sub>
+
+---
+
+## Radio: one Pocket for all quads
+
+The Pocket controls every quad via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step, with the two 5" quads as the example: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
 Why the taming lives on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
 
@@ -1539,9 +1554,8 @@ Each quad gets its own model, but all models share the **same switch layout** an
 |---|---|---|
 | `Velox 5in` | self-built, Velox F7 SE stack | 50 → 100 % throttle |
 | `Argus 5in` | self-built, Argus ECO stack | 55 → 100 % throttle |
+| `Meteor75` | Meteor75 Pro II whoop, with 1S alarms and Acro on SB ([guide](33-meteor75-pro-ii.md)) | 50 → 100 % throttle |
 | `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
-
-**Third quad:** the Meteor75 Pro II whoop uses the same switches with its own model `Meteor75` (1S alarms); its receiver must be flashed to LBT with the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)).
 
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
@@ -1601,6 +1615,16 @@ The steps below explain every setting and are the way to build or fix the models
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
 | dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
 | SE (button) | CH9 = AUX5 | ALTHOLD + POS HOLD (Argus only) | press = hold on, press again = off ([hold button](#hold-button-se-argus-only)) |
+
+**Which way is up?** Go by the number in the Receiver or Modes tab, not by the word: held differently, up and down swap. In these docs **up = 1000 = safe**, down = 2000.
+
+| Value | SA | SB | SC | SD |
+|---|---|---|---|---|
+| **1000** ("up") | **off** | Angle | normal | normal |
+| 1500 ("middle") | – | record macro (Meteor75: Acro) | turtle | – |
+| **2000** ("down") | **armed** | manoeuvre, AI | beeper | GPS Rescue (Meteor75: beeper) |
+
+Before every start all four stand on 1000 and the levers point the same way. Look once at which way that is on your radio and remember it: **it is the emergency stop.** (Noted on 2026-12-29: this pilot's SB points down at 1000.)
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -2163,13 +2187,17 @@ Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify P
 
 ### Setting up the VTX
 
-- Power **25 mW** (EU limit). Without SmartAudio, set it with the button on the VTX; the LED blinks the level (button menu per the TBS manual).
-- Channel: **R4 = 5769 MHz**, set with the VTX button. An earlier check showed 5865 MHz (band A, channel 1), so confirm the frequency on the receiver after every change.
-- Never power the VTX without an antenna.
+- Power **25 mW** (EU limit), and only channels between 5725 and 5875 MHz: raceband **R3 to R6**.
+- Never power a VTX without an antenna.
+
+| Quad | Channel | How it is set |
+|---|---|---|
+| Velox | **R4 = 5769 MHz** | button on the VTX (SmartAudio is not connected). An earlier check showed 5865 MHz, so confirm it on the receiver after every change |
+| Meteor75 | **R6 = 5843 MHz** | Betaflight → Video Transmitter, factory setting. The Skydroid shows 5847 MHz for it |
 
 ### Finding the channel on the Skydroid
 
-Power the quad with a battery, then press the search button on the Skydroid. It locks onto the strongest signal.
+Power the quad with its battery, then press the search button on the Skydroid. It locks onto the strongest signal.
 
 ### Phone or tablet
 
@@ -2177,26 +2205,20 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 
 ### PC (Windows)
 
-| Option | How |
+| Way | Good for |
 |---|---|
-| Windows Camera app | switch cameras until the Skydroid image appears |
-| OBS Studio | source "Video Capture Device" → Skydroid |
-| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms. Works (Meteor75, 2026-12-29), but the delay is clearly noticeable: **only to check the picture, not to fly** |
-| [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. **Measured: 59 ms** (Meteor75 → Skydroid → Chrome, 2026-12-29) |
-| ffplay (picture only, very little buffering) | double-click `Low latency video.bat`, [below](#smallest-delay-ffplay) |
+| **[Ground station](30-ground-station.md#fpv-video-on-the-same-page)**, button **Camera** | flying and everything else: telemetry, flight line, recording. **59 ms** from camera to screen (Meteor75, Skydroid, Chrome; median of 20, 47 to 78 ms, screen lag included) |
+| **ffplay**, double-click [`Low latency video.bat`](../tools/low_latency_video.ps1) | the bare picture without a player buffer. Finds ffmpeg or offers to install it, lists the cameras. F = full screen, Q = close. Delay not measured yet |
+| VLC, OBS, Windows Camera | checking that a picture arrives. VLC: *Media → Open Capture Device*, DirectShow, caching 50 ms; its delay is too long for flying |
 
-#### Smallest delay: ffplay
-
-The browser cannot start ffmpeg itself, so there is a starter: double-click [`tools/Low latency video.bat`](../tools/low_latency_video.ps1) (Windows; it needs the `.ps1` next to it, both are in the [tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). It finds ffmpeg or offers to install it with winget (asks first), lists the cameras and opens the chosen one without a player buffer. **F** = full screen, **Q** = close.
-
-It shows the picture only; telemetry, recording and the AI need the ground station page. Close VLC, OBS and the camera in the browser first. To compare the ways: ground station → **Latency** → **Counter mode**, point the quad at the counter and photograph counter and picture together; the difference is the delay. ffplay is not measured yet; the ground station page in Chrome reached **59 ms** (median of 20 flashes, 47 to 78 ms, screen lag included).
-
-By hand:
+Only one program can use the receiver at a time. `Low latency video.bat` needs `low_latency_video.ps1` next to it ([tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). By hand:
 
 ```
 ffmpeg -list_devices true -f dshow -i dummy
-ffplay -f dshow -fflags nobuffer -flags low_delay -i video="Skydroid"
+ffplay -f dshow -fflags nobuffer -flags low_delay -i video="USB2.0 PC CAMERA"
 ```
+
+To compare two ways: ground station → **Latency** → **Counter mode**, point the quad at the counter, photograph counter and picture together; the difference is the delay.
 
 ### OpenCV
 
@@ -2405,7 +2427,7 @@ Detection runs on the raw feed and does not touch the pilot's view: `python fpv_
 
 ## Preflight checklist
 
-Short version for the field, with switches, taming dial and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md).
+Short version for the field, with switches, taming dial and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md). This list is for the 5" quads; the whoop has its own short [start routine](33-meteor75-pro-ii.md#every-flight).
 
 ### At home
 
@@ -2456,13 +2478,15 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 
 ### Switches (every model)
 
+**"Up" = 1000 = safe** ([which way is that on my radio?](15-radio.md#switches-target-layout-every-model)). Before every start all four levers point the same, safe way.
+
 | Switch | Up | Middle | Down |
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
 | **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
 | **SB on the Meteor75** | Angle | **Acro** | Angle, **start manoeuvre** |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
-| **SD** | normal | – | GPS Rescue |
+| **SD** | normal | – | GPS Rescue (Meteor75: beeper) |
 
 **Manoeuvres (TELE screen):** ENTER = group / manoeuvre / size, scroll = change. Hover at 3–5 m, centre the sticks, **SB down** = start ("start"). Stop: SB up or any stick. Throttle stays yours. With the PC page connected: SB down = ready, start on the page.
 
@@ -2480,19 +2504,21 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 
 In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (right) or sinks (left) at the same stick. Never near the ground. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
 
-### Battery (6S)
+### Battery
 
-| | Pack | Per cell |
-|---|---|---|
-| Full | 25.2 V | 4.20 V |
-| Storage | 22.8 V | 3.80 V |
-| "Battery low" (radio) | 21.6 V under load | 3.60 V |
-| **Land** ("Please land") | **21.0 V** | **3.50 V** |
-| Never below | 19.8 V | 3.30 V |
+| | 6S pack | Per cell | Meteor75 (1S LiHV) |
+|---|---|---|---|
+| Full | 25.2 V | 4.20 V | **4.35 V** |
+| Storage | 23.1 V | 3.85 V | 3.85 V |
+| "Battery low" (radio) | 21.6 V under load | 3.60 V | 3.6 V |
+| **Land** ("Please land") | **21.0 V** | **3.50 V** | **3.5 V** |
+| Never below | 19.8 V | 3.30 V | 3.3 V |
 
-Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
+Velox: radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
 
 ### Before takeoff
+
+**Meteor75 indoors:** pets out, 30–60 s still on the floor to warm up, then arm without touching it ([start routine](33-meteor75-pro-ii.md#every-flight)). The 5" quads:
 
 1. Spot checked (dipul), nobody around, **spotter** next to you, light wind.
 2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
@@ -2523,9 +2549,9 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pur
 
 | | Value |
 |---|---|
-| VTX | R4, 5769 MHz, **25 mW** |
+| VTX | Velox R4, 5769 MHz · Meteor75 R6, 5843 MHz · always **25 mW** |
 | ELRS | 2.4 GHz LBT, 250 Hz, max 100 mW |
-| Weight | 676 g, subcategory **A3**, e-ID on the quad |
+| Weight | Velox 676 g, subcategory **A3** · Meteor75 45 g · e-ID on every quad |
 | Limits | max 120 m height, visual line of sight via spotter, 150 m from homes |
 
 ### After the flight
@@ -2671,7 +2697,7 @@ Open field, little wind, spotter. First tests **line of sight**, no goggles. Fin
 
 ## Ground station: live telemetry, video and log tools on the PC
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want: flight display, map, warnings, recording and replay, for bench checks, hover tests and spotters. Works for the Velox, the Argus and the Liftoff simulator.
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want: flight display, map, warnings, recording and replay, for bench checks, hover tests and spotters. Works for all three quads and the Liftoff simulator. **Tried with the real Pocket and the Meteor75 on 2026-12-29:** connected over USB, sticks live, video delay 59 ms.
 
 **Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). **Connect radio** switches it to the real Pocket (Chrome or Edge).
 
@@ -2691,7 +2717,7 @@ In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial).
 
 The **Radio connection** card on the page has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
 
-Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. Port busy? See [connection problems](#connection-problems).
+Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. **On Windows the Pocket needs a [driver fix](#windows-driver-for-the-pocket) once.**
 
 ### With Python
 
@@ -2754,7 +2780,7 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 
 ### Craft profiles, HUD, night look, offline
 
-- **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
+- **Profiles** (top bar): Velox 5in, Argus 5in, Meteor75, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
 - **HUD** (top bar): full screen, the FPV video (or the simulator window) with a green head-up display over it that sits on the picture: horizon and pitch ladder where they are in the camera view (from camera tilt and FOV), nose mark, flight path vector, flight line, speed and height, heading, battery, time left, LQ, home arrow, big warnings (LAND NOW, LINK LOW, OUTSIDE LIMIT, NO TELEMETRY). Without video it draws its own sky and ground. For a second screen or spectators; Esc leaves.
 
   ![HUD over the picture of the built-in simulator](images/ground-station-hud.png)
@@ -2902,7 +2928,7 @@ and open **http://localhost:8080**. The tool turns the sim data into the same va
 **Good to know:**
 - Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).
 - The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
-- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, tell me.
+- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, open an issue.
 - Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
 
 ### More tools in the same page
@@ -2914,7 +2940,7 @@ The tabs at the top add four tools. They need no radio and no internet; everythi
 | **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
 | **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
 | **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
-| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20. **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20 (Meteor75 with the Skydroid: **59 ms**). **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
 
 ![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
 
@@ -2930,28 +2956,28 @@ The decoder was checked against `blackbox_decode`: identical values on the three
 
 ### Connection problems
 
+First look: [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) (double-click) tries every port and shows its state, or open the Device Manager.
+
 | What you see | What to do |
 |---|---|
-| Pocket not in the port list | On the radio choose **USB Serial (VCP)** when plugging in (Joystick and Storage have no COM port); try another cable (charge-only cables exist). |
-| "Failed to open serial port" / port busy | Another program holds the port. Close Betaflight App, EdgeTX Companion, slicers (Cura, PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, other tabs of this page; quit them in the tray next to the clock too. Use **Edge or Chrome**, not Opera, Vivaldi or Brave. Replug the radio. |
-| **Port exists but its Windows driver does not start** (Device Manager: yellow mark, code 10; found on this PC on 2026-12-29) | Not busy at all. In serial mode EdgeTX describes itself in a way that makes Windows split the port into two halves, and neither starts. Fix below: [Windows driver for the Pocket](#windows-driver-for-the-pocket-code-10). [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) shows the state of every port by double-click. |
-| Still busy | Check without the browser: close all browsers, then `python -m serial.tools.miniterm COM8 115200`. Opens: the port is free and the browser is the problem (use Edge, or the Python tool). "Access denied": find the program with Microsoft's **Process Explorer** (as administrator): Find → Find Handle or DLL → `USBSER`. |
-| SB arrives, but sticks and the other switches stay still | An old `mnvr.lua` (before 2026-12-28) is on the radio. Copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac` there, restart the radio. |
-| Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen. The status log says which step is missing. |
+| **"Failed to open serial port"**, yellow mark on the port (code 10) | The Windows driver did not start: [driver fix](#windows-driver-for-the-pocket). This was the reason here, although it looks like a busy port |
+| "Failed to open serial port", no mark | Another program holds it: Betaflight App, EdgeTX Companion, slicers (Cura and PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, another tab of this page. Close them, also in the tray, replug the radio. Use Chrome or Edge, not Opera, Vivaldi or Brave |
+| Pocket not in the list | Choose **USB Serial (VCP)** on the radio (Joystick and Storage have no port); try another cable. The quad on USB looks almost the same (also 0483:5740): unplug it |
+| Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen |
+| SB arrives, sticks and other switches stand still | old `mnvr.lua` on the radio: copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac`, restart |
+| "no flight values" | the quad is off or not bound |
 
-#### Windows driver for the Pocket (code 10)
+#### Windows driver for the Pocket
 
-Once per PC. In the Device Manager the Pocket shows up as **two** halves with yellow marks (*Radiomaster Pocket Serial Port* and *USB Serial Device (COMx)*) under one *USB Composite Device*. **Confirmed on Windows 11 on 2026-12-29:** after this the page connected at once.
+Once per PC. In serial mode EdgeTX describes itself so that Windows splits the port into two halves, and neither starts. Confirmed on Windows 11 on 2026-12-29:
 
 1. Radio plugged in as **USB Serial (VCP)**, quad unplugged. Start [Zadig](https://zadig.akeo.ie) (no installation).
-2. **Options:** tick *List All Devices*, **untick** *Ignore Hubs or Composite Parents* (otherwise only the halves appear).
-3. Choose **Radiomaster Pocket Serial Port (Composite Parent)**. Check: USB ID **0483 5740** with no third field, driver *usbccgp*. Not *Interface 0* or *Interface 1*, and never another device: a keyboard or mouse would stop working.
-4. Right of the arrow, step to **USB Serial (CDC)** (not WinUSB) → **Replace Driver**, confirm, wait for the success message.
-5. Unplug and replug the radio, choose USB Serial, then **Connect radio** in Chrome or Edge.
+2. **Options:** tick *List All Devices*, **untick** *Ignore Hubs or Composite Parents*.
+3. Choose **Radiomaster Pocket Serial Port (Composite Parent)**: USB ID **0483 5740** without a third field, driver *usbccgp*. Not *Interface 0* or *1*, and never another device: a keyboard or mouse would stop working.
+4. Right of the arrow step to **USB Serial (CDC)** (not WinUSB), then **Replace Driver**.
+5. Replug the radio, choose USB Serial, **Connect radio**.
 
-Undo: uninstall the device in the Device Manager (tick *remove driver*) and replug.
-
-The way without a download (Update driver → Have Disk → `C:\Windows\INF\usbser.inf`) was refused on this PC, with and without *Show compatible hardware*. Background: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver), [EdgeTX pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082).
+Undo: uninstall the device in the Device Manager with *remove driver*, replug. The way through *Update driver* and `usbser.inf` was refused on this PC. Background: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver), [EdgeTX pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082).
 
 ### Good to know
 
@@ -3213,7 +3239,7 @@ The AI steers the quad itself, in the page's built-in simulator, in Liftoff (vir
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-control)) |
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
-| 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
+| 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; the Pocket talks to the page since 2026-12-29, first test with props off next ([plan](26-roadmap.md#2-ai-on-the-meteor75)) |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Trained network** on gate masks | a first one flies all five courses of the built-in simulator; longer training on the homelab next |
 | 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | control API and MCP server built ([below](#stage-6-an-llm-on-top)) |
@@ -3267,7 +3293,7 @@ The page shows both rates in the AI panel under *What the AI sees* (*looks/s* an
 
 ### Test plan in a simulator
 
-Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (**Video → Screen or window (simulator)**), the copilot steers through the vJoy bridge.
+Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (button **Game window**), the copilot steers through the vJoy bridge.
 
 **Which simulator**
 
@@ -3286,7 +3312,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 
 | # | Test | How | Passed when |
 |---|---|---|---|
-| T1 | Picture | Video → window → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
+| T1 | Picture | **Game window** → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
 | T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in *What the AI sees* |
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
 | T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
@@ -3436,72 +3462,6 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
-
----
-
-## Velox flight log 2026-12-27: first hover test
-
-First hover test of the Velox after the radio refresh and the three CLI blocks (base, unlock, blackbox test). One battery, three hovers in angle mode, about 8.5 minutes in the air. Blackbox at 1/2 rate (≈3.9 kHz), `debug_mode = GYRO_SCALED`. The charts come from logs 12 and 46–48 of that day.
-
-### Result in short
-
-| Topic | Finding | Action |
-|---|---|---|
-| Stability | calm hover, no oscillation, filtered gyro noise very low | nothing |
-| Hover throttle | ≈ 18 % at the flight controller (stick ≈ 36 % with the dial fully left), motors ≈ 23 % – lots of reserve | fine for a 6S 5"; dial can go further right later |
-| Centre of gravity | front motors work ≈ 20 % harder than rear, pitch I-term sits at −35 all the time | move the battery ≈ 1 cm back |
-| Battery | 4.07 → 3.60 V per cell under load after 8.5 min hover | land at 3.5 V/cell under load; radio now warns at 3.6 V |
-| Current sensor | log shows only 343 mAh for the whole pack, ≈ 2.5 A in hover (real: 6–10 A) | charger put back 734 mAh → `ibata_scale = 200 × 343 ÷ 734 ≈ 94` (was 200); check with the next pack |
-| First take-off try | props were mounted on the wrong motors: no lift, roll I-term wound up to −280, right motors ran away | fixed on site; check prop direction before every first flight |
-| "Motors did not start" | every time it armed (31 short arms), all four motors ran at idle | refused arms leave no log; read the arming warning in the OSD or Betaflight |
-
-### Battery, current and throttle
-
-![Voltage per cell, current and throttle over the whole pack](images/logs/velox-2026-12-27-1-battery.png)
-
-The voltage falls evenly from 4.07 to 3.60 V per cell under hover load. The short dips are throttle punches. Before this change the radio only spoke below 21.0 V (3.5 V/cell) for 2 s, which the hover never reached. It now has two stages (see [EdgeTX README](../config/edgetx/README.md)):
-
-- **21.6 V (3.6 V/cell) for 3 s:** "Battery low" and the voltage every 15 s, "BATTERY LOW" on the manoeuvre screen – start heading home.
-- **21.0 V (3.5 V/cell) for 2 s:** "Please land", the voltage and vibration every 10 s, flashing "PLEASE LAND" on the screen – land now.
-
-The current trace is far too low. The charger put **734 mAh** back in, the log counted 343 mAh, so the sensor read about half: `ibata_scale` goes from 200 to 200 × 343 ÷ 734 ≈ **94**. That means about 5 A average in hover and roughly 60 % of the pack used in 8.5 minutes, although the voltage already said 3.6 V per cell.
-
-### Motor balance
-
-![Motor output over time and median per motor in hover](images/logs/velox-2026-12-27-2-motors.png)
-
-M2 and M4 (front) sit at 25.5 %, M1 and M3 (rear) at 22 and 19 %. The quad is nose-heavy, and the pitch I-term holds it level the whole time. Moving the battery back takes that load off the I-term, so the quad will feel the same in both pitch directions.
-
-### Gyro noise
-
-![Gyro noise spectrum, unfiltered and filtered, per axis](images/logs/velox-2026-12-27-3-noise.png)
-
-The grey line is the raw gyro and the blue line is what the PID loop sees. The motor peak sits at about 165 Hz in hover, with a frame/prop hump around 500 Hz. After the filters almost nothing is left, so the filters are, if anything, a bit stronger than needed. Leave them for now. Once the quad flies in acro, the gyro filter slider can go up one step for less delay.
-
-### Stick input against response
-
-![Setpoint versus gyro for roll and pitch](images/logs/velox-2026-12-27-4-tracking.png)
-
-The quad follows the small hover corrections closely with a few milliseconds of lag. The step response below comes from [tuning_report.py](../tools/tuning_report.py): roll rises in 30 ms with 16 % overshoot, pitch in 35 ms with 17 %. Both are healthy for a stock tune. The yaw value is not meaningful because there was almost no yaw input in a hover. Better numbers need the scripted [tuning manoeuvres](31-scripted-manoeuvres.md) in angle mode.
-
-![Step response roll, pitch, yaw](images/logs/velox-2026-12-27-step.png)
-
-### First take-off try
-
-![Motors and roll I-term during the first take-off attempt](images/logs/velox-2026-12-27-5-first-takeoff.png)
-
-The props were mounted on the wrong motors for this first try, so the quad could not lift off. The motors pushed against each other, the quad sat still (roll gyro ≈ 0), and the PID loop kept trying to correct: the roll I-term grew in a straight line to −280, the right motors climbed to 70 % and the left ones dropped to 10 %. It was disarmed in time, the props were swapped, and every flight after that was normal.
-
-This is what swapped props look like in a log: throttle up, no movement on the gyro, motors drifting far apart, I-term in a straight line. Check the prop direction against the motor direction before every first flight ([pre-flight checklist](19-preflight-checklist.md)).
-
-### Next
-
-- [x] Current sensor: 734 mAh recharged, `set ibata_scale = 94`, saved and checked with `get ibata_scale` (verify: next log mAh ≈ next charger mAh)
-- [ ] Battery ≈ 1 cm back, then check motor balance in the next log
-- [ ] Tuning manoeuvres from the radio (TUNING group) for a real step response
-
-
-<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](32-velox-flight-log-2026-12-27.md)</sub>
 
 ---
 
@@ -3863,6 +3823,8 @@ Betaflight computes the current as sensor voltage ÷ `ibata_scale`. A **larger**
 
 Set and checked on the flight controller (`get ibata_scale` → 94). Check it once more after the next pack: the mAh on the radio (`Capa`) should match the charger within ≈ 5 %. If not, repeat the formula with the new numbers.
 
+**No mAh on the charger** (ISDT E625, Meteor75): estimate from the voltage and compare with a review ([example](36-meteor75-flight-log-2026-12-29.md#current-sensor)).
+
 > **Correction:** an earlier version of this page estimated 530 from the 2026-12-24 flight. That was the wrong direction (scale up instead of down) and was never set on the quad.
 
 ### 8. Range limits (rule of thumb)
@@ -3970,291 +3932,129 @@ That gives 4 kHz logging (up to 2 kHz visible) and stores the raw gyro on every 
 
 ---
 
-## Roadmap and open items
+## Plan and open items
 
-None of these block flying. Ordered by priority. **In which order and in which sessions:** [plan](35-plan.md).
-
-### 1 · Now: safety and calibration
-
-- [x] **3-minute hover test, Velox** (done 2026-12-27, 8.5 min, [log analysis](32-velox-flight-log-2026-12-27.md)): fully charged pack (note the start voltage), paste [`blackbox-test.txt`](../config/shared/blackbox-test.txt) (`blackbox_sample_rate = 1/2`, `debug_mode = GYRO_SCALED`, save), then erase the blackbox flash ([how](05-velox-betaflight.md#blackbox-record-download-evaluate)), dial fully left in Angle, calm hover at 1–2 m for 3 minutes. Afterwards note the landing voltage and motor temperature, recharge and note the **mAh the charger puts back**, download the `.BBL` via mass storage and evaluate it: hover throttle and `thr_mid`, hover current and real flight time, `ibata_scale`, voltage sag, gyro noise ([flight math](24-flight-math.md), [noise and filters](25-noise-and-filters.md))
-- [ ] Check or set VTX power to 25 mW with the button on the VTX
-- [ ] Always start with a **fully charged** pack and land at ≈ 3.5 V per cell
-- [x] Calibrate the current sensor: fly a pack, recharge it, compare the charger's mAh with the OSD (Velox 2026-12-27: 734 mAh recharged vs 343 logged → `ibata_scale = 94`; check once more with the next pack) ([flight math](24-flight-math.md#7-current-sensor-calibration))
-- [ ] Test GPS Rescue at 20–30 m (hover throttle `gps_rescue_throttle_hover = 1190`, the hover log of 2026-12-27 shows ≈ 1180), then `set gps_rescue_allow_arming_without_fix = OFF`
-- [ ] Enable Galileo on the GPS tab; enable, calibrate and check the compass
-- [ ] Fix SmartAudio: SmartAudio wire from the TBS pinout onto T2 ([step by step](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
-- [ ] Check the Skydroid antenna polarisation; use RHCP to match the VTX antenna
-- [ ] RP3 antennas at 90° to each other, away from the carbon frame
-- [ ] Paste OSD layout v2 ([`config/shared/osd-layout.txt`](../config/shared/osd-layout.txt)), tick the post-flight statistics
-- [x] Fresh backup over USB: `diff all` → `config/velox-5in/betaflight-4.5.1-diff.txt` (2026-12-27)
-- [x] Velox: base configuration, taming unlock and blackbox test settings pasted (2026-12-27)
-- [ ] Fit the JHE42B finder buzzer (own battery, beeps when the pack is gone) ([wiring and CLI](04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper))
-- [ ] Watch that the FC always boots cleanly after the GND fix; otherwise warranty claim with FPV24
-
-### 2 · Radio: two quads, one taming dial
-
-- [x] Pocket SD card read: EdgeTX 2.10.0, pot S1 (P1) present, telemetry sensors taken over into [`config/edgetx/`](../config/edgetx/README.md)
-- [x] Ready-made models from [`config/edgetx/`](../config/edgetx/README.md) installed; taming dial tested in the simulator
-- [x] Old models without the taming dial replaced on the Pocket (2026-12-27, all overwritten by the ready-made ones)
-- [x] Velox model checked on the quad (channel monitor, Receiver tab, callouts) and the [unlock](../config/shared/radio-taming-unlock.txt) pasted (2026-12-27)
-- [ ] Same check for the Argus model once the Argus flies ([step-by-step guide](15-radio.md#step-7-the-taming-dial-s1))
-- [x] Velox: [base configuration](../config/shared/base-both-quads.txt), unlock and blackbox test settings pasted (2026-12-27); Argus follows after its build
-- [x] Arming callout, two-stage battery warning ("Battery low" / "Please land"), link alarm in every model; telemetry checked on the Pocket (2026-12-27)
-- [x] Models live in [`config/edgetx/`](../config/edgetx/), generated by `site-tools/edgetx_models.py`
-
-### 3 · Ground station, manoeuvres, tuning
-
-- [x] **Ground station on the real Pocket** connected over USB (2026-12-29, after the [driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10)): radio script (LUA) answers at once
-- [x] Sticks and switches live on the page (2026-12-29, needs the current `mnvr.lua` on the radio)
-- [ ] Same with the quad powered: voltage and link live on the page
-- [ ] Velox: two packs of hover down to "Battery low", battery 1 cm further back, blackbox downloaded and erased between packs; check motor balance, the battery warnings, and radio `Capa` against the charger mAh (`ibata_scale = 94`)
-- [ ] **Simulator first:** retest the manoeuvres with the fixed models (sticks override at once, all sticks work afterwards), also one started from the PC page; then Liftoff with the ground station (`--liftoff`, game window as video), check the flight line, run **Auto-tune from flight** ([manoeuvres](31-scripted-manoeuvres.md), [Liftoff](30-ground-station.md#liftoff-simulator))
-- [ ] **First flight with the ground station open** (USB-VCP = LUA): **Save area offline** at home first; on site check that the flight line bends the right way (forward/back, left/right), try Voice, the limits circle and the home arrow; afterwards replay the session
-- [ ] STEP and DOUBLET on the Velox with the blackbox test settings, then the first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from a real log; adjust `YAW90` so NOSESQ and WINDROSE turn 90°
-- [x] Docs website online: GitHub Pages via GitHub Actions since 2026-12-27, builds on every push (`https://subraumkontinuum.github.io/fpv-5inch-build/`)
-- [x] Radio updated: models and `mnvr.lua` on the Pocket, manoeuvre screen and callouts checked (2026-12-27)
-- [x] Ground station 2026-12-28: flight line, flying aids, sessions and replay, auto-tune, profiles, HUD, offline, Liftoff ([ground station](30-ground-station.md))
-
-### 4 · Argus 5in
-
-- [ ] Build the Argus from parts ([plan](09-argus-parts.md#build)); ask LBA / DMFV whether it then counts as privately built (A3)
-- [ ] Set up the Argus: flash the latest Betaflight (2026.12.2, all features, [step 2a](11-argus-betaflight.md#2a-flash-the-latest-betaflight)), ports, VTX to 25 mW, RHCP antenna, bind, shared base configuration ([setup guide](11-argus-betaflight.md))
-- [ ] First hover, then the **3-minute hover test** like the Velox (incl. [`blackbox-test.txt`](../config/shared/blackbox-test.txt) and erasing the flash); compare both logs (hover throttle, current, flight time, noise)
-- [ ] **Hold button SE:** set `ap_hover_throttle` from the hover test, paste [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1, [test](12-argus-first-flight.md#hold-button-test)
-
-### 4b · Meteor75 Pro II
-
-- [x] Arrived (2026-12-29) with LAVA II 680 mAh packs and the ISDT E625
-- [x] Factory `diff all` saved as [`stock-diff.txt`](../config/meteor75-pro-ii/stock-diff.txt) (2026-12-29, Betaflight 2026.6.1)
-- [x] Receiver bound to the Pocket without flashing, model `Meteor75` on the radio (2026-12-29)
-- [x] [`setup.txt`](../config/meteor75-pro-ii/setup.txt) pasted; Modes and Receiver tabs checked; VTX R6 25 mW, picture on the Skydroid (2026-12-29)
-- [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
-- [x] First flights on the stock tune (2026-12-29)
-- [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
-- [ ] Test `gyro_cal_on_first_arm = ON` with trim 8 / −20 and 30–60 s warm-up ([why](33-meteor75-pro-ii.md#second-log-the-gyro-drifts-as-it-warms-up)); check the front left prop
-- [x] Battery callouts heard ("Battery low" and "Please land"), OSD limits 3.50 / 3.30 V set (2026-12-29)
-- [ ] `ibata_scale = 490`: check against the next log, then capacity 680 and mAh in the OSD
-- [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
-
-### 5 · Velox firmware (optional)
-
-- [ ] Maybe later: Velox to Betaflight 2026.12 ([guide](21-firmware-update.md), [setup file](../config/velox-5in/betaflight-2026.12-setup.txt)); hold modes are planned for the Argus only
-
-### 5b · AI pilot
-
-Goal: the Meteor75 flies laps through gates by itself, the pilot can take over at any moment (inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)).
-
-- [x] **Stage 1, dry run:** colour marker and gate corners found in the video, steering shown in the card and HUD, recorded with the session ([AI copilot](30-ground-station.md#ai-control))
-- [x] Stage 1 object mode: draw a box around anything (an RC car), followed by its look
-- [ ] Simulator tracks *ai-straight*, *ai-slalom*, *ai-oval* in the Liftoff track editor (one strong gate colour, plain floor)
-- [x] Liftoff on Windows set up (2026-12-28): `Setup Liftoff AI.bat`, vJoy bridge with the Pocket as USB joystick, Liftoff telemetry in the page, game window as video, flight line and 2 s prediction running; **T1** (picture) and **T3** (bridge) passed
-- [ ] Simulator tests T2, T4–T7 ([test plan](34-ai-pilot.md#test-plan-in-a-simulator)), each one recorded; the sim quad in Angle mode for the copilot
-- [ ] Stage 1 on real video: Skydroid picture (an RC car; pink markers: tape or 3D-printed corners on a gate from tubes); check **pilot agrees** while flying by hand
-- [x] **Stage 2, Liftoff, built:** vJoy bridge (`live_telemetry.py --liftoff --vjoy`), tested with stand-ins ([AI pilot](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge))
-- [x] Stage 2 on Windows: vJoy installed, mapping checked (`--vjoy-show`), Liftoff flown through the bridge (2026-12-28)
-- [x] Gate flying rebuilt and flown in the closed-loop bench (2026-12-29)
-- [ ] Copilot steering along in Liftoff with SB down (tests T4–T5)
-- [x] **Stage 3 built:** `A` lines in `mnvr.lua` (added through L15, capped, zero after 0.3 s), sent by the page or `live_telemetry.py` ([how](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio))
-- [ ] Stage 3 flying: Meteor75 indoors, slow gate passes first (needs the COM port fixed)
-- [ ] **Stage 4, faster:** own ELRS TX module on the PC (CRSF at 50+ Hz) with the Pocket as safety switch; a trained gate detector instead of colour (collect frames, label, small network in the browser); lap timer and laps against the human pilot
-- **Stage 5, trained network** (the way tAInyPilot races): a small network, trained by reinforcement learning in the own simulator, sees only a 64 × 48 gate mask and the next gate's number and gives the sticks. Trained on the homelab GPU, then flown in Liftoff or VelociDrone through the window capture (test T6), then on the whoop
-- [x] Mini simulator, Gymnasium environment, PPO training, evaluation, ONNX export ([AI pilot](34-ai-pilot.md#stage-5-mini-simulator-and-training))
-- [ ] Train on the homelab (CT `whoop-ai`, `ai/homelab.sh`), race it against the practised AI in the built-in simulator, then Liftoff (test T6)
-- [x] First trained network comes with the page and flies all five courses (2026-12-29), with a gate counter
-- [x] The AI practises in the built-in simulator: keeps what was faster and clean
-- [x] Acro in the built-in simulator: rules pilot and an own trained network, all five courses without touching a gate (2026-12-29) ([lessons](34-ai-pilot.md#lessons-learned))
-- [ ] Acro network on the homelab (`./homelab.sh --mode acro`): faster than 28.7 s on the oval and still clean in the slalom
-- [x] The cube of Saqoosha (tAInyPilot) in its real size as a simulator level, with an own network: *spin* in 1.6 s a lap (2026-12-29)
-- [ ] His route and lap time: ask, enter as **to beat**, adjust the route
-- [ ] Build the [real cube](34-ai-pilot.md#building-the-real-cube), fly it by hand, match the simulator to it, train again
-- [ ] Know from picture and gyro which side was passed (the simulator tells it now), before the cube network can fly the real whoop
-- [ ] Wind, propwash and video noise in the simulator and the training, before anything flies for real
-- [x] **Stage 6 built:** control API and MCP server ([how](34-ai-pilot.md#stage-6-an-llm-on-top)); policy player in the page (stage 5)
-- [ ] Stage 6 in use: Hermes Agent with Strata connected to the MCP server; missions by voice, targets from the picture, talking copilot, flight analysis
-
-### 6 · Flying skills
-
-- [ ] Turn the taming dial further step by step, `angle_limit` alongside ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step))
-- [ ] Practise Acro in the simulator, then Airmode back on
-- [x] Tiny whoop for indoor practice: Meteor75 Pro II ordered (section 4b)
-- [ ] Simulator in the Quest 2: DVR Simulator (Pocket over USB-C OTG, data cable needed) or a PC simulator streamed via Air Link / Virtual Desktop
-- [ ] Later in Acro: gyro filter slider to 1.2 ([noise and filters](25-noise-and-filters.md))
-
-### 7 · Extras
-
-- [ ] Meta Quest 2: measure latency and range, first hover in the headset with a spotter ([plan, phases 2–4](18-mixed-reality-quest.md#test-plan-step-by-step))
-- [ ] Print a receiver mount for the Quest head strap
-- [ ] Second 5.8 GHz UVC receiver for the laptop: object detection while flying with the Quest ([setup](18-mixed-reality-quest.md#object-detection-while-flying-with-the-quest))
-- [ ] Full-throttle punch with blackbox on, to measure the real top speed and thrust ([flight math](24-flight-math.md))
-- [ ] Photos of the finished quad and a flight video for this README
-- [x] Weigh the battery alone: 206 g, quad without battery 470 g (2026-12-27)
-- [ ] Save about 10 g: shorter wires, no heat sink on the DP VTX
-
-### 8 · Software tools (ideas)
-
-- [x] EdgeTX model generator: [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py)
-- [x] Tuning report from the blackbox: [`tools/tuning_report.py`](../tools/tuning_report.py)
-- [x] Blackbox page in the browser: drop a log, get hover point, sag, current, noise spectrum and warnings (Blackbox tab of the [ground station](30-ground-station.md#more-tools-in-the-same-page), 2026-12-27)
-- [ ] Flight map from the blackbox GPS track, coloured by altitude or speed
-- [x] Betaflight config checker: paste `diff all`, get warnings (throttle limit, `thr_mid`, UARTs, failsafe) (Config check tab)
-- [x] Video latency measured with the Latency tab (Meteor75, Skydroid, Chrome, 2026-12-29): **59 ms** median, 47 to 78 ms
-- [x] Latency meter: flash test and millisecond counter, read back from the Skydroid (Latency tab, tried with the real quad)
-- [x] Battery and flight log: cycles, flight time, end voltage, internal resistance per pack (Batteries tab)
-- [ ] Object detection with GPS position per detection
-
-### Done
-
-- [x] Build, wiring, Betaflight setup (2026-12-22)
-- [x] First flights and taming (2026-12-24)
-- [x] Skydroid feed in the Meta Quest 2 with the HDMI Link app (2026-12-26)
-- [x] Object detection on the video feed: [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)
-- [x] Radio concept for two quads, deep-dive docs, weight and flight math (2026-12-26)
-
-
-<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](26-roadmap.md)</sub>
-
----
-
-## Plan: everything in order
-
-The [roadmap](26-roadmap.md) lists what is open. This page puts it into **sessions in a sensible order**: what blocks what, where it happens, how long it takes, what to have ready, and when it counts as done. Tick the boxes in the roadmap as you go.
+What comes next, in a sensible order, with everything that is open below. Nothing here blocks flying the Velox or the Meteor75.
 
 ### What blocks what
 
 ```mermaid
 flowchart LR
-  A[A · COM port fixed] --> B[B · Liftoff set up<br>tests T1–T3]
-  B --> C[C · Copilot in Liftoff<br>tests T4–T5]
-  D[D · Homelab training] --> D2[policy.onnx<br>test T6]
-  C --> D2
-  E[E · Meteor75 on the bench] --> F[F · Meteor75 indoors]
-  A --> F
-  C --> G[G · AI on the Meteor75<br>stage 3]
-  F --> G
-  D2 --> G2[Trained network on the Meteor75]
-  G --> G2
-  A --> H[H · Velox field day]
-  I[I · Velox bench jobs] --> H
-  H --> J[J · Argus build and first flight]
-  A --> K[K · LLM over MCP<br>test T7]
-  D --> K
+  P[Pocket on the page ✓] --> X[AI on the Meteor75<br>props off]
+  X --> S[AI on the Meteor75<br>indoors]
+  M[Meteor75: drift gone] --> S
+  L[Liftoff: tests T2, T4, T5] --> S
+  L --> N[Trained network in Liftoff<br>test T6]
+  H[Homelab training] --> N
+  S --> C[Real cube]
+  N --> C
+  P --> V[Velox field day]
+  B[Velox bench jobs] --> V
+  V --> A[Argus first flight]
+  P --> K[LLM over MCP<br>test T7]
 ```
 
-**Critical path:** A → B → C → G. The COM port is the one thing that holds back the most; do it first.
+### Next sessions
 
-### Suggested order
+| | Session | Where | Time | Done when |
+|---|---|---|---|---|
+| 1 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
+| 2 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
+| 3 | [Liftoff with the copilot](#3-liftoff-with-the-copilot) | PC | 2 h | T2, T4 and T5 passed |
+| 4 | [Homelab training](#4-homelab-training) | PC, runs overnight | 1 h | faster than today's networks and still clean |
+| 5 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
+| 6 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
+| later | [Argus](#7-argus-5in) · [the real cube](#5-the-cube) · [LLM](#8-later-and-ideas) · Quest | | | |
 
-| Week | Sessions |
+### 1. Meteor75: drift and sensors
+
+- [ ] Fly one pack with the new [start routine](33-meteor75-pro-ii.md#every-flight) (warm up, gyro zeroed at arming, trim 8 / −20), read the blackbox ([why](36-meteor75-flight-log-2026-12-29.md#why-it-drifts))
+- [ ] Check the prop and shaft of the front left motor
+- [ ] `ibata_scale = 490`: check against that log, then capacity 680 and used mAh in the OSD
+- [ ] Voltage and link quality live on the page with the quad powered
+- [ ] Order Gemfan 1811 spares
+- [ ] First Acro: simulator, then outdoors over grass
+- [ ] Manoeuvres on the whoop: one from the radio, one from the page
+
+### 2. AI on the Meteor75
+
+Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules-all-stages)).
+
+- [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
+- [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
+- [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed)
+- [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
+
+### 3. Liftoff with the copilot
+
+Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](34-ai-pilot.md#test-plan-in-a-simulator).
+
+- [ ] Tracks *ai-straight*, *ai-slalom*, *ai-oval*: one strong gate colour, plain floor
+- [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
+- [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
+- [ ] Liftoff: Micro Drones: does it send the same telemetry?
+
+### 4. Homelab training
+
+- [ ] CT `whoop-ai` with the GPU, `./homelab.sh` ([how](34-ai-pilot.md#training-on-the-homelab)); the same with `--mode acro` (today 28.7 s on the oval) and `--world cube`
+- [ ] Race the result against the practised AI in the page, then T6 in Liftoff
+- [ ] Wind, propwash and video noise in the training before a network flies for real
+
+### 5. The cube
+
+- [ ] Ask Saqoosha for his route and lap time, enter it as **to beat**
+- [ ] [Build it](34-ai-pilot.md#building-the-real-cube), fly it by hand, match the simulator, train again
+- [ ] Know from picture and gyro which side was passed (the simulator tells it now)
+
+### 6. Velox
+
+**Bench**
+
+- [ ] VTX to 25 mW with its button; SmartAudio wire onto T2 ([steps](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc))
+- [ ] JHE42B finder buzzer ([wiring](04-velox-wiring.md#buzzer-jhe42b-finder-lost-model-beeper)); RP3 antennas at 90°, away from the carbon
+- [ ] OSD layout v2 ([`osd-layout.txt`](../config/shared/osd-layout.txt)) with post-flight statistics; Galileo on, compass calibrated
+- [ ] Check the Skydroid antenna: RHCP like the VTX
+
+**Field**
+
+- [ ] Two hover packs down to "Battery low", battery 1 cm further back: motor balance, `Capa` against the charger (`ibata_scale = 94`)
+- [ ] GPS Rescue at 20–30 m (`gps_rescue_throttle_hover = 1190`), then `gps_rescue_allow_arming_without_fix = OFF`
+- [ ] Ground station open (**Save area offline** at home first): flight line bends the right way, Voice, limits circle, home arrow; replay at home
+- [ ] STEP and DOUBLET, first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox); adjust `YAW90`
+- [ ] Full-throttle punch with the blackbox on: real top speed and thrust
+
+**Later:** dial further right step by step ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)), [Betaflight 2026.12](21-firmware-update.md), gyro filter slider 1.2 in Acro, 10 g less wire, photos and a flight video.
+
+### 7. Argus 5in
+
+- [ ] [Build](09-argus-parts.md#build); ask LBA or DMFV whether it counts as privately built (A3)
+- [ ] [Betaflight 2026.12](11-argus-betaflight.md), VTX 25 mW, RHCP antenna, bind, shared base configuration, check the radio model
+- [ ] First hover, [3-minute hover test](12-argus-first-flight.md) like the Velox, compare the logs
+- [ ] [Hold button SE](12-argus-first-flight.md#hold-button-test): `ap_hover_throttle` from the test, [`hold-modes.txt`](../config/argus-5in/hold-modes.txt), GV3 = 1
+
+### 8. Later and ideas
+
+- [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
+- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; a trained gate detector instead of colour
+- [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
+- [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest; GPS position per detection
+- [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed
+- [ ] GitHub release with the three ZIPs
+
+### Done
+
+| When | What |
 |---|---|
-| 1 | **A** (1 h) · **D** started, runs overnight · **I** bench jobs on the Velox · **B** |
-| 2 | **C** · **E** when the Meteor75 arrives · **F** first packs indoors · **H** Velox field day on a calm day |
-| 3 | **G** AI on the Meteor75 · **D2/T6** with the trained network · **K** LLM |
-| later | **J** Argus · stage 4 (own ELRS module) · Quest · Acro · firmware 2026.12 on the Velox |
-
-Weather decides H; everything else is indoors or at the PC and can move freely.
-
-### A · Radio talks to the PC (≈ 1 h, PC)
-
-Needs: Pocket, USB-C data cable, Windows PC.
-
-1. Pocket: *SYS → Hardware → USB-VCP = LUA*. Plug in, choose **USB Serial (VCP)**.
-2. [Driver fix](30-ground-station.md#windows-driver-for-the-pocket-code-10) if the port has a yellow mark. Close every browser. `python -m serial.tools.miniterm COM8 115200`: lines with `T,` scroll = the port works, the browser was holding it.
-3. "Access denied": Process Explorer → *Find handle* `USBSER` → close that program. Then open the page in **Edge**.
-4. Page: **Connect radio**, telemetry and the manoeuvre screen react. Start one manoeuvre from the page **in the radio simulator** (props off / not bound) and stop it with a stick.
-
-Done when: page connects twice in a row after replugging; a manoeuvre starts from the page and a stick stops it. → roadmap 3, [connection problems](30-ground-station.md#connection-problems)
-
-### B · Liftoff set up (≈ 2 h, PC)
-
-Needs: A done (or the Pocket as a plain USB joystick), Liftoff, vJoy.
-
-1. Liftoff telemetry: copy `TelemetryConfiguration.json` ([how](30-ground-station.md#liftoff-simulator)), `python tools/live_telemetry.py --liftoff`, open http://localhost:8080.
-2. Track editor: build **ai-straight**, **ai-slalom**, **ai-oval** (one strong gate colour, plain floor; [test plan](34-ai-pilot.md#test-plan-in-a-simulator)).
-3. Liftoff windowed or borderless; page **Video → Screen or window** → Liftoff; camera tilt and FOV of the sim quad into the profile.
-4. **T1** picture, **T2** seeing (steering off, fly by hand, watch *pilot agrees*).
-5. vJoy installed and configured, `pip install pygame pyvjoy`, `--vjoy-show`, then Liftoff on **vJoy Device**: **T3**.
-
-Done when: T1–T3 passed and recorded as sessions. **Status 2026-12-28:** set up with `Setup Liftoff AI.bat`, T1 and T3 passed; tracks and T2 next.
-
-### C · Copilot steers in Liftoff (≈ 2 h, PC)
-
-1. `python tools/live_telemetry.py --liftoff --vjoy`, page: **steer for real**, max **15 %**, SB down: **T4** on ai-straight.
-2. Every stick and SB up take over at once? Then max **30 %**: **T5** on ai-slalom.
-3. Same evening: the manoeuvres in Liftoff and **Auto-tune from flight** for the flight line ([manoeuvres](31-scripted-manoeuvres.md)).
-
-Done when: T4 and T5 passed; the flight line bends the right way.
-
-### D · Training on the homelab (≈ 1 h work, then overnight)
-
-1. CT 106 `whoop-ai` with the GPU lines from CT 103 ([setup](34-ai-pilot.md#training-on-the-homelab)).
-2. `./homelab.sh` in `ai/`, in `tmux`; the next morning look at the last lines (gates and crashes per course).
-3. `runs/game/policy.onnx` into the built-in simulator (AI pilot **trained network**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
-   The same for Acro: `./homelab.sh --mode acro`, result `runs/acro/policy-acro.onnx`.
-4. **T6** in Liftoff (after C): steering off first, then on.
-
-Done when: the network flies all five courses without touching a gate and passes gates in Liftoff.
-
-### E · Meteor75 on the bench (≈ 1.5 h, at home, props off)
-
-Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
-
-1. ~~Betaflight: factory `diff all`~~ done 2026-12-29 ([file](../config/meteor75-pro-ii/stock-diff.txt)).
-2. ~~Bind, model **Meteor75** (model 13) on the Pocket~~ done 2026-12-29, no flashing needed.
-3. ~~Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt), check the tabs, picture on the Skydroid~~ done 2026-12-29.
-4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
-
-Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle = Acro on this one), picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
-
-### F · Meteor75 indoors (≈ 1 h, a free room)
-
-1. First packs on the stock tune, Angle; note flight time and land at 3.6 V ("Please land" at 3.5 V).
-2. Recharge, compare the charger's mAh with `Capa` → current sensor scale.
-3. One manoeuvre from the radio, then one from the page (A done).
-4. Build a real gate: tubes or a hula hoop with **pink corners** (tape or printed on the Anycubic).
-
-Done when: three packs flown, current sensor calibrated, one manoeuvre from the page.
-
-### G · AI on the Meteor75 (≈ 1 h, indoors)
-
-Needs: A, C, F. Nothing breakable around, a spotter if possible.
-
-1. Copilot dry run on the Skydroid picture: gate or pink corners found, *pilot agrees*.
-2. **Steer for real** through the radio (stage 3), max **15 %**, SB down, slow straight passes through one gate.
-3. Then 30 %, then two gates; later the trained network (after D).
-
-Done when: three passes in a row with the copilot helping, every takeover clean.
-
-### H · Velox field day (half a day, calm weather)
-
-At home before: VTX 25 mW (button), RHCP antenna on the Skydroid, OSD layout v2, Galileo on, compass calibrated, **Save area offline** in the page, packs full.
-
-1. Two hover packs down to "Battery low", battery 1 cm further back; blackbox downloaded between packs.
-2. Ground station open (USB-VCP = LUA): flight line, Voice, limits circle, home arrow; replay at home.
-3. GPS Rescue at 20–30 m, then `gps_rescue_allow_arming_without_fix = OFF`.
-4. STEP and DOUBLET with the blackbox test settings → first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox).
-
-Done when: rescue worked, tuning report made, `ibata_scale` confirmed with a second pack.
-
-### I · Velox bench jobs (≈ 2 h, soldering)
-
-SmartAudio wire onto T2 ([steps](07-velox-troubleshooting.md#fixing-smartaudio-vtx-control-from-the-fc)), JHE42B finder buzzer, RP3 antennas at 90°, shorter wires (≈ 10 g). Done when: VTX power changes from the OSD menu, buzzer beeps with the pack unplugged.
-
-### J · Argus (several evenings)
-
-Build → Betaflight 2026.12 → shared base configuration → first hover → 3-minute hover test → hold button SE ([build plan](09-argus-parts.md#build), [setup](11-argus-betaflight.md), [first flight](12-argus-first-flight.md)). Ask LBA / DMFV about the privately-built status before the first flight outside.
-
-### K · LLM over MCP (≈ 1 h, PC + homelab)
-
-Needs: A (or Liftoff), Strata and Hermes running. `live_telemetry.py --bind 0.0.0.0`, `mcp_server.py --http 8765` with `FPV_GS_URL`, add it to Hermes; **T7**: "follow the orange gate", "stop", "how was the last flight?". Done when: mode and target change within a second and steering for real stays your tick box.
-
-### Still to build in the repo
-
-- [ ] Liftoff: Micro Drones UDP telemetry check (if it has the same telemetry file as Liftoff)
-- [ ] Session comparison: two recorded sessions side by side (T2 by hand vs T5 with the copilot)
-- [ ] Release on GitHub with the three ZIPs (`gh release create` on the PC)
+| 2026-12-22 | Velox built, wired and set up |
+| 2026-12-24 | First flights, tamed the same day |
+| 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) |
+| 2026-12-27 | Velox [hover test](32-velox-flight-log-2026-12-27.md), current sensor calibrated, base configuration and backup; radio models with dial, callouts and battery warnings; ground station with blackbox, config check, battery log; docs website |
+| 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge (T1, T3); AI stages 1, 2, 3, 5 and 6 built; tests on every push |
+| 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
+| 2026-12-29 | Meteor75 set up and [flown](36-meteor75-flight-log-2026-12-29.md); Pocket connected to the page ([driver fix](30-ground-station.md#windows-driver-for-the-pocket)), sticks live; video delay measured: 59 ms |
 
 
-<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](35-plan.md)</sub>
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](26-roadmap.md)</sub>
 
 ---
 
@@ -4431,7 +4231,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 
 | Controller | For | Note |
 |---|---|---|
-| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, Meteor75, PC/Quest simulators | [setup guide](15-radio.md); the Meteor's receiver needs LBT + the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)) |
+| RadioMaster Pocket (ELRS 2.4 GHz, LBT) | Velox, Argus, Meteor75, PC/Quest simulators | [setup guide](15-radio.md), one model per quad |
 | DJI RC (screen) | DJI Mini 3 Pro | normal camera flying, all intelligent modes |
 | DJI RC Motion 2 | DJI Mini 3 Pro with DJI Goggles 2 | motion control; the only controller that works when the Mini flies with the goggles |
 
@@ -4450,7 +4250,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 | Skydroid 5.8G OTG receiver (UVC) | analog receiver for phone, PC, Quest |
 | CNHL Black 1300 mAh 6S packs (XT60) | Velox and Argus; 206 g measured; ≈ 12 min pure hover, ≈ 734 mAh after 8.5 min hover |
 | LAVA II 1S 680 mAh LiHV 95C (BT2.0), 4 pcs | Meteor75; 2.58 Wh each, charge to 4.35 V |
-| ISDT E625 6-port 1S charger (BT2.0 + PH2.0) | Meteor packs: **LiHV**, 0.7 A, storage 3.85 V; power from a 65 W USB-C PD charger or a 6S pack on XT60 ([charging](33-meteor75-pro-ii.md#charging-isdt-e625)) |
+| ISDT E625 6-port 1S charger (BT2.0 + PH2.0) | Meteor packs: **LiHV**, 0.7 A, storage 3.85 V; power from a 65 W USB-C PD charger or a 6S pack on XT60 ([charging](33-meteor75-pro-ii.md#battery-and-charging)); shows no charged mAh here |
 | ISDT 608PD charger | CHARGE, LiPo, 6S, 4.20 V per cell, 1.0–1.3 A (1.3 A = 1C), always with the balance lead; STORAGE (3.85 V per cell) when the pack rests for days; note the recharged mAh, they calibrate the current sensor |
 | Vifly ShortSafer V2 (smoke stopper, XT30/XT60) | first power-up after soldering |
 | Hard case for the DJI set | Mini 3 Pro, DJI RC, Goggles 2, RC Motion 2 |

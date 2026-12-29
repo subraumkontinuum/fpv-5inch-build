@@ -1,6 +1,6 @@
 # Ground station: live telemetry, video and log tools on the PC
 
-The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want: flight display, map, warnings, recording and replay, for bench checks, hover tests and spotters. Works for the Velox, the Argus and the Liftoff simulator.
+The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One page in the browser shows it live, together with the FPV picture from the Skydroid receiver if you want: flight display, map, warnings, recording and replay, for bench checks, hover tests and spotters. Works for all three quads and the Liftoff simulator. **Tried with the real Pocket and the Meteor75 on 2026-12-29:** connected over USB, sticks live, video delay 59 ms.
 
 **Demo:** the same page runs on the docs website with a simulated quad: [ground station demo](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html). **Connect radio** switches it to the real Pocket (Chrome or Edge).
 
@@ -20,7 +20,7 @@ In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial).
 
 The **Radio connection** card on the page has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
 
-Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. Port busy? See [connection problems](#connection-problems).
+Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. **On Windows the Pocket needs a [driver fix](#windows-driver-for-the-pocket) once.**
 
 ## With Python
 
@@ -83,7 +83,7 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 
 ## Craft profiles, HUD, night look, offline
 
-- **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
+- **Profiles** (top bar): Velox 5in, Argus 5in, Meteor75, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
 - **HUD** (top bar): full screen, the FPV video (or the simulator window) with a green head-up display over it that sits on the picture: horizon and pitch ladder where they are in the camera view (from camera tilt and FOV), nose mark, flight path vector, flight line, speed and height, heading, battery, time left, LQ, home arrow, big warnings (LAND NOW, LINK LOW, OUTSIDE LIMIT, NO TELEMETRY). Without video it draws its own sky and ground. For a second screen or spectators; Esc leaves.
 
   ![HUD over the picture of the built-in simulator](images/ground-station-hud.png)
@@ -231,7 +231,7 @@ and open **http://localhost:8080**. The tool turns the sim data into the same va
 **Good to know:**
 - Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).
 - The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
-- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, tell me.
+- The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, open an issue.
 - Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
 
 ## More tools in the same page
@@ -243,7 +243,7 @@ The tabs at the top add four tools. They need no radio and no internet; everythi
 | **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
 | **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
 | **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
-| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20. **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+| **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20 (Meteor75 with the Skydroid: **59 ms**). **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
 
 ![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
 
@@ -259,28 +259,28 @@ The decoder was checked against `blackbox_decode`: identical values on the three
 
 ## Connection problems
 
+First look: [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) (double-click) tries every port and shows its state, or open the Device Manager.
+
 | What you see | What to do |
 |---|---|
-| Pocket not in the port list | On the radio choose **USB Serial (VCP)** when plugging in (Joystick and Storage have no COM port); try another cable (charge-only cables exist). |
-| "Failed to open serial port" / port busy | Another program holds the port. Close Betaflight App, EdgeTX Companion, slicers (Cura, PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, other tabs of this page; quit them in the tray next to the clock too. Use **Edge or Chrome**, not Opera, Vivaldi or Brave. Replug the radio. |
-| **Port exists but its Windows driver does not start** (Device Manager: yellow mark, code 10; found on this PC on 2026-12-29) | Not busy at all. In serial mode EdgeTX describes itself in a way that makes Windows split the port into two halves, and neither starts. Fix below: [Windows driver for the Pocket](#windows-driver-for-the-pocket-code-10). [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools) shows the state of every port by double-click. |
-| Still busy | Check without the browser: close all browsers, then `python -m serial.tools.miniterm COM8 115200`. Opens: the port is free and the browser is the problem (use Edge, or the Python tool). "Access denied": find the program with Microsoft's **Process Explorer** (as administrator): Find → Find Handle or DLL → `USBSER`. |
-| SB arrives, but sticks and the other switches stay still | An old `mnvr.lua` (before 2026-12-28) is on the radio. Copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac` there, restart the radio. |
-| Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen. The status log says which step is missing. |
+| **"Failed to open serial port"**, yellow mark on the port (code 10) | The Windows driver did not start: [driver fix](#windows-driver-for-the-pocket). This was the reason here, although it looks like a busy port |
+| "Failed to open serial port", no mark | Another program holds it: Betaflight App, EdgeTX Companion, slicers (Cura and PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, another tab of this page. Close them, also in the tray, replug the radio. Use Chrome or Edge, not Opera, Vivaldi or Brave |
+| Pocket not in the list | Choose **USB Serial (VCP)** on the radio (Joystick and Storage have no port); try another cable. The quad on USB looks almost the same (also 0483:5740): unplug it |
+| Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen |
+| SB arrives, sticks and other switches stand still | old `mnvr.lua` on the radio: copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac`, restart |
+| "no flight values" | the quad is off or not bound |
 
-### Windows driver for the Pocket (code 10)
+### Windows driver for the Pocket
 
-Once per PC. In the Device Manager the Pocket shows up as **two** halves with yellow marks (*Radiomaster Pocket Serial Port* and *USB Serial Device (COMx)*) under one *USB Composite Device*. **Confirmed on Windows 11 on 2026-12-29:** after this the page connected at once.
+Once per PC. In serial mode EdgeTX describes itself so that Windows splits the port into two halves, and neither starts. Confirmed on Windows 11 on 2026-12-29:
 
 1. Radio plugged in as **USB Serial (VCP)**, quad unplugged. Start [Zadig](https://zadig.akeo.ie) (no installation).
-2. **Options:** tick *List All Devices*, **untick** *Ignore Hubs or Composite Parents* (otherwise only the halves appear).
-3. Choose **Radiomaster Pocket Serial Port (Composite Parent)**. Check: USB ID **0483 5740** with no third field, driver *usbccgp*. Not *Interface 0* or *Interface 1*, and never another device: a keyboard or mouse would stop working.
-4. Right of the arrow, step to **USB Serial (CDC)** (not WinUSB) → **Replace Driver**, confirm, wait for the success message.
-5. Unplug and replug the radio, choose USB Serial, then **Connect radio** in Chrome or Edge.
+2. **Options:** tick *List All Devices*, **untick** *Ignore Hubs or Composite Parents*.
+3. Choose **Radiomaster Pocket Serial Port (Composite Parent)**: USB ID **0483 5740** without a third field, driver *usbccgp*. Not *Interface 0* or *1*, and never another device: a keyboard or mouse would stop working.
+4. Right of the arrow step to **USB Serial (CDC)** (not WinUSB), then **Replace Driver**.
+5. Replug the radio, choose USB Serial, **Connect radio**.
 
-Undo: uninstall the device in the Device Manager (tick *remove driver*) and replug.
-
-The way without a download (Update driver → Have Disk → `C:\Windows\INF\usbser.inf`) was refused on this PC, with and without *Show compatible hardware*. Background: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver), [EdgeTX pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082).
+Undo: uninstall the device in the Device Manager with *remove driver*, replug. The way through *Update driver* and `usbser.inf` was refused on this PC. Background: [uavoverhead.com](https://uavoverhead.com/help/usb-radiomaster-pocket-serial-driver), [EdgeTX pull request 8082](https://github.com/EdgeTX/edgetx/pull/8082).
 
 ## Good to know
 

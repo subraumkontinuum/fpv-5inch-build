@@ -46,4 +46,4 @@ Everything that went wrong or surprised us during the build and the first flight
 
 ---
 
-<sub>← [Velox 5in: troubleshooting and findings](07-velox-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: parts and build](09-argus-parts.md) →</sub>
+<sub>← [Velox 5in: troubleshooting and findings](07-velox-troubleshooting.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>

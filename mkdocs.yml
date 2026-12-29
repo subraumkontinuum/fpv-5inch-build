@@ -60,6 +60,7 @@ nav:
       - Taming the beast: 06-velox-taming-the-beast.md
       - Troubleshooting: 07-velox-troubleshooting.md
       - Lessons learned: 08-velox-lessons-learned.md
+      - Flight log 2026-12-27: 32-velox-flight-log-2026-12-27.md
   - 2 · Argus 5in (self-built):
       - Parts and build: 09-argus-parts.md
       - Wiring: 10-argus-wiring.md
@@ -68,9 +69,10 @@ nav:
       - Troubleshooting: 13-argus-troubleshooting.md
       - Lessons learned: 14-argus-lessons-learned.md
   - 2b · Meteor75 Pro II (1S whoop):
-      - Setup, radio, charging, tuning: 33-meteor75-pro-ii.md
+      - Setup, flying, charging: 33-meteor75-pro-ii.md
+      - Flight log 2026-12-29: 36-meteor75-flight-log-2026-12-29.md
   - 3 · Shared radio and video:
-      - Radio (Pocket, both quads): 15-radio.md
+      - Radio (Pocket): 15-radio.md
       - Taming dial (radio): 16-tuning-betaflight-vs-radio.md
       - Video: 17-video.md
       - Mixed reality (Meta Quest): 18-mixed-reality-quest.md
@@ -82,15 +84,13 @@ nav:
       - Ground station (PC): 30-ground-station.md
       - Scripted manoeuvres: 31-scripted-manoeuvres.md
       - AI control: 34-ai-pilot.md
-      - Velox flight log 2026-12-27: 32-velox-flight-log-2026-12-27.md
   - 6 · Deep dive:
       - Why these parts: 22-why-these-parts.md
       - Signal flow: 23-signal-flow.md
       - Flight math: 24-flight-math.md
       - Noise and filters: 25-noise-and-filters.md
   - 7 · Outlook:
-      - Roadmap: 26-roadmap.md
-      - 'Plan: everything in order': 35-plan.md
+      - Plan and open items: 26-roadmap.md
   - Reference:
       - Manuals and datasheets: 27-manuals.md
       - Glossary: 28-glossary.md

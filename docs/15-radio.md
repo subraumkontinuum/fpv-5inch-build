@@ -1,6 +1,6 @@
-# Radio: one Pocket for both quads
+# Radio: one Pocket for all quads
 
-The Pocket controls both quads via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
+The Pocket controls every quad via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step, with the two 5" quads as the example: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
 Why the taming lives on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
 
@@ -14,9 +14,8 @@ Each quad gets its own model, but all models share the **same switch layout** an
 |---|---|---|
 | `Velox 5in` | self-built, Velox F7 SE stack | 50 → 100 % throttle |
 | `Argus 5in` | self-built, Argus ECO stack | 55 → 100 % throttle |
+| `Meteor75` | Meteor75 Pro II whoop, with 1S alarms and Acro on SB ([guide](33-meteor75-pro-ii.md)) | 50 → 100 % throttle |
 | `Sim` | Liftoff / Uncrashed / Velocidrone via USB joystick | optional |
-
-**Third quad:** the Meteor75 Pro II whoop uses the same switches with its own model `Meteor75` (1S alarms); its receiver must be flashed to LBT with the binding phrase once ([how](33-meteor75-pro-ii.md#setup-step-by-step)).
 
 **Binding is per receiver, not per model:** a receiver bound once connects to every model on the Pocket. **Model Match stays off**, so the rule is: **only one quad powered at a time.**
 
@@ -76,6 +75,16 @@ The steps below explain every setting and are the way to build or fix the models
 | SD (2-pos) | CH8 = AUX4 | GPS RESCUE | down = GPS Rescue |
 | dial S1 | – | – | taming: left = very tame (50 %), right = full (100 %); also in flight; in hold: height |
 | SE (button) | CH9 = AUX5 | ALTHOLD + POS HOLD (Argus only) | press = hold on, press again = off ([hold button](#hold-button-se-argus-only)) |
+
+**Which way is up?** Go by the number in the Receiver or Modes tab, not by the word: held differently, up and down swap. In these docs **up = 1000 = safe**, down = 2000.
+
+| Value | SA | SB | SC | SD |
+|---|---|---|---|---|
+| **1000** ("up") | **off** | Angle | normal | normal |
+| 1500 ("middle") | – | record macro (Meteor75: Acro) | turtle | – |
+| **2000** ("down") | **armed** | manoeuvre, AI | beeper | GPS Rescue (Meteor75: beeper) |
+
+Before every start all four stand on 1000 and the levers point the same way. Look once at which way that is on your radio and remember it: **it is the emergency stop.** (Noted on 2026-12-29: this pilot's SB points down at 1000.)
 
 Arm must sit on **CH5 (AUX1)**: ExpressLRS sends that channel with every packet, the others in turn.
 
@@ -302,4 +311,4 @@ Before the first flight with the dial: hover with the dial **fully left**, it mu
 
 ---
 
-<sub>← [Meteor75 Pro II: 1S whoop for indoors and the garden](33-meteor75-pro-ii.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) →</sub>
+<sub>← [Meteor75 flight log 2026-12-29: first day](36-meteor75-flight-log-2026-12-29.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) →</sub>

@@ -4,13 +4,15 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 
 ## Switches (every model)
 
+**"Up" = 1000 = safe** ([which way is that on my radio?](15-radio.md#switches-target-layout-every-model)). Before every start all four levers point the same, safe way.
+
 | Switch | Up | Middle | Down |
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
 | **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
 | **SB on the Meteor75** | Angle | **Acro** | Angle, **start manoeuvre** |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
-| **SD** | normal | – | GPS Rescue |
+| **SD** | normal | – | GPS Rescue (Meteor75: beeper) |
 
 **Manoeuvres (TELE screen):** ENTER = group / manoeuvre / size, scroll = change. Hover at 3–5 m, centre the sticks, **SB down** = start ("start"). Stop: SB up or any stick. Throttle stays yours. With the PC page connected: SB down = ready, start on the page.
 
@@ -28,19 +30,21 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 
 In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (right) or sinks (left) at the same stick. Never near the ground. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
 
-## Battery (6S)
+## Battery
 
-| | Pack | Per cell |
-|---|---|---|
-| Full | 25.2 V | 4.20 V |
-| Storage | 22.8 V | 3.80 V |
-| "Battery low" (radio) | 21.6 V under load | 3.60 V |
-| **Land** ("Please land") | **21.0 V** | **3.50 V** |
-| Never below | 19.8 V | 3.30 V |
+| | 6S pack | Per cell | Meteor75 (1S LiHV) |
+|---|---|---|---|
+| Full | 25.2 V | 4.20 V | **4.35 V** |
+| Storage | 23.1 V | 3.85 V | 3.85 V |
+| "Battery low" (radio) | 21.6 V under load | 3.60 V | 3.6 V |
+| **Land** ("Please land") | **21.0 V** | **3.50 V** | **3.5 V** |
+| Never below | 19.8 V | 3.30 V | 3.3 V |
 
-Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
+Velox: radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pure hover, ≈ 9.5 min hover with cruising, ≈ 4 min freestyle with a full pack. The radio says "Battery low" and "Please land" by itself. The mAh counter is calibrated (Velox): land at ≈ 1000 mAh (`Capa` on the radio). Under load the voltage looks lower than the pack really is.
 
 ## Before takeoff
+
+**Meteor75 indoors:** pets out, 30–60 s still on the floor to warm up, then arm without touching it ([start routine](33-meteor75-pro-ii.md#every-flight)). The 5" quads:
 
 1. Spot checked (dipul), nobody around, **spotter** next to you, light wind.
 2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
@@ -71,9 +75,9 @@ Radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 min pur
 
 | | Value |
 |---|---|
-| VTX | R4, 5769 MHz, **25 mW** |
+| VTX | Velox R4, 5769 MHz · Meteor75 R6, 5843 MHz · always **25 mW** |
 | ELRS | 2.4 GHz LBT, 250 Hz, max 100 mW |
-| Weight | 676 g, subcategory **A3**, e-ID on the quad |
+| Weight | Velox 676 g, subcategory **A3** · Meteor75 45 g · e-ID on every quad |
 | Limits | max 120 m height, visual line of sight via spotter, 150 m from homes |
 
 ## After the flight

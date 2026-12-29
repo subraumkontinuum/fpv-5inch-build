@@ -34,3 +34,11 @@ def on_page_markdown(markdown, page, config, files):
     markdown = re.sub(r"\n---\n\n<sub>.*?</sub>\s*$", "\n", markdown, flags=re.S)
     # ../config/x, ../tools/x, ../hardware/x, ../LICENSE -> GitHub
     return re.sub(r"\]\(\.\./([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", markdown)
+
+
+def on_post_build(config):
+    # 35-plan was merged into 26-roadmap: keep the old address alive
+    old = Path(config["site_dir"]) / "35-plan"
+    old.mkdir(exist_ok=True)
+    (old / "index.html").write_text('<!DOCTYPE html><meta charset="utf-8"><title>Moved</title>'
+                                    '<meta http-equiv="refresh" content="0; url=../26-roadmap/"><a href="../26-roadmap/">Plan and open items</a>', encoding="utf-8")

@@ -14,13 +14,17 @@ Camera HGLRC L2 --(video)--> FC (AT7456 OSD chip) --(video + OSD)--> VTX Unify P
 
 ## Setting up the VTX
 
-- Power **25 mW** (EU limit). Without SmartAudio, set it with the button on the VTX; the LED blinks the level (button menu per the TBS manual).
-- Channel: **R4 = 5769 MHz**, set with the VTX button. An earlier check showed 5865 MHz (band A, channel 1), so confirm the frequency on the receiver after every change.
-- Never power the VTX without an antenna.
+- Power **25 mW** (EU limit), and only channels between 5725 and 5875 MHz: raceband **R3 to R6**.
+- Never power a VTX without an antenna.
+
+| Quad | Channel | How it is set |
+|---|---|---|
+| Velox | **R4 = 5769 MHz** | button on the VTX (SmartAudio is not connected). An earlier check showed 5865 MHz, so confirm it on the receiver after every change |
+| Meteor75 | **R6 = 5843 MHz** | Betaflight → Video Transmitter, factory setting. The Skydroid shows 5847 MHz for it |
 
 ## Finding the channel on the Skydroid
 
-Power the quad with a battery, then press the search button on the Skydroid. It locks onto the strongest signal.
+Power the quad with its battery, then press the search button on the Skydroid. It locks onto the strongest signal.
 
 ## Phone or tablet
 
@@ -28,26 +32,20 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 
 ## PC (Windows)
 
-| Option | How |
+| Way | Good for |
 |---|---|
-| Windows Camera app | switch cameras until the Skydroid image appears |
-| OBS Studio | source "Video Capture Device" → Skydroid |
-| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms. Works (Meteor75, 2026-12-29), but the delay is clearly noticeable: **only to check the picture, not to fly** |
-| [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. **Measured: 59 ms** (Meteor75 → Skydroid → Chrome, 2026-12-29) |
-| ffplay (picture only, very little buffering) | double-click `Low latency video.bat`, [below](#smallest-delay-ffplay) |
+| **[Ground station](30-ground-station.md#fpv-video-on-the-same-page)**, button **Camera** | flying and everything else: telemetry, flight line, recording. **59 ms** from camera to screen (Meteor75, Skydroid, Chrome; median of 20, 47 to 78 ms, screen lag included) |
+| **ffplay**, double-click [`Low latency video.bat`](../tools/low_latency_video.ps1) | the bare picture without a player buffer. Finds ffmpeg or offers to install it, lists the cameras. F = full screen, Q = close. Delay not measured yet |
+| VLC, OBS, Windows Camera | checking that a picture arrives. VLC: *Media → Open Capture Device*, DirectShow, caching 50 ms; its delay is too long for flying |
 
-### Smallest delay: ffplay
-
-The browser cannot start ffmpeg itself, so there is a starter: double-click [`tools/Low latency video.bat`](../tools/low_latency_video.ps1) (Windows; it needs the `.ps1` next to it, both are in the [tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). It finds ffmpeg or offers to install it with winget (asks first), lists the cameras and opens the chosen one without a player buffer. **F** = full screen, **Q** = close.
-
-It shows the picture only; telemetry, recording and the AI need the ground station page. Close VLC, OBS and the camera in the browser first. To compare the ways: ground station → **Latency** → **Counter mode**, point the quad at the counter and photograph counter and picture together; the difference is the delay. ffplay is not measured yet; the ground station page in Chrome reached **59 ms** (median of 20 flashes, 47 to 78 ms, screen lag included).
-
-By hand:
+Only one program can use the receiver at a time. `Low latency video.bat` needs `low_latency_video.ps1` next to it ([tools folder](https://github.com/subraumkontinuum/fpv-5inch-build/tree/main/tools)). By hand:
 
 ```
 ffmpeg -list_devices true -f dshow -i dummy
-ffplay -f dshow -fflags nobuffer -flags low_delay -i video="Skydroid"
+ffplay -f dshow -fflags nobuffer -flags low_delay -i video="USB2.0 PC CAMERA"
 ```
+
+To compare two ways: ground station → **Latency** → **Counter mode**, point the quad at the counter, photograph counter and picture together; the difference is the delay.
 
 ## OpenCV
 

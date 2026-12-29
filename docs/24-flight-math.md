@@ -148,6 +148,8 @@ Betaflight computes the current as sensor voltage ÷ `ibata_scale`. A **larger**
 
 Set and checked on the flight controller (`get ibata_scale` → 94). Check it once more after the next pack: the mAh on the radio (`Capa`) should match the charger within ≈ 5 %. If not, repeat the formula with the new numbers.
 
+**No mAh on the charger** (ISDT E625, Meteor75): estimate from the voltage and compare with a review ([example](36-meteor75-flight-log-2026-12-29.md#current-sensor)).
+
 > **Correction:** an earlier version of this page estimated 530 from the 2026-12-24 flight. That was the wrong direction (scale up instead of down) and was never set on the quad.
 
 ## 8. Range limits (rule of thumb)

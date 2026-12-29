@@ -1,6 +1,6 @@
 # Preflight checklist
 
-Short version for the field, with switches, taming dial and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md).
+Short version for the field, with switches, taming dial and emergency actions on one printable page: [field cheat sheet](20-field-cheat-sheet.md). This list is for the 5" quads; the whoop has its own short [start routine](33-meteor75-pro-ii.md#every-flight).
 
 ## At home
 

@@ -16,7 +16,7 @@ The AI steers the quad itself, in the page's built-in simulator, in Liftoff (vir
 |---|---|---|
 | 1 | **Copilot, dry run:** colour marker, gate corners or a marked object (an RC car) followed in the FPV video, steering shown | done ([ground station](30-ground-station.md#ai-control)) |
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
-| 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
+| 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; the Pocket talks to the page since 2026-12-29, first test with props off next ([plan](26-roadmap.md#2-ai-on-the-meteor75)) |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
 | 5 | **Trained network** on gate masks | a first one flies all five courses of the built-in simulator; longer training on the homelab next |
 | 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | control API and MCP server built ([below](#stage-6-an-llm-on-top)) |
@@ -70,7 +70,7 @@ The page shows both rates in the AI panel under *What the AI sees* (*looks/s* an
 
 ## Test plan in a simulator
 
-Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (**Video → Screen or window (simulator)**), the copilot steers through the vJoy bridge.
+Before anything flies for real, each stage is tested in a simulator with gates. The picture comes from the game window (button **Game window**), the copilot steers through the vJoy bridge.
 
 **Which simulator**
 
@@ -89,7 +89,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 
 | # | Test | How | Passed when |
 |---|---|---|---|
-| T1 | Picture | Video → window → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
+| T1 | Picture | **Game window** → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
 | T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in *What the AI sees* |
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
 | T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
@@ -239,4 +239,4 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 ---
 
-<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) →</sub>
+<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>

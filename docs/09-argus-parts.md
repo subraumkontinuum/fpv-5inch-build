@@ -91,4 +91,4 @@ Built from parts, the Argus counts as **privately built** and flies in **A3**, l
 
 ---
 
-<sub>← [Velox 5in: lessons learned](08-velox-lessons-learned.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: wiring](10-argus-wiring.md) →</sub>
+<sub>← [Velox flight log 2026-12-27: first hover test](32-velox-flight-log-2026-12-27.md) · [Overview](../README.md#how-this-repo-is-organised) · [Argus 5in: wiring](10-argus-wiring.md) →</sub>

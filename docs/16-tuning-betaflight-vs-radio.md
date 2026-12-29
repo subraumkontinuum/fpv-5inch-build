@@ -312,4 +312,4 @@ Only if the radio has a pot. Adjustments tab, second row: when AUX6 is in range 
 
 ---
 
-<sub>← [Radio: one Pocket for both quads](15-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video](17-video.md) →</sub>
+<sub>← [Radio: one Pocket for all quads](15-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Video](17-video.md) →</sub>

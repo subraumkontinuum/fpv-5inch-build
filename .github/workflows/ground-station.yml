@@ -1,0 +1,43 @@
+name: Ground station
+
+# The page in a headless browser: takes about 20 minutes, so only when the page, the AI or their tests change
+on:
+  push:
+    paths: ['tools/**', 'ai/**', 'site-tools/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
+  pull_request:
+    paths: ['tools/**', 'ai/**', 'site-tools/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ground-station-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ground-station:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        run: |
+          pip install playwright pillow numpy onnxruntime mcp
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/npm && cd /tmp/npm
+          npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 >/dev/null
+          mkdir leaflet ort && tar xzf leaflet-1.9.4.tgz -C leaflet && tar xzf onnxruntime-web-1.31.1.tgz -C ort
+      - name: Page in a headless browser (copilot, radio output, policy.onnx)
+        run: python site-tools/page_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Control API and MCP server
+        run: python site-tools/api_test.py --leaflet /tmp/npm/leaflet/package/dist
+      - name: The page flies through gates (closed loop)
+        run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
+      - name: Built-in simulator (pilot, handover, practising, rules and trained network on all courses)
+        run: python site-tools/game_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist

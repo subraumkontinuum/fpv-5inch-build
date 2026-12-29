@@ -8,7 +8,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 |---|---|---|
 | USB drops, red LED only, Code 43 | FC stuck in bootloader after reboot; likely loose GND, possibly BOOT button pressed | Re-soldered GND; keep wires off the BOOT button; wait after reboot, battery first |
 | Firmware flash fails | DFU device not recognised (Code 43) | Stayed on 4.5.1; test DFU detection before trying again |
-| Zadig warning | driver replaced on the wrong device | Only "STM32 BOOTLOADER" (0483:DF11) gets WinUSB, never the normal COM port (0483:5740) |
+| Zadig warning | driver replaced on the wrong device | Only "STM32 BOOTLOADER" (0483:DF11) gets WinUSB, never the flight controller's COM port (0483:5740). The Pocket is a case of its own: [driver fix](30-ground-station.md#windows-driver-for-the-pocket) |
 | RXLOSS, no channels | receiver not bound or bound wrong | Reset RP3 via WiFi and rebound |
 | Half-loaded tabs over Bluetooth | unstable BLE link | Do not save, reconnect; important changes over USB |
 | Grey "UUUU" image | camera unpowered, OSD font missing | Camera bridge to 5V, font uploaded |
@@ -22,7 +22,7 @@ Most problems came from settings or a poor ground connection, not from faulty ha
 | Does not lift off, motors drift far apart, roll I-term climbs in a straight line | props on the wrong motors (2026-12-27) | Disarm, check props against motor direction ([below](#checking-prop-direction)) |
 | Arming callout, but motors do not spin | Betaflight refused to arm; the radio speaks on SA regardless | Look at the reason: Setup tab "Arming disable flags", or `FM` = `!ERR` in the radio telemetry; refused arms leave no blackbox log |
 | mAh counter far too low | current scale 200 not matched to the V70A | Fixed 2026-12-27: `ibata_scale = 94` ([calibration](24-flight-math.md#7-current-sensor-calibration)) |
-| Ground station page: "Failed to open serial port" | COM port held by another program, or the browser (Opera) | Use Edge or Chrome; close Betaflight App, Companion, slicers, Arduino IDE (also in the tray); replug. Still busy: find the program holding it ([connection problems](30-ground-station.md#connection-problems)) |
+| Ground station page: "Failed to open serial port" | the Windows driver for the Pocket did not start, or another program holds the port | [connection problems](30-ground-station.md#connection-problems) |
 
 ## Blackbox logs from 2026-12-24
 
