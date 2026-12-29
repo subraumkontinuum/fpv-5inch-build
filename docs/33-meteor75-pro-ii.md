@@ -129,12 +129,34 @@ More than about 30 (3°) is not a trim problem: look at the battery position, be
 | Finding | Value | Meaning |
 |---|---|---|
 | Average lean the pilot had to hold | roll **+1.9°** (right), pitch **−1.3°** (back) | it slides left and forwards; roll was the same in the factory flights (+1.9°) |
-| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, so **trim directly**: `acc_trim_roll = 15`, `acc_trim_pitch = -10`, then refine (to be tested) |
+| Lean shown on the floor | roll 0°, pitch −2.2° | a new calibration would not cure the roll part, so **trim directly** ([steps](#trim-step-by-step-2026-12-29)) |
 | Front motors against rear motors | +20 % command until log 25, +5 % after | nose heavy, probably the battery position; keep it further back |
 | Front left motor (M4) | 8 % fewer rpm at the same command from log 25 on, after the crash in log 23 | check its prop and shaft (hair, bent blade, prop not fully seated) |
 | Hover throttle | ≈ 1190 (19 %) | matches `thr_hover = 18` |
 | Vibration | filtered gyro calm in steady hover | stock filters are fine |
 | Flash | **full** (16 MB, ≈ 9 min at 1/4 rate) | download and erase after every two packs |
+
+### Trim, step by step (2026-12-29)
+
+| `acc_trim_roll` | `acc_trim_pitch` | Result in the air |
+|---|---|---|
+| 0 | 0 | slides left (log: also a little forwards) |
+| 15 | −10 | still left |
+| 25 | −10 | right and forwards |
+| **20** | **−18** | set next, to be confirmed |
+
+The direction flips between 15 and 25, so it is a trim matter and not a weak motor. Fine steps from here: roll ± 2, pitch ± 3. Good enough = it wanders in changing directions when the sticks are free. **Do not calibrate the accelerometer afterwards** (that changes the reference), and always seat the battery in the same place.
+
+### Learned on the first day
+
+- **Bound without flashing:** *Bind Receiver* in Betaflight, then *Bind* on the Pocket, over USB.
+- **Throttle ends at ≈ 1500 with the dial fully left.** That is the 50 % limit, not a fault; hover needs only ≈ 19 %.
+- **Check switches by number:** AUX 1 to 4 on 1000 before every start; "up" and "down" depend on how the radio is held.
+- **A full blackbox stops recording**, it does not overwrite: ≈ 9 minutes, so save and erase after two packs.
+- **Batteries:** the pack sags little in hover, so 3.5 V at rest is already empty. Land at 3.6 V.
+- **Charger:** hold START/STOP until the voltage blinks, ADJUST changes it, START/STOP again for the current.
+- **OSD (stock layout):** channel and power top left; signal, link quality, voltage and current bottom left; throttle, mode and timer bottom right. Link quality 100 % in the room.
+- **Pets out of the room:** ducts do not keep out paws and tails.
 
 ## Angle and Acro
 

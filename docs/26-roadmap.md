@@ -57,7 +57,8 @@ None of these block flying. Ordered by priority. **In which order and in which s
 - [ ] E625: LiHV 4.35 V, 0.7 A, storage 3.85 V; 65 W USB-C PD supply; buy Gemfan 1811 spares
 - [x] First flights on the stock tune (2026-12-29)
 - [x] First blackbox read (2026-12-29, [result](33-meteor75-pro-ii.md#first-log-2026-12-29))
-- [ ] Test the level trim (`acc_trim_roll = 15`, `acc_trim_pitch = -10`); check the front left prop; erase the flash
+- [ ] Confirm the level trim (`acc_trim_roll = 20`, `acc_trim_pitch = -18`, [steps](33-meteor75-pro-ii.md#trim-step-by-step-2026-12-29)) with a new log; check the front left prop
+- [ ] New `model13.yml` (alarms 3.6 / 3.5 V) on the Pocket, OSD limits 3.50 / 3.30 V on the quad
 - [ ] Calibrate the current sensor with the charger's mAh; then try the manoeuvres on it ([guide](33-meteor75-pro-ii.md))
 
 ## 5 · Velox firmware (optional)
