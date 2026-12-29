@@ -146,14 +146,13 @@ async def main(a):
             await pg.wait_for_timeout(500)
             return pg, errs
 
-        # live, desktop
-        pg, errs = await page(1440, 1700)
-        await pg.evaluate("eye.disconnect(); document.querySelectorAll('canvas').forEach(c => HIDDEN.delete(c))")      # full-page picture: draw what is below the fold too
+        # live, desktop: the whole cockpit is one screen
+        pg, errs = await page(1600, 960)
         await pg.click('#usbbtn')
         await pg.click('#vbtn')
         await pg.evaluate("document.getElementById('mnsel').value = '2'")
         await pg.wait_for_timeout(9000)
-        await pg.screenshot(path=str(OUT / 'live-telemetry.png'), full_page=True)
+        await pg.screenshot(path=str(OUT / 'live-telemetry.png'))
         print('live', errs)
         # live, phone
         pg, errs = await page(410, 860, 2)
@@ -193,7 +192,7 @@ async def main(a):
         car_video(car)
         b = await p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
                                           f'--use-file-for-fake-video-capture={car}'])
-        pg, errs = await page(1440, 1700)
+        pg, errs = await page(1600, 960)
         await pg.click('#usbbtn')
         await pg.click('#vbtn')
         await pg.wait_for_timeout(2500)
@@ -211,10 +210,10 @@ async def main(a):
         await pg.click('#aion')
         await pg.wait_for_timeout(3000)
         await pg.add_style_tag(content='header,nav.tabs{position:static!important}')
-        r1 = await (await pg.query_selector('#vidcard')).bounding_box()
-        r2 = await (await pg.query_selector('#aicard')).bounding_box()
+        r1 = await (await pg.query_selector('#centre')).bounding_box()
+        r2 = await (await pg.query_selector('#side')).bounding_box()
         await pg.screenshot(path=str(OUT / 'ground-station-ai-copilot.png'),
-                            clip={'x': r1['x'], 'y': r1['y'], 'width': r1['width'], 'height': r2['y'] + r2['height'] - r1['y']})
+                            clip={'x': r1['x'], 'y': r1['y'], 'width': r2['x'] + r2['width'] - r1['x'], 'height': r1['height']})
         print('ai copilot', errs, await pg.evaluate("document.getElementById('aistate').textContent"))
         await b.close()
 

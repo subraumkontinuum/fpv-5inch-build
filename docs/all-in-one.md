@@ -2715,7 +2715,7 @@ In **Chrome or Edge** the page talks to the Pocket itself over USB (Web Serial).
 2. **Open the page:** double-click [`tools/live_telemetry.html`](../tools/live_telemetry.html), or use the [docs website version](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html).
 3. **Connect radio** in the top bar, pick the Pocket in the list (usually "USB Serial Device (COMx)"). The browser remembers the permission.
 
-The **Radio connection** card on the page has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
+The display **Connection** has the same steps and a **status log** below them. It says in plain words what happens: port opened, first data, whether the radio sends *radio script (LUA)* or *Telemetry Mirror*, when quad telemetry arrives, SB position, manoeuvres started and ended, and what to do when something fails (port busy, no data after 3 s, no quad values, data stopped, cable pulled). **Save log** downloads it as a text file, handy for asking for help.
 
 Everything works as with the Python tool, including manoeuvres from the page (with heartbeat). The session is recorded in the browser ([sessions](#sessions-recording-export-replay)). Firefox and Safari have no Web Serial, so there only the demo runs. **On Windows the Pocket needs a [driver fix](#windows-driver-for-the-pocket) once.**
 
@@ -2730,16 +2730,26 @@ Everything works as with the Python tool, including manoeuvres from the page (wi
 
 ### What the Live tab shows
 
-- **Top bar:** live, armed, flight mode, satellites, armed timer; craft profile, Voice, HUD, Night, video.
-- **Caution strip:** data, battery, link, GPS, armed, manoeuvre, limits (green / amber / flashing red; battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites).
-- **Primary flight display** like in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind.
-- **Cards:** battery (ring, per cell, current, mAh, flight time left, lowest cell), link (LQ ring, RSSI, SNR, TX power), **speed** (km/h big, m/s, maximum), height, map (track, home, predicted path, limits circle), sticks and switches, predicted flight path, manoeuvres, last 2 minutes, session recording.
+The page is laid out like a single-seat cockpit. On a normal PC screen everything is visible at once; only small laptops scroll a little.
+
+| Place | What is there |
+|---|---|
+| **Top line** | the tabs; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
+| **Lights and values** below the window | lamps for data, armed, flight mode and GPS, armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
+| **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
+| **Autopilot panel**, right | everything of the [AI](#ai-control): on top in amber the next thing to do, below it a light for each condition, the two switches that let it steer, its sticks |
+| **Flight display**, bottom left | as in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind |
+| **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
+| **Right display** | keys **Sticks**, **Manoeuvres**, **Camera** (source, tilt, FOV), **Recording**, **Connection** |
+
+Colours: magenta = the AI and what it predicts, blue = the pilot and what can be pressed. In a window narrower than 1320 px the displays share one with all keys; on a phone everything stands in one column. The page remembers which key was pressed last. What the source cannot give is left out.
 
 ![Live telemetry page](images/live-telemetry.png)
 
-*Live page with test data and a test picture as video (map: satellite or street map, switchable).*
+*Test data and a test picture as video; the map (satellite or street map) shows no tiles here.*
 
-![The same page on a phone: values on top, manoeuvre card further down](images/live-telemetry-mobile.png)
+![The same page on a phone: picture, lights and values, then the autopilot panel](images/live-telemetry-mobile.png)
 
 ### Flight path prediction
 
@@ -2749,14 +2759,14 @@ Aircraft displays have three standard symbols for "where am I going", and the pa
 |---|---|---|
 | **Flight path vector** (velocity vector, "bird") | green symbol in the primary flight display | the direction the quad really moves: sideways drift (GPS course against the nose) and climb or sink angle. The orange aircraft symbol is where the nose points, the green bird is where it goes |
 | **Trend vectors** | magenta arrows on the speed and height tapes | speed and height in 4 s if nothing changes |
-| **Predicted track** | **Predicted flight path** card (heading-up, 40 m ahead, dots at 1–4 s) and a dashed magenta line on the map | the path of the next 4 s |
+| **Predicted track** | key **Path** (heading-up, 40 m ahead, dots at 1–4 s) and a dashed magenta line on the map | the path of the next 4 s |
 | **Flight line** | magenta line **in the primary flight display and over the FPV video**, dots at 1–4 s that get smaller with distance, plus its dashed shadow on the ground | the same 4 s path seen from the quad, in perspective: it curves as soon as a stick moves |
 
 The prediction is simple physics, recalculated with every telemetry sample: in Angle mode the quad accelerates in the direction it tilts (g × tan of the tilt angle), air drag slows it down (default 0.25 per second, a 5" quad then tops out at ≈ 80 km/h at 30° tilt; drag pulls towards the **estimated wind**, so in a hover against the wind the path stays put instead of running upwind). The tilt comes from the attitude telemetry; with USB-VCP = LUA the **sticks** are added (target tilt = stick % × angle limit, default 55°, reached in ≈ 0.15 s; yaw stick turns the path). So the path bends **as soon as a stick moves**, before the quad has fully tilted, and stretches with speed.
 
 Over the video the line needs the camera's **uptilt** and **field of view** (boxes under the video, default 25° and 120°, saved in the craft profile): with the right values the line sits where the quad will really fly. The checkbox switches it off.
 
-**Auto-tune from flight** (button in the path card) fits drag, angle limit and response time to the recorded flight, or to the one being replayed, and saves them in the craft profile: it replays every sample, predicts 2 s ahead, compares with where the quad really was and keeps the values with the smallest median error. It needs about a minute of flight faster than 4 km/h with GPS; Liftoff works well for it. In Acro only drag is fitted (no stick-to-tilt rule there). On a generated test flight it brought the 2 s error from 3.1 m down to 1.0 m.
+**Auto-tune from flight** (key **Path**) fits drag, angle limit and response time to the recorded flight, or to the one being replayed, and saves them in the craft profile: it replays every sample, predicts 2 s ahead, compares with where the quad really was and keeps the values with the smallest median error. It needs about a minute of flight faster than 4 km/h with GPS; Liftoff works well for it. In Acro only drag is fitted (no stick-to-tilt rule there). On a generated test flight it brought the 2 s error from 3.1 m down to 1.0 m.
 
 Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption: one line to flip, open an issue.
 
@@ -2765,14 +2775,14 @@ Limits: GPS speed and course update a few times per second and are only good abo
 | Aid | Where | What it does |
 |---|---|---|
 | **Home arrow** | bottom left in the flight display, bottom right in the HUD | points to the take-off point relative to the nose, with the distance (home = first position with 6+ satellites) |
-| **Flight time left** | Battery card, HUD | used mAh against the pack in the profile (default 1300 mAh, land at 80 % used) at the average current of the last ≈ 20 s |
+| **Flight time left** | battery display, HUD | used mAh against the pack in the profile (default 1300 mAh, land at 80 % used) at the average current of the last ≈ 20 s |
 | **Wind (estimate)** | bottom right in the flight display | in slow, steady flight the tilt push equals the drag on the air speed, so wind = ground speed − push ÷ drag. Shown after ≈ 8 s of slow flight, with its direction (from) and an arrow relative to the nose. Arrives in the prediction automatically. A crooked accelerometer trim looks like wind; the estimate scales with the drag value, so run the auto-tune once |
 | **Limits** | map (dashed red circle), caution strip **ZONE**, HUD | maximum distance and height from the profile (default 300 m and 120 m, 0 = off). Amber from 90 %, red outside |
 | **Voice** | button **Voice** (top bar) | the PC speaks: armed / disarmed with flight time, battery low (below the warn voltage for 3 s), land now, link low / critical, GPS lost, telemetry lost, approaching / outside the limits, one minute left. Key **S** says height, distance, voltage per cell and time left. Works next to the radio's own callouts, which stay the main warning |
 
 ### Sessions: recording, export, replay
 
-Everything that comes in is recorded in the browser, from the radio, the Python tool or Liftoff, 5 samples per second (card **Session recording**). The last 15 sessions are kept in the browser automatically (every 15 s and when the page closes); the demo is not kept.
+Everything that comes in is recorded in the browser, from the radio, the Python tool or Liftoff, 5 samples per second (key **Recording**). The last 15 sessions are kept in the browser automatically (every 15 s and when the page closes); the demo is not kept.
 
 - **Export:** **CSV** (same columns as the Python log plus the sticks), **GPX** (track with height and time for Google Earth or a map app) and **Session file** (for replay). The CSV button in the top bar saves the running session.
 - **Replay:** a kept session (button in the list), **Replay a file …** (session file, CSV from this page or from `live_telemetry.py`), or a blackbox log (Blackbox tab → **Replay in Live**). Everything on the Live tab plays along: flight display, flight line, map, sticks, charts. Bar at the bottom: pause (space), speed 0.5–16×, slider, ±5 s with the arrow keys, Close goes back to live data.
@@ -2785,7 +2795,7 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 
   ![HUD over the picture of the built-in simulator](images/ground-station-hud.png)
 - **Night look** (**More**): dim red look for the dark, the video keeps its colours.
-- **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (map card) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
+- **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (key **Map**) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
 - **Install as an app:** served by `live_telemetry.py` (http://localhost:8080) or opened from the docs website, Chrome and Edge offer **Install** in the address bar: the page then opens in its own window and also starts without internet.
 
 ### AI control
@@ -2810,7 +2820,7 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **How it sees a gate:** a patch of the colour with a hole and at least three sides; an opening closed all around by the colour (so gates that touch in the picture stay separate); or four corner markers. A gate cut off at the edge is completed from the side that is visible. **How it flies:** with the simulator's telemetry it turns the picture position into a real direction (camera tilt, FOV, pitch and roll taken out), then controls speed, sideways drift and climb. Without telemetry it only keeps the gate in the middle.
 
-**Two settings must match the game:** camera tilt and FOV under the picture. In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode (Liftoff: **LEVEL**, key A); the list says so when it does not level itself.
+**Two settings must match the game:** camera tilt and FOV (key **Camera**). In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode (Liftoff: **LEVEL**, key A); the list says so when it does not level itself.
 
 **Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
@@ -2885,25 +2895,25 @@ Before each try the AI changes a few of its own values a little: speed, how hard
 
 ### FPV video on the same page
 
-**Camera** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC), **Game window** a simulator; the flight line lies over it. The picture is the stage of the page; without one the flight display takes its place. Under it you choose another camera; the browser asks once for permission and remembers it. **Bigger** uses the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
+**Camera** in the top bar shows the Skydroid picture (USB OTG, a normal USB camera, UVC), **Game window** a simulator; the flight line lies over it. Another camera: key **Camera** on the right display; the browser asks once for permission and remembers it. **Bigger** uses the whole page width, for a spotter. Close other apps using the receiver first (e.g. `fpv_view.py`, the camera app).
 
 ### Sticks and switches
 
-With USB-VCP = LUA the **Sticks and switches** card shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
+With USB-VCP = LUA the display **Sticks** shows what the radio does, live (5 times a second, from the manoeuvre script's `K` line):
 
 - two gimbals (mode 2): left yaw and throttle (throttle also in % of the stick travel), right roll and pitch
 - **SA** safe/ARMED, **SB** off/record/manoeuvre, **SC** turtle/beeper, **SD** rescue
 - the **taming dial** in % (GV1)
 
-Handy to check sticks, trims and switches without the quad, and to see later what the pilot did. With Telemetry Mirror the card stays empty: the mirror carries only telemetry, not the sticks.
+Handy to check sticks, trims and switches without the quad, and to see later what the pilot did. With Telemetry Mirror it stays empty: the mirror carries only telemetry, not the sticks.
 
 ### Manoeuvres from the page
 
-With USB-VCP = LUA the **Manoeuvres** card starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
+With USB-VCP = LUA the display **Manoeuvres** starts, stops and records the [scripted manoeuvres](31-scripted-manoeuvres.md#start-from-the-pc-page). SB down on the radio is the permission; Space or Esc stops.
 
 ### Liftoff simulator
 
-The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry in all the cards. Good for trying the flight line, the prediction and the manoeuvres without a quad.
+The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry on all displays. Good for trying the flight line, the prediction and the manoeuvres without a quad.
 
 **Quick setup (Windows):** double-click [`tools/Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1). It installs the Python packages (pyserial, pygame, pyvjoy), finds Liftoff in the Steam libraries and its settings folder, writes the telemetry file, checks the vJoy driver (offers its download page), and writes **Start Liftoff AI.bat** plus a desktop shortcut **Liftoff AI**: that starts Liftoff, the tool (`--liftoff`, with `--vjoy` when vJoy is there) and opens the page. No admin rights needed.
 
@@ -2923,7 +2933,7 @@ and open **http://localhost:8080**. The tool turns the sim data into the same va
 
 **Picture.** Run Liftoff **windowed or borderless** (real fullscreen often captures black). In the page: button **Game window** in the top bar → in the browser's dialog the **Window** tab → Liftoff → **Share**. No camera permission is needed for this; if the browser asks for a camera anyway, close that and use **Game window**. Works on the docs website too: as soon as a picture runs, the simulated demo quad stops (pill **NO SIM**), so nothing moves that does not come from you; flight values then come only from the radio or `live_telemetry.py`. Reload the page for the demo again. After reloading the page, pick the window again. The flight line is drawn over the game picture; set **camera tilt** and **FOV** to the values of the sim quad's camera.
 
-**What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line in the Predicted flight path card says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
+**What to try:** fly straight, then turn: the **"2 s prediction off by … m"** line on the display **Path** says how far the prediction lands from where the quad really was 2 s later. That is the number to tune the model with.
 
 **Good to know:**
 - Liftoff is flown in Acro, so the prediction uses the attitude only (no stick-to-tilt rule).

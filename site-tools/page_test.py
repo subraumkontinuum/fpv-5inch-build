@@ -96,6 +96,7 @@ async def main(a):
         b, pg, errs = await page(tmp / 'gate.y4m')
         check(await pg.evaluate("DEMO && document.getElementById('foot').textContent.length > 0"), 'demo runs')
         # heading-up path: flying east with the nose east must point up, a drift to the right must point right
+        await pg.evaluate("DECK.show('path')"); await pg.wait_for_timeout(400)          # drawings on a page that is not shown are skipped
         up = await pg.evaluate("""(() => { const g = CanvasRenderingContext2D.prototype, o = g.lineTo, L = []; g.lineTo = function (x, y) { if (this.canvas.id === 'fpath') L.push([x, y]); return o.call(this, x, y); };
           pathCard({pts: Array.from({length: 41}, (_, i) => [i * 0.3, -i * 0.1, 0]), yaw: Math.PI / 2, spdEnd: 3, altEnd: 2}, {}); g.lineTo = o; const c = document.getElementById('fpath'), e = L[40]; return [e[0] - c.width / 2, c.height * 0.72 - e[1]]; })()""")
         check(up[1] > 20 and up[0] > 5, f'predicted path card is heading-up (ahead {up[1]:.0f}, right {up[0]:.0f})')

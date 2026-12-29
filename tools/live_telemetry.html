@@ -7,26 +7,27 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-/* One rule for colour: magenta = the AI and what it predicts, blue = the pilot and what can be pressed.
-   Green / amber / red only for states. The picture is the stage; everything else stays quiet around it. */
-:root{--bg:#15181a;--panel:#1d2123;--well:#101314;--line:#33393c;--ink:#f1f3f0;--mute:#9da6a8;--ai:#ff5cf0;--acc:#3fb4ff;--ok:#35d49a;--warn:#ffb340;--bad:#ff5d5d;
+/* A single-seat cockpit: painted panel, front window in the middle, black displays set into the panel around it.
+   One rule for colour, as in real ones: magenta = the AI and what it predicts, blue = the pilot and what can be pressed,
+   green / amber / red only for states. */
+:root{--paint:#46545b;--paint2:#38444a;--frame:#1e2528;--glass:#0c1012;--panel:#0c1012;--well:#1a2124;--line:#2c363a;--ink:#f0f4f3;--mute:#a3afb2;--engraved:#d7dfe1;--key:#39464c;--ai:#ff5cf0;--acc:#3fb4ff;--ok:#35d49a;--warn:#ffb340;--bad:#ff5d5d;
   --font:Bahnschrift,"DIN Alternate","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{scrollbar-color:#4a5256 transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);font-variant-numeric:tabular-nums}
+html{scrollbar-color:#5b6a70 transparent}
+body{margin:0;background:var(--paint);color:var(--ink);font:15px/1.4 var(--font);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 button,select,input,textarea{font:inherit;color:inherit}
 .mute{color:var(--mute)}.mute a{color:var(--acc)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.spacer{flex:1}
-select,button,.fbtn{font-size:14px;background:#2a3033;border:1px solid transparent;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-select{max-width:100%}
-select:hover,button:hover,.fbtn:hover{background:#353c40}
+select,button,.fbtn{font-size:14px;background:#2a3439;border:1px solid transparent;border-radius:5px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+select{max-width:100%;text-overflow:ellipsis}
+select:hover,button:hover,.fbtn:hover{background:#354248}
 button:disabled,select:disabled{opacity:.45;cursor:default}
 button.on{background:#1f4a66;color:#d6eeff}
 button.go,#usbbtn,#usbbtn2{background:#1c5f45;color:#e3fff3}button.go:hover,#usbbtn:hover,#usbbtn2:hover{background:#237453}
 button.st{background:#742b2b;color:#ffe9e9}
-#usbbtn:disabled{background:none;color:var(--ok);opacity:1}
+#usbbtn:disabled{background:none;color:#7ff0c4;opacity:1}
 :is(button,select,input,textarea,summary,.fbtn):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,textarea{background:var(--well);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input,textarea{background:var(--well);border:1px solid var(--line);border-radius:5px;padding:6px 9px}
 input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px}
 input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none;min-width:80px}
 input[type=file]{display:none}
@@ -34,124 +35,159 @@ textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monosp
 code{background:#2a3033;padding:1px 5px;border-radius:4px;font-size:.9em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px}details summary:hover{color:var(--ink)}
 
-/* top line */
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
-header h1{display:flex;align-items:center;gap:9px;margin:0;font-size:17px;font-weight:600}header h1 svg{width:24px;height:24px}
+/* overhead line: which page, which picture */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:6px 14px;background:var(--frame)}
+header h1{display:flex;align-items:center;gap:9px;margin:0 4px 0 0;font-size:17px;font-weight:600}header h1 svg{width:24px;height:24px}
 nav.tabs{display:flex;gap:2px}
-nav.tabs button{background:none;border-radius:0;padding:7px 11px;color:var(--mute);border-bottom:2px solid transparent}
+nav.tabs button{background:none;border-radius:0;padding:6px 10px;color:var(--mute);border-bottom:2px solid transparent}
 nav.tabs button:hover{color:var(--ink);background:none}nav.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.pill{font-size:14px;color:var(--mute);white-space:nowrap}
-.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
-.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}
-#timer{font-size:20px;font-weight:600}
-.tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.menu{position:relative}.menu summary{list-style:none;color:var(--ink);background:#2a3033;border-radius:6px;padding:6px 12px}.menu summary::-webkit-details-marker{display:none}
-.menu>div{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;padding:8px;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #0009;z-index:30}
+.tools{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap}#profsel{width:150px}
+.menu{position:relative}.menu summary{list-style:none;color:var(--ink);background:#2a3439;border-radius:5px;padding:6px 11px}.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;padding:8px;min-width:200px;background:var(--frame);border:1px solid #46545b;border-radius:8px;box-shadow:0 12px 32px #0009;z-index:30}
 .menu>div button{text-align:left}
-
-@media(max-width:1480px){header h1{font-size:0;gap:0}header{gap:8px 10px}nav.tabs button{padding:7px 9px}}
-
-/* live: picture and AI side by side, everything else below */
-main{padding:14px 20px 20px;display:flex;flex-direction:column;gap:14px}
-#stage{display:grid;grid-template:"pic side" auto "low side" 1fr / minmax(0,1fr) 372px;gap:14px;align-items:start}#picture{grid-area:pic}#side{grid-area:side}
-#picture{display:flex;flex-direction:column;gap:14px;min-width:0}
-.lower{grid-area:low;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.wide #stage{grid-template:"pic pic" auto "low side" auto / minmax(0,1fr) 372px}
-@media(max-width:1180px){#stage,.wide #stage{grid-template-columns:minmax(0,1fr) 330px}.lower{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){#stage,.wide #stage{grid-template:"pic" auto "side" auto "low" auto / minmax(0,1fr)}}
-.card{background:var(--panel);border-radius:8px;padding:14px 16px}
-.card h2{margin:0 0 10px;font-size:16px;font-weight:600}
-.row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;color:var(--mute)}.row b{color:var(--ink);font-weight:600;text-align:right}
-.row b.ok{color:var(--ok)}.row b.warn{color:var(--warn)}.row b.bad{color:var(--bad)}
-.big{font-size:42px;line-height:1;font-weight:600}.unit{font-size:16px;color:var(--mute);margin-left:5px}
-.bar{height:6px;border-radius:3px;background:var(--well);margin:8px 0;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--ok)}
-.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-/* picture */
-#vidcard{display:none;padding:0;overflow:hidden;background:#000}#vidcard.on{display:block}
-.vwrap{position:relative;background:#000}
-#vid{display:block;width:100%;height:auto;min-height:240px;max-height:calc(100vh - 210px);object-fit:contain;background:#000}
-.wide #vid{max-height:calc(100vh - 160px)}
-#vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
-.vctl{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);font-size:14px;color:var(--mute)}
-.vctl input[type=number]{width:62px;padding:3px 6px;margin-left:4px}.vctl select{padding:4px 8px}#vinfo{margin-left:auto}
-/* built-in simulator */
-#gcv,#ghud,#gsay,#gamebar,#gx,#gwatch{display:none}.game #vid{aspect-ratio:16/9}
-.game #gwatch:not([hidden]){display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;padding:12px 24px}#gwatch,#ghand{background:var(--ai);color:#26001f;font-weight:600}#ghand:hover,#gwatch:hover{background:#ff86f3}#ghand.mine{background:var(--acc);color:#04202f}#gshow{background:#4a2146;color:#ffd7f9}#gshow:hover{background:#60305b}
-.game #gcv{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.game #ghud{display:flex;gap:16px;position:absolute;left:16px;top:12px;font-size:17px;white-space:pre;text-shadow:0 1px 3px #000,0 0 8px #000a}#gwho{color:#8fd2ff}#gwho.ai{color:#ff9cf6}
-.game #gsay:not([hidden]){display:block;position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:8px 18px;background:#000b;border-radius:6px;font-size:20px;text-align:center}
-.game #gamebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
-#gamebar label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}#gamebar .gchk{flex-direction:row;align-items:center;padding-bottom:7px}#gamebar select{color:var(--ink);padding:5px 8px}
-.gbest{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px;color:var(--mute)}.gbest b{color:var(--acc);font-weight:600}.gbest span+span b{color:var(--ai)}.gdev{margin-left:auto;display:flex;gap:10px;align-items:center}
-#gpractise{background:#4a2146;color:#ffd7f9}#gpractise:hover{background:#60305b}#gprac{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(200px,1fr);gap:8px 18px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}#gprac[hidden]{display:none}#gpcv{width:100%;height:130px}#gprac>div{display:flex;flex-direction:column;gap:6px}#gprac b{font-weight:600}#gprac span{color:var(--mute)}.gpctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:auto}#gprac .gpctl .gchk{padding:0}@media(max-width:760px){#gprac{grid-template-columns:minmax(0,1fr)}}
-.game.cube #ailand,.game.cube #vov,.game.cube #aiov,.game.cube .nocube,.game.cube #gprac,.game:not(.cube) .oncube{display:none!important}.gbest a{color:var(--acc)}#gbeat{width:64px;padding:3px 6px;margin:0 6px}
-.game .nogame,.game #vsel,.game #vinfo,.game #p_demo,.game .srconly{display:none}
-.vwrap:fullscreen{display:flex;align-items:center}.game .vwrap:fullscreen #vid{max-height:none;height:100vh;aspect-ratio:auto}
-.fakefull .vwrap{position:fixed;inset:0;z-index:60}.game.fakefull #vid{max-height:none;height:100%;aspect-ratio:auto}.fakefull #gx,.vwrap:fullscreen #gx{display:block;position:absolute;right:10px;top:10px;font-size:20px;padding:4px 14px;opacity:.7}
 #vgame{background:#1f4a66;color:#d6eeff}#vgame:hover{background:#28608a}
-/* read-outs under the picture */
-#annun{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border-radius:8px;overflow:hidden}
-.ann{flex:1 1 92px;padding:8px 14px 9px;background:var(--panel);color:var(--mute);font-size:13px}
-.ann b{display:block;font-size:23px;line-height:1.15;font-weight:600;color:var(--ink);white-space:nowrap}.ann small{font-size:14px;font-weight:400;color:var(--mute);margin-left:3px}
+@media(max-width:1560px){header h1{font-size:0;gap:0}}@media(max-width:1320px){#usbbtn:disabled{display:none}nav.tabs button{padding:6px 8px}}
+
+/* the deck fills the window; --top and --pw come from the script (picture shape, room left) */
+main{display:grid;gap:10px;padding:10px;min-height:calc(100vh - 46px);align-content:start;background:linear-gradient(var(--paint),var(--paint2));
+  grid-template:"left centre side" var(--top,590px) "low low low" var(--low,250px) / minmax(0,1fr) var(--pw,860px) minmax(0,1fr)}
+#d_left{grid-area:left}#centre{grid-area:centre}#side{grid-area:side}
+#low{grid-area:low;display:grid;gap:10px;grid-template:100% / var(--pfd,480px) minmax(0,1fr) minmax(0,1fr);min-height:0}
+main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0,1fr)}main.big :is(#d_left,#low){display:none}
+
+/* displays: black glass in a dark bezel, page keys on the bezel */
+.mfd,#side{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--frame);border-radius:10px;padding:7px;box-shadow:0 1px 0 #ffffff1c inset,0 2px 5px #0006}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;min-height:29px}
+.keys button{flex:1 1 auto;padding:4px 9px;color:var(--engraved);background:var(--key);border-radius:4px;box-shadow:0 1px 0 #ffffff24 inset,0 -2px 0 #0004 inset}
+.keys button:hover{background:#465660}.keys button.on{background:#0f3a55;color:#bfe6ff;box-shadow:0 0 0 1px #3fb4ff66 inset}
+.keys span{padding:4px 9px;font-size:14px;color:var(--engraved)}
+.scr{flex:1;min-height:0;background:var(--glass);border-radius:5px;overflow:auto;scrollbar-width:thin}
+.pg{padding:12px 14px}.pg:only-child{min-height:100%}#d_left .pg.four{grid-template-columns:1fr;gap:10px}#d_left .chart{height:70px}#d_left .pg+.pg{border-top:7px solid var(--frame)}
+#d_pfd .scr{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}.pfdcard{width:100%;height:100%}#hz{display:block;width:100%;height:100%;object-fit:contain}
+.pg.side{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(170px,1fr);gap:4px 16px;height:100%;padding:0 14px 0 0}.pg.side>div:last-child{padding:10px 0;overflow:auto;min-height:0;scrollbar-width:thin}
+.pg.side>:is(#map,canvas){height:100%;width:100%;min-height:150px;border-radius:0}.pg.sticks{padding:8px 14px}
+.pg h2{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mute)}.pg.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 26px;align-content:start}
+.pg.four{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;align-content:stretch}
+.row{display:flex;justify-content:space-between;gap:14px;padding:3px 0;color:var(--mute)}.row b{color:var(--ink);font-weight:600;text-align:right}
+.row b.ok{color:var(--ok)}.row b.warn{color:var(--warn)}.row b.bad{color:var(--bad)}
+.big{font-size:38px;line-height:1;font-weight:600}main.big{font-size:inherit;line-height:inherit;font-weight:inherit}.unit{font-size:16px;color:var(--mute);margin-left:5px}
+.bar{height:6px;border-radius:3px;background:var(--well);margin:7px 0;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--ok)}
+.ctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.pg>.ctl:first-child{margin-top:0}
+
+/* front window and the coaming under it */
+#centre{display:flex;flex-direction:column;min-width:0;min-height:0}
+#shield{flex:1;min-height:0;position:relative;background:#000;border:8px solid var(--frame);border-radius:30px 30px 0 0;overflow:hidden;display:flex}
+#vidcard{display:none;flex:1;min-width:0;position:relative}#vidcard.on{display:block}
+.vwrap{position:absolute;inset:0;background:#000}
+#vid{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+#vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
+#verr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:14px 22px;background:#2b2107;color:#ffd894;border-radius:8px;text-align:center}
+#novid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:linear-gradient(#26343c,#141c20 62%,#0e1416 62%,#0c1012);text-align:center}#vidcard.on~#novid{display:none}
+#novid p{margin:0;font-size:19px}#novid>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#novid button{width:220px;padding:14px 16px;white-space:normal;text-align:left;line-height:1.35;color:var(--mute);background:#1b262bee;border-color:#3b4a51}#novid button:hover{border-color:var(--acc);background:#22313a}#novid b{display:block;margin-bottom:3px;font-size:17px;font-weight:600;color:var(--ink)}
+#coaming{background:var(--frame);border-radius:0 0 14px 14px;padding:0 10px 9px;box-shadow:0 2px 5px #0006}
+#lamps{display:flex;gap:6px;align-items:center;padding:2px 0 7px}
+/* legend lights: dark until there is something to say */
+.pill{font-size:14px;color:var(--mute);white-space:nowrap}
+#lamps .pill{min-width:82px;text-align:center;padding:4px 10px;border-radius:4px;background:#0e1315;color:#7f8b8f;box-shadow:0 0 0 1px #000 inset}
+#lamps .pill.ok{background:#0f3f2e;color:#6df0c0}#lamps .pill.warn{background:#ffb340;color:#241600}#lamps .pill.bad{background:#c93434;color:#fff}
+#timer{font-size:21px;font-weight:600}
+#annun{display:flex;flex-wrap:wrap;gap:1px;background:#0c1012;border-radius:6px;overflow:hidden;min-height:50px;align-items:center}#annun:not(:has(.ann:not([hidden])))::before{content:"No values yet";padding:0 12px;color:#6d797d;font-size:14px}
+.ann{flex:1 1 84px;padding:5px 12px 6px;background:var(--glass);color:var(--mute);font-size:13px;box-shadow:1px 0 0 var(--line)}
+.ann b{display:block;font-size:21px;line-height:1.15;font-weight:600;color:var(--ink);white-space:nowrap}.ann small{font-size:13px;font-weight:400;color:var(--mute);margin-left:3px}
 .ann.ok b{color:var(--ok)}.ann.warn b{color:var(--warn)}.ann.bad{background:#a32626;color:#ffdcdc}.ann.bad b,.ann.bad small{color:#fff}
-/* AI */
-#aicard{border-top:3px solid var(--line);transition:border-color .2s}#aicard.flying{border-top-color:var(--ai)}
-.aitop{display:flex;align-items:center;gap:12px;margin-bottom:12px}#aihead{flex:1;margin:0;font-size:20px;line-height:1.2}#aicard.flying #aihead{color:var(--ai)}
-#aion{background:var(--ai);color:#26001f;font-weight:600;font-size:16px;padding:9px 22px}#aion:hover{background:#ff86f3}#aion.stop{background:#742b2b;color:#ffe9e9}
-#aimode{width:100%}
-#aichain{list-style:none;margin:14px 0;padding:0}
-#aichain li{display:grid;grid-template-columns:16px 88px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:30px;font-size:14px;color:var(--mute)}
-#aichain li::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #5b6468}
-#aichain b{font-weight:400;color:inherit}#aichain span{line-height:1.25;padding:3px 0}#aichain button{padding:3px 10px;font-size:13px}
-#aichain li.yes b{color:var(--ink)}#aichain li.yes::before{background:var(--ok);border-color:var(--ok)}
-#aichain li.now,#aichain li.now b{color:var(--warn)}#aichain li.now::before{background:var(--warn);border-color:var(--warn)}#aichain li.now button{background:var(--acc);color:#04202f}
-.switches{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.switches small{display:block;margin-left:22px;color:var(--mute);font-size:13px;line-height:1.3}
-.aibars{padding:10px 0 12px;border-top:1px solid var(--line)}
-.aibars>div{display:grid;grid-template-columns:62px 1fr 74px;gap:10px;align-items:center;font-size:14px;height:22px}.aibars>div>span{color:var(--mute)}.aibars b{text-align:right;font-weight:600}
-.aibar{position:relative;height:12px;background:var(--well);border-radius:3px;overflow:hidden}.aibar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#6a7377}
+
+/* built-in simulator */
+#gcv,#ghud,#gsay,#gamebar,#gx,#gwatch{display:none}
+.game #gwatch:not([hidden]){display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;padding:12px 24px}#gwatch,#ghand{background:var(--ai);color:#26001f;font-weight:600}#ghand:hover,#gwatch:hover{background:#ff86f3}#ghand.mine{background:var(--acc);color:#04202f}#gshow,#gpractise{background:#4a2146;color:#ffd7f9}#gshow:hover,#gpractise:hover{background:#60305b}
+.game #gcv{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.game #ghud{display:flex;gap:16px;position:absolute;left:18px;top:12px;font-size:17px;white-space:pre;text-shadow:0 1px 3px #000,0 0 8px #000a}#gwho{color:#8fd2ff}#gwho.ai{color:#ff9cf6}
+.game #gsay:not([hidden]){display:block;position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:8px 18px;background:#000b;border-radius:6px;font-size:20px;text-align:center}
+.game #gamebar{display:flex;flex-wrap:wrap;gap:7px;padding:0 10px 9px;background:var(--frame)}
+.simset{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px 12px;align-items:end}.simset label:not(.gchk){display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}.simset :is(select,input:not([type=checkbox])){width:100%;color:var(--ink);padding:5px 8px}.gchk{font-size:14px;padding-bottom:6px}
+.gbest{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:var(--mute);margin-top:12px}.gbest b{color:var(--acc);font-weight:600}.gbest span+span b{color:var(--ai)}.gbest a{color:var(--acc)}#gbeat{width:64px;padding:3px 6px;margin:0 6px}
+.gdev{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--mute)}
+#gprac{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;font-size:14px}#gpcv{width:100%;height:120px}#gprac>div{display:flex;flex-direction:column;gap:6px}#gprac b{font-weight:600}#gprac span{color:var(--mute)}.gpctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#gprac .gchk{padding:0}
+.game.cube #ailand,.game.cube #vov,.game.cube #aiov,.game.cube .nocube,.game.cube #gprac,.game:not(.cube) .oncube{display:none!important}
+.game .nogame{display:none!important}
+.vwrap:fullscreen{display:flex;align-items:center}
+.fakefull .vwrap{position:fixed;inset:0;z-index:60}.fakefull #gx,.vwrap:fullscreen #gx{display:block;position:absolute;right:10px;top:10px;font-size:20px;padding:4px 14px;opacity:.7}
+
+/* autopilot panel */
+#aicard{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:10px 12px;background:var(--glass);border-radius:5px;border-top:3px solid var(--line);transition:border-color .2s}#aicard.flying{border-top-color:var(--ai)}
+.aitop{display:flex;align-items:center;gap:12px;margin-bottom:9px;min-height:44px}#aihead{flex:1;margin:0;font-size:19px;font-weight:600;line-height:1.15}#aicard.flying #aihead{color:var(--ai)}
+#aion{background:var(--ai);color:#26001f;font-weight:600;font-size:16px;padding:9px 20px}#aion:hover{background:#ff86f3}#aion.stop{background:#742b2b;color:#ffe9e9}
+#aimode{width:100%}#aicard>.ctl button,#aicard>.ctl .fbtn{flex:1 1 auto;text-align:center;padding:6px 8px}#aicard>.ctl{margin-top:7px}#aipolrow .mute{font-size:13px;flex-basis:100%}.game #aipolrow .fbtn{display:none}#aicount{width:58px}
+#aichain{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;grid-auto-flow:dense}
+#aichain li{display:flex;align-items:center;gap:8px;min-height:27px;padding:2px 9px;border-radius:4px;background:#151b1e;font-size:14px;color:#7f8b8f}
+#aichain li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#39454a}
+#aichain b{font-weight:400}#aichain :is(span,button){display:none}
+#aichain li.yes{color:#9ff5d6;background:#0f2a21}#aichain li.yes::before{background:var(--ok)}
+#aichain li.now{order:-1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 8px 7px 11px;background:var(--warn);color:#241600}#aichain li.now::before{display:none}#aichain li.now b{font-weight:600}
+#aichain li.now span{display:block;grid-column:1;font-size:13px;line-height:1.2}#aichain li.now button:not([hidden]){display:block;grid-area:1/2/3/3;padding:6px 12px;font-size:14px;background:#241600;color:#ffd894}
+/* toggle switches, lever up = on; the two that move the quad */
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.2}
+.switches label{display:grid;grid-template-columns:22px 1fr;gap:1px 9px;align-items:start;cursor:pointer}.switches small{grid-column:2;color:var(--mute);font-size:12.5px;line-height:1.2}
+.switches input{appearance:none;grid-row:1/3;width:22px;height:42px;margin:0;padding:0;border-radius:11px;background:#1d2629;border:2px solid #55646a;position:relative;cursor:pointer}
+.switches input::after{content:"";position:absolute;left:2px;right:2px;height:19px;bottom:2px;border-radius:8px;background:#aab6ba;transition:bottom .12s}
+.switches input:checked{background:#54164d;border-color:var(--ai)}.switches input:checked::after{bottom:17px;background:#ffd0fb}
+.aibars{padding:6px 0 6px;border-top:1px solid var(--line)}
+.aibars>div:not(.legend){display:grid;grid-template-columns:54px 1fr 66px;gap:9px;align-items:center;font-size:14px;height:19px}.aibars>div>span{color:var(--mute)}.aibars b{text-align:right;font-weight:600}
+.aibar{position:relative;height:11px;background:var(--well);border-radius:3px;overflow:hidden}.aibar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#6a7377}
 .aibar i,.aibar u{position:absolute;left:50%;width:0}.aibar i{top:0;bottom:4px;background:var(--ai)}.aibar u{bottom:0;height:3px;background:var(--acc)}.aibar.from0::after{display:none}.aibar.from0 i,.aibar.from0 u{left:0}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:4px 0 0 72px;white-space:nowrap}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:3px;background:var(--ai)}.legend span+span::before{background:var(--acc)}
-#aitune{border-top:1px solid var(--line);padding-top:10px}
-#aitune label.sl{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;font-size:14px;color:var(--mute);height:28px}#aitune label.sl b{color:var(--ink);font-weight:600;text-align:right}
-#aimask{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;background:var(--well);border-radius:4px;image-rendering:pixelated;margin:8px 0 4px}
-/* instruments */
-#hz{display:block;width:100%;aspect-ratio:2;border-radius:6px;background:#000}#picture .pfdcard{padding:0;overflow:hidden}#picture .pfdcard h2{display:none}#picture #hz{max-height:calc(100vh - 230px);object-fit:contain}
-#map{isolation:isolate;height:320px;border-radius:6px;background:var(--well)}
-.chart{display:block;width:100%;height:58px}.ch{margin-bottom:10px}.ch .row{padding:0 0 2px}
-.cv{width:100%;display:block;background:var(--well);border-radius:6px}.cv.wide{margin-top:8px}#fpath{max-height:320px;object-fit:contain}
-.gauge{display:flex;align-items:center;gap:14px}.ring{width:84px;height:84px;flex:none}
-.gimbals{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px;color:var(--mute)}.gimbals canvas{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto 4px}
-.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}.sw{border-radius:6px;padding:5px 4px;text-align:center;font-size:13px;font-weight:600;background:var(--well);color:var(--mute)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:2px 0 0 63px;white-space:nowrap}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:3px;background:var(--ai)}.legend span+span::before{background:var(--acc)}
+#aitune{border-top:1px solid var(--line);padding-top:8px}
+#aitune label.sl{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;font-size:14px;color:var(--mute);height:28px}#aitune label.sl b{color:var(--ink);font-weight:600;text-align:right}
+#aimask{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;background:var(--well);border-radius:4px;image-rendering:pixelated;margin:8px 0 4px}
+
+/* pages on the displays */
+#map{isolation:isolate;background:var(--well)}
+.chart{display:block;width:100%;height:46px}.ch{margin-bottom:4px}.ch .row{padding:0 0 1px}
+.cv{width:100%;display:block;background:var(--well);border-radius:6px}.cv.wide{margin-top:8px}#fpath{background:#0c1012;object-fit:contain}
+.gauge{display:flex;align-items:center;gap:14px}.ring{width:76px;height:76px;flex:none}
+.gimbals{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px;color:var(--mute);align-content:center}.gimbals canvas{width:100%;max-width:min(170px,calc(100cqh - 40px));aspect-ratio:1;display:block;margin:0 auto 2px}
+.sws{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 6px}.sw{border-radius:5px;padding:4px;text-align:center;font-size:13px;font-weight:600;background:var(--well);color:var(--mute)}
 .sw small{display:block;font-weight:400;font-size:12px}.sw.on{background:#1f4a66;color:#d6eeff}.sw.arm{background:#742b2b;color:#ffe9e9}
-.slog{background:var(--well);border-radius:6px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;line-height:1.45;margin-top:10px}.slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}
+.slog{background:var(--well);border-radius:6px;padding:8px 10px;height:130px;overflow-y:auto;font-size:13px;line-height:1.45;margin-top:9px}.slog div{white-space:pre-wrap}.slog .t{color:var(--mute)}
 .steps{margin:6px 0;padding-left:20px;color:var(--mute);font-size:14px}.steps li{margin:4px 0}.steps b{color:var(--ink);font-weight:600}
 #mn input[type=range]{flex:1}#mnmsg{min-height:18px}
-footer{padding:0 20px 16px;color:var(--mute);font-size:13px}
+footer{padding:8px 0 0;color:var(--mute);font-size:13px}
 /* what the source cannot give is not shown */
 body.sim .radioonly,body.sim #p_gps,body.sim #p_mode,body.novolt .needsvolt,body.served #connhelp,body.served #usbbtn2{display:none}
+
+/* low displays: gauge left, values right */
+@media(min-width:900px){.scr{container-type:size}@container (max-height:260px){.pg.split>div{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:12px;align-content:start}.pg.split :is(h2,.gauge){grid-column:1}.pg.split .gauge{grid-row:2/8;flex-direction:column;align-items:flex-start;gap:2px}.pg.split .big{font-size:28px}.pg.split .row{grid-column:2;padding:2px 0;white-space:nowrap;font-size:14px}.pg.split .bar{display:none}.pg.split h2{grid-row:1}.pg{padding-top:9px;padding-bottom:9px}}}
+
+/* two sizes down: no left display, the lower displays become two; then one column */
+@media(max-width:1319px){main{grid-template:"centre side" var(--top,560px) "low low" var(--low,250px) / var(--pw,760px) minmax(0,1fr)}#low{grid-template:100% / var(--pfd,470px) minmax(0,1fr)}.keys{gap:4px}.keys button{padding:4px 6px;font-size:13px}}
+@media(max-width:899px){main,main.big{display:flex;flex-direction:column;padding:8px;gap:8px;min-height:0}#shield{flex:none;aspect-ratio:var(--ar,1.778);border-width:5px;border-radius:18px 18px 0 0;max-height:78vh}#low{display:flex;flex-direction:column;gap:8px}#hz{height:auto}.scr{overflow:visible}
+  .pg.side{height:auto;grid-template-columns:minmax(0,1fr);padding:0 14px}.pg.side>#map{height:300px;margin:0 -14px;width:auto}.pg.side>canvas{height:auto}.pg.sticks{padding:10px 14px}.ann{flex-basis:76px;padding:5px 9px}.ann b{font-size:19px}#lamps{flex-wrap:wrap}#lamps .pill{min-width:0;flex:1 1 auto}#novid button{width:100%}}
+@media(max-width:620px){header{position:static;padding:6px 10px}nav.tabs{order:9;width:100%;overflow-x:auto}header h1{font-size:16px;gap:8px}.tools{gap:4px}#vbig{display:none}.game #ghud{font-size:13px;left:12px;top:8px;gap:10px}.game #gsay:not([hidden]){font-size:15px;top:14%}#gamebar button{flex:1 1 40%}.tab{padding:10px}}
+
 /* other tabs */
-.tab{padding:14px 20px;display:flex;flex-direction:column;gap:14px}
-#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbout{display:flex;flex-direction:column;gap:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media(max-width:1180px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}@media(max-width:760px){.grid2,.grid4{grid-template-columns:1fr}}
-.drop{border:1px dashed var(--line)}.drop.over{border-color:var(--acc);background:#1b2a33}
+.card{background:var(--panel);border-radius:8px;padding:14px 16px;box-shadow:0 0 0 6px var(--frame),0 3px 8px #0006}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:600}
+.tab{padding:20px;display:flex;flex-direction:column;gap:24px;background:var(--paint)}
+#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbout{display:flex;flex-direction:column;gap:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.pg .grid2{gap:14px}
+@media(max-width:1180px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}@media(max-width:760px){.tab .grid2,.grid4{grid-template-columns:1fr}}
+.drop{outline:1px dashed #6d7c83;outline-offset:-8px}.drop.over{outline-color:var(--acc);background:#12222c}
 .warns{margin:0;padding:0;list-style:none}.warns li{padding:7px 0 7px 14px;border-left:3px solid var(--line);margin:6px 0;color:var(--ink)}.warns li.bad{border-color:var(--bad)}.warns li.warn{border-color:var(--warn)}.warns li.ok{border-color:var(--ok)}.warns li.mute{color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:400}
-tr.sel{background:#1b2a33}tr.click{cursor:pointer}tr.click:hover{background:#262c2f}.tblwrap{overflow-x:auto}#seslist td button{padding:2px 8px;font-size:13px}
+tr.sel{background:#12222c}tr.click{cursor:pointer}tr.click:hover{background:#192125}.tblwrap{overflow-x:auto}#seslist td button{padding:2px 8px;font-size:13px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:14px}.form .full{grid-column:1/-1}
 .lres{font-size:42px;font-weight:600;margin:10px 0 4px}
 .latwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
 #ltarget{aspect-ratio:1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}#lvid{width:100%;aspect-ratio:4/3;background:#000;border-radius:6px;object-fit:contain}
 /* overlays */
 #nodata{display:none;position:fixed;inset:auto 0 0 0;z-index:15;background:#a32626;color:#fff;text-align:center;padding:9px;font-weight:600}
-#rpbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--panel);border-top:2px solid var(--ai)}#rpbar b{color:var(--ai)}#rpseek{flex:1;min-width:160px;accent-color:var(--ai)}
+#rpbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--frame);border-top:2px solid var(--ai)}#rpbar b{color:var(--ai)}#rpseek{flex:1;min-width:160px;accent-color:var(--ai)}
 body.replay{padding-bottom:64px}body.replay #nodata{display:none!important}
 #hud{position:fixed;inset:0;z-index:50;background:#000}#hudvid,#hudc{position:absolute;inset:0;width:100%;height:100%}#hudvid{object-fit:contain}#hudx{position:absolute;top:10px;right:10px;opacity:.5}#hudx:hover{opacity:1}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}
-/* night: dim red, the picture keeps its colours */
-body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),footer,#rpbar){filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}body.night #vidcard{filter:brightness(.75)}
-@media(max-width:760px){.game #ghud{font-size:13px;left:10px;top:8px;gap:10px}.game #gsay:not([hidden]){font-size:15px;top:14%}#gamebar label{flex:1 1 28%}#gamebar .gchk{flex:0 0 auto}#gamebar>button{flex:1 1 40%}#vid{min-height:0}.gdev{margin-left:0}header h1{font-size:16px;gap:8px}header{position:static;padding:8px 12px}nav.tabs{order:9;width:100%;overflow-x:auto}main,.tab{padding:10px 12px}.ann{flex-basis:78px;padding:7px 10px}.ann b{font-size:20px}#vinfo{margin-left:0}}
+dialog{background:var(--frame);color:var(--ink);border:1px solid #46545b;border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}
+/* night: dark panel, dim red displays, the picture keeps its colours */
+body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(header,#coaming,#gamebar,.mfd,#side,.card,#rpbar){filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}body.night #vidcard{filter:brightness(.75)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -159,42 +195,37 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
 <header>
   <h1><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb4ff"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/><circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/><path d="M10 10l12 12M22 10L10 22"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="url(#lg)"/></svg>FPV ground station</h1>
   <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button></nav>
-  <span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NO DATA</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span>
-  <span id="timer" title="Armed time">00:00</span>
   <span class="spacer"></span>
   <div class="tools">
     <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
-    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
     <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
     <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
   </div>
 </header>
 <main>
-  <div id="stage">
-    <div id="picture">
-    <div class="card" id="vidcard">
-      <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><button id="gx" title="Leave full screen">×</button></div>
-      <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" class="nocube" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><label class="nocube" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label>course<select id="gcourse"></select></label><label class="nocube">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label>flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label>
-        <label>gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label>ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label>
-        <button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button><label class="gchk oncube"><input type="checkbox" id="gline">route</label><label class="gchk"><input type="checkbox" id="gsound">sound</label>
-        <div class="gbest"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="oncube">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span><span class="gdev"><span id="gpad"></span><button id="gwiz">Set up sticks</button></span></div>
-        <div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div></div>
-      <div class="vctl"><select id="vsel" title="Where the picture comes from"></select><label><input type="checkbox" id="vovon" checked>flight line</label>
-        <label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label>
-        <button id="vbig">Bigger</button><span id="vinfo"></span></div></div>
-    <div class="card pfdcard"><h2>Primary flight display</h2><canvas id="hz" width="800" height="400"></canvas></div>
-    <div id="annun"></div>
+  <section class="mfd" id="d_left"><div class="keys"></div><div class="scr"></div></section>
+  <div id="centre">
+    <div id="shield">
+      <div id="vidcard">
+        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><button id="gx" title="Leave full screen">×</button></div>
+        <div id="verr" hidden></div>
+      </div>
+      <div id="novid"><p>Choose what you want to see out of the front window.</p>
+        <div><button data-for="vgame"><b>Built-in simulator</b>Fly gates yourself or let the AI fly. Needs nothing else.</button><button data-for="vwin"><b>Game window</b>Liftoff or VelociDrone. The browser asks which window.</button><button data-for="vbtn"><b>FPV camera</b>The real quad through the Skydroid on USB.</button></div></div>
     </div>
-    <aside class="col" id="side">
-    <div class="card" id="aicard">
+    <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" class="nocube" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button></div>
+    <div id="coaming"><div id="lamps"><span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NO DATA</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span><span class="spacer"></span><span id="timer" title="Armed time">00:00</span></div><div id="annun"></div></div>
+  </div>
+  <aside id="side"><div class="card" id="aicard">
       <div class="aitop"><h2 id="aihead">AI</h2><button id="aion">Start</button></div>
       <select id="aimode" title="What the AI does"><option value="gate">Fly through gates</option><option value="marker">Follow a coloured marker</option><option value="object">Follow an object (draw a box)</option><option value="policy">Trained network flies through gates</option></select>
       <div class="ctl"><button id="aifind" title="Looks for a coloured frame in the picture and sets colour and tolerance by itself">Find gate</button><button id="aipick" title="Then click the colour in the picture">Pick colour</button><button id="ailock" disabled title="Keep the target as big as it is now">Hold this distance</button><button id="ailand" hidden title="Stops, goes straight down and switches the motors off (simulator)">Land</button></div>
       <div class="ctl" id="aipolrow" hidden><label class="fbtn">Load policy.onnx<input type="file" id="aionnx" accept=".onnx"></label><label class="nogame" title="So the network knows which gate comes next (the built-in simulator knows it)">gates per lap<input type="number" id="aicount" min="1" max="30" value="8"></label><span class="mute" id="aipolinfo">trained in ai/, needs the gate colour too</span></div>
       <ol id="aichain"></ol>
       <div class="switches">
-        <label><input type="checkbox" id="aisend">Steer for real<small>only with SB down; any stick you move takes over</small></label>
-        <label><input type="checkbox" id="aithr">Throttle too (simulator only)<small>your throttle stick or SB up takes it back</small></label>
+        <label><input type="checkbox" id="aisend">Steer for real<small>while SB is down; a stick you move takes over</small></label>
+        <label><input type="checkbox" id="aithr">Throttle too<small>simulator only; your stick or SB up takes it back</small></label>
       </div>
       <div class="aibars">
         <div><span>roll</span><div class="aibar"><i id="ai_ail"></i><u id="pl_ail"></u></div><b id="ai_ailv">–</b></div>
@@ -215,8 +246,63 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
         <div class="row">working at <b id="aifps">–</b></div>
         <div class="row">sent to the quad <b id="aibridge">off</b></div>
       </details>
+    </div></aside>
+  <div id="low">
+  <section class="mfd" id="d_pfd"><div class="scr"><div class="pfdcard"><canvas id="hz" width="800" height="400" title="Primary flight display"></canvas></div></div></section>
+  <section class="mfd" id="d_mid"><div class="keys"></div><div class="scr"></div></section>
+  <section class="mfd" id="d_right"><div class="keys"></div><div class="scr"></div></section>
+  </div>
+  <div id="pages" hidden>
+    <div class="pg" data-p="sim" data-n="Simulator"><div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div><div class="simset"><label class="nocube" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label>course<select id="gcourse"></select></label><label class="nocube">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label>flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label><label>gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label>ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label><label class="gchk oncube"><input type="checkbox" id="gline">route</label><label class="gchk"><input type="checkbox" id="gsound">sound</label></div><div class="gbest"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="oncube">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span></div><div class="gdev"><span id="gpad"></span><button id="gwiz">Set up sticks</button></div></div>
+    <div class="pg split" data-p="bat" data-n="Battery" data-t="Battery and link"><div class="needsvolt"><h2>Battery</h2>
+      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
+      <div class="row">per cell <b id="cell">–</b></div>
+      <div class="bar"><i id="batbar"></i></div>
+      <div class="row">current <b id="amp">–</b></div>
+      <div class="row">used <b id="mah">–</b></div>
+      <div class="row">time left <b id="tleft">–</b></div>
+      <div class="row">lowest cell <b id="mincell">–</b></div>
+    </div><div class="radioonly"><h2>Link</h2>
+      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
+      <div class="bar"><i id="lqbar"></i></div>
+      <div class="row">RSSI <b id="rssi">–</b></div>
+      <div class="row">SNR <b id="rsnr">–</b></div>
+      <div class="row">TX power <b id="tpwr">–</b></div>
+      <div class="row">downlink LQ <b id="tqly">–</b></div>
+    </div></div>
+    <div class="pg side" data-p="map" data-n="Map"><div id="map"></div><div>
+      <div class="row">distance to home <b id="dist">–</b></div>
+      <div class="row">speed <b id="gspd">–</b></div>
+      <div class="row">max speed <b id="maxspd">–</b></div>
+      <div class="row">limits (profile) <b id="zonetxt">–</b></div>
+      <div class="ctl"><button id="tilesave" title="Download the map tiles of this view and 3 zoom levels deeper for use without internet">Save area offline</button><button id="tileclear">Clear map cache</button><span class="mute" id="tileinfo"></span></div>
+    </div></div>
+    <div class="pg side" data-p="path" data-n="Path">
+      <canvas id="fpath" width="300" height="220" class="cv"></canvas>
+      <div><div class="mute" id="fpinfo" style="font-size:12px;margin-top:6px">–</div>
+      <div class="ctl"><button id="tunebtn" title="Fit drag, angle limit and response time to the recorded flight (or the replayed one)">Auto-tune from flight</button><button id="tunereset">Reset</button></div>
+      <div class="mute" id="tuneinfo" style="font-size:12px"></div>
+    </div></div>
+    <div class="pg" data-p="speed" data-n="Speed">
+      <div class="grid2"><div><span class="big" id="spdbig">–</span><span class="unit">km/h</span></div><div><span class="big" id="alt">–</span><span class="unit">m</span></div></div>
+      <div class="row">speed in m/s <b id="spdms">–</b></div>
+      <div class="row">fastest this session <b id="spdmax">–</b></div>
+      <div class="row">climb <b id="vspd">–</b></div>
+      <div class="row">highest this session <b id="maxalt">–</b></div>
     </div>
-    <div class="card radioonly" id="mn"><h2>Manoeuvres</h2>
+    <div class="pg four" data-p="trend" data-n="Trends">
+      <div class="ch needsvolt"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
+      <div class="ch needsvolt"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
+      <div class="ch radioonly"><div class="row">link quality <b id="c_rqly">–</b></div><canvas class="chart" id="ch_rqly"></canvas></div>
+      <div class="ch"><div class="row">height <b id="c_alt">–</b></div><canvas class="chart" id="ch_alt"></canvas></div>
+    </div>
+    <div class="pg side sticks" data-p="stk" data-n="Sticks"><div class="gimbals"><div><canvas id="gl" width="150" height="150"></canvas><span>yaw · throttle</span></div><div><canvas id="gr" width="150" height="150"></canvas><span>roll · pitch</span></div></div><div>
+      
+      <div class="sws radioonly" id="sws"></div>
+      <div class="radioonly"><div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div></div>
+      <div class="mute" id="stkmsg" style="margin-top:6px;font-size:12px">needs USB-VCP = LUA on the radio</div>
+    </div></div>
+    <div class="pg" data-p="mn" data-n="Manoeuvres" id="mn">
       <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="22">DOUBLET</option><option value="23">3-2-1-1</option><option value="24">PRBS</option><option value="25">MULTISTEP</option><option value="26">RAMP</option><option value="27">SNAP</option><option value="28">FF test</option><option value="29">CROSS</option><option value="14">SWEEP</option><option value="30">YAW SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option><option value="31">WINDROSE</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
         <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
       <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
@@ -225,30 +311,14 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
       <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
       <div class="row" id="mnmsg"></div>
     </div>
-    <div class="card needsvolt"><h2>Battery</h2>
-      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
-      <div class="row">per cell <b id="cell">–</b></div>
-      <div class="bar"><i id="batbar"></i></div>
-      <div class="row">current <b id="amp">–</b></div>
-      <div class="row">used <b id="mah">–</b></div>
-      <div class="row">flight time left <b id="tleft">–</b></div>
-      <div class="row">min cell this session <b id="mincell">–</b></div>
-    </div>
-    <div class="card radioonly"><h2>Link</h2>
-      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
-      <div class="bar"><i id="lqbar"></i></div>
-      <div class="row">RSSI <b id="rssi">–</b></div>
-      <div class="row">SNR <b id="rsnr">–</b></div>
-      <div class="row">TX power <b id="tpwr">–</b></div>
-      <div class="row">downlink LQ <b id="tqly">–</b></div>
-    </div>
-    <div class="card" id="sescard"><h2>Session recording</h2>
+    <div class="pg" data-p="cam" data-n="Camera"><div class="simset"><label class="nogame">picture from<select id="vsel" title="Where the picture comes from"></select></label><label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label></div><div class="row"><span><label><input type="checkbox" id="vovon" checked>flight line</label></span><b id="vinfo"></b></div><p class="mute">Camera tilt and field of view must be the same as in the game or on the quad: the AI and the flight line need them.</p></div>
+    <div class="pg" data-p="rec" data-n="Recording">
       <div class="row">this session <b id="recinfo">–</b></div>
       <div class="ctl"><button id="recnew" title="Close this session and start a new one">New session</button><button id="expcsv">CSV</button><button id="expgpx" title="Track for Google Earth and map apps">GPX</button><button id="expjson" title="Session file for replay">Session file</button></div>
       <div class="ctl"><label class="fbtn">Replay a file …<input type="file" id="rpfile" accept=".json,.csv" hidden></label><span class="mute" style="font-size:12px">session file, CSV from this page or from live_telemetry.py</span></div>
       <div class="tblwrap" style="max-height:220px;overflow-y:auto;margin-top:8px"><table id="seslist"></table></div>
     </div>
-    <div class="card" id="conncard"><h2>Connection</h2>
+    <div class="pg" data-p="con" data-n="Connection">
       <details id="connhelp" open><summary>Step by step</summary>
         <ol class="steps">
           <li><b>Radio:</b> switch the Pocket on, pick the quad's model. Once: <b>SYS</b> → PAGE&gt; to <b>Hardware</b> → <b>USB-VCP = LUA</b> (values and manoeuvres) or <b>Telemetry Mirror</b> (values only).</li>
@@ -261,51 +331,9 @@ body.night{background:#000}body.night :is(header,#annun,.card:not(#vidcard),foot
       </details>
       <div class="ctl"><button id="usbbtn2">Connect radio</button><button id="logsave">Save log</button><button id="logclear">Clear</button></div>
       <div class="slog" id="slog"></div>
-    </div>
-  </aside>
-  <div class="lower">
-  <section class="col" id="c1">
-    <div class="card"><h2>Map</h2><div id="map"></div>
-      <div class="row">distance to home <b id="dist">–</b></div>
-      <div class="row">speed <b id="gspd">–</b></div>
-      <div class="row">max speed <b id="maxspd">–</b></div>
-      <div class="row">limits (profile) <b id="zonetxt">–</b></div>
-      <div class="ctl"><button id="tilesave" title="Download the map tiles of this view and 3 zoom levels deeper for use without internet">Save area offline</button><button id="tileclear">Clear map cache</button><span class="mute" id="tileinfo"></span></div>
-    </div>
-    <div class="card"><h2>Speed and height</h2>
-      <div class="grid2"><div><span class="big" id="spdbig">–</span><span class="unit">km/h</span></div><div><span class="big" id="alt">–</span><span class="unit">m</span></div></div>
-      <div class="row">speed in m/s <b id="spdms">–</b></div>
-      <div class="row">fastest this session <b id="spdmax">–</b></div>
-      <div class="row">climb <b id="vspd">–</b></div>
-      <div class="row">highest this session <b id="maxalt">–</b></div>
-    </div>
-    
-  </section>
-  <section class="col">
-    <div class="card" id="stk"><h2>Sticks and switches</h2>
-      <div class="gimbals"><div><canvas id="gl" width="150" height="150"></canvas><span>yaw · throttle</span></div><div><canvas id="gr" width="150" height="150"></canvas><span>roll · pitch</span></div></div>
-      <div class="sws radioonly" id="sws"></div>
-      <div class="radioonly"><div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div></div>
-      <div class="mute" id="stkmsg" style="margin-top:6px;font-size:12px">needs USB-VCP = LUA on the radio</div>
-    </div>
-    <div class="card" id="fpcard"><h2>Predicted flight path</h2>
-      <canvas id="fpath" width="300" height="220" class="cv"></canvas>
-      <div class="mute" id="fpinfo" style="font-size:12px;margin-top:6px">–</div>
-      <div class="ctl"><button id="tunebtn" title="Fit drag, angle limit and response time to the recorded flight (or the replayed one)">Auto-tune from flight</button><button id="tunereset">Reset</button></div>
-      <div class="mute" id="tuneinfo" style="font-size:12px"></div>
-    </div>
-    
-    <div class="card"><h2>Last 2 minutes</h2>
-      <div class="ch needsvolt"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
-      <div class="ch needsvolt"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
-      <div class="ch radioonly"><div class="row">link quality <b id="c_rqly">–</b></div><canvas class="chart" id="ch_rqly"></canvas></div>
-      <div class="ch"><div class="row">height <b id="c_alt">–</b></div><canvas class="chart" id="ch_alt"></canvas></div>
-    </div>
-  </section>
-  </div>
+    <footer id="foot">–</footer></div>
   </div>
 </main>
-<footer id="foot">–</footer>
 <section class="tab" id="t_bb" hidden>
   <div class="card drop" id="bbdrop">
     <h2>Blackbox analysis</h2>
@@ -795,7 +823,7 @@ function predOnMap(P, d) {
 
 // annunciator strip (like a cockpit caution panel) and ring gauges
 function annunciators(d) {
-  const live = d.age != null && d.age < 2, cells = cellsOf(d), cell = d.volt ? d.volt / cells : null, sats = d.sats;
+  const live = d.age != null && d.age < 2, cells = cellsOf(d), cell = d.volt ? d.volt / cells : null;
   const st = (v, warn, bad, lowIsBad = true) => v == null ? '' : lowIsBad ? (v < bad ? 'bad' : v < warn ? 'warn' : 'ok') : (v > bad ? 'bad' : v > warn ? 'warn' : 'ok');
   const sim = d.link === 'liftoff' || d.link === 'game', big = (v, u) => [v, u];
   const items = [
@@ -805,7 +833,6 @@ function annunciators(d) {
     ['Per cell', cell == null ? null : big(cell.toFixed(2), 'V'), live ? st(cell, 3.6, 3.5) : ''],
     ['Time left', window.GSX && !sim ? big(($('tleft').textContent.match(/\d+:\d+/) || ['–'])[0], 'min') : null, ''],
     ['Link', d.rqly == null || sim ? null : big(d.rqly, '%'), live ? st(d.rqly, 70, 50) : ''],
-    ['Satellites', sats == null || sim ? null : big(sats, ''), live ? st(sats, 8, 6) : ''],
     ['Manoeuvre', d.mnvr ? big(d.mnvr.state === 'run' ? 'running' : d.mnvr.sb === 1 ? 'ready' : 'off', '') : null, d.mnvr && d.mnvr.state === 'run' ? 'warn' : ''],
   ];
   if (window.GSX) items.push(...GSX.annItems(d).map(([k, v, c]) => [k === 'ZONE' ? 'Limit used' : k, big(v, ''), c]));
@@ -1181,17 +1208,15 @@ async function listCams() {
   if (pick) $('vsel').value = pick.deviceId;
   else if (!devs.length && $('vsel').querySelector('option[value=screen]')) $('vsel').value = 'screen';   // no camera: offer the simulator window
 }
-// the picture is the stage; without one the flight display takes its place
-const PFD = document.querySelector('.pfdcard');
-function showVideo(on) { $('vidcard').classList.toggle('on', on); if (on) $('c1').prepend(PFD); else $('vidcard').after(PFD); }
+// the picture is the front window; what went wrong with it stands in the window itself
+function showVideo(on, err) { $('vidcard').classList.toggle('on', on); $('verr').hidden = !err; $('verr').textContent = err || ''; if (window.DECK) DECK.fit(); }
 function stopVideo() { if (window.GAME) GAME.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startVideo() {
-  stopVideo();
+  stopVideo(); const id = $('vsel').value;
   try {
-    const id = $('vsel').value;
     if (id === 'screen') {                             // the simulator window: Liftoff in windowed or borderless mode
       stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60}, width: {max: 1920}, height: {max: 1200}}, audio: false, selfBrowserSurface: 'exclude'});   // more pixels only cost time
-      stream.getVideoTracks()[0].addEventListener('ended', () => { $('vinfo').textContent = 'window capture ended'; });
+      stream.getVideoTracks()[0].addEventListener('ended', () => { showVideo(true, 'The window is gone. Press Game window to choose it again.'); });
     } else
     stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, width: {ideal: 1280}} : true, audio: false});
     $('vid').srcObject = stream;
@@ -1202,8 +1227,7 @@ async function startVideo() {
     showVideo(true); $('vbtn').textContent = 'Stop picture';
     stopDemo(id === 'screen' ? 'game window as video' : 'camera as video');
   } catch (e) {
-    showVideo(true);
-    $('vinfo').textContent = 'No camera: ' + e.message + ' (receiver plugged in? another app using it?)';
+    showVideo(true, (id === 'screen' ? 'No window: ' : 'No camera: ') + e.message + (id === 'screen' ? '' : '. Is the receiver plugged in? Does another app use it?')); $('vinfo').textContent = '–';
   }
 }
 $('vbtn').onclick = async () => {
@@ -1213,13 +1237,12 @@ $('vbtn').onclick = async () => {
 };
 $('vsel').onchange = startVideo;
 $('vwin').onclick = async () => {                   // straight to the window picker, without asking for a camera first
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { showVideo(true); $('vinfo').textContent = 'This browser cannot capture a window; use Chrome or Edge on a PC.'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { showVideo(true, 'This browser cannot show another window. Use Chrome or Edge on a PC.'); return; }
   if (!$('vsel').querySelector('option[value=screen]')) await listCams();
   $('vsel').value = 'screen'; await startVideo();
 };
-$('vbig').onclick = () => {                         // video across the whole page width
-  $('vbig').textContent = document.querySelector('main').classList.toggle('wide') ? 'Smaller' : 'Bigger';
-};
+$('vbig').onclick = () => { $('vbig').textContent = document.querySelector('main').classList.toggle('big') ? 'Smaller' : 'Bigger'; DECK.fit(); };
+for (const b of document.querySelectorAll('#novid button')) { b.onclick = () => $(b.dataset.for).click(); if (b.dataset.for === 'vwin') b.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
 // the flown track: the tool sends only the points this page does not have yet
@@ -1261,6 +1284,55 @@ if (SERVED && window.EventSource) {
     if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
   };
 }
+</script>
+<script id="cockpit">
+// ---- the cockpit: every page has its fixed display; the front window gets all the room the screen has left
+const DECK = window.DECK = (() => {
+  const main = document.querySelector('main'), body = document.body.classList, store = $('pages'), pages = {}, now = {}, slots = {left: $('d_left'), mid: $('d_mid'), right: $('d_right')};
+  for (const p of [...store.children]) pages[p.dataset.p] = p;
+  const HOME = {mid: ['map', 'path', 'speed', 'trend'], right: ['stk', 'mn', 'cam', 'rec', 'con']}, LEFT = ['sim', 'bat', 'stk'], ALL = ['sim', 'bat', 'map', 'path', 'speed', 'trend', 'stk', 'mn', 'cam', 'rec', 'con'];
+  let want = {mid: 'map', right: 'stk', one: 'bat'}, key = '';
+  try { Object.assign(want, JSON.parse(localStorage.getItem('deck') || '{}')); } catch (e) {}
+  const wide = () => innerWidth >= 1320, tall = () => wide() && innerHeight >= 1050, there = p => p === 'sim' ? body.contains('game') : p === 'bat' ? !body.contains('novolt') : p === 'mn' ? !body.contains('sim') : true;
+  const slotOf = p => Object.keys(slots).find(k => slots[k].contains(pages[p]));
+  function show(p, keep) {
+    const k = slotOf(p); if (!k) return; now[k] = p; const box = slots[k];
+    for (const q of box.querySelectorAll('.pg')) q.hidden = q !== pages[p];
+    for (const b of box.querySelectorAll('.keys button')) { b.classList.toggle('on', b.dataset.p === p); b.setAttribute('aria-pressed', b.dataset.p === p); }
+    if (keep) { want[k === 'mid' && !wide() ? 'one' : k] = p; try { localStorage.setItem('deck', JSON.stringify(want)); } catch (e) {} }
+    if (p === 'map') redraw();
+  }
+  const redraw = () => { if (typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 40); };
+  function arrange() {
+    const w = wide(), k = [w, tall(), ...['game', 'sim', 'novolt'].map(c => body.contains(c))].join(); if (k === key) return; const game = body.contains('game') && !/^\w+,\w+,true/.test(key); key = k;
+    let left = w ? LEFT.filter(there).slice(0, 1) : []; if (tall() && left[0] === 'bat') left.push('trend');            // a high screen: battery and curves together
+    const plan = w ? {left, mid: HOME.mid, right: HOME.right} : {left, mid: ALL, right: []};
+    for (const p in pages) store.append(pages[p]);
+    for (const s in slots) {
+      const list = plan[s].filter(p => there(p) && (s === 'left' || !left.includes(p))), box = slots[s], keys = box.querySelector('.keys'); box.hidden = !list.length;
+      box.querySelector('.scr').append(...list.map(p => pages[p]));
+      if (s === 'left') { keys.replaceChildren(Object.assign(document.createElement('span'), {textContent: list.map(p => pages[p].dataset.t || pages[p].dataset.n).join(', ').replace(', T', ', t')})); for (const p of list) pages[p].hidden = false; continue; }
+      keys.replaceChildren(...list.map(p => { const b = document.createElement('button'); b.textContent = pages[p].dataset.n; b.dataset.p = p; b.onclick = () => show(p, true); return b; }));
+      const first = want[s === 'mid' && !w ? 'one' : s]; if (list.length) show(!w && game && list.includes('sim') ? 'sim' : list.includes(first) ? first : list[0]);
+    }
+    fit();
+  }
+  // the picture's own shape decides: no black bands, and the displays share what is left
+  function fit() {
+    const v = $('vid'), game = body.contains('game'), ar = !game && $('vidcard').classList.contains('on') && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, set = (n, x) => { if (main.style.getPropertyValue(n) !== x) main.style.setProperty(n, x); };
+    set('--ar', ar.toFixed(3)); redraw(); if (innerWidth < 900) return;
+    const G = 10, W = document.documentElement.clientWidth - 2 * G, H = innerHeight - document.querySelector('header').offsetHeight - 2 * G, big = main.classList.contains('big'), w = wide() && !big, F = 16;
+    const rest = $('coaming').offsetHeight + (game ? $('gamebar').offsetHeight : 0) + F, low = big ? 0 : Math.max(236, Math.min(330, H * 0.3)) + G, room = Math.max(280, H - low - rest);
+    const most = W - (w ? 2 * (300 + G) : 320 + G) - F, pw = w ? Math.min(room * ar, most) : most, ph = Math.min(room, pw / ar);
+    const top = big ? H : Math.max(ph + rest, Math.min(570, H - low)), under = Math.max(240, H - top - G);
+    set('--pw', Math.round(pw + F) + 'px'); set('--top', Math.round(top) + 'px'); set('--low', Math.round(under) + 'px'); set('--pfd', Math.round(Math.min(2 * (under - 14) + 14, W * 0.42)) + 'px');
+  }
+  addEventListener('resize', () => { arrange(); fit(); });
+  new MutationObserver(arrange).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  for (const e of ['loadedmetadata', 'resize']) $('vid').addEventListener(e, fit);
+  if (window.ResizeObserver) { const r = new ResizeObserver(() => fit()); r.observe($('coaming')); r.observe($('gamebar')); r.observe(document.querySelector('header')); }
+  arrange(); if (tall()) $('aitune').open = true; return {show, fit};
+})();
 </script>
 <script id="bbl-decoder">
 // Betaflight blackbox (.BBL / .BFL) decoder, written for this page (no libraries).
@@ -1693,7 +1765,7 @@ function showTab(k) {
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
   try { localStorage.setItem('tab', k); } catch (e) {}
   if (k === 'bat') batRender();
-  if (k === 'live' && typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 50);
+  if (k === 'live' && window.DECK) DECK.fit();
   if (k === 'bb' && BBV.a) setTimeout(bbCharts, 30);
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
@@ -2968,7 +3040,7 @@ function drawChain(d) {
   const P = points(d), open = P.findIndex(p => p[1] === false);
   P.forEach(([name, ok, text, act, label], i) => {
     let r = rows[i]; if (!r) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), a = document.createElement('button'); li.append(b, s, a); chain.append(li); r = rows[i] = {li, b, s, a, k: ''}; a.onclick = () => { const e = $(r.act); if (e) e.click(); }; }
-    const cls = ok === true ? 'yes' : ok === null ? 'open' : i === open ? 'now' : 'no', k = cls + name + text + act; if (r.k === k) return; r.k = k; r.b.textContent = name; r.li.className = cls; r.s.textContent = text; r.act = act; r.a.hidden = !act; r.a.textContent = label || '';
+    const cls = ok === true ? 'yes' : ok === null ? 'open' : i === open ? 'now' : 'no', k = cls + name + text + act; if (r.k === k) return; r.k = k; r.b.textContent = name; r.li.title = text; r.li.className = cls; r.s.textContent = text; r.act = act; r.a.hidden = !act; r.a.textContent = label || '';
   });
   const fly = open < 0 && C.on, head = fly ? (C.landed ? 'Landed' : C.landing ? 'Landing' : C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : $('aithr').checked && simLink() ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'AI may fly' ? 'hand over to the AI' : P[open][0] === 'Steering' ? 'turn on steering' : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'choose a picture' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
   say('aihead', head); $('ailand').hidden = !(C.on && inSim()); say('ailand', C.landing ? 'Fly on' : 'Land'); $('aicard').classList.toggle('flying', fly);
