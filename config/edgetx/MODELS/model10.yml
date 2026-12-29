@@ -489,6 +489,36 @@ logicalSw:
     delay: 0
     duration: 0
     andsw: NONE
+  21:
+    func: FUNC_AND
+    def: SA2,NONE
+    delay: 0
+    duration: 4
+    andsw: NONE
+  22:
+    func: FUNC_OR
+    def: SC1,SD2
+    delay: 0
+    duration: 0
+    andsw: NONE
+  23:
+    func: FUNC_AND
+    def: SB0,!L23
+    delay: 2
+    duration: 0
+    andsw: "!L22"
+  24:
+    func: FUNC_AND
+    def: SB1,!L23
+    delay: 2
+    duration: 0
+    andsw: "!L22"
+  25:
+    func: FUNC_AND
+    def: SB2,!L23
+    delay: 2
+    duration: 0
+    andsw: "!L22"
 customFn:
   0:
     swtch: ON
@@ -504,8 +534,8 @@ customFn:
     def: gv(0),1x
   3:
     swtch: SA2
-    func: PLAY_VALUE
-    def: gv(0),1x
+    func: PLAY_TRACK
+    def: armed,1x
   4:
     swtch: L1
     func: PLAY_TRACK
@@ -530,6 +560,42 @@ customFn:
     swtch: L1
     func: HAPTIC
     def: 2,10
+  13:
+    swtch: SA2
+    func: PLAY_VALUE
+    def: gv(0),1x
+  14:
+    swtch: SA0
+    func: PLAY_TRACK
+    def: "disarm,!1x"
+  15:
+    swtch: L24
+    func: PLAY_TRACK
+    def: angmod,1x
+  16:
+    swtch: L25
+    func: PLAY_TRACK
+    def: angmod,1x
+  17:
+    swtch: L26
+    func: PLAY_TRACK
+    def: angmod,1x
+  18:
+    swtch: L26
+    func: PLAY_TRACK
+    def: auto,1x
+  19:
+    swtch: SC1
+    func: PLAY_TRACK
+    def: "turton,!1x"
+  20:
+    swtch: SC2
+    func: PLAY_TRACK
+    def: "buzact,!1x"
+  21:
+    swtch: SD2
+    func: PLAY_TRACK
+    def: "rscmon,!1x"
 screens:
   0:
     type: SCRIPT
@@ -799,6 +865,25 @@ telemetrySensors:
     subId: 0
     type: TYPE_CUSTOM
     unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  14:
+    id1:
+      id: 33
+    id2:
+      instance: 0
+    label: "FM"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 42
     prec: 0
     autoOffset: 0
     filter: 0

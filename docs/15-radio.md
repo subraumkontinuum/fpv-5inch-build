@@ -37,7 +37,7 @@ The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a 
 - [ ] Betaflight Receiver tab: roll, pitch, yaw, throttle move the right bars in the right direction (AETR), centre ≈ 1500
 - [ ] Throttle stick down ≈ 1000 µs in **every** dial position; dial left with stick up ≈ 1500 µs (50 %), dial right ≈ 2000 µs
 - [ ] Modes tab with the radio on: SA arms, Angle always on, SC middle = turtle, SC down = beeper, SD = GPS Rescue
-- [ ] Callouts heard: dial value every 5 %, value on arming
+- [ ] Callouts heard: flight mode on every SB move and after arming, dial value every 5 %
 - [ ] Failsafe: radio off → RXLOSS within a second
 - [ ] Only one quad powered at a time (both are bound to the same phrase)
 - [ ] **Old models without the dial** (e.g. `POCKET`, `FPV DRONE`): after the unlock they would fly the quad **untamed at full power**. Delete them on the radio or move their files from `MODELS/` into `BACKUP/` on the SD card
@@ -180,10 +180,27 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 
 | Trigger | Action | Value |
 |---|---|---|
-| SA down | Play track | "armed" |
+| SA down | Play track | "armed", the dial value, then the flight mode |
 | SA up | Play track | "disarmed" |
+| SB moved | Play track | the flight mode, see below |
 | L01 | Play value | RxBt, repeat every 10 s |
 | L02 | Play track | "telemetry low" / haptic |
+
+### Flight mode callouts
+
+The ready-made models say the flight mode, so it cannot be mixed up. They say it when the model is loaded, every time SB moves, once more right after arming, and when turtle mode or GPS Rescue goes off again:
+
+| SB | Velox, Argus | Meteor75 |
+|---|---|---|
+| 1000 | "angle mode" | "angle mode" |
+| 1500 (middle) | "angle mode" | **"acro mode"** and a vibration |
+| 2000 | "angle mode, auto" | "angle mode, auto" |
+
+"Auto" means: in this position manoeuvres and the AI may steer. The other switches: "turtle mode on", "buzzer active", "rescue mode active". Flipping quickly through the middle stays silent there. The `Sim` model says no flight mode: the game decides that, not the radio.
+
+**Cross-check with the quad:** the callout follows the switch. The quad itself reports the mode it is really in (telemetry sensor `FM`), and `mnvr.lua` compares the two. If they differ for 3 s, for example because the Velox model is selected while the Meteor75 flies, the radio says "switch warning" and the real mode, vibrates, and repeats it every 5 s.
+
+All of it uses the standard English EdgeTX voice files, nothing to copy. Built as L22 to L26 and special functions 14 to 23 in [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); a test plays the switch sequence through with the switch logic of EdgeTX.
 
 Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment and check the voice warning, then set it back to 21.0 V.
 
@@ -303,7 +320,7 @@ Live telemetry and map on the PC: [ground station](30-ground-station.md). 31 scr
 - [ ] Channel monitor: throttle down = −100 in every dial position, in every model
 - [ ] Betaflight Receiver and Modes tabs checked on each quad
 - [ ] Failsafe test done (radio off → RXLOSS)
-- [ ] Voice: armed/disarmed, dial value, battery and link alarms heard
+- [ ] Voice: armed/disarmed, flight mode, dial value, battery and link alarms heard
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
 

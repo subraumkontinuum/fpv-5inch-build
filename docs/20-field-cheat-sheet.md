@@ -28,7 +28,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 | three quarters | ≈ 88 % / 90 % | ≈ 89 % / 90 % | 60° |
 | fully right | 100 % / 100 % | 100 % / 100 % | – |
 
-In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (right) or sinks (left) at the same stick. Never near the ground. The radio announces the value on every 5 % change and again when arming: **listen before every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
+In flight: turn **slowly, about 5 % at a time, with height**; the quad climbs (right) or sinks (left) at the same stick. Never near the ground. The radio announces the value on every 5 % change and again when arming, followed by the flight mode ("angle mode"): **listen at every arm**. The OSD throttle value tops out at the dial's throttle %. Turn further only after a few relaxed packs.
 
 ## Battery
 

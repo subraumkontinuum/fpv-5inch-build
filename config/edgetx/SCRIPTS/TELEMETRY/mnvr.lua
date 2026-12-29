@@ -343,12 +343,32 @@ local function pcIO(now, sb)
   end
 end
 
+-- The model says the flight mode of the SB position. This compares it with the mode the quad reports (sensor FM) and
+-- speaks up, every 5 s, when they differ for 3 s: wrong model chosen, or the modes in Betaflight were changed.
+local SAY = { ANGL = 'angmod.wav', ACRO = 'acrmod.wav', AIR = 'acrmod.wav', HOR = 'hznmod.wav' }
+local acroMid, fmT, fmOk = false, 0, 0
+local function modeCheck(now, sb)
+  if now - fmT < 20 then return end
+  fmT = now
+  local v = getValue('FM')
+  local fm = type(v) == 'string' and string.match(v, '^%u+') or ''
+  local want = acroMid and sb > -512 and sb <= 512 and 'acrmod.wav' or 'angmod.wav'
+  if SAY[fm] == nil or SAY[fm] == want then fmOk = now
+  elseif now - fmOk > 300 then
+    fmOk = now + 200
+    playFile('SYSTEM/swalert.wav'); playFile(SAY[fm])   -- "switch warning, acro mode"
+    if playHaptic then playHaptic(40, 0) end
+    if state == 'idle' then msg = 'QUAD IS IN ' .. fm end
+  end
+end
+
 local function step()
   local sb, now = getValue(TRIG), getTime()
   local down, mid = sb > 512, sb > -512 and sb <= 512
   local wasDown = lastSB ~= nil and lastSB > 512
   local wasUp = lastSB ~= nil and lastSB <= -512
   pcIO(now, sb)
+  modeCheck(now, sb)
   local pc = now - pcSeen < 100
 
   if state == 'run' then
@@ -395,6 +415,9 @@ local function step()
 end
 
 local function init()
+  local m = model.getInfo and model.getInfo()
+  acroMid = m and m.name == 'Meteor75'                -- the only model with Acro in the middle of SB
+  fmOk = getTime()
   out(0, 0, 0, 0)
 end
 

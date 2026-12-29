@@ -144,3 +144,19 @@ print('replay: most roll', mx3, 'most yaw', mx5)
 assert(math.abs(mx3 - 30) <= 1, 'roll 50 % stick at 60 % travel replays as 30 %')
 assert(math.abs(mx5 - 50) <= 1, 'yaw replays unscaled')
 print('macro travel ok')
+
+-- flight mode: the model says what SB should give, the script speaks up when the quad reports something else
+print('--- flight mode check')
+local function modes(name, sb, fm, secs)
+  model.getInfo = function() return { name = name } end
+  vals.sb, vals.FM = -1024, nil; s.init(); tick(5); log = {}
+  vals.sb, vals.FM = sb, fm; tick(math.floor(secs * 100 / 3)); local n = 0
+  local said = ''
+  for i, l in ipairs(log) do if l:find('swalert') then n = n + 1; said = log[i + 1] or '' end end
+  return n, said
+end
+local function want(ok, what) if not ok then print('FAIL ' .. what); os.exit(1) end print('ok   ' .. what) end
+want(modes('Meteor75', 0, 'AIR*', 8) == 0 and modes('Meteor75', -1024, 'ANGL', 8) == 0 and modes('Velox 5in', 0, 'ANGL', 8) == 0, 'same mode: silent')
+local n, l = modes('Velox 5in', 0, 'ACRO', 4); want(n == 1 and l:find('acrmod'), 'Velox model on a quad in Acro: warns and says acro mode')
+want(modes('Velox 5in', 0, 'AIR', 14) == 3, 'again every 5 s'); want(modes('Meteor75', 0, 'ANGL', 2) == 0, 'no warning in the first 3 s')
+want(modes('Velox 5in', -1024, 'RTH', 8) == 0 and modes('Velox 5in', -1024, '!FS!', 8) == 0 and modes('Velox 5in', -1024, nil, 8) == 0, 'rescue, failsafe, no telemetry: silent')

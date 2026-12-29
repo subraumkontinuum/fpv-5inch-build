@@ -12,6 +12,10 @@ Scripted manoeuvres (all models): SCRIPTS/TELEMETRY/mnvr.lua writes GV4-6 (roll/
 L15 = SB down AND GV7 > 0 AND sticks centred (L11-L14); then GV4-6 are added to CH1/CH2/CH4. Throttle is never touched.
 Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on this Pocket with ELRS + Betaflight);
 alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
+Flight mode callouts (standard English voice files): "angle mode" / "acro mode" whenever SB moves, when the model is loaded, again
+right after "armed", and when turtle or rescue goes off again. L22 = 0.4 s after arming, L23 = turtle or rescue on, L24-L26 = SB up /
+middle / down (0.2 s delay, so flipping through the middle stays silent). SB down adds "auto": manoeuvres and the AI may steer there.
+What the quad itself reports (sensor FM) is compared in mnvr.lua. The Sim model says no mode: the game decides that.
 """
 from pathlib import Path
 
@@ -64,7 +68,8 @@ def mix(ch, src, weight=100, offset=0, mltpx='ADD', name='', sw='NONE'):
 '''
 
 
-def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210):
+def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210, middle='angmod', sd='rscmon'):
+    # middle: flight mode in the middle of SB; sd: what SD switches on (rscmon = GPS Rescue, buzact = beeper); None = the Sim, no modes
     # warn / land: RxBt in 0.1 V (6S: 21.6 / 21.0 V, 1S: 3.6 / 3.5 V)
     dial_cond = '"!L3"' if hold else 'ON'
     expos = (expo('Ail', 0, 'GV2', name='Ail') + expo('Ele', 1, 'GV2', name='Ele') + expo('Thr', 2, name='Thr')
@@ -124,6 +129,36 @@ def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210):
     func: HAPTIC
     def: 1,1x
 ''' if hold else ''
+    lsw_mode = '' if middle is None else f'''  21:
+    func: FUNC_AND
+    def: SA2,NONE
+    delay: 0
+    duration: 4
+    andsw: NONE
+  22:
+    func: {'FUNC_OR' if sd == 'rscmon' else 'FUNC_AND'}
+    def: SC1,{'SD2' if sd == 'rscmon' else 'NONE'}
+    delay: 0
+    duration: 0
+    andsw: NONE
+''' + ''.join(f'''  {k}:
+    func: FUNC_AND
+    def: {sb},!L23
+    delay: 2
+    duration: 0
+    andsw: "!L22"
+''' for k, sb in ((23, 'SB0'), (24, 'SB1'), (25, 'SB2')))
+    calls = [('SA2', 'PLAY_VALUE', 'gv(0),1x'), ('SA0', 'PLAY_TRACK', '"disarm,!1x"')]
+    if middle:
+        calls += [('L24', 'PLAY_TRACK', 'angmod,1x'), ('L25', 'PLAY_TRACK', middle + ',1x'), ('L26', 'PLAY_TRACK', 'angmod,1x'), ('L26', 'PLAY_TRACK', 'auto,1x'),
+                  ('SC1', 'PLAY_TRACK', '"turton,!1x"'), ('SC2', 'PLAY_TRACK', '"buzact,!1x"'), ('SD2', 'PLAY_TRACK', f'"{sd},!1x"')]
+        if middle == 'acrmod':
+            calls += [('L25', 'HAPTIC', '3,1x')]              # Acro is also felt
+    cfn_mode = ''.join(f'''  {k}:
+    swtch: {sw}
+    func: {fn}
+    def: {what}
+''' for k, (sw, fn, what) in enumerate(calls, 13))
     module = '''moduleData:
   0:
     type: TYPE_CROSSFIRE
@@ -310,7 +345,7 @@ expoData:
     delay: 0
     duration: 0
     andsw: NONE
-customFn:
+{lsw_mode}customFn:
   0:
     swtch: {dial_cond}
     func: ADJUST_GVAR
@@ -325,8 +360,8 @@ customFn:
     def: gv(0),1x
   3:
     swtch: SA2
-    func: PLAY_VALUE
-    def: gv(0),1x
+    func: PLAY_TRACK
+    def: armed,1x
   4:
     swtch: L1
     func: PLAY_TRACK
@@ -351,7 +386,7 @@ customFn:
     swtch: L1
     func: HAPTIC
     def: 2,10
-screens:
+{cfn_mode}screens:
   0:
     type: SCRIPT
     u:
@@ -363,7 +398,7 @@ screens:
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for fn, args in {'model10.yml': ('Velox 5in', 25, 75, True, False), 'model11.yml': ('Argus 5in', 23, 77),
-                     'model12.yml': ('Sim', 25, 75, False, False),
-                     'model13.yml': ('Meteor75', 25, 75, True, False, 36, 35)}.items():
+                     'model12.yml': ('Sim', 25, 75, False, False, 216, 210, None),
+                     'model13.yml': ('Meteor75', 25, 75, True, False, 36, 35, 'acrmod', 'buzact')}.items():
         (OUT / fn).write_text(model(*args), encoding='utf-8')
         print('wrote', fn)

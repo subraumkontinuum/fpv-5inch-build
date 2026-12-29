@@ -4,6 +4,8 @@
 - no manoeuvre mix replaces a stick channel (REPL); they only ADD while L15 is on
 - the manoeuvre gate L11-L15 has no "duration" (EdgeTX keeps a switch ON for at least that time)
 - L15 needs SB down, GV7 > 0 and centred roll/pitch/yaw sticks
+- the radio says the flight mode at start, on every SB move, after arming and after turtle/rescue (played through with the
+  switch logic of EdgeTX: switches.cpp getLogicalSwitch, functions.cpp isRepeatDelayElapsed)
 """
 import sys, yaml
 from pathlib import Path
@@ -25,6 +27,66 @@ for f in sorted((ROOT / 'config/edgetx/MODELS').glob('model*.yml')):
     if not (chain[0].startswith('Ail') and chain[1].startswith('Ele') and chain[2].startswith('Rud') and ls[13]['andsw'] == 'L13' and chain[4] == 'SB2,L14'):
         bad.append(f'{f.name}: manoeuvre gate L11-L15 changed: {chain}')
     print(f.name, 'checked')
+
+
+class Radio:
+    """Only what the mode callouts need: AND/OR logical switches with delay and duration (0.1 s), play on the rising edge."""
+    def __init__(self, d):
+        self.d, self.sw, self.said, self.t = d, {'SA': 0, 'SB': 0, 'SC': 0, 'SD': 0}, [], 0
+        self.ls = {k: {'st': 0, 'tm': 0, 'on': False} for k, v in d['logicalSw'].items() if v['func'] in ('FUNC_AND', 'FUNC_OR') and k >= 21}
+        self.act = set()
+
+    def on(self, s):
+        if s.startswith('!'):
+            return not self.on(s[1:])
+        if s in ('NONE', 'ON'):
+            return True
+        if s[0] == 'L':
+            return self.ls.get(int(s[1:]) - 1, {'on': False})['on']
+        return self.sw[s[:2]] == int(s[2])
+
+    def run(self, seconds, **sw):
+        self.sw.update(sw)
+        for _ in range(round(seconds * 10)):
+            for k, c in self.ls.items():
+                v = self.d['logicalSw'][k]; a, b = v['def'].split(',')
+                r = (self.on(a) and self.on(b) if v['func'] == 'FUNC_AND' else self.on(a) or self.on(b)) and self.on(v['andsw'])
+                if r:
+                    if c['st'] == 0: c['st'], c['tm'] = 1, v['delay']
+                    if c['st'] == 1:
+                        if c['tm']: r = False
+                        else: c['st'], c['tm'] = 2, v['duration']
+                    if c['st'] == 2: r = not v['duration'] or c['tm'] > 0
+                elif c['st'] == 2 and v['duration'] and c['tm'] > 0: r = True
+                else: c['st'] = c['tm'] = 0
+                c['on'] = r
+            for k, f in sorted(self.d['customFn'].items()):
+                if f['func'] not in ('PLAY_TRACK', 'HAPTIC', 'PLAY_VALUE') or f['swtch'].strip('!')[0] == 'L' and int(f['swtch'].strip('!')[1:]) - 1 not in self.ls: continue
+                if self.on(f['swtch']):
+                    if k not in self.act and not (self.t < 20 and '!1x' in f['def']): self.said.append(f['def'].split(',')[0] if f['func'] == 'PLAY_TRACK' else 'dial' if f['func'] == 'PLAY_VALUE' else 'buzz')
+                    self.act.add(k)
+                else: self.act.discard(k)
+            for c in self.ls.values(): c['tm'] = max(0, c['tm'] - 1)
+            self.t += 1
+        s, self.said = self.said, []
+        return s
+
+
+WANT = {'Meteor75': ('acrmod', ['buzact']), 'Velox 5in': ('angmod', ['rscmon']), 'Argus 5in': ('angmod', ['rscmon'])}
+for f in sorted((ROOT / 'config/edgetx/MODELS').glob('model*.yml')):
+    d = yaml.safe_load(f.read_text()); r = Radio(d); name = d['header']['name']
+    if name not in WANT:
+        continue
+    mid, sd = WANT[name]; feel = ['buzz'] if mid == 'acrmod' else []
+    steps = [('switched on', r.run(3), ['angmod']), ('SB middle', r.run(2, SB=1), [mid] + feel), ('armed', r.run(2, SA=2), ['armed', 'dial', mid] + feel),
+             ('SB down', r.run(2, SB=2), ['angmod', 'auto'])]
+    r.run(0.1, SB=1); steps += [('SB flipped through the middle', r.run(2, SB=0), ['angmod']), ('turtle', r.run(2, SC=1), ['turton']), ('turtle off', r.run(2, SC=0), ['angmod']),
+             ('SD on', r.run(2, SD=2), sd), ('SD off', r.run(2, SD=0), ['angmod'] if sd == ['rscmon'] else []), ('disarmed', r.run(2, SA=0), ['disarm'])]
+    for what, got, want in steps:
+        if got != want:
+            bad.append(f'{name}, {what}: says {got}, wanted {want}')
+    print(name, '|', ' | '.join(f'{w}: {" ".join(g) or "-"}' for w, g, _ in steps))
 if bad:
     print('\n'.join(bad)); sys.exit(1)
+print('OK: every flight mode is spoken')
 print('OK: sticks always override, gate has no hold time')

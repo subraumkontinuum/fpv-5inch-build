@@ -39,6 +39,7 @@ flowchart LR
 - [ ] `ibata_scale = 490`: check against that log, then capacity 680 and used mAh in the OSD
 - [ ] Voltage and link quality live on the page with the quad powered
 - [ ] Order Gemfan 1811 spares
+- [ ] Copy the new radio models and `mnvr.lua`, hear every flight mode once ([callouts](15-radio.md#flight-mode-callouts))
 - [ ] First Acro: simulator, then outdoors over grass
 - [ ] Manoeuvres on the whoop: one from the radio, one from the page
 

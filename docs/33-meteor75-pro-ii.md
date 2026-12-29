@@ -12,7 +12,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 
 1. **Switches:** AUX 1 to 4 all on **1000**, all four levers the same way ([which way is up?](15-radio.md#switches-target-layout-every-model)). Dial fully left.
 2. Battery in, seated like last time. Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
-3. Arm with throttle down and do not touch it: the first arming takes a second longer, the gyro is zeroed.
+3. Arm with throttle down and listen: "armed", the dial value, **"angle mode"**. Do not touch it yet: the first arming takes a second longer, the gyro is zeroed.
 4. Take off and land in Angle. **SA off before you touch the quad:** it arms in any position, even in the hand.
 5. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
 
@@ -24,6 +24,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 | 1500 (middle) | **Acro** with air mode | stick = turn rate, centre = keeps its lean; nothing levels it |
 | 2000 | Angle | start of [manoeuvres](31-scripted-manoeuvres.md) and the AI |
 
+- **The radio says it:** "angle mode" or "acro mode" (with a vibration) on every SB move and again after arming; "switch warning" when the quad reports another mode than the switch ([callouts](15-radio.md#flight-mode-callouts)).
 - **Way back: SB to Angle.** It levels at once and needs a little height for it; the throttle stays with you.
 - First Acro in the [built-in simulator](30-ground-station.md#built-in-simulator) (Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
 - The dial also lowers the Acro rates: fully left = 60 % of them. Throttle then ends at ≈ 1500 (50 %); hover needs 19 %.

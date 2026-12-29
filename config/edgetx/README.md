@@ -24,7 +24,7 @@ Ready-made models and the manoeuvre script for **EdgeTX 2.10** (the version on t
 **Global variables:** GV1 `Thr`, GV2 `Stk` (dial), GV3 `Hld` (hold unlock, Argus), GV4 `Rol`, GV5 `Pit`, GV6 `Yaw`, GV7 `Act` (manoeuvres).
 **Logical switches:** L01 battery, L02 link (both only while telemetry arrives, L16/L17), L03–L09 hold button (Argus), L10 disarmed, L11–L15 manoeuvre gate, L18 dial changed by 5 %, L20 battery warning 21.6 V (only while L01 is off, via L21).
 
-**Telemetry sensors** come from this Pocket's own model ([`telemetry-sensors.yml`](telemetry-sensors.yml), ELRS + Betaflight, 14 sensors). If a quad reports more (GPS, attitude, flight mode), run "Discover new sensors" once; the existing numbers stay the same. Callouts use the standard English voice pack (`poshon`, `poshof`, `start`, `stop`). The two battery callouts `batwrn.wav` ("Battery low") and `plland.wav` ("Please land") are not in the voice pack and not in this repo; make them once and copy them to `SOUNDS/en/` on the SD card (EdgeTX wants 16-bit PCM mono, 32 kHz):
+**Telemetry sensors** come from this Pocket's own model ([`telemetry-sensors.yml`](telemetry-sensors.yml), ELRS + Betaflight, 15 sensors). If a quad reports more (GPS, attitude, flight mode), run "Discover new sensors" once; the existing numbers stay the same. Callouts use the standard English voice pack (`poshon`, `poshof`, `start`, `stop`). The two battery callouts `batwrn.wav` ("Battery low") and `plland.wav` ("Please land") are not in the voice pack and not in this repo; make them once and copy them to `SOUNDS/en/` on the SD card (EdgeTX wants 16-bit PCM mono, 32 kHz):
 
 ```
 espeak-ng -v en-us+f3 -s 145 -w pl.wav "Please land"
@@ -48,5 +48,7 @@ Without the files the radio still speaks the voltage and vibrates.
 5. Bind: easiest with a **binding phrase** flashed into the Pocket and both receivers ([quick setup](../../docs/15-radio.md#quick-setup-hardly-touching-the-radio)). Then continue with [step 5](../../docs/15-radio.md#step-5-check-in-betaflight) and [step 6](../../docs/15-radio.md#step-6-telemetry-alarms-and-callouts).
 
 **Status 2026-12-29:** all four models and the current `mnvr.lua` are on the Pocket; both battery callouts heard with the Meteor75, sticks and switches reach the ground station.
+
+**New since then, not on the Pocket yet:** [flight mode callouts](../../docs/15-radio.md#flight-mode-callouts) and their cross-check in `mnvr.lua`; copy the four models and `mnvr.lua` again.
 
 **First test 2026-12-27:** all three models and `mnvr.lua` loaded without warnings. Manoeuvre screen runs (TELE), arming callout once, SA/SD set to 2POS. Two fixes came from this first real test: no `table` library on black-and-white radios, and play functions must be written as `param,repeat`. Checked with the Velox: taming dial in the Betaflight Receiver tab, telemetry arrives on the Pocket (MDL → Telemetry: RxBt, Curr, Capa, Bat%, RQly live), so the battery warnings work. Still to check: manoeuvres in the simulator.

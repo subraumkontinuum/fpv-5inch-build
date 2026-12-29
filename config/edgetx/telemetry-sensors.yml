@@ -1,5 +1,6 @@
 # Telemetry sensors as discovered by the Pocket with ELRS + Betaflight (2026, model 'POCKET').
 # Order matters: RQly = sensor 2, RxBt = sensor 10 (0-based), used by the alarms in the models.
+# Sensor 14 (FM, text: the flight mode Betaflight is in) is written by hand after the firmware's own table: CRSF id 0x21, unit TEXT = 42.
 telemetrySensors:
   0:
     id1:
@@ -257,6 +258,25 @@ telemetrySensors:
     subId: 0
     type: TYPE_CUSTOM
     unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  14:
+    id1:
+      id: 33
+    id2:
+      instance: 0
+    label: "FM"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 42
     prec: 0
     autoOffset: 0
     filter: 0

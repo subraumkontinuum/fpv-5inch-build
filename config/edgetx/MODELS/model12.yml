@@ -504,8 +504,8 @@ customFn:
     def: gv(0),1x
   3:
     swtch: SA2
-    func: PLAY_VALUE
-    def: gv(0),1x
+    func: PLAY_TRACK
+    def: armed,1x
   4:
     swtch: L1
     func: PLAY_TRACK
@@ -530,6 +530,14 @@ customFn:
     swtch: L1
     func: HAPTIC
     def: 2,10
+  13:
+    swtch: SA2
+    func: PLAY_VALUE
+    def: gv(0),1x
+  14:
+    swtch: SA0
+    func: PLAY_TRACK
+    def: "disarm,!1x"
 screens:
   0:
     type: SCRIPT
@@ -793,6 +801,25 @@ telemetrySensors:
     subId: 0
     type: TYPE_CUSTOM
     unit: 13
+    prec: 0
+    autoOffset: 0
+    filter: 0
+    logs: 1
+    persistent: 0
+    onlyPositive: 0
+    cfg:
+      custom:
+        ratio: 0
+        offset: 0
+  14:
+    id1:
+      id: 33
+    id2:
+      instance: 0
+    label: "FM"
+    subId: 0
+    type: TYPE_CUSTOM
+    unit: 42
     prec: 0
     autoOffset: 0
     filter: 0

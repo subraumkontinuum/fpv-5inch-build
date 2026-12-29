@@ -34,6 +34,7 @@ Newest day first.
 | 2026-12-29 | vJoy bridge: finds the Pocket again after it was unplugged or switched from Serial to Joystick, tries again when vJoy is busy, and the page says what is missing |
 | 2026-12-29 | `Record Liftoff.bat`: a voice leads through six exercises, the recording for the training is checked and packed at the end |
 | 2026-12-29 | **Ground station as a cockpit:** front window, lights, autopilot panel and displays with page keys on one screen without scrolling ([layout](docs/30-ground-station.md#what-the-live-tab-shows)) |
+| 2026-12-29 | **The radio says every flight mode** (Angle, Acro, turtle, rescue) at start, on every switch move and after arming, and warns when the quad reports another one ([callouts](docs/15-radio.md#flight-mode-callouts)) |
 | 2026-12-28 | **AI throttle in the simulator:** tick box next to *steer for real*; the AI holds and follows the height (or a 4-axis policy gives the throttle), through the vJoy bridge only, never to a real quad; throttle stick or SB up takes it back. Tested in the bridge and the page |
 | 2026-12-28 | vJoy bridge says in its window why the AI steers or not (SB up, nothing from the page, pilot on the stick) |
 | 2026-12-28 | **Fix:** macro replay flew roll and pitch too strong (recorded the raw stick, replayed after the stick-travel weight GV2: 1.7× at 60 % travel); now recorded as the quad got it, Lua test added. Page explains that manoeuvres start on the radio when the Pocket is a joystick (Liftoff) |
