@@ -86,7 +86,7 @@ Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
 3. Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt); check Modes, Receiver, Motors tabs; VTX 25 mW, channel on the Skydroid.
 4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
 
-Done when: arms on the bench with SA, all switches as on the 5" quads, picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
+Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle = Acro on this one), picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
 
 ## F · Meteor75 indoors (≈ 1 h, a free room)
 

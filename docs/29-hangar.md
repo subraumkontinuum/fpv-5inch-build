@@ -36,7 +36,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Top speed | ≈ 150 km/h (≈ 120 km/h with 3.6" props) | ≈ 140–150 km/h | ≈ 85 km/h | 57 km/h (S mode, 16 m/s) |
 | Energy at top speed (½ m v²) | ≈ 590 J | ≈ 530 J | ≈ 13 J | ≈ 32 J |
 | Flight time | **8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated) | 5–10 min | 6 min hard, up to 11:30 calm | ≈ 30 min hover |
-| Self-levelling / hold | Angle mode | Angle mode, position + altitude hold (planned) | Angle mode | GPS hold, obstacle sensing |
+| Self-levelling / hold | Angle mode | Angle mode, position + altitude hold (planned) | Angle or Acro (SB) | GPS hold, obstacle sensing |
 | GPS / return home | GPS + compass, GPS Rescue | GPS, GPS Rescue (planned) | none | GPS, return to home |
 | Where | open field, A3 | open field, A3 | indoors, garden | almost anywhere (C0) |
 | **Electronics** | | | | |

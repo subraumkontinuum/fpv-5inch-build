@@ -1336,9 +1336,9 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 
 | What | Setting | Why |
 |---|---|---|
-| Modes | ARM on SA (AUX1), ANGLE always on (AUX2), turtle SC middle and beeper SC down (AUX3), beeper also on SD (AUX4) | same switch layout as the 5" quads; the manual's factory modes sit on the same AUX channels, the positions differ |
-| Airmode | off | tame start, like the 5" quads |
-| Angle limit | 35° | calm indoors; the dial's stick travel tames further |
+| Modes | ARM on SA (AUX1), **SB (AUX2): up = Angle, middle = Acro, down = Angle** (manoeuvres and the AI start there), turtle SC middle and beeper SC down (AUX3), beeper also on SD (AUX4) | same switch layout as the 5" quads, plus Acro: the whoop is the quad to learn it on; the manual's factory modes sit on the same AUX channels, the positions differ |
+| Airmode | off in Angle, on in Acro (SB middle) | tame start and landing in Angle; in Acro the quad stays controllable at zero throttle |
+| Angle limit | 35° (Angle only) | calm indoors; the dial's stick travel tames further |
 | Failsafe | `DROP` after 1 s | no GPS: motors off. Indoors the safest end |
 | Battery | warning 3.30 V, minimum 3.10 V per cell, LiHV max 4.40 V | sag under load is deep on 1S; the radio warns earlier (below) |
 | Current | `ibata_scale = 490` | value from the review, **calibrate** with the charger like the Velox ([how](24-flight-math.md#7-current-sensor-calibration)) |
@@ -1347,7 +1347,7 @@ The manual's own binding (three power cycles, or **Bind Receiver** in the Receiv
 
 **5. Video.** Video Transmitter tab: check **25 mW** and pick a channel that the Skydroid finds (factory R6 5843 MHz). Mount the antenna so it does not flap against the canopy (a dab of E6000 glue, per the review).
 
-**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning as in the manual's diagram ("props in"); OSD shows voltage and craft name.
+**6. Checks before the first flight** (props still off): Receiver tab, every stick and switch moves the right channel; arm with SA, the motors spin up softly; Motors tab, each motor in the right place and turning as in the manual's diagram ("props in"); OSD shows voltage and craft name. **Modes tab: SB up lights ANGLE, SB middle lights only AIR MODE, SB down lights ANGLE.**
 
 **7. Props on:** Gemfan 1811, each prop on the motor the manual shows (they are marked A/B). A swapped prop = flips at once on arming.
 
@@ -1362,6 +1362,20 @@ The model `Meteor75` is the Velox model with 1S limits:
 | Link | `RQly` < 70 % | spoken LQ |
 
 A 1S pack sags hard on full throttle (the review saw 3.1–3.2 V on punches), so a short warning on a punch is normal; land when it stays. LiHV packs rest at ≈ 3.5–3.6 V per cell when empty enough.
+
+### Angle and Acro
+
+| SB | Mode | Sticks |
+|---|---|---|
+| up | **Angle** | stick = lean angle, centre = level |
+| middle | **Acro** (with air mode) | stick = turn rate, centre = keeps its lean; nothing levels it |
+| down | Angle | start of [manoeuvres](31-scripted-manoeuvres.md) and the AI |
+
+- **Way back: SB up.** Angle levels the quad at once; it needs a little height for it, throttle stays with you.
+- Arm, take off and land in Angle. First Acro in the [built-in simulator](30-ground-station.md#built-in-simulator) (choose Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
+- The dial's stick travel also lowers the Acro rates: fully left = 60 % of them.
+- SB middle also starts the macro recording when **MACRO** is selected on the TELE screen. On the Meteor that recording is flown in Acro but replayed in Angle, so do not record macros on this quad.
+- The 5" quads stay in Angle only.
 
 ### Tuning
 
@@ -2344,6 +2358,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
 | **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
+| **SB on the Meteor75** | Angle | **Acro** | Angle, **start manoeuvre** |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 
@@ -4061,7 +4076,7 @@ Needs: Meteor75, E625 + 65 W USB-C PD supply, LAVA packs, Pocket.
 3. Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt); check Modes, Receiver, Motors tabs; VTX 25 mW, channel on the Skydroid.
 4. E625: LiHV 4.35 V, 0.7 A, storage 3.85 V.
 
-Done when: arms on the bench with SA, all switches as on the 5" quads, picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
+Done when: arms on the bench with SA, all switches as on the 5" quads (SB middle = Acro on this one), picture on the Skydroid. → [Meteor75 guide](33-meteor75-pro-ii.md)
 
 ### F · Meteor75 indoors (≈ 1 h, a free room)
 
@@ -4259,7 +4274,7 @@ All aircraft side by side. **Measured** values are marked; the rest are manufact
 | Top speed | ≈ 150 km/h (≈ 120 km/h with 3.6" props) | ≈ 140–150 km/h | ≈ 85 km/h | 57 km/h (S mode, 16 m/s) |
 | Energy at top speed (½ m v²) | ≈ 590 J | ≈ 530 J | ≈ 13 J | ≈ 32 J |
 | Flight time | **8.5 min hover used 734 mAh** (measured); ≈ 12 min pure hover, ≈ 4 min freestyle (calculated) | 5–10 min | 6 min hard, up to 11:30 calm | ≈ 30 min hover |
-| Self-levelling / hold | Angle mode | Angle mode, position + altitude hold (planned) | Angle mode | GPS hold, obstacle sensing |
+| Self-levelling / hold | Angle mode | Angle mode, position + altitude hold (planned) | Angle or Acro (SB) | GPS hold, obstacle sensing |
 | GPS / return home | GPS + compass, GPS Rescue | GPS, GPS Rescue (planned) | none | GPS, return to home |
 | Where | open field, A3 | open field, A3 | indoors, garden | almost anywhere (C0) |
 | **Electronics** | | | | |

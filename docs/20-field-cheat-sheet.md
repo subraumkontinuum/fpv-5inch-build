@@ -8,6 +8,7 @@ One page for the radio bag. Print it (browser → Print, one A4 page) or keep it
 |---|---|---|---|
 | **SA** | disarmed | – | **ARMED** |
 | **SB** | Angle (stop manoeuvre) | record macro | **start manoeuvre** (sticks centred) |
+| **SB on the Meteor75** | Angle | **Acro** | Angle, **start manoeuvre** |
 | **SC** | **must be up to take off** | turtle (flip after crash) | beeper (find the quad) |
 | **SD** | normal | – | GPS Rescue |
 

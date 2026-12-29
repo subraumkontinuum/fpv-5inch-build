@@ -4,6 +4,7 @@
 # Not tested on this quad yet: check every line in the Modes, Receiver and Motors tabs with props off.
 
 # --- Features ---
+# off as a feature: air mode comes with Acro only (SB middle, below)
 feature -AIRMODE
 feature TELEMETRY
 feature OSD
@@ -12,11 +13,11 @@ feature OSD
 beacon RX_LOST
 beacon RX_SET
 
-# --- Modes: shared switch layout (Pocket SA..SD = AUX1..AUX4), like the 5" quads ---
+# --- Modes: shared switch layout (Pocket SA..SD = AUX1..AUX4), like the 5" quads, plus Acro on SB middle ---
 # ARM            AUX1 (SA) down
 aux 0 0 0 1575 2100 0 0
-# ANGLE          AUX2 (SB) always on
-aux 1 1 1 900 2100 0 0
+# ANGLE          AUX2 (SB) up; also SB down (aux 5), where manoeuvres and the AI start.  SB middle = no mode = ACRO
+aux 1 1 1 900 1300 0 0
 # FLIP OVER AFTER CRASH (turtle)  AUX3 (SC) middle
 aux 2 35 2 1300 1700 0 0
 # BEEPER         AUX3 (SC) down
@@ -24,10 +25,13 @@ aux 3 13 2 1825 2100 0 0
 # BEEPER         AUX4 (SD) down (the 5" quads have GPS Rescue here; no GPS on the whoop)
 aux 4 13 3 1625 2100 0 0
 # The factory has five ranges (ARM, ANGLE, HORIZON, BEEPER, FLIP OVER); the lines above replace slots 0..4.
-# Empty the next slots too, so no factory range (Horizon on SB middle) can survive
-aux 5 0 0 900 900 0 0
-aux 6 0 0 900 900 0 0
+# ANGLE          AUX2 (SB) down
+aux 5 1 1 1700 2100 0 0
+# AIR MODE       AUX2 (SB) middle: only together with Acro
+aux 6 28 1 1300 1700 0 0
+# Empty the next slots, so no factory range can survive
 aux 7 0 0 900 900 0 0
+aux 8 0 0 900 900 0 0
 
 # --- Failsafe: no GPS, motors off ---
 set failsafe_procedure = DROP
