@@ -103,3 +103,4 @@
 | 2026-12-29 | Fix: the *Predicted flight path* card was mirrored for every course but north; space bar works in text fields again; two copies of the tool can no longer share the port on Windows |
 | 2026-12-29 | **Built-in simulator** (button **Play**): fly gates in the browser with the Pocket as USB joystick, a gamepad or the keyboard, hand over to the AI with SB; five courses, Velox and Meteor75, Angle and Acro, lap times of you and the AI, ghost of the best run. Works on the website too. Test with a stand-in for the Pocket in CI |
 | 2026-12-29 | AI: takes off quickly from the ground with the throttle stick down (also in Liftoff); changes to the nearer gate when it had caught one further away |
+| 2026-12-29 | **Watch the AI:** one tap in the built-in simulator, made for the phone: take-off, course, landing, and again. The AI can land (button **Land**, also in Liftoff with *Throttle too*) |

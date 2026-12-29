@@ -81,6 +81,27 @@ async def main(a):
         await q.click('#vbtn'); await q.wait_for_timeout(300)
         check(not await q.evaluate("GAME.on || COP.on || document.getElementById('aisend').checked || document.getElementById('aithr').checked"), 'leaving the game switches steering off again')
         check('/ai' not in posts and '/cmd' not in posts, 'nothing was sent to the tool'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
+        # just watching, on a phone: one tap, no sticks
+        c = await b.new_context(**p.devices['Pixel 7']); q = await c.new_page(); errs = []; q.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        await q.add_init_script("localStorage.setItem('game', JSON.stringify({course: 'straight'}))")
+        if a.leaflet:
+            await q.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
+        await q.goto(f'http://localhost:{srv.server_address[1]}/?demo'); await q.wait_for_timeout(700); await q.tap('#vgame'); top = 0; seen = []
+        STATE = "({y: GAME.S.y, p: GAME.passed, c: GAME.crashes, l: GAME.laps.length, s: COP.landed ? 'landed' : COP.landing ? 'landing' : COP.phase, vis: document.getElementById('gcv').getBoundingClientRect().height})"
+        for _ in range(500):
+            await q.wait_for_timeout(200); r = await q.evaluate(STATE); top = max(top, r['y'])
+            if not seen or seen[-1] != r['s']:
+                seen.append(r['s'])
+            if 'landed' in seen and r['s'] == 'track' and r['y'] > 1:
+                break
+        check(top > 1.5 and r['p'] >= 4 and r['l'] >= 1 and not r['c'] and 'landing' in seen and 'landed' in seen, f'phone, one tap: takes off, flies 4 gates, lands, starts again ({r["p"]} gates, {r["c"]} crashes)')
+        check(r['vis'] > 150, f"the picture is on the screen ({r['vis']:.0f} px high)")
+        await q.tap('#gshow')
+        for _ in range(150):
+            await q.wait_for_timeout(200)
+            if await q.evaluate("GAME.S.state === 'wait' && !COP.on && document.getElementById('gwatch').getBoundingClientRect().height > 0"):
+                break
+        check(await q.evaluate("GAME.S.state === 'wait' && GAME.S.y < 0.2 && !COP.on"), '"Land" brings it down and stops'); check(not errs, f'no page errors {errs[:3]}'); await c.close()
         # 3: the AI flies every course
         runs = [] if a.only_extra else [('straight', '', 4), ('slalom', '', 5), ('hills', '', 5), ('oval', '', 6), ('race', '', 5)]
         if a.full or a.only_extra:

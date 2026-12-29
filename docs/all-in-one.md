@@ -2681,6 +2681,7 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 ![Built-in simulator, the AI flies the race track](images/ground-station-game.png)
 
+- **Just watch** (also on a phone): **Watch the AI**, or [open it directly](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?watch). It takes off, flies the course, lands and starts again; **Land** brings it down and stops. On a phone **Play** does this at once. The AI panel also has **Land** when the AI has all sticks, so it works in Liftoff too.
 - **Pocket:** USB, choose **USB Joystick (HID)**, move a stick so the browser sees it. Throttle all the way down, then up. The roll, pitch, throttle, yaw and SB channels are known; other radios and mixed-up sticks: **Set up sticks** asks for one stick after the other and remembers it. A gamepad works too (the left stick commands climb, button A hands over).
 - **Keyboard:** W S height, A D turn, arrows tilt, **B** hands over to the AI, **R** restart, **F** full screen.
 - **SB down** hands over: the AI looks for the gate by itself, takes off and flies. The same rules as with the vJoy bridge: at most 30 %, a stick you move is yours at once, SB up ends it.
