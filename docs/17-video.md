@@ -32,7 +32,8 @@ Plug the Skydroid in via USB-C (OTG) and open a UVC app such as Skydroid FPV, FP
 |---|---|
 | Windows Camera app | switch cameras until the Skydroid image appears |
 | OBS Studio | source "Video Capture Device" → Skydroid |
-| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms (tested with the Meteor75, 2026-12-29) |
+| VLC | Media → Open Capture Device, mode DirectShow, caching 50 ms. Works (Meteor75, 2026-12-29), but the delay is clearly noticeable: **only to check the picture, not to fly** |
+| [Ground station](30-ground-station.md#fpv-video-on-the-same-page) | **Camera** button; no player buffer, telemetry next to it. The **Latency** tab measures the delay |
 | ffmpeg (lowest latency) | see below |
 
 ```

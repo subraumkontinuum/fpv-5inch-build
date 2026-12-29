@@ -4,6 +4,10 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 
 **Status (2026-12-29):** arrived, **set up and flown the same day.** Tested: binding, modes, sticks and dial in Betaflight, video on the Skydroid (VLC), first flights. Open: it drifts to one side in Angle ([level calibration](#drifts-to-one-side)), blackbox log, Acro. The values below come from this quad's `diff all`, the manual, the [Oscar Liang review](https://oscarliang.com/betafpv-meteor75-pro-ii-analog/).
 
+![Analog picture of the Meteor75 with the stock OSD: a white cat sits in front of the camera](images/meteor75-osd-cat.webp)
+
+*First test picture (2026-12-29) through the Skydroid: channel R6 at 25 mW, signal −33 dBm, Angle mode. The test pilot is on the ground crew: out of the room before arming.*
+
 ## At a glance
 
 | | Meteor75 Pro II |
