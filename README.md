@@ -147,7 +147,7 @@ site-tools/           website, tests, generators, screenshots
 |---|---|
 | [live_telemetry.html](tools/live_telemetry.html) | the ground station page, also alone in Chrome or Edge |
 | [live_telemetry.py](tools/live_telemetry.py) | serves the page with data from the Pocket or Liftoff (`--liftoff`), writes a CSV log, `--vjoy` lets the AI steer Liftoff |
-| [Setup Liftoff AI.bat](tools/setup_liftoff.ps1), [Low latency video.bat](tools/low_latency_video.ps1), Check COM ports.bat | Windows, by double-click: set up Liftoff and the AI · FPV picture alone without a buffer · why a port does not open |
+| [Setup Liftoff AI.bat](tools/setup_liftoff.ps1), Install Liftoff tracks.bat, [Low latency video.bat](tools/low_latency_video.ps1), Check COM ports.bat | Windows, by double-click: set up Liftoff and the AI · tracks with orange gates for the AI · FPV picture alone without a buffer · why a port does not open |
 | [ai/homelab.sh](ai/README.md) | trains the AI network: sets up, trains, measures, exports; run it again to continue |
 | [ai_bridge.py](tools/ai_bridge.py), [mcp_server.py](tools/mcp_server.py) | Pocket + AI → virtual joystick; [LLM access](docs/34-ai-pilot.md#stage-6-an-llm-on-top) over MCP |
 | [tuning_report.py](tools/tuning_report.py), [bbl_summary.py](tools/bbl_summary.py) | step and frequency response, hover point, voltages and current from a blackbox log |

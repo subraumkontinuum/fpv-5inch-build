@@ -3304,7 +3304,15 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 | **Liftoff: Micro Drones** | indoor rooms and a whoop like the Meteor75, track editor | window capture, vJoy; UDP telemetry not checked yet |
 | **VelociDrone** | many gate tracks; the simulator of the tAInyPilot videos | window capture, vJoy |
 
-**Track for the AI.** In the track editor: square gates in **one strong colour** that is nowhere else in the picture (orange or pink), a plain dark or grey floor, good light. Three layouts, the same as in the mini simulator: **straight** (4 gates in a line, 3–4 m apart), **slalom** (offset left and right) and **oval**. Save them as *ai-straight*, *ai-slalom* and *ai-oval* so every test runs on the same track.
+**Tracks for the AI, ready made:** double-click `tools/Install Liftoff tracks.bat`, restart Liftoff, then *Single Player → Free Flight → The Drawing Board*. That map is flat and blue, the gates are orange squares with a 3 × 3 m opening: nothing else in the picture has the gate colour.
+
+| Track | Layout |
+|---|---|
+| *ai-straight* | 4 gates in a line, 12 m apart |
+| *ai-slalom* | 5 gates, 2 m left and right of the line |
+| *ai-oval* | 6 gates in a circle of 34 m, always turning right |
+
+They are written by [`site-tools/liftoff_tracks.py`](../site-tools/liftoff_tracks.py) (sizes and layouts are a few numbers there) and were flown in the closed-loop bench with these dimensions: no gate missed or touched. Not loaded in Liftoff yet. The file format comes from [liftoff-autolobby](https://github.com/barhoomi/liftoff-autolobby) and [haltere](https://github.com/skulitom/haltere). For an own track: square gates in **one strong colour** that is nowhere else in the picture.
 
 **Game settings.** Windowed or borderless (fullscreen often captures black), the window not minimised, camera angle and FOV of the sim quad written into the page profile (**camera tilt**, **FOV**), angle mode on the sim quad, as on the copilot's real quads.
 
@@ -3989,7 +3997,7 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 
 Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](34-ai-pilot.md#test-plan-in-a-simulator).
 
-- [ ] Tracks *ai-straight*, *ai-slalom*, *ai-oval*: one strong gate colour, plain floor
+- [ ] Install the ready-made tracks (`Install Liftoff tracks.bat`) and check in the game that they load and the gates are orange
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?

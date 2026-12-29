@@ -26,6 +26,8 @@ jobs:
           pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.5,<10" pyyaml numpy "gymnasium>=1.0"
       - name: Radio models are generated from site-tools/edgetx_models.py
         run: python site-tools/edgetx_models.py && git diff --exit-code config/edgetx/MODELS
+      - name: Liftoff tracks are generated from site-tools/liftoff_tracks.py
+        run: python site-tools/liftoff_tracks.py && git diff --exit-code config/liftoff/Tracks
       - name: Radio models are safe (sticks always override)
         run: python site-tools/edgetx_models_test.py
       - name: Manoeuvre and AI script on the radio (Lua)
