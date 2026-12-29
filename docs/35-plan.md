@@ -14,7 +14,7 @@ flowchart LR
   A --> F
   C --> G[G · AI on the Meteor75<br>stage 3]
   F --> G
-  D2 --> G2[Learned policy on the Meteor75]
+  D2 --> G2[Trained network on the Meteor75]
   G --> G2
   A --> H[H · Velox field day]
   I[I · Velox bench jobs] --> H
@@ -71,8 +71,8 @@ Done when: T4 and T5 passed; the flight line bends the right way.
 
 1. CT 106 `whoop-ai` with the GPU lines from CT 103 ([setup](34-ai-pilot.md#training-on-the-homelab)).
 2. `./homelab.sh` in `ai/`, in `tmux`; the next morning look at the last lines (gates and crashes per course).
-3. `runs/game/policy.onnx` into the built-in simulator (mode **Learned policy**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
-4. **T6** in Liftoff (after C): steering off first, then on at 15 %.
+3. `runs/game/policy.onnx` into the built-in simulator (AI pilot **trained network**), race it against the practised AI; good: copy to `ai/models/policy.onnx` and push.
+4. **T6** in Liftoff (after C): steering off first, then on.
 
 Done when: the network flies all five courses without touching a gate and passes gates in Liftoff.
 
@@ -102,7 +102,7 @@ Needs: A, C, F. Nothing breakable around, a spotter if possible.
 
 1. Copilot dry run on the Skydroid picture: gate or pink corners found, *pilot agrees*.
 2. **Steer for real** through the radio (stage 3), max **15 %**, SB down, slow straight passes through one gate.
-3. Then 30 %, then two gates; later the learned policy (after D).
+3. Then 30 %, then two gates; later the trained network (after D).
 
 Done when: three passes in a row with the copilot helping, every takeover clean.
 

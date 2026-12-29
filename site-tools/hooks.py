@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def on_pre_build(config):
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme = readme.replace("](docs/", "](")          # docs/x.md -> x.md
-    readme = re.sub(r"\]\((?!https?://|#|[0-9]{2}-|images/)([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", readme)
+    readme = readme.replace("](docs/", "](").replace('src="docs/', 'src="')          # docs/x.md -> x.md
+    readme = re.sub(r"\]\((?!https?://|#|[0-9]{2}-|images/|all-in-one)([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", readme)
     (ROOT / "docs" / "index.md").write_text(readme, encoding="utf-8")
     # ground station page as a demo on the website (simulates a quad when not served by live_telemetry.py)
     (ROOT / "docs" / "demo").mkdir(exist_ok=True)
@@ -17,7 +17,7 @@ def on_pre_build(config):
         (ROOT / "tools" / "live_telemetry.html").read_text(encoding="utf-8"), encoding="utf-8")
     for name in ("manifest.webmanifest", "sw.js", "gs-icon-192.png", "gs-icon-512.png"):   # installable app
         (ROOT / "docs" / "demo" / name).write_bytes((ROOT / "tools" / name).read_bytes())
-    net = ROOT / "ai" / "models" / "policy.onnx"                 # trained gate network, loaded by the page's mode "Learned policy"
+    net = ROOT / "ai" / "models" / "policy.onnx"                 # trained gate network, loaded by the page's "trained network"
     if net.is_file():
         (ROOT / "docs" / "demo" / "policy.onnx").write_bytes(net.read_bytes())
     build_all_in_one(config)

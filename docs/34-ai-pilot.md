@@ -1,8 +1,16 @@
 # AI control: from copilot to a whoop that races by itself
 
-**AI control** here means the AI steers the quad itself: roll, pitch and yaw, added to the pilot's sticks, in the Liftoff simulator (virtual joystick) or on the real quad (through the radio). Three kinds of AI can steer: the copilot (colour, gate, object), a learned network, and, through commands, an LLM agent.
+The AI steers the quad itself, in the page's built-in simulator, in Liftoff (virtual joystick) or on the real quad (through the radio). There are three kinds of it:
 
-Goal: the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model for it is **tAInyPilot**: an AI whoop that races a human through a cube gate with pink corners. Its network sees only a **64 × 48 gate mask** and the number of the next gate, nothing else (no position, speed, attitude or gyro), was trained by reinforcement learning in its own simulator, and reacts within a few milliseconds.
+| AI | How it works | Where |
+|---|---|---|
+| **Copilot** (rules) | finds a gate, a colour or a marked object in the picture and flies at it; [practises](30-ground-station.md#the-ai-practises) in the simulator | everywhere |
+| **Trained network** | learned to fly from a teacher, sees only the gate colour ([how](#the-network-for-the-built-in-simulator)) | simulators only |
+| **LLM agent** | gives orders (follow this, fly that manoeuvre, stop), never touches the sticks ([how](#stage-6-an-llm-on-top)) | through the page |
+
+![Flight paths of the trained network on the five courses and what it sees](images/ai-network-flights.png)
+
+**Goal:** the Meteor75 flies laps through gates on its own, the pilot can take over at any moment. The model is **tAInyPilot**, an AI whoop that races a human. Its network sees only a **64 × 48 gate mask** and the number of the next gate, was trained by reinforcement learning in its own simulator and reacts within a few milliseconds.
 
 | Stage | What | Status |
 |---|---|---|
@@ -10,7 +18,7 @@ Goal: the Meteor75 flies laps through gates on its own, the pilot can take over 
 | 2 | **Liftoff:** the copilot steers for real, through a virtual joystick | running on Windows (bridge, telemetry, picture); gate flying rebuilt 2026-12-29 and flown in the bench, in Liftoff next ([test plan](#test-plan-in-a-simulator)) |
 | 3 | **Real quad:** steering through the Pocket: `A` lines to `mnvr.lua`, added through the same L15 gate as the manoeuvres, ≈ 15 Hz | built and tested in the Lua harness; flying needs the COM port fixed |
 | 4 | Faster link: own ELRS TX module on the PC, Pocket as safety switch | later |
-| 5 | **Learned policy:** network trained in the mini simulator on gate masks | simulator, training and the player in the page ready, one command for the homelab; train there |
+| 5 | **Trained network** on gate masks | a first one flies all five courses of the built-in simulator; longer training on the homelab next |
 | 6 | **LLM on top:** missions by voice or chat, targets picked from the picture, a talking copilot, flight analysis | control API and MCP server built ([below](#stage-6-an-llm-on-top)) |
 
 ## Safety rules (all stages)
@@ -84,7 +92,7 @@ Before anything flies for real, each stage is tested in a simulator with gates. 
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
 | T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
 | T5 | All sticks | **Throttle too**, 12 km/h, max 30 %, *ai-straight*, then *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
-| T6 | Learned policy | mode **Learned policy**, `policy.onnx` from the homelab, steering off first, then on at 15 % | steering in the bars matches the way to the next gate; then gates passed with only throttle from you |
+| T6 | Trained network | mode **Trained network flies through gates**, steering off first, then on with **Throttle too** | steering in the bars matches the way to the next gate; then gates passed without touching one |
 | T7 | LLM | Hermes with the MCP server: "follow the orange gate", "stop" | mode and target change within a second; it never gets steering for real |
 
 When T4 and T5 pass in Liftoff: the same with the Meteor75 indoors (stage 3), steering at 15 % first, one gate, nothing breakable around.
@@ -138,7 +146,7 @@ It gives roll, pitch, throttle and yaw. Half of the training flights are on chan
    tmux new -s ai ./homelab.sh
    ```
    The script installs what it needs, says which GPU it found and how much memory is free, trains, measures and exports. Every five minutes a line with gates, crashes and speed on all five courses; `*` = best so far, saved at once. Stop with Ctrl+C whenever you like: the same command continues.
-4. **Try it:** `runs/game/policy.onnx` is there after the first line already. In the page: **Play**, mode **Learned policy**, **Load policy.onnx**, SB down (or key B).
+4. **Try it:** `runs/game/policy.onnx` is there after the first line already. In the page: **Play**, AI pilot **trained network**, **Load policy.onnx** in the AI panel, key B.
 5. **Keep it:** copy it to `ai/models/policy.onnx` and push. Then the website, the Python tool and the ZIP bring it along and the page loads it by itself.
 
 Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: stop Strata while training, or `./homelab.sh --envs 256`. How fast it is on the RTX 2000 Ada is not measured yet; the script shows it.
@@ -147,7 +155,41 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 
 **The whoop network** (`train.py`, the table above) is the second track: small gates, fisheye, for the Meteor75 later. `python train.py --envs 16 --steps 20e6 --device cuda`, `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. The page recognises which of the two networks it gets.
 
-**In the page:** mode **Learned policy**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
+**In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
+
+## Stage 6: an LLM on top
+
+A language model answers in seconds, flying needs milliseconds. So the LLM sits **above** the copilot and never at the sticks: it decides *what* to do, the copilot and the trained network decide *how*.
+
+| Use | What the LLM does | Through |
+|---|---|---|
+| Missions by voice or chat | "follow the red car", "three laps through the gate", "a SQUARE at 20 %" → picks the copilot mode, the target or the manoeuvre | copilot settings, manoeuvre commands |
+| Targets from the picture | a vision model describes the FPV picture ("red car bottom left") and sets the box for object mode, no marking by hand | object mode (`trackStart`) |
+| Talking copilot | reads the telemetry and says what matters: "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
+| After the flight | explains a session or a blackbox log in plain words, with tuning suggestions | sessions, blackbox tab, `tuning_report.py` |
+
+**Rules stay the same:** the LLM never sets sticks itself. Everything goes through the existing paths: SB switch, at most 30 % added, the pilot overrides at any time, throttle stays with the pilot.
+
+**Homelab:** Strata (CT 103) offers an OpenAI-compatible endpoint, and Hermes Agent can call tools. The ground station has a **control API** for it:
+
+| Call | What |
+|---|---|
+| `GET /api/state` | telemetry, copilot state, session summary |
+| `POST /api/copilot` | mode (marker, gate, object), target box, start / stop |
+| `POST /api/manoeuvre` | start / stop a manoeuvre (as today's `/cmd`) |
+| `GET /api/session` | the recorded session for analysis |
+
+Endpoints in `live_telemetry.py`; the page applies copilot commands within 0.2 s and reports back. There is no call for the sticks, and "steer for real" stays the pilot's tick box (and SB on the radio).
+
+**MCP server** [`tools/mcp_server.py`](../tools/mcp_server.py) with the tools `get_state`, `set_copilot`, `start_manoeuvre`, `stop_manoeuvre`, `get_session`:
+
+```bash
+pip install mcp
+python tools/live_telemetry.py --port COM5 --bind 0.0.0.0        # page + API, reachable in the LAN
+FPV_GS_URL=http://<pc>:8080 python tools/mcp_server.py --http 8765  # for Hermes Agent on the homelab
+```
+
+Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, refused bad commands, the five MCP tools and none for the sticks, and an MCP `set_copilot(box=…, action='start')` that makes the page follow a toy car while steering for real stays off.
 
 ---
 

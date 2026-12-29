@@ -6,6 +6,7 @@ Everything is simulated, nothing needs a radio or a quad:
 - video: Chromium's fake camera plays a drawn test picture with OSD text (no real camera image);
   for the AI copilot a drawn toy car driving around
 - map: tiles are replaced by plain grey squares (no imagery in the screenshots)
+- built-in simulator: really flown while the pictures are taken, by the trained network and the practising AI
 - Blackbox / Config check / Batteries: a real .BBL and the Velox diff, if given
 
 Usage:
@@ -154,10 +155,6 @@ async def main(a):
         await pg.wait_for_timeout(9000)
         await pg.screenshot(path=str(OUT / 'live-telemetry.png'), full_page=True)
         print('live', errs)
-        # full-screen HUD over the (fake) video
-        await pg.click('#hudbtn'); await pg.wait_for_timeout(1500)
-        await pg.screenshot(path=str(OUT / 'ground-station-hud.png'))
-        await pg.keyboard.press('Escape')
         # live, phone
         pg, errs = await page(410, 860, 2)
         await pg.click('#usbbtn')
@@ -222,10 +219,79 @@ async def main(a):
         await b.close()
 
 
+async def game(a):
+    """The built-in simulator: the trained network on the race track (picture and animation), practising, phone."""
+    import http.server, threading
+    html, net = (ROOT / 'tools/live_telemetry.html').read_bytes(), (ROOT / 'ai/models/policy.onnx').read_bytes()
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = {'/': html, '/policy.onnx': net}.get(self.path.split('?')[0])
+            self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if self.path[1:2] in ('', '?') else 'application/octet-stream'); self.end_headers()
+            if body:
+                self.wfile.write(body)
+
+        def log_message(self, *x):
+            pass
+    srv = http.server.ThreadingHTTPServer(('localhost', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    leaf, ort, tile = Path(a.leaflet) if a.leaflet else None, Path(a.ort) if a.ort else None, grey_tile()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+
+        async def page(opt, **ctx):
+            pg = await (await b.new_context(**ctx)).new_page(); pg.on('pageerror', lambda e: print('  page error', e))
+            if leaf:
+                await pg.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(leaf / r.request.url.split('/dist/')[1])))
+            if ort:
+                await pg.route('https://cdn.jsdelivr.net/npm/onnxruntime-web@*/dist/**', lambda r: r.fulfill(path=str(ort / r.request.url.split('/dist/')[1])))
+            await pg.route(lambda u: 'arcgisonline' in u or 'cartocdn' in u, lambda r: r.fulfill(body=tile, content_type='image/png'))
+            await pg.add_init_script(f"if (!localStorage.game) localStorage.setItem('game', '{json.dumps(opt)}')")
+            await pg.goto(f'http://localhost:{srv.server_address[1]}/'); await pg.wait_for_timeout(600); await pg.click('#vgame'); await pg.wait_for_timeout(600)
+            return pg
+
+        async def until(pg, js, seconds=120):
+            for _ in range(seconds * 5):
+                if await pg.evaluate(js):
+                    return True
+                await pg.wait_for_timeout(200)
+            print('  waited in vain for', js); return False
+
+        # the trained network flies the race track: one picture of the page, then an animation of the FPV picture
+        pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1500, 'height': 900})
+        await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.evaluate("document.getElementById('gcv').style.imageRendering = 'auto'")
+        await pg.click('#ghand'); await until(pg, 'GAME.passed >= 2'); await until(pg, 'COP.count.last && COP.count.last.size > 0.14 && COP.count.last.size < 0.35', 20)
+        await pg.screenshot(path=str(OUT / 'ground-station-game.png')); print('game', await pg.evaluate('[GAME.passed, GAME.hits, COP.state]'))
+        await until(pg, 'GAME.passed >= 3'); frames, last, start = [], 0, await pg.evaluate('GAME.clock'); r = await pg.evaluate("(() => { const r = document.getElementById('gcv').getBoundingClientRect(), w = Math.min(r.width, r.height * 16 / 9), h = w * 9 / 16; return {x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, width: w, height: h}; })()")
+        await pg.evaluate("(() => { window.__q = []; window.requestAnimationFrame = f => { __q.push(f); return 0; }; window.__step = () => { const q = __q; __q = []; for (const f of q) f(performance.now()); }; })()")
+        while last < 9000:                                          # the page draws only when told to: three steps of the simulator per picture of the animation
+            for _ in range(3):
+                await pg.wait_for_timeout(35); await pg.evaluate('__step()')
+            last = await pg.evaluate('GAME.clock') - start
+            im = Image.open(io.BytesIO(await pg.screenshot(clip=r, type='jpeg', quality=92))).convert('RGB').resize((640, 360), Image.LANCZOS); frames.append((im, last))
+        ims = [f for f, _ in frames]; dur = [max(40, int(b_[1] - a_[1])) for a_, b_ in zip(frames, frames[1:])] + [120]; f = OUT / 'ai-network-flying.webp'
+        ims[0].save(f, save_all=True, append_images=ims[1:], duration=dur, loop=0, quality=62, method=6); print('animation', len(ims), 'pictures', f.stat().st_size // 1024, 'KB', await pg.evaluate('[GAME.passed, GAME.hits]'))
+        await pg.context.close()
+        # practising: real tries, no drawn curve
+        pg = await page({'course': 'straight'}, viewport={'width': 1500, 'height': 900}); await pg.click('#gpractise'); await until(pg, 'GAME.coach.D.log.length >= 16', 420)
+        await (await pg.query_selector('#gprac')).screenshot(path=str(OUT / 'ground-station-practise.png')); print('practise', await pg.text_content('#gptext')); await pg.context.close()
+        # full-screen head-up display over the simulator
+        pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1440, 'height': 810}); await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.click('#ghand'); await pg.click('#hudbtn')
+        await until(pg, 'GAME.passed >= 3 && COP.count.last && COP.count.last.size > 0.14 && COP.count.last.size < 0.4', 60); await pg.screenshot(path=str(OUT / 'ground-station-hud.png')); print('hud'); await pg.context.close()
+        # phone, just watching
+        d = dict(p.devices['Pixel 7']); d['viewport'] = {'width': 412, 'height': 760}; d['device_scale_factor'] = 2; pg = await page({'course': 'oval'}, **d)
+        await until(pg, 'GAME.passed >= 1', 90); await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(1200); await pg.screenshot(path=str(OUT / 'ground-station-game-mobile.png')); print('phone'); await b.close()
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--leaflet', help='folder with leaflet.js / leaflet.css (else loaded from unpkg.com)')
     ap.add_argument('--bbl', help='a .BBL file for the Blackbox tab screenshot')
     ap.add_argument('--diff', default=str(ROOT / 'config/velox-5in/betaflight-4.5.1-diff.txt'))
     ap.add_argument('--batteries', help='JSON list of battery-log entries for the Batteries tab screenshot')
-    asyncio.run(main(ap.parse_args()))
+    ap.add_argument('--ort', help='folder with onnxruntime-web dist (else loaded from jsdelivr)')
+    ap.add_argument('--only', choices=['page', 'game'], help='only the live page and its tools, or only the built-in simulator')
+    a = ap.parse_args()
+    if a.only != 'game':
+        asyncio.run(main(a))
+    if a.only != 'page':
+        asyncio.run(game(a))

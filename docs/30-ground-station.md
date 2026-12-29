@@ -61,7 +61,7 @@ Over the video the line needs the camera's **uptilt** and **field of view** (box
 
 **Auto-tune from flight** (button in the path card) fits drag, angle limit and response time to the recorded flight, or to the one being replayed, and saves them in the craft profile: it replays every sample, predicts 2 s ahead, compares with where the quad really was and keeps the values with the smallest median error. It needs about a minute of flight faster than 4 km/h with GPS; Liftoff works well for it. In Acro only drag is fitted (no stick-to-tilt rule there). On a generated test flight it brought the 2 s error from 3.1 m down to 1.0 m.
 
-Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption; tell me and it is one line to flip.
+Limits: GPS speed and course update a few times per second and are only good above ≈ 1 m/s; in Acro the stick-to-tilt rule does not hold (the attitude part still works). **Check on the first flight with the page:** tilting forward must bend the path forward and to the right must bend it right. If a direction is mirrored, the sign of that attitude axis differs from the assumption: one line to flip, open an issue.
 
 ## Flying aids
 
@@ -86,7 +86,7 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 - **Profiles** (top bar): Velox 5in, Argus 5in, Liftoff (sim) and your own (**More** → **Edit craft profile** → Save as new). A profile holds cells, pack capacity and land-at %, warn and land voltage per cell, camera tilt and FOV, the prediction values and the limits. With Liftoff data the page switches to the Liftoff profile once by itself.
 - **HUD** (top bar): full screen, the FPV video (or the simulator window) with a green head-up display over it that sits on the picture: horizon and pitch ladder where they are in the camera view (from camera tilt and FOV), nose mark, flight path vector, flight line, speed and height, heading, battery, time left, LQ, home arrow, big warnings (LAND NOW, LINK LOW, OUTSIDE LIMIT, NO TELEMETRY). Without video it draws its own sky and ground. For a second screen or spectators; Esc leaves.
 
-  ![HUD over the FPV video (test picture)](images/ground-station-hud.png)
+  ![HUD over the picture of the built-in simulator](images/ground-station-hud.png)
 - **Night look** (**More**): dim red look for the dark, the video keeps its colours.
 - **Offline at the field:** the map library is kept in the browser after the first visit with internet, and every map tile once shown is kept too. **Save area offline** (map card) downloads the visible area and three zoom levels deeper (up to 3000 tiles) before you go. **Clear map cache** empties it.
 - **Install as an app:** served by `live_telemetry.py` (http://localhost:8080) or opened from the docs website, Chrome and Edge offer **Install** in the address bar: the page then opens in its own window and also starts without internet.
@@ -109,7 +109,7 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 | **Fly through gates** | flies its speed vector through the middle of the gate, straight on for a moment, then to the next one. With all sticks (simulator) it stops and looks around when it sees no gate |
 | **Follow a coloured marker** | turns towards it; **Hold this distance** also flies forward and back |
 | **Follow an object** | follows the look of what you marked (an RC car), keeps it as big as it was |
-| **Learned policy** | a network that learned to fly by itself ([training](34-ai-pilot.md#the-network-for-the-built-in-simulator)); it counts the gates in the picture to know which one is next |
+| **Trained network** | a network that learned to fly by itself ([training](34-ai-pilot.md#the-network-for-the-built-in-simulator)); it counts the gates in the picture to know which one is next |
 
 **How it sees a gate:** a patch of the colour with a hole and at least three sides; an opening closed all around by the colour (so gates that touch in the picture stay separate); or four corner markers. A gate cut off at the edge is completed from the side that is visible. **How it flies:** with the simulator's telemetry it turns the picture position into a real direction (camera tilt, FOV, pitch and roll taken out), then controls speed, sideways drift and climb. Without telemetry it only keeps the gate in the middle.
 
@@ -125,24 +125,45 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 ## Built-in simulator
 
-**Play** in the top bar: a small FPV simulator inside the page, to fly yourself and to test the AI without Liftoff, vJoy or Python. It also runs on the [website](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play).
+**Play** in the top bar: a small FPV simulator inside the page, to fly yourself and to test the AI. No Liftoff, no vJoy, no Python. It also runs on the website: [play](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play), [just watch](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?watch).
 
-![Built-in simulator, the AI flies the race track](images/ground-station-game.png)
+![Built-in simulator, the trained network flies the race track](images/ground-station-game.png)
 
-- **Just watch** (also on a phone): **Watch the AI**, or [open it directly](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?watch). It takes off, flies the course, lands and starts again; **Land** brings it down and stops. On a phone **Play** does this at once. The AI panel also has **Land** when the AI has all sticks, so it works in Liftoff too.
-- **Pocket:** USB, choose **USB Joystick (HID)**, move a stick so the browser sees it. Throttle all the way down, then up. The roll, pitch, throttle, yaw and SB channels are known; other radios and mixed-up sticks: **Set up sticks** asks for one stick after the other and remembers it. A gamepad works too (the left stick commands climb, button A hands over).
-- **Keyboard:** W S height, A D turn, arrows tilt, **B** hands over to the AI, **R** restart, **F** full screen.
-- **SB down** hands over: the AI looks for the gate by itself, takes off and flies. The same rules as with the vJoy bridge: at most 30 %, a stick you move is yours at once, SB up ends it.
+| Button | What it does |
+|---|---|
+| **Hand over to the AI** (key **B**, SB on the radio) | the AI takes off if needed and flies; once more and you fly. **Start** and **Stop** in the AI panel do the same without a radio |
+| **Watch the AI** | takes off, flies the course, lands, starts again; **Land** ends it. On a phone **Play** does this at once |
+| **Let the AI practise** | the AI gets faster by trying ([below](#the-ai-practises)) |
+
+**Flying yourself**
+
+| With | How |
+|---|---|
+| **Pocket** | USB, choose **USB Joystick (HID)**, move a stick so the browser sees it. Throttle all the way down, then up. Roll, pitch, throttle, yaw and SB are known; other radios: **Set up sticks** asks for one stick after the other and remembers it |
+| **Gamepad** | the left stick commands climb, button A hands over |
+| **Keyboard** | W S height, A D turn, arrows tilt, **R** restart, **F** full screen |
+
+The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you move is yours at once.
+
+- **AI pilot:** *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](34-ai-pilot.md#the-network-for-the-built-in-simulator)). It needs the internet once (onnxruntime-web).
 - **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox (measured hover throttle 18 %, 10 : 1 thrust) and the Meteor75 (from maker and review figures, hover throttle assumed).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
-- **Without a radio** (PC with keyboard, gamepad, phone) there is no SB switch: **Hand over to the AI** below the picture or key **B** does the same, once more takes it back.
-- **Let the AI practise:** the AI flies the course again and again and gets faster. Before each try it changes a few of its own values a little (speed, how hard it corrects, how early it turns to the next gate …); it keeps them only when the lap was faster **and** clean, **twice in a row**. Touching a gate, missing one or losing the way ends the try. The curve shows the best lap over all tries, grey dots are slower tries, ticks at the bottom failed ones. *As fast as possible* runs more than real time if the machine can; untick it to watch in real time. It also works on the phone. The values are kept in this browser, separately for each course and craft, and *Watch the AI* and SB down use them from then on; *Forget all of it* goes back to the start. First runs here: four in a row from 10.4 to 6.2 s, oval from 44.3 to 29.4 s, five and seven tries. The learned values stay in this simulator: in Liftoff and on a real quad the AI flies with the normal ones.
-- **AI pilot:** *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](34-ai-pilot.md#the-network-for-the-built-in-simulator)). It needs the internet once (onnxruntime-web).
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
 The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model is simple (thrust, drag, motor lag, gravity, contact with gates and ground); no propwash, wind or battery sag, so it is for practice and for testing the AI, not for tuning the quad.
 
 **Tested** ([`site-tools/game_test.py`](../site-tools/game_test.py), on every push): with a stand-in for the Pocket (taking off, stick directions, handing over, taking back) and the AI on all five courses without touching a gate; also with the whoop, blue and pink gates, evening and overcast light, and at 25 km/h.
+
+### The AI practises
+
+![Practising: lap time over the tries](images/ground-station-practise.png)
+
+Before each try the AI changes a few of its own values a little: speed, how hard it corrects, how early it turns to the next gate. It keeps them only when the lap was faster **and** clean, **twice in a row**; when a direction works again, the next step is bigger. Touching a gate, missing one or losing the way ends the try.
+
+- **Curve:** best lap over all tries. Grey dots are slower tries, ticks at the bottom failed ones.
+- **As fast as possible** runs faster than real time if the machine can. Untick it to watch.
+- The values are kept in this browser, for each course and craft, and the rules pilot uses them from then on. **Forget all of it** goes back to the start.
+- They stay in this simulator: in Liftoff and on a real quad the AI flies with the normal values.
 
 ## FPV video on the same page
 

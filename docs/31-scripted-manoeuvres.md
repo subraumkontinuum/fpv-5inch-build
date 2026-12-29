@@ -148,6 +148,8 @@ For every flight in the log it writes a folder `…-tuning/` with `report.md` an
 
 ![Example step response from the self-test](images/tuning-report-step.png)
 
+![Example frequency response from the self-test](images/tuning-report-frequency.png)
+
 *Example from the self-test ([`site-tools/tuning_report_test.py`](../site-tools/tuning_report_test.py)): a known system with 16 % overshoot is found again. DRIFT and WINDROSE are read from the GPS track on the map instead (wind).*
 
 ## Sounds and screen

@@ -3200,7 +3200,7 @@ coach.lap = (t, clean) => {                                   // two clean runs 
   if (!coach.on || !coach.cur) return; const D = coach.D, ts = coach.cur.times; if (!clean) return coach.fail('hit a gate'); if (D.ts && t >= D.ts[ts.length] * 0.998) return coach.done(false, t);
   ts.push(t); if (ts.length > 1) coach.done(true, t); };
 coach.done = (good, t) => {
-  const D = coach.D, c = coach.cur; if (good) { D.best = c.v; D.t = t; D.ts = c.times; if (D.start == null) D.start = t; else D.size = Math.min(0.35, D.size * 1.25); D.dir = c.dir; } else { D.size = Math.max(0.05, D.size * (D.dir ? 0.8 : 0.96)); D.dir = null; }
+  const D = coach.D, c = coach.cur; if (good) { D.best = c.v; D.t = t; D.ts = c.times; if (D.start == null) D.start = t; else D.size = Math.min(0.35, D.size * 1.25); if (c.dir && D.dir) for (const k in c.dir) c.dir[k] = Math.max(-3, Math.min(3, c.dir[k] * 1.6)); D.dir = c.dir; } else { D.size = Math.max(0.05, D.size * (D.dir ? 0.8 : 0.96)); D.dir = null; }
   coach.note(t, good ? 'kept' : 'slower'); coach.next(); coach.again = true; };
 coach.forget = () => { try { localStorage.removeItem(pkey()); } catch (e) {} const on = coach.on; coach.stop(); coach.load(); if (window.COP) COP.P = coach.values(); if (on) coach.start(); };
 function drawCoach() {
