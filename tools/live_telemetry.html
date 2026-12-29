@@ -3145,7 +3145,7 @@ let last = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0
 const say = t => { if (msg === t) return; msg = t; $('gsay').textContent = t; $('gsay').hidden = !t; };
 function loop(now) {
   if (!X.on) return; requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0); slow += ((now - last) - slow) * 0.05; last = now; frames++;
-  if (frames > 90 && frames % 60 === 0) { if (slow > 24 && res > 0.5) res = Math.max(0.5, res - 0.15); else if (slow < 14 && res < 1.25) res = Math.min(1.25, res + 0.1); }          // keep it fluid: fewer pixels on a slow machine
+  if (frames > 20 && frames % 20 === 0) { if (slow > 24 && res > 0.4) res = Math.max(0.4, res * (slow > 45 ? 0.6 : 0.85)); else if (slow < 14 && res < 1.25 && frames % 120 === 0) res = Math.min(1.25, res + 0.1); }          // keep it fluid: fewer pixels on a slow machine
   const C = CRAFT[opt.craft], p = pilot(), t = performance.now() / 1000; let S = X.S; C.p = Math.log(1 / C.tw) / Math.log(C.hov); if (wiz) { p.sb = false; wizard(); }
   const c = mix(p, t, C); S.st = c;
   if (!wiz) {

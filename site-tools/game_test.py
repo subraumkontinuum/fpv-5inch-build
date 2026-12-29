@@ -56,19 +56,27 @@ async def main(a):
 
         async def ax(**k):
             await q.evaluate("k => { const n = {ail: 0, ele: 1, thr: 2, rud: 3, sb: 5}; for (const i in k) window.__ax[n[i]] = k[i]; }", k)
+        # wait in game time: a machine without graphics card draws slowly and the game then runs slower than the clock
+        async def gt(sec, q=q):
+            t0 = await q.evaluate('GAME.S.t')
+            for _ in range(int(sec * 100)):
+                await q.wait_for_timeout(50)
+                if await q.evaluate('GAME.S.t') - t0 >= sec:
+                    return
+        await q.wait_for_timeout(3000)
         check('Pocket' in await q.text_content('#gpad'), 'the Pocket is picked: ' + await q.text_content('#gpad'))
         check(await q.evaluate("document.getElementById('profsel').value") == 'game' and await q.evaluate("localStorage.getItem('profile')") == 'velox', 'own camera profile, the real craft stays remembered')
-        await ax(thr=-0.3); await q.wait_for_timeout(700)
+        await ax(thr=-0.3); await gt(0.7)
         check(await S('S.state') == 'fly' and await S('S.y') > 0.3, f"throttle down, then up: takes off ({await S('S.y'):.1f} m)")
         for name, k, expr in (('forward', {'ele': 0.4}, '-Math.asin(S.F[1]) * 57.3'), ('right', {'ail': 0.4}, 'Math.atan2(-S.R[1], S.U[1]) * 57.3')):
-            await ax(**k); await q.wait_for_timeout(500); v = await S(expr); check(15 < v < 30, f'stick {name} 40 %: tilts {v:.0f} deg'); await ax(**{i: 0 for i in k})
-        y0 = await S('Math.atan2(S.F[0], S.F[2])'); await ax(rud=0.3); await q.wait_for_timeout(300); await ax(rud=0); check(((await S('Math.atan2(S.F[0], S.F[2])') - y0 + 9.42) % 6.283) - 3.14 > 0.1, 'yaw right turns right')
+            await ax(**k); await gt(0.45); v = await S(expr); check(15 < v < 30, f'stick {name} 40 %: tilts {v:.0f} deg'); await ax(**{i: 0 for i in k})
+        y0 = await S('Math.atan2(S.F[0], S.F[2])'); await ax(rud=0.3); await gt(0.3); await ax(rud=0); check(((await S('Math.atan2(S.F[0], S.F[2])') - y0 + 9.42) % 6.283) - 3.14 > 0.1, 'yaw right turns right')
         # 2: hand over and take back
-        await q.click('#greset'); await ax(thr=-1); await q.wait_for_timeout(500); await ax(sb=1); await q.wait_for_timeout(6000)
+        await q.click('#greset'); await ax(thr=-1); await q.wait_for_timeout(500); await ax(sb=1); await q.wait_for_timeout(1500); await gt(4.5)
         r = await q.evaluate("({on: COP.on, act: GAME.bridge.active, thr: GAME.bridge.thr, y: GAME.S.y, head: document.getElementById('aihead').textContent})")
         check(r['on'] and r['act'] and r['thr'] is not None and r['y'] > 1, f'SB down: the AI starts by itself and takes off ({r})')
-        await ax(ail=-0.6); await q.wait_for_timeout(400); r = await q.evaluate("({b: GAME.bridge.blocked, s: GAME.S.st.ail})"); check('ail' in r['b'] and abs(r['s'] + 0.6) < 0.01, f'a moved stick is the pilot\'s at once: {r}'); await ax(ail=0)
-        await ax(thr=-0.3); await q.wait_for_timeout(200); r = await q.evaluate("({b: GAME.bridge.blocked, t: GAME.S.st.thr})"); check('thr' in r['b'] and abs(r['t'] + 30) < 1, f'the throttle stick takes the throttle back: {r}')
+        await ax(ail=-0.6); await gt(0.2); r = await q.evaluate("({b: GAME.bridge.blocked, s: GAME.S.st.ail})"); check('ail' in r['b'] and abs(r['s'] + 0.6) < 0.01, f'a moved stick is the pilot\'s at once: {r}'); await ax(ail=0)
+        await ax(thr=-0.3); await gt(0.1); r = await q.evaluate("({b: GAME.bridge.blocked, t: GAME.S.st.thr})"); check('thr' in r['b'] and abs(r['t'] + 30) < 1, f'the throttle stick takes the throttle back: {r}')
         await ax(sb=-1); await q.wait_for_timeout(150); check(not await q.evaluate('GAME.bridge.active'), 'SB up: the AI is out')
         await q.click('#vbtn'); await q.wait_for_timeout(300)
         check(not await q.evaluate("GAME.on || COP.on || document.getElementById('aisend').checked || document.getElementById('aithr').checked"), 'leaving the game switches steering off again')
@@ -83,9 +91,9 @@ async def main(a):
             if 'fast' in extra:
                 await q.evaluate("document.getElementById('aispd').value = 25")
             await q.evaluate("window.__ax[5] = 1"); r = None
-            for _ in range(a.seconds):
+            for _ in range(a.seconds * 4):
                 await q.wait_for_timeout(1000); r = await q.evaluate("({p: GAME.passed, h: GAME.hits, m: GAME.missed, c: GAME.crashes, l: GAME.laps.map(x => [+x.t.toFixed(1), x.who, x.clean]), st: COP.state, fps: Math.round(COP.fps), t: +GAME.S.t.toFixed(0)})")
-                if r['c'] > 1 or r['l'] and course in ('straight', 'slalom', 'hills'):
+                if r['c'] > 1 or r['t'] >= a.seconds or r['p'] >= need + 1 or r['l'] and course in ('straight', 'slalom', 'hills'):
                     break
             if a.shot:
                 await q.screenshot(path=f'{a.shot}-{course}{len(extra)}.png')
