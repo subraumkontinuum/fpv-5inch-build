@@ -46,9 +46,7 @@ def main():
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
            ('fpv-ground-station/README.txt', GS_README)]
-    net = ROOT / 'ai/models/policy.onnx'
-    if net.is_file():
-        gs.append(('fpv-ground-station/policy.onnx', net))
+    gs += [(f'fpv-ground-station/{n.name}', n) for n in sorted((ROOT / 'ai/models').glob('policy*.onnx'))]
     pack('fpv-ground-station.zip', gs)
     e = ROOT / 'config/edgetx'
     sd = [(f'MODELS/{p.name}', p) for p in sorted((e / 'MODELS').glob('*.yml'))]

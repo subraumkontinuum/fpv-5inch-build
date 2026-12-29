@@ -2772,20 +2772,21 @@ function loadOrt() {
 async function usePolicy(bytes, name) {
   const o = await loadOrt(), s = await o.InferenceSession.create(bytes, {executionProviders: ['wasm']}); let n = 0;
   for (const k of [18, 12]) try { await s.run({mask: new o.Tensor('float32', new Float32Array(9216), [1, 3, 48, 64]), vec: new o.Tensor('float32', new Float32Array(k), [1, k])}); n = k; break; } catch (e) {}      // 18: trained in the built-in simulator (ai/learn.py), 12: whoop policy (ai/train.py)
-  if (!n) throw new Error('not a gate policy from ai/'); POL.sess = s; POL.n = n; POL.out = null;
+  if (!n) throw new Error('not a gate policy from ai/'); POL.sess = s; POL.n = n; POL.out = null; POL.mode = /acro/i.test(name) ? 'acro' : 'angle';
   $('aipolinfo').textContent = `${name} loaded (${(bytes.length / 1024).toFixed(0)} KB)`; $('aion').disabled = false; if (window.slog) slog(`AI: policy ${name} loaded`);
 }
 C.usePolicy = usePolicy;
 // the network that comes with the page, if there is one next to it
 async function ownPolicy() {
-  if (POL.sess || POL.tried) return; POL.tried = true; $('aipolinfo').textContent = 'loading …';
-  try { const a = await fetch('policy.onnx'); if (!a.ok) throw 0; await usePolicy(new Uint8Array(await a.arrayBuffer()), 'trained network'); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { if (!POL.sess) POL.tried = false; }
+  const want = acro() ? 'acro' : 'angle'; if (POL.tried || POL.sess && (POL.mine || POL.want === want)) return; POL.tried = true; POL.want = want; if (POL.mode === 'acro') POL.sess = null; $('aipolinfo').textContent = 'loading …';
+  try { let a = await fetch(want === 'acro' ? 'policy-acro.onnx' : 'policy.onnx'), nm = want === 'acro' ? 'trained network for Acro' : 'trained network'; if (!a.ok && want === 'acro') { a = await fetch('policy.onnx'); nm = 'trained network'; } if (!a.ok) throw 0; await usePolicy(new Uint8Array(await a.arrayBuffer()), nm); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { POL.tried = false; if (POL.sess && POL.want !== (acro() ? 'acro' : 'angle')) ownPolicy(); }
 }
+C.ownPolicy = () => { if (mode() === 'policy') ownPolicy(); };
 $('aionnx').onchange = async () => {
   const f = $('aionnx').files[0]; if (!f) return;
   try {
     $('aipolinfo').textContent = 'loading …';
-    await usePolicy(new Uint8Array(await f.arrayBuffer()), f.name);
+    await usePolicy(new Uint8Array(await f.arrayBuffer()), f.name); POL.mine = true;
   } catch (e) { $('aipolinfo').textContent = 'could not load: ' + e.message; }
 };
 // which gate comes next? The picture tells: one gets big and is gone = flown through
@@ -2796,7 +2797,7 @@ function countGate(f) {
   if (g.found) { g.big = g.size > 0.45 || g.edge >= 2; count.last = g; count.miss = 0; } else if (L && ++count.miss > 8) count.last = null;
 }
 function policy(f) {
-  if (!POL.sess || POL.n === 18 && !simLink()) return {found: false};                        // the one trained in the built-in simulator has the throttle too: never a real quad
+  if (!POL.sess || POL.n === 18 && !simLink() || POL.mode === 'acro' && !acro()) return {found: false};                        // the one trained in the built-in simulator has the throttle too: never a real quad
   setLut(C.hsv, +$('aitol').value, C.sk); const m = new Float32Array(3072); let n = 0;      // any matching pixel in a cell counts, like the simulator's camera
   for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (lut[idx(f.p32[y * f.w + x])]) { const k = Math.min(47, (y * 48 / f.h) | 0) * 64 + Math.min(63, (x * 64 / f.w) | 0); if (!m[k]) n++; m[k] = 255; }
   POL.frames = POL.fill ? [m, m, m] : [POL.frames[1], POL.frames[2], m]; POL.fill = false; const d = now_(); countGate(f);
@@ -2804,7 +2805,7 @@ function policy(f) {
     POL.busy = true; const t = performance.now();
     const mask = new Float32Array(9216); mask.set(POL.frames[0], 0); mask.set(POL.frames[1], 3072); mask.set(POL.frames[2], 6144);
     const vec = new Float32Array(POL.n), total = playing() ? GAME.gates.length : +$('aicount').value || 8; vec[4 + count.n % total % 8] = 1;
-    if (POL.n === 18) { const o = C.out || {ail: 0, ele: 0, rud: 0, thr: d && d.sticks ? d.sticks.thr : -100}, v = d ? (d.gspd_kmh || 0) / 3.6 : 0, a = d && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0;      // its own sticks and the telemetry, scaled as in ai/gamesim.py
+    if (POL.n === 18) { const o = C.out ? (acro() && POL.mode !== 'acro' ? {...C.out, ...C.want} : C.out) : {ail: 0, ele: 0, rud: 0, thr: d && d.sticks ? d.sticks.thr : -100}, v = d ? (d.gspd_kmh || 0) / 3.6 : 0, a = d && d.hdg != null && d.yaw != null ? (d.hdg - d.yaw) * D2R : 0;      // its own sticks and the telemetry, scaled as in ai/gamesim.py
       vec.set([o.ail / 100, o.ele / 100, (o.thr ?? (d && d.sticks ? d.sticks.thr : -100)) / 100, o.rud / 100], 0); if (d) vec.set([(d.pitch || 0) / 45, (d.roll || 0) / 45, (d.vspd || 0) / 3, v * Math.cos(a) / 8, v * Math.sin(a) / 4, (d.alt || 0) / 5].map(x => clamp(x, 3)), 12);
     } else vec.set(POL.prev, 0);
     POL.sess.run({mask: new ort.Tensor('float32', mask, [1, 3, 48, 64]), vec: new ort.Tensor('float32', vec, [1, POL.n])})
@@ -2841,6 +2842,8 @@ function aiThrottle(d, climb, dt) {
   TH.i = clamp(TH.i + (d.alt < 0.4 ? 25 : 7) * e * dt, 80);                                       // from the ground quickly up to the hover throttle
   return clamp((TH.base + TH.i + 100) / tilt - 100 + clamp(10 * e, 35), 100);
 }
+// Acro in the built-in simulator; stickFor: the stick for a turn rate in deg/s (rate = v (200 + 470 v^2), as in the simulator)
+const acro = () => playing() && GAME.mode() === 'acro', stickFor = w => { let v = w / 200; for (let i = 0; i < 4; i++) v = w / (200 + 470 * v * v); return v; };
 // does the sim fly in Angle mode? sticks let go and still tilted = no
 const ANG = {since: 0, state: null};
 function angleCheck(d) {
@@ -2909,6 +2912,9 @@ function step() {
     if (r.next) C.side = Math.sign(r.next.nx) || 1; else if (seen && !r.big && Math.abs(r.nx) > 0.05) C.side = Math.sign(r.nx);
   }
   if (C.frozen) { rud = ele = ail = 0; C.state = 'picture stands still: game paused or minimised? Not steering'; }
+  C.want = {ail: clamp(ail, max), ele: clamp(ele, max), rud: clamp(rud, max)};
+  if (acro() && !(r.policy && POL.mode === 'acro')) {           // Acro: a stick is a turn rate and nothing levels by itself, so the AI turns to the tilt it wants (up to 28 deg) and stops there
+    const lean = (x, now) => 100 * stickFor(clamp(4.5 * (clamp(clamp(x, 100) * 0.55, r.policy ? max * 0.55 : 28) - now), 72)); ail = lean(ail, d.roll || 0); ele = lean(ele, -(d.pitch || 0)); }
   const lim = 300 * dt, ease = (to, was) => was + clamp(clamp(to, max) - was, lim);                // at most 300 % per second change
   rud = ease(rud, prev.rud); ele = ease(ele, prev.ele); ail = ease(ail, prev.ail); prev = {rud, ele, ail};
   const thr = C.frozen ? null : r.policy ? (inSim() && POL.thr != null ? clamp(POL.thr * 100, 100) : null) : aiThrottle(d, climb, dt);
@@ -2945,7 +2951,7 @@ function points(d) {
     ['AI running', C.on, C.on ? `${C.fps.toFixed(0)} looks per second` : 'press Start', false],
     ['Steering', send, send ? (rad ? 'through the radio' : $('aithr').checked ? 'all sticks, simulator' : 'throttle stays with you') : 'only showing what it would do', !send && 'aisend', 'Turn on'],
     ['Connection', rad || !!(br && (br.ready ?? true)), rad ? 'radio on USB' : br ? (br.ready === false ? 'vJoy is not open: see the black window' : playing() ? 'built-in simulator' : 'vJoy bridge') : SERVED ? 'no bridge: start with --vjoy ("Liftoff AI" on the desktop)' : 'open the page from live_telemetry.py, or connect the radio', false],
-    ['Angle mode', ANG.state === 'acro' ? false : ANG.state === 'angle' ? true : null, ANG.state === 'acro' ? 'the quad stays tilted: switch it to Angle in the game' : ANG.state === 'angle' ? 'levels itself' : 'not checked yet: let go of the sticks for 3 s', false],
+    [playing() && ANG.state === 'acro' ? 'Acro mode' : 'Angle mode', playing() && ANG.state === 'acro' ? true : ANG.state === 'acro' ? false : ANG.state === 'angle' ? true : null, playing() && ANG.state === 'acro' ? 'the AI levels by itself' : ANG.state === 'acro' ? 'the quad stays tilted: switch it to Angle in the game' : ANG.state === 'angle' ? 'levels itself' : 'not checked yet: let go of the sticks for 3 s', false],
     [nosb ? 'AI may fly' : 'SB down', !!sb, sb ? (nosb ? 'yes; key B takes it back' : 'AI may steer') : nosb ? 'press B, or' : playing() ? 'flip SB down, or press B' : 'flip SB down to hand over', nosb && !sb && 'ghand', 'Hand over'],
     ['Sticks', sb ? blocked.length === 0 : null, blocked.length && sb ? `you hold ${blocked.map(x => nm[x]).join(', ')}: let go` + (blocked.includes('thr') ? ', then SB up and down' : '') : 'centred', false],
   ];
@@ -3127,7 +3133,7 @@ const mapOf = p => maps[p.id] || (p.mapping === 'standard' ? {ail: [2, 1], ele: 
 function pilot() {                                              // sticks -1..1; spring = throttle returns to the middle, so it commands climb and the height is held
   const p = pad(); padId = p ? p.id : ''; X.hasSB = !!(p && mapOf(p).sb); if (p) { const m = mapOf(p), g = k => m[k] ? cl((p.axes[m[k][0]] || 0) * m[k][1], 1) : 0, dz = v => Math.abs(v) < 0.04 ? 0 : v, b = m.spring && p.buttons[0] && p.buttons[0].pressed; if (b && !btnWas) sbKey = !sbKey; btnWas = b;
     const use = Object.values(keys).some(Boolean); if (!use) return {ail: m.spring ? dz(g('ail')) : g('ail'), ele: m.spring ? dz(g('ele')) : g('ele'), rud: m.spring ? dz(g('rud')) : g('rud'), thr: m.spring ? dz(g('thr')) : g('thr'), spring: !!m.spring, sb: m.sb ? g('sb') > 0.5 || sbKey : sbKey}; }
-  const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), to = pilot.k = pilot.k || {ail: 0, ele: 0, rud: 0, thr: 0}, want = {ail: k('ArrowRight', 'ArrowLeft') * 0.5, ele: k('ArrowUp', 'ArrowDown') * 0.5, rud: k('KeyD', 'KeyA') * 0.35, thr: k('KeyW', 'KeyS') * 0.8};
+  const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), to = pilot.k = pilot.k || {ail: 0, ele: 0, rud: 0, thr: 0}, sf = opt.mode === 'acro' ? 0.3 : 0.5, want = {ail: k('ArrowRight', 'ArrowLeft') * sf, ele: k('ArrowUp', 'ArrowDown') * sf, rud: k('KeyD', 'KeyA') * 0.35, thr: k('KeyW', 'KeyS') * 0.8};
   for (const i in to) to[i] += (want[i] - to[i]) * 0.18; return {...to, spring: true, sb: sbKey}; }
 document.addEventListener('keydown', e => { if (!X.on || (e.target.closest && e.target.closest('input,select,textarea'))) return; if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyB') { sbKey = !sbKey; } if (e.code === 'KeyR') reset(true); if (e.code === 'KeyF') full(); });
 document.addEventListener('keyup', e => { keys[e.code] = false; }); window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -3142,9 +3148,9 @@ function finish() { const p = pad(); if (p && wiz.m && wiz.m.ail) { maps[p.id] =
 // ---- flight --------------------------------------------------------------------------------------------------------------
 const norm = a => { const l = hyp(...a) || 1; return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function pose(yaw) { const s = Math.sin(yaw * D2R), c = Math.cos(yaw * D2R); return {F: [s, 0, c], R: [c, 0, -s], U: [0, 1, 0]}; }
-function reset(all) {                                           // all: back to the start; otherwise to the gate before
-  const o = X.S, i = !all && o ? o.next : 0, g = all || !o || i === 0 || !gates[i - 1] ? start : {x: gates[i - 1].x, y: 0.08, z: gates[i - 1].z, yaw: gates[i - 1].yaw};
-  X.S = {...g, ...pose(g.yaw), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 0, next: i, t: 0, state: 'wait', lap: all || !o ? null : o.lap, st: {ail: 0, ele: 0, rud: 0, thr: -100}, dead: 0};
+function reset(all) {                                           // all: back to the start; otherwise to the gate before, the clock goes on
+  const o = X.S, i = !all && o ? o.next : 0, g = all || !o || i === 0 || !gates[i - 1] ? start : (({x, z, yaw}) => ({x: x + 1.5 * Math.sin(yaw * D2R), y: 0.08, z: z + 1.5 * Math.cos(yaw * D2R), yaw}))(gates[i - 1]);        // behind the gate, not below it: taking off would hit its lower edge
+  X.S = {...g, ...pose(g.yaw), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 0, next: i, t: all || !o ? 0 : o.t, state: 'wait', lap: all || !o ? null : o.lap, st: {ail: 0, ele: 0, rud: 0, thr: -100}, dead: 0};
   if (X.S.lap) X.S.lap.clean = false; if (all && coach.on) { X.S.x += (Math.random() - 0.5) * 0.6; Object.assign(X.S, pose(g.yaw + (Math.random() - 0.5) * 8)); } ai.t = -9; if (window.COP && COP.reset) COP.reset(i); if (window.COP) COP.P = coach.values(); }
 const ai = {ail: 0, ele: 0, rud: 0, thr: null, t: -9}, block = {ail: -9, ele: -9, rud: -9, ref: null, thr: false};
 function mix(p, now, C) {                                       // the same rules as the vJoy bridge: AI adds up to 30 %, a stick the pilot moves is his, SB up ends it
@@ -3173,7 +3179,7 @@ function crash(why) { const S = X.S; if (S.state === 'crash') return; if (coach.
 // ---- practising: the AI changes how it flies a little, flies the course, and keeps the change only if that was faster and clean, twice in a row
 const coach = X.coach = {on: false, fast: true, rate: 1, again: false, D: null, cur: null, first: null, idle: 0, n: 0, t: 0, hits: 0, missed: 0};
 const RANGE = {speed: [0.5, 3], yaw: [0.6, 2.6], drift: [7, 32], run: [6, 28], climb: [1, 4], slow: [20, 110], pass: [0.5, 1.4], through: [0.8, 3.5], turn: [0, 1.6], seek: [10, 45]};
-const pkey = () => `practice:${opt.course}:${opt.craft}`;
+const pkey = () => `practice:${opt.course}:${opt.craft}` + (opt.mode === 'acro' ? ':acro' : '');
 coach.load = () => { let D = null; try { D = JSON.parse(localStorage.getItem(pkey())); } catch (e) {} coach.D = D && D.log ? D : {best: null, t: null, start: null, size: 0.18, dir: null, log: []}; drawCoach(); };
 coach.save = () => { try { localStorage.setItem(pkey(), JSON.stringify(coach.D)); } catch (e) {} };
 coach.values = () => { const b = window.COP && COP.BASE; if (!b) return null; const D = coach.D; return coach.on && coach.cur ? coach.cur.v : D && D.best ? {...b, ...D.best} : b; };       // practised values are used in this simulator only
@@ -3184,7 +3190,7 @@ coach.next = () => {                                            // the next idea
     for (const k in dir) { const [a, b] = RANGE[k], w = dir[k] * D.size; v[k] = +Math.max(a, Math.min(b, a === 0 ? v[k] + w * 1.5 : v[k] * Math.exp(w))).toFixed(3); } }
   coach.cur = {v, dir, times: []}; COP.P = v; };
 coach.start = () => {
-  if (!X.on) X.start(); if (!X.on) return; if ($('aimode').value !== 'gate') { opt.pilot = $('gpilot').value = $('aimode').value = 'gate'; COP.setOn(false); $('aimode').onchange(); } watch(true); if (!coach.D) coach.load(); opt.mode = $('gmode').value = 'angle'; coach.on = true; coach.rate = 1; coach.from(); drawCoach(); };
+  if (!X.on) X.start(); if (!X.on) return; if ($('aimode').value !== 'gate') { opt.pilot = $('gpilot').value = $('aimode').value = 'gate'; COP.setOn(false); $('aimode').onchange(); } watch(true); if (!coach.D) coach.load(); coach.on = true; coach.rate = 1; coach.from(); drawCoach(); };
 coach.from = () => { if (X.S) X.S.state = 'over'; coach.next(); coach.fresh(); reset(true); };
 coach.fresh = () => { coach.idle = 0; coach.n = X.S ? X.S.next : 0; coach.hits = X.hits; coach.missed = X.missed; coach.again = false; };
 coach.stop = () => { if (!coach.on) return; coach.on = false; coach.cur = null; if (window.COP) COP.P = coach.values(); drawCoach(); };
@@ -3233,7 +3239,7 @@ let show = null, wake = null;                                    // show = just 
 function watch(on) {
   if (!on) { show = null; if (wake) { wake.release().catch(() => {}); wake = null; } return; }
   if (!X.on) X.start(); if (!X.on) return; show = {end: false, t: 0, idle: 0, n: 0, down: 0}; if ($('aimode').value !== 'policy') { $('aimode').value = 'gate'; $('aimode').onchange(); }
-  opt.mode = $('gmode').value = 'angle'; COP.land(false); reset(true); try { navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {} }         // keeps the phone's screen on
+  COP.land(false); reset(true); try { navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {} }         // keeps the phone's screen on
 let last = 0, was = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
 const say = t => { if (msg === t) return; msg = t; $('gsay').textContent = t; $('gsay').hidden = !t; };
 function tick(dt) {
@@ -3283,7 +3289,7 @@ X.start = () => { $('vgame').blur();
   sbKey = false; block.thr = false; for (const id of ['aisend', 'aithr']) if (!$(id).checked) $(id).click(); sound(); last = performance.now(); X.clock = Math.max(X.clock, last); frames = 0; requestAnimationFrame(loop); slog('Built-in simulator started. SB down (or key B) hands over to the AI; nothing leaves this page.', 'ok'); };
 X.stop = () => { if (!X.on) return; X.on = false; coach.stop(); watch(false); $('gwatch').hidden = true; document.body.classList.remove('fakefull'); wiz = null; say(''); document.body.classList.remove('game'); if (document.fullscreenElement) document.exitFullscreen(); if (window.COP) COP.setOn(false); GSX.play(false); for (const id of ['aisend', 'aithr']) if ($(id).checked) $(id).click(); sound(); FAST.d = null; if (WS.port || !SERVED) FAST.t = -1e9; };      // steering for real never carries over from the game to a quad
 X.ai = o => { Object.assign(ai, {ail: o.ail || 0, ele: o.ele || 0, rud: o.rud || 0, thr: o.thr, t: X.clock / 1000}); };
-X.tele = telemetry; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
+X.tele = telemetry; X.mode = () => opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
 $('gpractise').onclick = () => { if (coach.on) { coach.stop(); again(); reset(true); } else coach.start(); }; $('gpforget').onclick = coach.forget; $('gpfast').onchange = () => { coach.fast = $('gpfast').checked; }; window.addEventListener('resize', drawCoach);
 $('aion').addEventListener('click', () => { if (!X.on) return; if (show && !COP.on) { coach.stop(); watch(false); } if (!X.hasSB) sbKey = COP.on; });      // no SB: Start and Stop hand over and take back as well
 $('ghand').onclick = () => { sbKey = !sbKey; $('ghand').blur(); };
@@ -3291,7 +3297,7 @@ $('gshow').onclick = () => { if (coach.on) coach.stop(); if (!show) watch(true);
 // a phone has nothing to steer with: Play means watch there
 $('vgame').onclick = () => TOUCH && !pad() ? watch(true) : X.on ? (watch(false), COP.setOn(false), reset(true)) : X.start(); if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $('vwin').hidden = true; $('gfull').onclick = full; const again = () => { if (show) { show.t = show.down = 0; show.end = false; COP.land(false); } }; $('greset').onclick = () => { if (coach.on) return coach.from(); again(); reset(true); }; $('gwiz').onclick = () => { if (wiz) { if (wiz.i === 4) finish(); else { wiz = null; say(''); $('gwiz').textContent = 'Set up sticks'; } } else { wiz = {t: performance.now()}; $('gwiz').textContent = 'Skip'; } };
 $('gcourse').innerHTML = Object.entries(COURSES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
-for (const [id, k] of [['gcourse', 'course'], ['gcraft', 'craft'], ['gmode', 'mode'], ['gcolor', 'color'], ['glight', 'light'], ['gghost', 'ghost']]) { if (![...$(id).options].some(o => o.value === opt[k])) opt[k] = $(id).options[0].value; $(id).value = opt[k]; $(id).onchange = () => { opt[k] = $(id).value; keep(); $(id).blur(); if (!X.on) return; const pr = coach.on; coach.stop(); if (k === 'color' && window.COP) COP.forget(); again(); if (k === 'course') course(); else if (k === 'craft') { loadBest(); coach.load(); reset(true); } else if (k === 'color' || k === 'light') build(); if (pr) coach.start(); }; }
+for (const [id, k] of [['gcourse', 'course'], ['gcraft', 'craft'], ['gmode', 'mode'], ['gcolor', 'color'], ['glight', 'light'], ['gghost', 'ghost']]) { if (![...$(id).options].some(o => o.value === opt[k])) opt[k] = $(id).options[0].value; $(id).value = opt[k]; $(id).onchange = () => { opt[k] = $(id).value; keep(); $(id).blur(); if (!X.on) return; const pr = coach.on; coach.stop(); if (k === 'color' && window.COP) COP.forget(); again(); if (k === 'course') course(); else if (k === 'craft') { loadBest(); coach.load(); reset(true); } else if (k === 'mode') { coach.load(); reset(true); if (window.COP) COP.ownPolicy(); } else if (k === 'color' || k === 'light') build(); if (pr) coach.start(); }; }
 $('gpilot').onchange = () => { opt.pilot = $('gpilot').value; keep(); $('gpilot').blur(); if (coach.on) coach.stop(); COP.setOn(false); $('aimode').value = opt.pilot; $('aimode').onchange(); if (X.on) { again(); reset(true); } };
 $('aimode').addEventListener('change', () => { if (X.on && ['gate', 'policy'].includes($('aimode').value)) { opt.pilot = $('gpilot').value = $('aimode').value; keep(); COP.setOn(false); } });
 $('gsound').checked = opt.sound; $('gsound').onchange = () => { opt.sound = $('gsound').checked; keep(); sound(); };

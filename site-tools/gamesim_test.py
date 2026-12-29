@@ -25,21 +25,24 @@ def part(start, end):
 js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle'}; let gates = [], hit = null; const X = {}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
     + part('const CRAFT =', 'const COL =') + part('const norm =', 'function reset(') + part('function turn(', '// ---- laps') .split('function crash')[0].split('// ---- practising')[0] + """
 const job = JSON.parse(require('fs').readFileSync(0)), out = [];
-for (const [craft, sticks] of job.runs) { const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
+for (const [craft, sticks, mode] of job.runs) { opt.mode = mode; const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
   for (const [ail, ele, thr, rud] of sticks) { gates[0].x = S.x + 90; gates[0].z = S.z + 90; let a = 1 / 30; while (a > 1e-6) { const h = Math.min(a, 1 / 400); step(S, C, {ail, ele, rud, thr: thr * 100}, h); a -= h; } path.push([S.x, S.y, S.z, ...S.F, ...S.U]); } out.push(path); }
 const c = {}; for (const k in COURSES) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
 
 # a flight with smooth random sticks, recorded in gamesim
 runs, paths = [], []
-for craft in G.CRAFT:
-    s = G.Sim(1, randomise=False, course='straight', craft=craft, seed=3, noise=False)
+for craft, mode in [(c, m) for m in ('angle', 'acro') for c in G.CRAFT]:
+    s = G.Sim(1, mode=mode, randomise=False, course='straight', craft=craft, seed=3, noise=False)
     s.gates[:] = 900; s.gates[..., 1] = 2; s.reset = lambda m: None
     s.pos[:] = torch.tensor([0, 3.0, 0]); s.vel[:] = 0; s.T[:] = 9.81; hov = G.CRAFT[craft][1] * 2 - 1; s.out[:, 2] = hov; s.queue[..., 2] = hov
     gen, a, log, path = torch.Generator().manual_seed(5), torch.zeros(4), [], []
     for i in range(240):
-        a = 0.92 * a + 0.08 * torch.randn(4, generator=gen) * 4; act = a.clone(); act[2] = hov + 0.12 * (3 - float(s.pos[0, 1])) - 0.1 * float(s.vel[0, 1]) + 0.05 * a[2]
+        a = 0.92 * a + 0.08 * torch.randn(4, generator=gen) * 4; act = a.clone()
+        if mode == 'acro':                                              # keep it roughly upright, otherwise it tumbles
+            act[0], act[1] = a[0] * 0.6 + 2 * float(s.R[0, 1]), a[1] * 0.6 + 2 * float(s.F[0, 1])
+        act[2] = hov + 0.12 * (3 - float(s.pos[0, 1])) - 0.1 * float(s.vel[0, 1]) + 0.05 * a[2]
         s.step(act[None]); log.append(s.queue[0, 3 - int(s.delay[0])].tolist()); path.append([*s.pos[0].tolist(), *s.F[0].tolist(), *s.U[0].tolist()])
-    runs.append([craft, log]); paths.append(path)
+    runs.append([craft, log, mode]); paths.append(path)
 r = subprocess.run(['node', '-e', js], input=json.dumps({'runs': runs}), capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-1500:]
 r = json.loads(r.stdout)
@@ -52,9 +55,9 @@ for k, c in r['c'].items():
     loop, gs = G.COURSES[k]; assert loop == c['loop'] and len(gs) == len(c['gates']), k
     for a, b in zip(gs, c['gates']):
         assert max(abs(x - y) for x, y in zip(a[:3], b)) < 1e-6 and abs(math.sin(a[3] - math.radians(b[3]))) < 1e-6, f'{k}: gate {a} / {b}'
-for (craft, _), p, q in zip(runs, paths, r['out']):
+for (craft, _, mode), p, q in zip(runs, paths, r['out']):
     way = sum(math.dist(p[i][:3], p[i - 1][:3]) for i in range(1, len(p))); d = max(math.dist(a[:3], b[:3]) for a, b in zip(p, q)); turned = max(math.dist(a[3:6], b[3:6]) for a, b in zip(p, q))
-    print(f'{craft}: {way:.0f} m of flight in 8 s, at most {d:.2f} m and {math.degrees(turned):.1f} deg apart'); assert way > 10 and d < 0.03 * way and turned < 0.1, 'the flight models differ'
+    print(f'{craft} {mode}: {way:.0f} m of flight in 8 s, at most {d:.2f} m and {math.degrees(turned):.1f} deg apart'); assert way > 10 and d < 0.03 * way and turned < 0.1, 'the flight models differ'
 
 s = G.Sim(48, seed=2); got = bad = 0                                 # the teacher gets round, the network fits the observation
 for _ in range(240):

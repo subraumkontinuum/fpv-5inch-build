@@ -6,7 +6,7 @@ Quick check:    python learn.py --name smoke --envs 32 --copy 2e4 --steps 1e4
 Only measure:   python learn.py --name race1 --measure
 
 Every saved model is measured on the five courses exactly as the page has them; best.pt / policy.onnx is the best one so far:
-fewest crashes and misses first, then the fastest.
+fewest crashes and misses first, also on changed courses with crooked starts ("hard"), then the fastest.
 """
 import argparse
 import csv
@@ -38,9 +38,9 @@ class Net(nn.Module):
 
 
 @torch.no_grad()
-def measure(net, dev, n=4, seconds=45, craft='velox'):
+def measure(net, dev, n=4, seconds=45, craft='velox', mode='angle'):
     """{course: (gates per flight, crashes + misses per flight, average speed m/s)} on the unchanged courses"""
-    N = n * len(NAMES); s = Sim(N, dev, randomise=False, course=[k for k in NAMES for _ in range(n)], craft=craft, seed=7, seconds=seconds)
+    N = n * len(NAMES); s = Sim(N, dev, randomise=False, course=[k for k in NAMES for _ in range(n)], craft=craft, seed=7, seconds=seconds, mode=mode)
     live = torch.ones(N, dtype=torch.bool, device=s.dev); got, bad, dist, t = (torch.zeros(N, device=s.dev) for _ in range(4))
     for _ in range(seconds * 30 - 1):
         m, v = s.obs(); dist += s.vel.norm(dim=1) * live; t += live; _, _, over, i = s.step(net.mean(m, v)); got += i['got'] & live; bad += (i['crash'] | i['gone']) & live; live &= ~over
@@ -48,6 +48,19 @@ def measure(net, dev, n=4, seconds=45, craft='velox'):
             break
     f = lambda x: x.reshape(-1, n).mean(1).tolist()
     return {k: x for k, x in zip(NAMES, zip(f(got), f(bad), f(dist / t.clamp_min(1))))}
+
+
+@torch.no_grad()
+def hard(net, dev, mode, n=64, seconds=8):
+    """share of gates lost on changed courses with crooked starts, other craft and noise: the page is never exactly the training"""
+    s = Sim(n, dev, seed=11, mode=mode, seconds=60); got = bad = 0
+    for _ in range(seconds * 30):
+        m, v = s.obs(); _, _, _, i = s.step(net.mean(m, v)); got += int(i['got'].sum()); bad += int((i['crash'] | i['gone']).sum())
+    return bad / max(1, got + bad)
+
+
+def a_file(mode):
+    return 'policy-acro.onnx' if mode == 'acro' else 'policy.onnx'
 
 
 def score(r):                                                     # speed counts only as far as the course was flown
@@ -71,13 +84,13 @@ def export(net, path):
 class Run:
     def __init__(self, a):
         self.a, self.dev, self.dir = a, a.device, HERE / 'runs' / a.name; self.dir.mkdir(parents=True, exist_ok=True)
-        self.sim = Sim(a.envs, a.device, seed=a.seed); self.net = Net(self.sim.state().shape[1]).to(a.device); self.opt = torch.optim.Adam(self.net.parameters(), lr=7e-4)
+        self.sim = Sim(a.envs, a.device, seed=a.seed, mode=a.mode); self.net = Net(self.sim.state().shape[1]).to(a.device); self.opt = torch.optim.Adam(self.net.parameters(), lr=7e-4)
         self.copied = self.flown = 0; self.best = -1e9; self.t0 = time.time(); last = self.dir / 'last.pt'
         if last.exists() and not a.fresh:
             c = torch.load(last, map_location=a.device, weights_only=True); self.net.load_state_dict(c['net']); self.opt.load_state_dict(c['opt']); self.copied, self.flown, self.best = c['copied'], c['flown'], c['best']
             print(f'continuing {a.name}: {self.copied:,} steps copied, {self.flown:,} steps flown')
         elif a.start:
-            self.net.load_state_dict(torch.load(a.start, map_location=a.device, weights_only=True)['net']); self.copied = int(a.copy)
+            self.net.load_state_dict(torch.load(a.start, map_location=a.device, weights_only=True)['net'])
         self.off = torch.zeros(a.envs, dtype=torch.long, device=self.dev); self.blank = torch.zeros(a.envs, dtype=torch.bool, device=self.dev); self.shuffle(torch.ones(a.envs, dtype=torch.bool, device=self.dev))
 
     def shuffle(self, m):                                           # the page counts gates in the picture and can miscount: a third of the flights get a wrong or no number
@@ -88,15 +101,15 @@ class Run:
         v = v.clone(); v[:, 4:12] = torch.nn.functional.one_hot(i, 8).float() * (~self.blank)[:, None]; return m, v
 
     def save(self, stage, **more):
-        r = measure(self.net, self.dev); s = score(r); new = s > self.best; self.best = max(s, self.best)
+        r = measure(self.net, self.dev, mode=self.a.mode); lost = hard(self.net, self.dev, self.a.mode); s = score(r) - 30 * lost; new = s > self.best; self.best = max(s, self.best)
         c = {'net': self.net.state_dict(), 'opt': self.opt.state_dict(), 'copied': self.copied, 'flown': self.flown, 'best': self.best}; torch.save(c, self.dir / 'last.tmp'); (self.dir / 'last.tmp').replace(self.dir / 'last.pt')
         if new:
-            torch.save({'net': c['net']}, self.dir / 'best.pt'); export(self.net, self.dir / 'policy.onnx')
+            torch.save({'net': c['net']}, self.dir / 'best.pt'); export(self.net, self.dir / a_file(self.a.mode))
         row = {'minutes': round((time.time() - self.t0) / 60, 1), 'stage': stage, 'copied': self.copied, 'flown': self.flown, 'score': round(s, 2), **{k + x: round(v, 2) for k, t in r.items() for x, v in zip((' gates', ' lost', ' m/s'), t)}}
         f = self.dir / 'progress.csv'; head = not f.exists()
         with open(f, 'a', newline='') as h:
             w = csv.DictWriter(h, row); head and w.writeheader(); w.writerow(row)
-        print(f"{row['minutes']:6.1f} min  {stage:4s} {self.copied + self.flown:>11,}  score {s:6.2f}{' *' if new else '  '} {show(r)}  " + ' '.join(f'{k} {v:.3g}' for k, v in more.items()), flush=True); return s
+        print(f"{row['minutes']:6.1f} min  {stage:4s} {self.copied + self.flown:>11,}  score {s:6.2f}{' *' if new else '  '} hard {lost:.1%} lost, {show(r)}  " + ' '.join(f'{k} {v:.3g}' for k, v in more.items()), flush=True); return s
 
     def copy(self):
         """the network flies, the teacher says what it would have done (DAgger)"""
@@ -168,11 +181,11 @@ if __name__ == '__main__':
     ap.add_argument('--name', default='game'); ap.add_argument('--envs', type=int, default=1024 if g else 64, help='quads flying at the same time')
     ap.add_argument('--copy', type=float, default=4e6 if g else 4e5, help='steps of copying the teacher'); ap.add_argument('--steps', type=float, default=2e8 if g else 0, help='steps of trial and error after that')
     ap.add_argument('--teacher', type=float, default=6.0, help='speed of the teacher, m/s'); ap.add_argument('--lr', type=float, default=1e-4); ap.add_argument('--every', type=float, default=5, help='minutes between two measurements')
-    ap.add_argument('--device', default=d); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--fresh', action='store_true', help='start over'); ap.add_argument('--start', help='start from another best.pt'); ap.add_argument('--measure', action='store_true')
+    ap.add_argument('--device', default=d); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--fresh', action='store_true', help='start over'); ap.add_argument('--start', help='start from another best.pt'); ap.add_argument('--mode', choices=['angle', 'acro'], default='angle', help='flight mode it learns; the page loads models/policy.onnx in Angle and models/policy-acro.onnx in Acro'); ap.add_argument('--measure', action='store_true')
     a = ap.parse_args(); torch.manual_seed(a.seed); run = Run(a)
     if a.measure:
         run.net.load_state_dict({**run.net.state_dict(), **torch.load(run.dir / 'best.pt', map_location=a.device, weights_only=True)['net']})
         for c in ('velox', 'meteor'):
-            print(c + ':', show(measure(run.net, a.device, n=16, craft=c)))
+            print(c + ':', show(measure(run.net, a.device, n=16, craft=c, mode=a.mode)))
     else:
-        print(f'{a.name}: {a.envs} quads on {a.device}, {a.copy:,.0f} steps copying, then {a.steps:,.0f} steps on its own; stop with Ctrl+C, the same command continues', flush=True); run.copy(); run.fly(); print(f'done: {run.dir / "policy.onnx"}')
+        print(f'{a.name}: {a.envs} quads on {a.device}, {a.copy:,.0f} steps copying, then {a.steps:,.0f} steps on its own; stop with Ctrl+C, the same command continues', flush=True); run.copy(); run.fly(); print(f'done: {run.dir / a_file(a.mode)}')

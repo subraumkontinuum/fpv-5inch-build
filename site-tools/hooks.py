@@ -17,9 +17,8 @@ def on_pre_build(config):
         (ROOT / "tools" / "live_telemetry.html").read_text(encoding="utf-8"), encoding="utf-8")
     for name in ("manifest.webmanifest", "sw.js", "gs-icon-192.png", "gs-icon-512.png"):   # installable app
         (ROOT / "docs" / "demo" / name).write_bytes((ROOT / "tools" / name).read_bytes())
-    net = ROOT / "ai" / "models" / "policy.onnx"                 # trained gate network, loaded by the page's "trained network"
-    if net.is_file():
-        (ROOT / "docs" / "demo" / "policy.onnx").write_bytes(net.read_bytes())
+    for net in (ROOT / "ai" / "models").glob("policy*.onnx"):     # trained gate networks (Angle, Acro), loaded by the page's "trained network"
+        (ROOT / "docs" / "demo" / net.name).write_bytes(net.read_bytes())
     build_all_in_one(config)
 
 

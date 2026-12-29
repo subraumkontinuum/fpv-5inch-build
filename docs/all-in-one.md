@@ -2699,6 +2699,8 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 
 - **AI pilot:** *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](34-ai-pilot.md#the-network-for-the-built-in-simulator)). It needs the internet once (onnxruntime-web).
 - **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox (measured hover throttle 18 %, 10 : 1 thrust) and the Meteor75 (from maker and review figures, hover throttle assumed).
+- **Acro:** a stick is a turn rate and nothing levels by itself. The rules pilot turns to the tilt it wants (up to 28°) and stops there; the network has an own version that learned with turn rates. Keyboard: the arrows turn slower than in Angle, because there is no stick to feel.
+- **After a crash** you start behind the last gate you passed; the lap clock goes on.
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
@@ -2714,7 +2716,7 @@ Before each try the AI changes a few of its own values a little: speed, how hard
 
 - **Curve:** best lap over all tries. Grey dots are slower tries, ticks at the bottom failed ones.
 - **As fast as possible** runs faster than real time if the machine can. Untick it to watch.
-- The values are kept in this browser, for each course and craft, and the rules pilot uses them from then on. **Forget all of it** goes back to the start.
+- The values are kept in this browser, for each course, craft and flight mode, and the rules pilot uses them from then on. **Forget all of it** goes back to the start.
 - They stay in this simulator: in Liftoff and on a real quad the AI flies with the normal values.
 
 ### FPV video on the same page
@@ -3176,6 +3178,8 @@ Checked here: the environment passes Gymnasium's checks, ≈ 500 steps per secon
 
 It gives roll, pitch, throttle and yaw. Half of the training flights are on changed courses (mirrored, stretched, gates moved and turned), with other weights, thrust, delay and camera angle, and in a third of them the gate number is wrong or missing, so a miscount does not throw it off. There are also things of the gate colour that are no gates. The first network had never seen any: on the race track it left the course after gate 5 and flew to the red barn.
 
+**Acro** has its own network (`policy-acro.onnx`): the same input, but its sticks are turn rates and nothing levels by itself. It started with the eyes of the Angle network and copied a teacher that turns to the tilt it wants, 2 million steps in an hour and a quarter on two CPU cores. The first version was faster (oval 24.2 s), but touched gates in the slalom; the one in the page had a calmer teacher at the end: all five courses without touching a gate, oval 28.7 s. On changed courses with crooked starts it loses 1.6 % of the gates, the faster one lost 5 to 6 %. The training now counts such hard flights when it picks the best network.
+
 #### Training on the homelab
 
 1. **Container** on `pve` (Proxmox): Ubuntu 24.04, 8 cores, 16 GB RAM, 30 GB disk, e.g. CT 106 `whoop-ai`.
@@ -3188,6 +3192,7 @@ It gives roll, pitch, throttle and yaw. Half of the training flights are on chan
    ```
    The script installs what it needs, says which GPU it found and how much memory is free, trains, measures and exports. Every five minutes a line with gates, crashes and speed on all five courses; `*` = best so far, saved at once. Stop with Ctrl+C whenever you like: the same command continues.
 4. **Try it:** `runs/game/policy.onnx` is there after the first line already. In the page: **Play**, AI pilot **trained network**, **Load policy.onnx** in the AI panel, key B.
+   For Acro: `./homelab.sh --mode acro`, the result is `runs/acro/policy-acro.onnx`.
 5. **Keep it:** copy it to `ai/models/policy.onnx` and push. Then the website, the Python tool and the ZIP bring it along and the page loads it by itself.
 
 Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: stop Strata while training, or `./homelab.sh --envs 256`. How fast it is on the RTX 2000 Ada is not measured yet; the script shows it.

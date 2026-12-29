@@ -5,6 +5,7 @@ World as in the page: x east, y up, z north; yaw 0 = north, clockwise. Body axes
 
 Observation: masks (N, 3, 48, 64) uint8, the last three pictures reduced to "gate colour or not", and vec (N, 18):
   previous sticks (4), next gate modulo 8 as one-hot (8), telemetry (6): pitch, roll, climb, speed ahead, speed sideways, height.
+Angle mode: roll and pitch sticks are tilt angles. Acro (mode='acro'): they are turn rates and nothing levels by itself.
 Action -1..1 (4): roll, pitch, throttle, yaw. Roll, pitch and yaw count 30 % (the page's limit for the AI), throttle fully.
 """
 import math
@@ -53,7 +54,8 @@ def dot(a, b):
 
 
 class Sim:
-    def __init__(self, n, device='cpu', randomise=True, course=None, craft=None, seed=0, seconds=40, noise=True):
+    def __init__(self, n, device='cpu', randomise=True, course=None, craft=None, seed=0, seconds=40, noise=True, mode='angle'):
+        self.acro = mode == 'acro'
         self.n, self.dev, self.randomise, self.course, self.craft, self.noise = n, torch.device(device), randomise, course, craft, noise
         self.g = torch.Generator(self.dev).manual_seed(seed)
         self.maxt = seconds * HZ
@@ -126,6 +128,9 @@ class Sim:
         self.pos[m], self.vel[m], self.next[m] = pos, vel, i
         s, co, o = yaw.sin(), yaw.cos(), torch.zeros_like(yaw)
         self.F[m], self.R[m], self.U[m] = torch.stack([s, o, co], 1), torch.stack([co, o, -s], 1), torch.stack([o, o + 1, o], 1)
+        if self.acro and rnd:                                         # nothing levels by itself: also start tilted
+            t = (self.rand(k, 2, lo=-25, hi=25) * mid[:, None].float()) * D2R; R0, U0, F0 = self.R[m], self.U[m], self.F[m]
+            F0 = unit(F0 + U0 * t[:, :1].tan()); U0 = torch.linalg.cross(F0, R0); R0, U0 = unit(R0 - U0 * t[:, 1:].tan()), unit(U0 + R0 * t[:, 1:].tan()); self.F[m], self.U[m], self.R[m] = F0, U0, R0
         self.w[m] = 0; self.T[m] = torch.where(mid, torch.full_like(yaw, 9.81), o)
         hov = torch.where(mid, cr[:, 1] * 2 - 1, torch.full_like(yaw, -1.0)); st = torch.stack([o, o, hov, o], 1)
         self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, 4, -1)
@@ -192,9 +197,10 @@ class Sim:
         tw, hov, k, q, rad, lag = self.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB
         crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); gone = crash.clone(); got = crash.clone(); near = torch.zeros(self.n, device=self.dev)
         rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2)
+        rr = st[:, :2] * (200 + 470 * st[:, :2] ** 2)
         for _ in range(SUB):
             roll, pitch = torch.atan2(-self.R[:, 1], self.U[:, 1]) / D2R, self.F[:, 1].clamp(-1, 1).asin() / D2R
-            wr, wp = ((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500)
+            wr, wp = (rr[:, 0], -rr[:, 1]) if self.acro else (((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500))
             self.w = self.w + (torch.stack([wr, wp, rate], 1) - self.w) * min(1, h / 0.03); self.turn(self.w[:, 0] * D2R * h, self.w[:, 1] * D2R * h, self.w[:, 2] * D2R * h)
             u = ((st[:, 2] + 1) / 2).clamp(0.02, 1); self.T = self.T + (9.81 * tw * u ** pw - self.T) * (h / lag).clamp_max(1)
             v = self.vel.norm(dim=1); old = self.pos; acc = self.U * self.T[:, None] - (k + q * v)[:, None] * self.vel; acc[:, 1] -= 9.81
@@ -214,6 +220,14 @@ class Sim:
         return reward, done, over, info
 
 
+def stick(rate):
+    """stick for a turn rate in deg/s (the page: rate = v (200 + 470 v^2))"""
+    v = rate / 200
+    for _ in range(4):
+        v = rate / (200 + 470 * v * v)
+    return v
+
+
 def teacher(sim, speed=5.0, look=0.35):
     """A pilot that knows where everything is; only used to give the network a start. Flies at the next gate, leans into the turn after it."""
     g, g2 = sim.gate(), sim.gate(1); p = sim.pos; yaw = torch.atan2(sim.F[:, 0], sim.F[:, 2]); s, c = yaw.sin(), yaw.cos(); nrm = torch.stack([g[:, 3].sin(), 0 * yaw, g[:, 3].cos()], 1)
@@ -225,16 +239,20 @@ def teacher(sim, speed=5.0, look=0.35):
     v = torch.as_tensor(speed, device=sim.dev) * (1 - 0.35 * turn.clamp(0, 1)) * (1 - az.abs() / 90).clamp(0.3, 1); vd = d[:, [0, 2]] / dist[:, None] * v[:, None]
     vf, vr = sim.vel[:, 0] * s + sim.vel[:, 2] * c, sim.vel[:, 0] * c - sim.vel[:, 2] * s; wf, wr = vd[:, 0] * s + vd[:, 1] * c, vd[:, 0] * c - vd[:, 1] * s
     tw, hov, k, q, rad, lag = sim.par.unbind(1); pw = (1 / tw).log() / hov.log(); dr = k + q * sim.vel.norm(dim=1)
+    top = 28 if sim.acro else 55 * CAP                             # degrees it may tilt
     ele = ((3.0 * (wf - vf) + dr * wf) / 9.81).atan() / D2R / 55; ail = ((3.0 * (wr - vr) + dr * wr) / 9.81).atan() / D2R / 55; rud = 0.013 * az
     climb = (d[:, 1] / dist * v * 1.8).clamp(-2.5, 2.5); acc = (9.81 + 4 * (climb - sim.vel[:, 1])).clamp_min(0) / 9.81 / sim.U[:, 1].clamp_min(0.5); u = (hov * acc ** (1 / pw)).clamp(0, 1)
+    if sim.acro:                                                   # tilt wanted -> turn there
+        roll, pitch = torch.atan2(-sim.R[:, 1], sim.U[:, 1]) / D2R, sim.F[:, 1].clamp(-1, 1).asin() / D2R
+        ail, ele = stick((4.5 * ((ail * 55).clamp(-top, top) - roll)).clamp(-72, 72)), stick((4.5 * ((ele * 55).clamp(-top, top) + pitch)).clamp(-72, 72))
     return torch.stack([ail / CAP, ele / CAP, u * 2 - 1, rud / CAP], 1).clamp(-1, 1)
 
 
 if __name__ == '__main__':                                       # how good is the teacher, how fast is the simulator?
     import sys, time
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 128; dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-    for sp in (4.0, 6.0, 8.0):
-        s = Sim(n, dev, seed=1); t0 = time.time(); c = g = e = 0; steps = 240
+    for md, sp in (('angle', 4.0), ('angle', 6.0), ('angle', 8.0), ('acro', 4.0), ('acro', 6.0), ('acro', 8.0), ('acro', 9.5)):
+        s = Sim(n, dev, seed=1, mode=md); t0 = time.time(); c = g = e = 0; steps = 240
         for _ in range(steps):
             r, done, over, i = s.step(teacher(s, sp)); c += int(i['crash'].sum()); g += int(i['got'].sum()); e += int(i['gone'].sum())
-        print(f'teacher {sp * 3.6:.0f} km/h: {g} gates, {c} crashes, {e} missed; {n * steps / (time.time() - t0):,.0f} steps/s on {dev}')
+        print(f'{md} teacher {sp * 3.6:.0f} km/h: {g} gates, {c} crashes, {e} missed; {n * steps / (time.time() - t0):,.0f} steps/s on {dev}')

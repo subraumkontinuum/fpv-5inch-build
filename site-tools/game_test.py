@@ -29,7 +29,7 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; body = html if path == '/' else NET.read_bytes() if path == '/policy.onnx' and NET.is_file() else None
+            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx') and net.is_file() else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -115,6 +115,18 @@ async def main(a):
             await q.click('#aion')
         await q.click('#aion'); await q.wait_for_timeout(1500); r = await q.evaluate(st); check(r['sb'] and r['on'], f'Start hands over ({r})')
         await q.click('#aion'); await q.wait_for_timeout(2500); r = await q.evaluate(st); check(not r['sb'] and not r['on'], f'Stop takes it back and stays off ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
+        # after a crash: on from the gate before, without hitting it again, and the lap clock goes on
+        q = await page('{"course":"oval"}'); await q.evaluate("window.__ax = null; navigator.getGamepads = () => []"); await q.click('#ghand')
+        for _ in range(200):
+            await q.wait_for_timeout(200)
+            if await q.evaluate('GAME.passed >= 2'):
+                break
+        t = await q.evaluate("(() => { const S = GAME.S; S.y = 0.3; S.vy = -9; S.vx = S.vz = 0; return S.t; })()"); await q.wait_for_timeout(9000)
+        r = await q.evaluate("({c: GAME.crashes, h: GAME.hits, p: GAME.passed, t: GAME.S.t})"); check(r['c'] == 1 and r['h'] == 0 and r['p'] >= 3 and r['t'] > t, f'after a crash it goes on from the gate before ({r}, clock was {t:.1f})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
+        # Acro: the AI takes over a quad that is tilted far over and saves it
+        q = await page('{"course":"oval","mode":"acro"}'); await q.evaluate("window.__ax = null; navigator.getGamepads = () => []"); await q.click('#ghand'); await q.wait_for_timeout(5000)
+        await q.evaluate("(() => { const S = GAME.S, a = 65 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = S.R, U = S.U; S.y = 9; S.R = R.map((v, i) => v * c - U[i] * s); S.U = U.map((v, i) => v * c + R[i] * s); })()"); await q.wait_for_timeout(5000)
+        r = await q.evaluate("({up: GAME.S.U[1], y: GAME.S.y, crashes: GAME.crashes, net: COP.state})"); check(r['up'] > 0.8 and not r['crashes'], f'Acro: the AI saves a quad rolled over by 65 deg ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
         q = await page('{"course":"straight"}'); await q.click('#gpractise')
         for _ in range(420):
@@ -148,7 +160,9 @@ async def main(a):
                 await q.screenshot(path=f'{a.shot}-{course}{len(extra)}.png')
             print(f"      {course:9s}{extra:34s} gates {r['p']} hit {r['h']} missed {r['m']} crashes {r['c']} laps {r['l']} {r['fps']} looks/s, {r['t']} s, {r['st']} {q.errs[:2] or ''}"); await q.context.close()
             return r['p'] >= need and not r['c'] and (not net or abs(r['cnt'] - r['p']) <= 1)
+        runs += [] if a.only_net else [(c, '"mode":"acro"', n) for c, n in (('slalom', 5), ('hills', 5), ('oval', 6))]      # Acro: nothing levels by itself, the AI has to
         if a.ort and NET.is_file():                                     # the trained network that comes with the page; its gate counter agrees with the game
+            runs += [(c, '"mode":"acro","pilot":"policy"', n) for c, n in (('slalom', 5), ('oval', 8), ('race', 8))]
             runs += [(c, '"pilot":"policy"', n) for c, n in (('straight', 4), ('slalom', 5), ('hills', 5), ('oval', 9), ('race', 9))]
         for course, extra, need in runs:
             ok = await fly(course, extra, need) or await fly(course, extra, need); check(ok, f'AI flies {course} {extra}: at least {need} gates, no crash')

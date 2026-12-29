@@ -3,10 +3,11 @@
 #   ./homelab.sh                 set up, train, check, export
 #   ./homelab.sh --steps 1e9     any option of learn.py
 #   NAME=second ./homelab.sh     a second network next to the first
+#   ./homelab.sh --mode acro     the network for Acro (its own name and file: runs/acro/policy-acro.onnx)
 # Result: runs/<name>/policy.onnx. Put it into the page with "Load policy.onnx", or copy it to models/policy.onnx: then the page loads it by itself.
 set -euo pipefail
 cd "$(dirname "$0")"
-NAME="${NAME:-game}"
+case " $* " in *" --mode acro "*) MODE=acro; NAME="${NAME:-acro}" ;; *) MODE=angle; NAME="${NAME:-game}" ;; esac
 command -v python3 >/dev/null || { echo "python3 is missing: apt install -y python3-venv"; exit 1; }
 if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv || { echo "apt install -y python3-venv, then run this again"; exit 1; }
@@ -28,5 +29,5 @@ else:
 PY
 [ -z "${TMUX:-}${STY:-}" ] && [ -t 1 ] && echo 'Tip: run this in tmux, then it goes on when you close the window.'
 .venv/bin/python -W ignore learn.py --name "$NAME" "$@"
-.venv/bin/python -W ignore learn.py --name "$NAME" --measure
-echo "Ready: $(pwd)/runs/$NAME/policy.onnx"
+.venv/bin/python -W ignore learn.py --name "$NAME" --mode "$MODE" --measure
+echo "Ready: $(ls "$(pwd)/runs/$NAME/"policy*.onnx)"
