@@ -30,7 +30,9 @@ print('OK: AI bridge adds only with SB down and fresh data, capped, throttle unt
 # hardware loop with stand-ins for pygame (Pocket) and pyvjoy (virtual joystick)
 import threading, time, types
 from ai_bridge import run
-pg = types.ModuleType('pygame'); pg.init = lambda: None; pg.event = types.SimpleNamespace(pump=lambda: None)
+events, plugged = [], [True]
+pg = types.ModuleType('pygame'); pg.init = lambda: None; pg.JOYDEVICEREMOVED = 1542
+pg.event = types.SimpleNamespace(pump=lambda: None, get=lambda: [events.pop() for _ in range(len(events))])
 class Joy:
     def __init__(self, k): pass
     def init(self): pass
@@ -39,7 +41,8 @@ class Joy:
     def get_numbuttons(self): return 2
     def get_axis(self, k): return axes(rud=0.1)[k]
     def get_button(self, b): return b == 1
-pg.joystick = types.SimpleNamespace(init=lambda: None, get_count=lambda: 1, Joystick=Joy)
+    def get_instance_id(self): return 7
+pg.joystick = types.SimpleNamespace(init=lambda: None, quit=lambda: None, get_count=lambda: int(plugged[0]), Joystick=Joy)
 written = {}
 vj = types.ModuleType('pyvjoy')
 for i, n in enumerate(['X', 'Y', 'Z', 'RX', 'RY', 'RZ', 'SL0', 'SL1']): setattr(vj, 'HID_USAGE_' + n, i)
@@ -57,6 +60,26 @@ v = lambda x: (x - 1) / 0x7FFF * 2 - 1
 assert abs(v(written[3]) - 0.4) < 0.01, ('yaw = pilot 0.1 + copilot 0.3 on vJoy', v(written[3]))
 assert abs(v(written[2]) + 1) < 0.01 and written['b2'] is True, 'throttle and buttons copied'
 print('OK: hardware loop writes Pocket + copilot to vJoy')
+
+# the Pocket is pulled off USB and plugged in again (e.g. from Serial to Joystick); an old window holds vJoy at first
+tries = []
+class Busy(Dev):
+    def __init__(self, d):
+        tries.append(d)
+        if len(tries) < 3: raise RuntimeError('device busy')
+vj.VJoyDevice = Busy
+class Stop(threading.Event):                                    # the pauses of 2 and 3 s last 0.02 s here
+    def wait(self, t=None): return super().wait(0.02)
+m4 = Mixer(); stop = Stop(); written.clear()
+th = threading.Thread(target=run, args=(m4, stop), daemon=True); th.start()
+time.sleep(0.2); assert len(tries) == 3 and m4.ready and written[3], 'vJoy opened at the third try'
+plugged[0] = False; events.append(types.SimpleNamespace(type=1542, instance_id=7)); time.sleep(0.15)
+assert not m4.ready and m4.info['ready'] is False and 'USB' in m4.info['why'], ('page is told', m4.info)
+assert written[2] == 1 and written[3] == 0x4000, ('throttle down, yaw in the middle', written)
+plugged[0] = True; time.sleep(0.2)
+assert m4.ready and abs(v(written[3]) - 0.1) < 0.01, 'found again after plugging in'
+stop.set(); th.join(1); assert not th.is_alive()
+print('OK: radio plugged in again and a busy vJoy are handled')
 
 # the radio is picked among other game controllers (a gear shifter, a gamepad), never vJoy itself
 from ai_bridge import pick_joystick as pick

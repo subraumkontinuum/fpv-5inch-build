@@ -27,6 +27,8 @@ Newest day first.
 | 2026-12-29 | Video delay measured with the real quad: 59 ms in the ground station page. New: `Low latency video.bat` (ffplay); VLC is only for checking the picture |
 | 2026-12-29 | **Repo streamlined:** plan and roadmap are one page; Meteor75 guide halved, its numbers moved to an own flight log; flight logs next to their aircraft in the menu; switch positions given as numbers; outdated and contradicting notes removed; the slow browser tests run only when the page or the AI changes; changelog sorted, newest day first |
 | 2026-12-29 | Liftoff tracks for the AI, ready made: orange square gates on The Drawing Board (*ai-straight*, *ai-slalom*, *ai-oval*), generator and `Install Liftoff tracks.bat` |
+| 2026-12-29 | `Liftoff AI.bat`: starts Liftoff, ground station, vJoy bridge and page without the desktop shortcut |
+| 2026-12-29 | vJoy bridge: finds the Pocket again after it was unplugged or switched from Serial to Joystick, tries again when vJoy is busy, and the page says what is missing |
 | 2026-12-28 | **AI throttle in the simulator:** tick box next to *steer for real*; the AI holds and follows the height (or a 4-axis policy gives the throttle), through the vJoy bridge only, never to a real quad; throttle stick or SB up takes it back. Tested in the bridge and the page |
 | 2026-12-28 | vJoy bridge says in its window why the AI steers or not (SB up, nothing from the page, pilot on the stick) |
 | 2026-12-28 | **Fix:** macro replay flew roll and pitch too strong (recorded the raw stick, replayed after the stick-travel weight GV2: 1.7× at 60 % travel); now recorded as the quad got it, Lua test added. Page explains that manoeuvres start on the radio when the Pocket is a joystick (Liftoff) |

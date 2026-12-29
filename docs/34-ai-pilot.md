@@ -36,7 +36,7 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
        AI copilot in the page ──────┘ POST /ai           game window as video ◄────┘
 ```
 
-Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does steps 2 and the Liftoff telemetry file, checks for vJoy and writes a start script with a desktop shortcut. Then only steps 1, 3, 5 and 6 are left.
+Shortcut: [`Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1) in `tools/` does steps 2 and the Liftoff telemetry file, checks for vJoy and writes a start script with a desktop shortcut. Then only steps 1, 3, 5 and 6 are left. No shortcut on the desktop? `Liftoff AI.bat` in the same folder starts the same things.
 
 1. **vJoy** driver for Windows (e.g. from github.com/BrunnerInnovation/vJoy), then *Configure vJoy*: device 1, 8 axes, 32 buttons.
 2. `pip install pygame pyvjoy`

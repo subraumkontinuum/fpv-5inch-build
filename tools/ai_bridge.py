@@ -126,24 +126,21 @@ def pick_joystick(names_axes, want=None):
         else next((k for k, n, a in cand if a >= 4), None)
 
 
-def run(mixer, stop, rate=250, show=False, device=1, want=None):
-    """Hardware loop: Pocket via pygame -> mixer -> vJoy (Windows)."""
-    import os
-    os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT', '1')
-    try:
-        import pygame
-        if not show:
-            import pyvjoy  # noqa: F401  (checked here, used below)
-    except ImportError as e:
-        print(f'ai bridge: {e.name} missing. Windows: install the vJoy driver, then "pip install pygame pyvjoy".')
-        if mixer is not None:
-            mixer.info = {'active': False, 'rud': 0, 'ele': 0, 'why': f'{e.name} not installed'}
-        return
-    pygame.init()
-    pygame.joystick.init()
-    js = None
+def say(text):
+    print(f'\nai bridge: {text}', flush=True)               # new line first: the window's status line has none
+
+
+def _off(mixer, why):
+    """Tell the page that nothing reaches the game, and why."""
+    if mixer is not None:
+        mixer.ready = False
+        mixer.info = {'active': False, 'ready': False, 'rud': 0, 'ele': 0, 'why': why}
+
+
+def find_radio(pygame, stop, mixer=None, want=None):
+    """Wait until the radio is there as a USB joystick; None when the tool stops."""
     listed = None
-    while not stop.is_set() and js is None:
+    while not stop.is_set():
         pygame.event.pump()
         sticks = [pygame.joystick.Joystick(k) for k in range(pygame.joystick.get_count())]
         for j in sticks:
@@ -151,63 +148,99 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
         found = [(j.get_name(), j.get_numaxes()) for j in sticks]
         k = pick_joystick(found, want)
         if k is not None:
-            js = sticks[k]
-        else:
-            if found != listed:
-                listed = found
-                print('ai bridge: joysticks seen: ' + (', '.join(f'"{n}" ({a} axes)' for n, a in found) or 'none'))
-                print('ai bridge: waiting for the Pocket as USB joystick (radio: USB Joystick (HID)) …'
-                      + (f' looking for "{want}"' if want else ' or name it: --vjoy-input "part of the name"'))
-            time.sleep(2)
-            pygame.joystick.quit(); pygame.joystick.init()     # see newly plugged devices
-    if js is None:
+            return sticks[k]
+        if found != listed:
+            listed = found
+            say('joysticks seen: ' + (', '.join(f'"{n}" ({a} axes)' for n, a in found) or 'none'))
+            say('WAITING for the Pocket: plug it in and choose "USB Joystick (HID)" on its screen, not Serial'
+                + (f' (looking for "{want}")' if want else ''))
+            _off(mixer, 'no radio: Pocket on USB as "USB Joystick (HID)"')
+        stop.wait(2)
+        pygame.joystick.quit(); pygame.joystick.init()         # see newly plugged devices
+    return None
+
+
+def unplugged(pygame, js):
+    """True when the radio was pulled off USB. Reading all events also keeps the queue from filling up."""
+    kind = getattr(pygame, 'JOYDEVICEREMOVED', None)
+    return any(e.type == kind and e.instance_id == js.get_instance_id() for e in pygame.event.get())
+
+
+def run(mixer, stop, rate=250, show=False, device=1, want=None):
+    """Hardware loop: Pocket via pygame -> mixer -> vJoy (Windows). Radio pulled off or plugged in later: it is found again."""
+    import os
+    os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT', '1')
+    try:
+        import pygame
+        if not show:
+            import pyvjoy  # noqa: F401  (checked here, used below)
+    except (ImportError, OSError, SystemExit) as e:             # pyvjoy leaves with SystemExit when its DLL does not load
+        name = getattr(e, 'name', None)
+        say(f'{name} missing. Windows: install the vJoy driver, then "pip install pygame pyvjoy".' if name else f'vJoy does not load: {e}')
+        _off(mixer, f'{name} not installed' if name else 'vJoy does not load')
         return
-    print(f'ai bridge: input {js.get_name()} ({js.get_numaxes()} axes, {js.get_numbuttons()} buttons)')
-    vj = None
-    if not show:
-        vj, usages = open_vjoy(device, mixer)
-        if vj is None:
-            return
-        mixer.ready = True
-        print(f'ai bridge: output vJoy device {device}. In Liftoff pick "vJoy Device" as controller.')
+    pygame.init()
+    pygame.joystick.init()
+    vj = usages = None
     bad_axes = set()
     last_print = 0
     while not stop.is_set():
-        pygame.event.pump()
-        now = time.time()
-        axes = [js.get_axis(k) for k in range(js.get_numaxes())]
-        if show:
-            if now - last_print > 0.2:
-                last_print = now
-                print('  '.join(f'{k}:{v:+.2f}' for k, v in enumerate(axes)), end='\r', flush=True)
-        else:
-            out = mixer.mix(axes, now)
-            for k, v in enumerate(out[:8]):
-                if k in bad_axes:
-                    continue
-                try:
-                    vj.set_axis(usages[k], int((clamp(v, 1.0) + 1) / 2 * 0x7FFF) + 1)
-                except Exception as e:                              # axis switched off in "Configure vJoy"
-                    bad_axes.add(k)
-                    print(f'ai bridge: vJoy axis {k} not writable ({e.__class__.__name__}): tick all 8 axes in "Configure vJoy"')
-            for b in range(min(js.get_numbuttons(), 32)):
-                vj.set_button(b + 1, js.get_button(b))
-        time.sleep(1.0 / rate)
+        js = find_radio(pygame, stop, mixer, want)
+        if js is None:
+            return
+        say(f'input {js.get_name()} ({js.get_numaxes()} axes, {js.get_numbuttons()} buttons)')
+        told = False
+        while not show and vj is None:
+            vj, usages = open_vjoy(device, mixer, quiet=told)
+            told = True
+            if vj is None and stop.wait(3):                     # try again: an old window may have been closed
+                return
+        if not show:
+            mixer.ready = True
+            say(f'output vJoy device {device}. In Liftoff pick "vJoy Device" as controller. READY')
+        while not stop.is_set():
+            if unplugged(pygame, js):
+                say('the radio is gone from USB')
+                if not show:
+                    for k, u in enumerate(usages[:8]):          # throttle down, the rest in the middle
+                        if k not in bad_axes:
+                            vj.set_axis(u, 1 if k == mixer.map['thr'] else 0x4000)
+                pygame.joystick.quit(); pygame.joystick.init()
+                break
+            now = time.time()
+            axes = [js.get_axis(k) for k in range(js.get_numaxes())]
+            if show:
+                if now - last_print > 0.2:
+                    last_print = now
+                    print('  '.join(f'{k}:{v:+.2f}' for k, v in enumerate(axes)), end='\r', flush=True)
+            else:
+                out = mixer.mix(axes, now)
+                for k, v in enumerate(out[:8]):
+                    if k in bad_axes:
+                        continue
+                    try:
+                        vj.set_axis(usages[k], int((clamp(v, 1.0) + 1) / 2 * 0x7FFF) + 1)
+                    except Exception as e:                      # axis switched off in "Configure vJoy"
+                        bad_axes.add(k)
+                        say(f'vJoy axis {k} not writable ({e.__class__.__name__}): tick all 8 axes in "Configure vJoy"')
+                for b in range(min(js.get_numbuttons(), 32)):
+                    vj.set_button(b + 1, js.get_button(b))
+            time.sleep(1.0 / rate)
 
 
-def open_vjoy(device, mixer=None):
+def open_vjoy(device, mixer=None, quiet=False):
     """vJoy device and its 8 axis usages, or (None, None) with a hint why."""
     try:
         import pyvjoy
         vj = pyvjoy.VJoyDevice(device)
     except Exception as e:
         why = e.__class__.__name__
-        print(f'ai bridge: cannot use vJoy device {device} ({why}: {e}).')
-        print('  - "Configure vJoy": device %d ticked (Enable vJoy), 8 axes, then Apply' % device)
-        print('  - no other program holding device %d (an old live_telemetry.py window, a feeder app)' % device)
-        print('  - driver and pyvjoy fit: vJoy 2.1.9 / 2.2.x from github.com/BrunnerInnovation/vJoy, then "pip install --force-reinstall pyvjoy"')
-        if mixer is not None:
-            mixer.info = {'active': False, 'rud': 0, 'ele': 0, 'why': f'vJoy: {why}'}
+        if not quiet:
+            say(f'cannot use vJoy device {device} ({why}: {e}). Trying again every 3 s.')
+            print('  - no other program may hold device %d: close old black windows of this tool' % device)
+            print('  - "Configure vJoy": device %d ticked (Enable vJoy), 8 axes, then Apply' % device)
+            print('  - driver and pyvjoy fit: vJoy 2.1.9 / 2.2.x from github.com/BrunnerInnovation/vJoy, then "pip install --force-reinstall pyvjoy"')
+        _off(mixer, f'vJoy: {why}, close old black windows')
         return None, None
     usages = [pyvjoy.HID_USAGE_X, pyvjoy.HID_USAGE_Y, pyvjoy.HID_USAGE_Z, pyvjoy.HID_USAGE_RX,
               pyvjoy.HID_USAGE_RY, pyvjoy.HID_USAGE_RZ, pyvjoy.HID_USAGE_SL0, pyvjoy.HID_USAGE_SL1]

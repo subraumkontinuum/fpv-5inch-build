@@ -351,6 +351,10 @@ class Server(ThreadingHTTPServer):
     # Windows lets two programs share a port with this flag: the page could then come from an old, forgotten window
     allow_reuse_address = sys.platform != 'win32'
 
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], ConnectionError):     # a browser tab that closes a connection is no error
+            super().handle_error(request, client_address)
+
 
 class Server6(Server):
     address_family = socket.AF_INET6
