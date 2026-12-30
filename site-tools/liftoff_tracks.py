@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Write the Liftoff tracks for the AI: orange square gates on The Drawing Board (flat, blue, nothing else in the gate colour).
 
-    python site-tools/liftoff_tracks.py            # writes config/liftoff/Tracks/<id>/<id>_0001.track
+    python site-tools/liftoff_tracks.py            # writes config/liftoff/Tracks/<id>/<id>_0001.track and liftoff_gates.json
 
 Install: tools/Install Liftoff tracks.bat (copies them to AppData/LocalLow/LuGus Studios/Liftoff/Tracks).
 Every gate is a ring of 0.5 m cubes standing on the ground: opening 3 x 3 m, outside 4 x 4 m, middle at 2 m. Liftoff's blocks come in
 five variants; number 4 is orange. The pivot of a cube is in the middle of its base. X right, Y up, Z forward, yaw clockwise.
 Format as used by github.com/barhoomi/liftoff-autolobby and github.com/skulitom/haltere (tracks written by code, flown in the game).
 """
+import json
 import math
 import uuid
 import xml.etree.ElementTree as ET
@@ -83,3 +84,6 @@ if __name__ == '__main__':
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f'{ident}_0001.track').write_bytes(ET.tostring(t, encoding='utf-8', xml_declaration=True) + b'\n')
         print(f'{name}: {len(gates)} gates, {n} objects, {ident}')
+    # where the gates stand, for tools/gate_counter.py
+    spec = {n: {'loop': n == 'ai-oval', 'spawn': [0, -8 if n == 'ai-oval' else 0], 'gates': [[round(x, 4), round(z, 4), yaw] for x, z, yaw in g]} for n, (_, g) in TRACKS.items()}
+    (ROOT / 'config/liftoff/liftoff_gates.json').write_text(json.dumps({'opening': (N - 2) * SIZE, 'outside': N * SIZE, 'middle': N * SIZE / 2, 'tracks': spec}, indent=1) + '\n', encoding='utf-8')

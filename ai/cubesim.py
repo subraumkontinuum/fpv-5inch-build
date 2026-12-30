@@ -92,13 +92,13 @@ class Cube(G.Sim):
             nx = torch.where(mid, self.nextface(kind, j), nx)
         self.pos[m], self.vel[m], self.next[m], self.pi[m] = pos, vel, nx, pi
         s, c, o = yaw.sin(), yaw.cos(), torch.zeros(k, device=dev); self.F[m], self.R[m], self.U[m] = torch.stack([s, o, c], 1), torch.stack([c, o, -s], 1), torch.stack([o, o + 1, o], 1)
-        self.w[m] = 0; self.T[m] = torch.where(mid, torch.full((k,), 9.81, device=dev), o); st = torch.stack([o, o, torch.where(mid, self.par[m][:, 1] * 2 - 1, o - 1), o], 1); self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, 4, -1)
+        self.w[m] = 0; self.T[m] = torch.where(mid, torch.full((k,), 9.81, device=dev), o); st = torch.stack([o, o, torch.where(mid, self.par[m][:, 1] * 2 - 1, o - 1), o], 1); self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, G.BACK, -1)
         # turn already done since the last side
         last = (nx - 1) % self.cnt[m]; ly = self.fy[kind, last, 3]; tr = self.turns[kind, last]; ny = self.fy[kind, nx, 3]; rest = torch.remainder(ny - yaw + math.pi, 2 * math.pi) - math.pi
         lh = self.lines[kind, pi, 2]; full = torch.round((self.todo(kind, pi, nx) - rest) / (2 * math.pi)) * 2 * math.pi; self.wind[m] = torch.where(mid, tr - (rest + full), o); self.yaw0[m] = yaw; self.since[m] = torch.where(mid, self.rand(k, lo=0, hi=1.0), o); self.fresh[m] = ~mid; self.appr[m] = ~mid
         self.pipe[m] = self.rand(k, lo=0.008, hi=0.015) if rnd else torch.full((k,), PIPE, device=dev)
         self.bias[m] = self.rand(k, lo=-0.1, hi=0.1) if rnd else o
-        self.passed[m] = 0; self.t[m] = 0; self.lapt[m] = -1; r = self.render(); self.mask[m] = r[m][:, None].expand(-1, 3, -1, -1)
+        self.passed[m] = 0; self.t[m] = 0; self.lapt[m] = -1; r = self.render(); self.film[m] = r[m][:, None].expand(-1, G.FILM, -1, -1)
 
     def nextface(self, kind, j):
         """index of the side the line crosses next after point j"""
@@ -160,7 +160,7 @@ class Cube(G.Sim):
 
     def step(self, action):
         a = action.clamp(-1, 1); last = self.out; lim = torch.tensor([FAST / HZ, FAST / HZ, 9, FAST / HZ], device=self.dev); self.out = last + (a - last).clamp(-lim, lim)
-        self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), 3 - self.delay]
+        self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), G.BACK - 1 - self.delay]
         tw, hov, k, q, rad, lag = self.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB; crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); got = crash.clone(); rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2); y0 = self.yaw()
         ar = torch.arange(self.n, device=self.dev)
         for _ in range(SUB):
@@ -176,7 +176,7 @@ class Cube(G.Sim):
         far = (self.pos[:, [0, 2]].norm(dim=1) > 2.8) | (self.pos[:, 1] > 2.2) | (self.since > 6); gone = far & ~crash
         reward = go * DS * 1.5 + 0.5 * got - 10.0 * crash - 6.0 * gone - 0.05 - 0.01 * ((self.out - last)[:, [0, 1, 3]] ** 2).sum(1) * 10; done = crash | gone; trunc = self.t >= self.maxt; self.prev = a
         info = {'crash': crash, 'gone': gone, 'got': got, 'end': torch.zeros_like(crash), 'passed': self.passed.clone(), 't': self.t.clone(), 'kind': self.kind.clone()}
-        m = self.render(); self.mask = torch.cat([self.mask[:, 1:], m[:, None]], 1); over = done | trunc; self.reset(over); return reward, done, over, info
+        m = self.render(); self.film = torch.cat([self.film[:, 1:], m[:, None]], 1); over = done | trunc; self.reset(over); return reward, done, over, info
 
     def track(self, p, back=6, ahead=22):
         """nearest point of the line, near where it was"""

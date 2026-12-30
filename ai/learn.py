@@ -19,6 +19,7 @@ import torch.nn as nn
 import gamesim as W                                              # the world it learns in; --world cube: cubesim
 
 HERE = Path(__file__).parent
+VEC = 18                                                         # numbers next to the pictures; 38 with --late
 
 
 class Net(nn.Module):
@@ -26,7 +27,7 @@ class Net(nn.Module):
         super().__init__()
         c = lambda i, o, k: [nn.Conv2d(i, o, k, 2, k // 2), nn.ELU()]
         self.eye = nn.Sequential(*c(3, 16, 5), *c(16, 32, 3), *c(32, 32, 3), *c(32, 32, 3), nn.Flatten(), nn.Linear(32 * 3 * 4, 128), nn.ELU())
-        self.act = nn.Sequential(nn.Linear(128 + 18, 128), nn.ELU(), nn.Linear(128, 64), nn.ELU(), nn.Linear(64, 4))
+        self.act = nn.Sequential(nn.Linear(128 + VEC, 128), nn.ELU(), nn.Linear(128, 64), nn.ELU(), nn.Linear(64, 4))
         self.logstd = nn.Parameter(torch.full((4,), -1.6))
         self.val = nn.Sequential(nn.Linear(state, 128), nn.ELU(), nn.Linear(128, 128), nn.ELU(), nn.Linear(128, 1)) if state else None
 
@@ -38,9 +39,11 @@ class Net(nn.Module):
 
 
 @torch.no_grad()
-def measure(net, dev, n=4, seconds=45, craft='velox', mode='angle'):
+def measure(net, dev, n=4, seconds=45, craft='velox', mode='angle', late=None):
     """{course: (gates per flight, crashes + misses per flight, average speed m/s)} on the unchanged courses"""
     N = n * len(W.NAMES); s = W.Sim(N, dev, randomise=False, course=[k for k in W.NAMES for _ in range(n)], craft=craft, seed=7, seconds=seconds, mode=mode)
+    if late or VEC > 18:                                           # (sticks, picture) late by so many looks of 33 ms: a different pair in each flight, or the one asked for
+        pairs = torch.tensor([late] if late else [(1, 1), (2, 2), (3, 2), (4, 1)], device=s.dev)[torch.arange(N, device=s.dev) % (1 if late else 4)]; s.delay[:], s.plate[:] = pairs.unbind(1)
     live = torch.ones(N, dtype=torch.bool, device=s.dev); got, bad, dist, t = (torch.zeros(N, device=s.dev) for _ in range(4))
     for _ in range(seconds * 30 - 1):
         m, v = s.obs(); dist += s.vel.norm(dim=1) * live; t += live; _, _, over, i = s.step(net.mean(m, v)); got += i['got'] & live; bad += (i['crash'] | i['gone']) & live; live &= ~over
@@ -60,7 +63,7 @@ def hard(net, dev, mode, n=64, seconds=8):
 
 
 def a_file(mode):
-    return 'policy-cube.onnx' if W.__name__ == 'cubesim' else 'policy-acro.onnx' if mode == 'acro' else 'policy.onnx'
+    return 'policy-late.onnx' if VEC > 18 else 'policy-cube.onnx' if W.__name__ == 'cubesim' else 'policy-acro.onnx' if mode == 'acro' else 'policy.onnx'
 
 
 def score(r):                                                     # speed counts only as far as the course was flown
@@ -75,7 +78,7 @@ def export(net, path):
     import numpy as np
     import onnxruntime as ort
     n = Net(); n.load_state_dict({k: v.cpu() for k, v in net.state_dict().items() if not k.startswith('val')}); n.eval()
-    m, v = (torch.rand(1, 3, 48, 64) < 0.05).float() * 255, torch.zeros(1, 18)
+    m, v = (torch.rand(1, 3, 48, 64) < 0.05).float() * 255, torch.zeros(1, VEC)
     torch.onnx.export(n, (m, v), str(path), input_names=['mask', 'vec'], output_names=['sticks'], opset_version=17, dynamo=False)
     d = np.abs(ort.InferenceSession(str(path)).run(None, {'mask': m.numpy(), 'vec': v.numpy()})[0] - n(m, v).detach().numpy()).max()
     assert d < 1e-4, f'export differs by {d}'
@@ -90,7 +93,7 @@ class Run:
             c = torch.load(last, map_location=a.device, weights_only=True); self.net.load_state_dict(c['net']); self.opt.load_state_dict(c['opt']); self.copied, self.flown, self.best = c['copied'], c['flown'], c['best']
             print(f'continuing {a.name}: {self.copied:,} steps copied, {self.flown:,} steps flown')
         elif a.start:
-            old = torch.load(a.start, map_location=a.device, weights_only=True)['net']; self.net.load_state_dict({**self.net.state_dict(), **{k: v for k, v in old.items() if not k.startswith('val')}})
+            old = torch.load(a.start, map_location=a.device, weights_only=True)['net']; k = 'act.0.weight'; old[k] = torch.cat([old[k], torch.zeros(old[k].shape[0], self.net.act[0].in_features - old[k].shape[1], device=self.dev)], 1); self.net.load_state_dict({**self.net.state_dict(), **{k: v for k, v in old.items() if not k.startswith('val')}})
         self.off = torch.zeros(a.envs, dtype=torch.long, device=self.dev); self.blank = torch.zeros(a.envs, dtype=torch.bool, device=self.dev); self.shuffle(torch.ones(a.envs, dtype=torch.bool, device=self.dev))
 
     def shuffle(self, m):                                           # the page counts gates in the picture and can miscount: a third of the flights get a wrong or no number
@@ -186,7 +189,10 @@ if __name__ == '__main__':
     ap.add_argument('--teacher', type=float, default=6.0, help='speed of the teacher, m/s'); ap.add_argument('--lr', type=float, default=1e-4); ap.add_argument('--every', type=float, default=5, help='minutes between two measurements')
     ap.add_argument('--device', default=d); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--fresh', action='store_true', help='start over'); ap.add_argument('--start', help='start from another best.pt'); ap.add_argument('--mode', choices=['angle', 'acro'], default='angle', help='flight mode it learns; the page loads models/policy.onnx in Angle and models/policy-acro.onnx in Acro'); ap.add_argument('--measure', action='store_true')
     ap.add_argument('--world', choices=['gates', 'cube'], default='gates', help='cube: the tube cube with the whoop (cubesim.py), result policy-cube.onnx')
+    ap.add_argument('--late', action='store_true', help='picture and sticks arrive late, as with a game in another window; result policy-late.onnx')
     a = ap.parse_args(); torch.manual_seed(a.seed)
+    if a.late:
+        W.LATE, VEC = True, 38
     if a.world == 'cube':
         import cubesim as W
         a.teacher = a.teacher if a.teacher != 6.0 else 6.5

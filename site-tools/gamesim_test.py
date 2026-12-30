@@ -41,7 +41,7 @@ for craft, mode in [(c, m) for m in ('angle', 'acro') for c in G.CRAFT]:
         if mode == 'acro':                                              # keep it roughly upright, otherwise it tumbles
             act[0], act[1] = a[0] * 0.6 + 2 * float(s.R[0, 1]), a[1] * 0.6 + 2 * float(s.F[0, 1])
         act[2] = hov + 0.12 * (3 - float(s.pos[0, 1])) - 0.1 * float(s.vel[0, 1]) + 0.05 * a[2]
-        s.step(act[None]); log.append(s.queue[0, 3 - int(s.delay[0])].tolist()); path.append([*s.pos[0].tolist(), *s.F[0].tolist(), *s.U[0].tolist()])
+        s.step(act[None]); log.append(s.queue[0, G.BACK - 1 - int(s.delay[0])].tolist()); path.append([*s.pos[0].tolist(), *s.F[0].tolist(), *s.U[0].tolist()])
     runs.append([craft, log, mode]); paths.append(path)
 r = subprocess.run(['node', '-e', js], input=json.dumps({'runs': runs}), capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-1500:]
@@ -58,6 +58,16 @@ for k, c in r['c'].items():
 for (craft, _, mode), p, q in zip(runs, paths, r['out']):
     way = sum(math.dist(p[i][:3], p[i - 1][:3]) for i in range(1, len(p))); d = max(math.dist(a[:3], b[:3]) for a, b in zip(p, q)); turned = max(math.dist(a[3:6], b[3:6]) for a, b in zip(p, q))
     print(f'{craft} {mode}: {way:.0f} m of flight in 8 s, at most {d:.2f} m and {math.degrees(turned):.1f} deg apart'); assert way > 10 and d < 0.03 * way and turned < 0.1, 'the flight models differ'
+
+G.LATE = True                                                    # late sticks: soon() must land where the quad really is when the next stick arrives
+s = G.Sim(64, seed=4, course='race'); s.reset = lambda m: None; s.gates[:] = 900; s.pos[:, 1] = 30
+for _ in range(12):
+    s.step(torch.rand(64, 4) * 2 - 1)
+s.pos[:, 1] += 40; g = G.soon(s); far = 0.0
+for j in range(5):
+    m = s.delay == j; far = max(far, float((s.pos - g.pos).norm(dim=1)[m].max()), float((s.F - g.F).norm(dim=1)[m].max())); s.step(torch.rand(64, 4) * 2 - 1)
+assert far < 1e-3, f'looking ahead is off by {far}'
+v = s.obs(); assert v[0].shape == (64, 3, 48, 64) and v[1].shape == (64, 38); print(f'late sticks ok: looking ahead 0 to 130 ms is {far * 1000:.2f} mm off'); G.LATE = False
 
 s = G.Sim(48, seed=2); got = bad = 0                                 # the teacher gets round, the network fits the observation
 for _ in range(240):

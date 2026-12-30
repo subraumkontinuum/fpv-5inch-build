@@ -16,6 +16,8 @@ import time
 import traceback
 import zipfile
 
+import stick_lag
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUSH, FREE = 0.35, 0.12                       # stick counts as pushed / let go (the taming dial may cut the travel)
 COLS = ('t step n ts px py pz q0 q1 q2 q3 vx vy vz g0 g1 g2 in_thr in_yaw in_pitch in_roll bat_pct bat_v '
@@ -196,6 +198,9 @@ def check(rows, coach):
     tilt = max(r['tilt'] for r in rows if r['step'] in ('pitch', 'roll', 'fast')) if any(r['step'] in ('pitch', 'roll', 'fast') for r in rows) else 0
     v = max(math.hypot(r['vx'], r['vz']) for r in rows) * 3.6
     out.append((coach.acro_told < 2, f'LEVEL mode, biggest tilt {tilt:.0f} degrees' if coach.acro_told < 2 else 'looks like ACRO: press A in Liftoff until it shows LEVEL'))
+    lag = max(filter(None, (stick_lag.lag_ms([(r['s_t'], r['s_yaw']) for r in y], [(r['t'], r[g]) for r in y]) for y in ([r for r in rows if r['step'] == 'yaw'],) for g in ('g0', 'g1', 'g2'))), key=lambda g: g[1], default=None)
+    if lag:
+        out.append((True, f'the quad follows the sticks after {lag[0]} ms'))
     if h:
         out.append((True, f'hover throttle {(h[len(h) // 2] + 1) * 50:.0f} %, top speed {v:.0f} km/h'))
     return out

@@ -101,6 +101,8 @@ async def main(a):
           pathCard({pts: Array.from({length: 41}, (_, i) => [i * 0.3, -i * 0.1, 0]), yaw: Math.PI / 2, spdEnd: 3, altEnd: 2}, {}); g.lineTo = o; const c = document.getElementById('fpath'), e = L[40]; return [e[0] - c.width / 2, c.height * 0.72 - e[1]]; })()""")
         check(up[1] > 20 and up[0] > 5, f'predicted path card is heading-up (ahead {up[1]:.0f}, right {up[0]:.0f})')
         await pg.click('#vbtn'); await pg.wait_for_timeout(2000)
+        await pg.evaluate("CLIP.start()"); await pg.wait_for_timeout(1800); await pg.evaluate("CLIP.stop()"); await pg.wait_for_timeout(700)
+        clip = await pg.evaluate("[CLIP.blob ? CLIP.blob.size : 0, document.getElementById('clipinfo').textContent]"); check(clip[0] > 20000 and 'Saved' in clip[1], f'flight clip is a video file {clip}')
         check(await pg.evaluate("!DEMO && document.getElementById('p_demo').textContent === 'NO SIM'"), 'video on stops the simulated quad')
         await pg.evaluate("COP.hsv = [327, 0.76, 1]; document.getElementById('aion').disabled = false")
         await pg.select_option('#aimode', 'gate'); await pg.click('#aion')

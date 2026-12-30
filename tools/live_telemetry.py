@@ -332,7 +332,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
             name, ctype = APP_FILES[self.path.split('?')[0]]
             body = PAGE.with_name(name).read_bytes()
-        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx'):  # trained gate networks: next to this script, or from the repo
+        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx'):  # trained gate networks: next to this script, or from the repo
             name = self.path.split('?')[0][1:]
             f = next((p for p in (PAGE.with_name(name), PAGE.parents[1] / 'ai/models' / name) if p.is_file()), None)
             if f is None:
@@ -479,6 +479,7 @@ def liftoff_apply(v, cells):
             lift['home'] = list(p)                                             # new flight after a reset
             with lock:
                 state['track'], state['track_n'] = [], 0
+        lift['home'][1] = min(lift['home'][1], p[1])                       # the quad appears 1.6 m up and drops: height counts from the ground
         e, h, n = p[0] - lift['home'][0], p[1] - lift['home'][1], p[2] - lift['home'][2]
         u['alt'] = round(h, 2)
         u['lat'] = SIM_ORIGIN[0] + n / 111320
@@ -531,6 +532,11 @@ def liftoff_apply(v, cells):
 
 def liftoff_loop(port, fmt, cells, stop):
     import socket
+    import gate_counter
+    import collections, stick_lag
+    count, turns = gate_counter.Counter(), collections.deque(maxlen=2000)
+    if MIXER is not None:
+        threading.Thread(target=stick_lag.watch, args=(MIXER.sent, turns, state, stop), daemon=True).start()
     sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sk.bind(('127.0.0.1', port))
     sk.settimeout(0.25)
@@ -539,7 +545,15 @@ def liftoff_loop(port, fmt, cells, stop):
     while not stop.is_set():
         try:
             data, _ = sk.recvfrom(2048)
-            liftoff_apply(liftoff_parse(data, fmt), cells)
+            v = liftoff_parse(data, fmt)
+            liftoff_apply(v, cells)
+            if v.get('Position') and v.get('Timestamp'):
+                line = count.feed(v['Timestamp'][0], v['Position'])
+                state['gates'] = count.info()
+                if line:
+                    print('\n' + line)
+            if v.get('Gyro'):
+                turns.append((time.perf_counter(), v['Gyro']))
         except socket.timeout:
             pass
         if time.time() - t > 0.25:

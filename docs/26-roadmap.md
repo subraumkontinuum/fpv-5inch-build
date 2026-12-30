@@ -27,7 +27,7 @@ flowchart LR
 | **1** | **Next (2026-12-30):** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
-| 4 | [Liftoff: stages 0 and 1 of the plan](#3-liftoff-with-the-copilot) | PC | 30 min | gates counted with today's network, two good recordings |
+| 4 | [Liftoff with the network for late pictures](#3-liftoff-with-the-copilot) | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
 | 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
@@ -61,11 +61,9 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
 - [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
 - [ ] **The network flies Liftoff cleanly**, in stages with a number each ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)):
-  - [ ] 0 same conditions: gates in the size of the training, picture cut to 16:9, FOV 120°, tilt 20°; count gates with today's network
-  - [ ] 1 measure: `Record Liftoff.bat`, two recordings
-  - [ ] 2 twin of the Liftoff quad, at most 0.3 m off after 1 s
-  - [ ] 3 train one night on the homelab
-  - [ ] 4 ten laps per track in the game: 95 % of the gates, no crash; otherwise 5, a teacher in the game
+  - [x] 0 late sticks are what the network cannot take (measured in the simulator): a network that can, delay and gates measured in Liftoff, flight clip (2026-12-30)
+  - [ ] 1 in the game: 5 runs per track, at least 95 % of the gates, no crash
+  - [ ] only if 1 misses: 2 measure with `Record Liftoff.bat`, 3 twin and one night of training, 4 a teacher in the game
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?

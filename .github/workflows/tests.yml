@@ -27,13 +27,15 @@ jobs:
       - name: Radio models are generated from site-tools/edgetx_models.py
         run: python site-tools/edgetx_models.py && git diff --exit-code config/edgetx/MODELS
       - name: Liftoff tracks are generated from site-tools/liftoff_tracks.py
-        run: python site-tools/liftoff_tracks.py && git diff --exit-code config/liftoff/Tracks
+        run: python site-tools/liftoff_tracks.py && git diff --exit-code config/liftoff
       - name: Radio models are safe (sticks always override)
         run: python site-tools/edgetx_models_test.py
       - name: Manoeuvre and AI script on the radio (Lua)
         run: lua5.4 site-tools/mnvr_test.lua
       - name: AI bridge for Liftoff (pilot always wins)
         run: python site-tools/ai_bridge_test.py
+      - name: Gate counter for Liftoff
+        run: python site-tools/gate_counter_test.py
       - name: Liftoff recorder (simulated game and pilot)
         run: python site-tools/record_liftoff_test.py
       - name: Liftoff telemetry config written by the tool

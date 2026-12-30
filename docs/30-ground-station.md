@@ -85,6 +85,10 @@ Limits: GPS speed and course update a few times per second and are only good abo
 
 ## Sessions: recording, export, replay
 
+**Flight clip:** key **Recording**, **Record a flight clip**. A video file of the front window with what the AI takes for a gate, the way flown in the last 20 seconds and the sticks (blue = what the quad got, magenta = AI), at most 2 minutes. For showing it to others, and for finding out why the AI did something.
+
+![One picture of a flight clip: gate vision and flight path bottom left, sticks bottom right](images/flight-clip.webp)
+
 Everything that comes in is recorded in the browser, from the radio, the Python tool or Liftoff, 5 samples per second (key **Recording**). The last 15 sessions are kept in the browser automatically (every 15 s and when the page closes); the demo is not kept.
 
 - **Export:** **CSV** (same columns as the Python log plus the sticks), **GPX** (track with height and time for Google Earth or a map app) and **Session file** (for replay). The CSV button in the top bar saves the running session.
@@ -159,6 +163,7 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox (measured hover throttle 18 %, 10 : 1 thrust) and the Meteor75 (from maker and review figures, hover throttle assumed).
 - **Acro:** a stick is a turn rate and nothing levels by itself. The rules pilot turns to the tilt it wants (up to 28°) and stops there; the network has an own version that learned with turn rates. Keyboard: the arrows turn slower than in Angle, because there is no stick to feel.
 - **After a crash** you start behind the last gate you passed; the lap clock goes on.
+- **AI delay** (66 to 166 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 

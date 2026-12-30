@@ -4,7 +4,10 @@ Newest day first.
 
 | Date | Change |
 |---|---|
-| 2026-12-30 | Plan for the network in Liftoff, in stages with a number each; found: our tracks have bigger gates than the training and the game picture is squeezed ([plan](docs/34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)) |
+| 2026-12-30 | **Network for late sticks and pictures** (`policy-late.onnx`), used for Liftoff: no gate touched with sticks 99 ms and pictures 66 ms late, where the old one lost every fourth flight. **AI delay** in the built-in simulator to try it |
+| 2026-12-30 | Liftoff: gates taken, touched and missed counted by position, lap times, and how late the quad follows the sticks |
+| 2026-12-30 | **Flight clip:** front window, gate vision, flight path and sticks in one video file ([how](docs/30-ground-station.md)) |
+| 2026-12-30 | Plan for the network in Liftoff, in stages with a number each ([plan](docs/34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)) |
 | 2026-12-29 | **First AI flight in Liftoff:** it takes the gates, not cleanly yet. [What was in the way and what comes next](docs/34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29) |
 | 2026-12-29 | **Fix:** vJoy stayed still although the bridge said READY: `pyvjoy` brings an old DLL (2.1.8) that does not fit driver 2.2.2. The bridge now loads the DLL of the installed driver and warns when the versions do not fit |
 | 2026-12-29 | New: `tools/record_liftoff.py` saves every Liftoff telemetry packet, to measure the Liftoff quad for training |

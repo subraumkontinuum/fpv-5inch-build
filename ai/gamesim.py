@@ -6,14 +6,18 @@ World as in the page: x east, y up, z north; yaw 0 = north, clockwise. Body axes
 Observation: masks (N, 3, 48, 64) uint8, the last three pictures reduced to "gate colour or not", and vec (N, 18):
   previous sticks (4), next gate modulo 8 as one-hot (8), telemetry (6): pitch, roll, climb, speed ahead, speed sideways, height.
 Angle mode: roll and pitch sticks are tilt angles. Acro (mode='acro'): they are turn rates and nothing levels by itself.
+With LATE = True (learn.py --late) picture and sticks arrive late, 0 to 100 and 0 to 130 ms, different in every flight, and vec has 38 numbers:
+the 18 above and the five sticks before the last one (20). From those the network can work out where the quad is by now.
 Action -1..1 (4): roll, pitch, throttle, yaw. Roll, pitch and yaw count 30 % (the page's limit for the AI), throttle fully.
 """
+import copy
 import math
 import torch
 
 IN, OUT, DEEP = 1.1, 1.45, 0.12
 W, H = 64, 48
 HZ, SUB = 30, 4
+LATE, BACK, FILM = False, 8, 6                                     # late picture and sticks; how many sticks and pictures are kept
 CAP = 0.3
 TELE = torch.tensor([1 / 45, 1 / 45, 1 / 3, 1 / 8, 1 / 4, 1 / 5])
 D2R = math.pi / 180
@@ -64,9 +68,9 @@ class Sim:
         self.pos, self.vel, self.R, self.U, self.F, self.w, self.T = z(3), z(3), z(3), z(3), z(3), z(3), z()
         self.gates, self.cnt, self.isloop = z(MAXG, 4), z().long(), z().bool()
         self.next, self.passed, self.t, self.prev, self.out = z().long(), z().long(), z().long(), z(4), z(4)
-        self.par, self.kind, self.delay, self.queue = z(6), z().long(), z().long(), z(4, 4)
+        self.par, self.kind, self.delay, self.queue = z(6), z().long(), z().long(), z(BACK, 4); self.plate = z().long()
         self.thing, self.tsize = z(2, 3), z(2, 2)                              # things of the gate colour that are no gates: the barn, and in training a random one
-        self.tilt, self.fov, self.mask, self.lapt = z(), z(), torch.zeros(n, 3, H, W, dtype=torch.uint8, device=self.dev), z()
+        self.tilt, self.fov, self.film, self.lapt = z(), z(), torch.zeros(n, FILM, H, W, dtype=torch.uint8, device=self.dev), z()
         base = torch.zeros(len(NAMES), MAXG, 4, device=self.dev); cnt = []
         for i, k in enumerate(NAMES):
             g = torch.tensor(COURSES[k][1], dtype=torch.float32, device=self.dev); base[i, :len(g)] = g; cnt.append(len(g))
@@ -114,7 +118,8 @@ class Sim:
         self.thing[m], self.tsize[m] = th, ts
         self.tilt[m] = (20 + (self.rand(k, lo=-4, hi=4) if rnd else 0)) * D2R
         self.fov[m] = (120 + (self.rand(k, lo=-5, hi=5) if rnd else 0)) * D2R
-        self.delay[m] = self.randint(1, 3, k) if rnd else torch.ones(k, dtype=torch.long, device=self.dev)
+        self.delay[m] = self.randint(0 if LATE else 1, 5 if LATE else 3, k) if rnd else torch.ones(k, dtype=torch.long, device=self.dev)
+        self.plate[m] = self.randint(0, 4, k) if rnd and LATE else torch.zeros(k, dtype=torch.long, device=self.dev)                  # age of the picture
         # start on the ground 8 m before the first gate, or (training) flying somewhere between two gates
         i = torch.zeros(k, dtype=torch.long, device=self.dev); ar = torch.arange(k, device=self.dev); mid = torch.zeros(k, dtype=torch.bool, device=self.dev)
         g0 = g[:, 0]; yaw = g0[:, 3]; pos = torch.stack([g0[:, 0] - 8 * yaw.sin(), torch.full_like(yaw, 0.08), g0[:, 2] - 8 * yaw.cos()], 1)
@@ -134,10 +139,10 @@ class Sim:
             F0 = unit(F0 + U0 * t[:, :1].tan()); U0 = torch.linalg.cross(F0, R0); R0, U0 = unit(R0 - U0 * t[:, 1:].tan()), unit(U0 + R0 * t[:, 1:].tan()); self.F[m], self.U[m], self.R[m] = F0, U0, R0
         self.w[m] = 0; self.T[m] = torch.where(mid, torch.full_like(yaw, 9.81), o)
         hov = torch.where(mid, cr[:, 1] * 2 - 1, torch.full_like(yaw, -1.0)); st = torch.stack([o, o, hov, o], 1)
-        self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, 4, -1)
+        self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, BACK, -1)
         self.passed[m] = 0; self.t[m] = 0; self.lapt[m] = -1
         self.dist = self.gdist()
-        r = self.render(); self.mask[m] = r[m][:, None].expand(-1, 3, -1, -1)
+        r = self.render(); self.film[m] = r[m][:, None].expand(-1, FILM, -1, -1)
 
     def gate(self, k=0):
         i = self.next + k; i = torch.where(self.isloop, i % self.cnt, i.clamp_max(self.cnt - 1))
@@ -176,7 +181,14 @@ class Sim:
 
     def obs(self):
         one = torch.nn.functional.one_hot(self.next % self.cnt % 8, 8).float()
-        return self.mask, torch.cat([self.out, one, (self.tele() * TELE.to(self.dev)).clamp(-3, 3)], 1)
+        v = [self.out, one, (self.tele() * TELE.to(self.dev)).clamp(-3, 3)]
+        return self.mask, torch.cat(v + ([self.queue[:, -6:-1].flatten(1)] if LATE else []), 1)
+
+    @property
+    def mask(self):
+        """the three pictures the pilot sees: the newest one is as old as this flight's delay"""
+        i = FILM - 3 - self.plate[:, None] + torch.arange(3, device=self.dev)[None]
+        return self.film[torch.arange(self.n, device=self.dev)[:, None], i]
 
     def state(self):
         """what only the critic sees in training: where the next two gates really are"""
@@ -194,7 +206,7 @@ class Sim:
         a = action.clamp(-1, 1); want = a * torch.tensor([CAP, CAP, 1, CAP], device=self.dev)
         lim = torch.tensor([3 / HZ, 3 / HZ, 9, 3 / HZ], device=self.dev); last = self.out                       # the page changes the sticks by at most 300 % a second
         self.out = last + (want - last).clamp(-lim, lim)
-        self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), 3 - self.delay]
+        self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), BACK - 1 - self.delay]
         tw, hov, k, q, rad, lag = self.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB
         crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); gone = crash.clone(); got = crash.clone(); near = torch.zeros(self.n, device=self.dev)
         rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2)
@@ -217,7 +229,7 @@ class Sim:
         reward = prog + 3.0 * got - 10.0 * crash - 6.0 * (gone | far) - 0.03 - 0.04 * ((self.out - last)[:, [0, 1, 3]] ** 2).sum(1) * 10 - 0.5 * near * got
         done = crash | gone | far | self.end; trunc = self.t >= self.maxt; self.prev = a
         info = {'crash': crash, 'gone': gone | far, 'got': got, 'end': self.end, 'passed': self.passed.clone(), 't': self.t.clone(), 'kind': self.kind.clone()}
-        m = self.render(); self.mask = torch.cat([self.mask[:, 1:], m[:, None]], 1); over = done | trunc; self.reset(over)
+        m = self.render(); self.film = torch.cat([self.film[:, 1:], m[:, None]], 1); over = done | trunc; self.reset(over)
         return reward, done, over, info
 
 
@@ -229,9 +241,23 @@ def stick(rate):
     return v
 
 
+def soon(sim):
+    """the same quads at the moment the next stick arrives: the sticks that are still on their way are flown first"""
+    s = copy.copy(sim); s.pos, s.vel = sim.pos.clone(), sim.vel.clone(); tw, hov, k, q, rad, lag = s.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB; row = torch.arange(s.n, device=s.dev)
+    for j in range(int(sim.delay.max())):
+        on = j < sim.delay; st = sim.queue[row, (BACK - sim.delay + j).clamp_max(BACK - 1)]; old = [x.clone() for x in (s.R, s.U, s.F, s.w, s.T, s.pos, s.vel)]; rate, rr = st[:, 3] * (200 + 470 * st[:, 3] ** 2), st[:, :2] * (200 + 470 * st[:, :2] ** 2)
+        for _ in range(SUB):
+            roll, pitch = torch.atan2(-s.R[:, 1], s.U[:, 1]) / D2R, s.F[:, 1].clamp(-1, 1).asin() / D2R
+            wr, wp = (rr[:, 0], -rr[:, 1]) if s.acro else (((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500))
+            s.w = s.w + (torch.stack([wr, wp, rate], 1) - s.w) * min(1, h / 0.03); s.turn(s.w[:, 0] * D2R * h, s.w[:, 1] * D2R * h, s.w[:, 2] * D2R * h)
+            s.T = s.T + (9.81 * tw * ((st[:, 2] + 1) / 2).clamp(0.02, 1) ** pw - s.T) * (h / lag).clamp_max(1); acc = s.U * s.T[:, None] - (k + q * s.vel.norm(dim=1))[:, None] * s.vel; acc[:, 1] -= 9.81; s.vel = s.vel + acc * h; s.pos = s.pos + s.vel * h
+        s.R, s.U, s.F, s.w, s.T, s.pos, s.vel = (torch.where(on.reshape(-1, *[1] * (x.dim() - 1)), x, o) for x, o in zip((s.R, s.U, s.F, s.w, s.T, s.pos, s.vel), old))
+    return s
+
+
 def teacher(sim, speed=5.0, look=0.35):
     """A pilot that knows where everything is; only used to give the network a start. Flies at the next gate, leans into the turn after it."""
-    g, g2 = sim.gate(), sim.gate(1); p = sim.pos; yaw = torch.atan2(sim.F[:, 0], sim.F[:, 2]); s, c = yaw.sin(), yaw.cos(); nrm = torch.stack([g[:, 3].sin(), 0 * yaw, g[:, 3].cos()], 1)
+    sim = soon(sim) if LATE else sim; g, g2 = sim.gate(), sim.gate(1); p = sim.pos; yaw = torch.atan2(sim.F[:, 0], sim.F[:, 2]); s, c = yaw.sin(), yaw.cos(); nrm = torch.stack([g[:, 3].sin(), 0 * yaw, g[:, 3].cos()], 1)
     rel = g[:, :3] - p; ahead = dot(rel, nrm); aim = g[:, :3] - nrm * (ahead * look).clamp(0, 4)[:, None]                  # come in along the gate's axis
     close = ahead < 1.2; aim = torch.where(close[:, None], g[:, :3] + nrm * 1.5, aim); d = aim - p; dist = d[:, [0, 2]].norm(dim=1).clamp_min(0.3)
     # nose: at the gate, shortly before it already towards the next one

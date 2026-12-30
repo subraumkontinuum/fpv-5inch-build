@@ -20,6 +20,7 @@ Windows setup (once):
 Run alone for a mapping check:  python tools/ai_bridge.py --show
 """
 import math, argparse
+import collections
 import threading
 import time
 
@@ -46,6 +47,7 @@ class Mixer:
         self.lock = threading.Lock()
         self.ready = False                     # vJoy open and written (set by run)
         self.info = {'active': False, 'rud': 0.0, 'ele': 0.0, 'why': 'no data yet'}
+        self.sent = collections.deque(maxlen=3000)      # (time, yaw stick) as it went to the game, for stick_lag.py
 
     def set_ai(self, rud, ele, now, ail=0, thr=None):
         """thr: throttle stick in % (-100 low .. 100 high), only in the simulator (vJoy); None = throttle stays the pilot's."""
@@ -215,6 +217,8 @@ def run(mixer, stop, rate=250, show=False, device=1, want=None):
                     print('  '.join(f'{k}:{v:+.2f}' for k, v in enumerate(axes)), end='\r', flush=True)
             else:
                 out = mixer.mix(axes, now)
+                if len(out) > mixer.map['rud']:
+                    mixer.sent.append((time.perf_counter(), out[mixer.map['rud']]))
                 for k, v in enumerate(out[:8]):
                     if k in bad_axes:
                         continue

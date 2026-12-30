@@ -225,7 +225,7 @@ async def game(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; body = html if path == '/' else (ROOT / 'ai/models' / path[1:]).read_bytes() if path in ('/policy.onnx', '/policy-cube.onnx', '/policy-acro.onnx') else None
+            path = self.path.split('?')[0]; body = html if path == '/' else (ROOT / 'ai/models' / path[1:]).read_bytes() if path in ('/policy.onnx', '/policy-cube.onnx', '/policy-acro.onnx', '/policy-late.onnx') else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if self.path[1:2] in ('', '?') else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)

@@ -29,7 +29,7 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx') and net.is_file() else None
+            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx') and net.is_file() else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -181,6 +181,8 @@ async def main(a):
             runs += [(c, '"pilot":"policy"', n) for c, n in (('straight', 4), ('slalom', 5), ('hills', 5), ('oval', 9), ('race', 9))]
         if a.ort and NET.with_name('policy-cube.onnx').is_file():
             runs += [(c, '"pilot":"policy"', n) for c, n in (('cube-spin', 10), ('cube-weave', 10), ('cube-clover', 10))]
+        if a.ort and NET.with_name('policy-late.onnx').is_file():       # sticks 133 ms late, as with a game in another window
+            late = [(c, '"lag":"133","pilot":"policy"', n) for c, n in (('slalom', 5), ('hills', 5), ('oval', 7), ('race', 7))]; runs = late if a.only_late else runs + late
         for course, extra, need in runs:
             ok = await fly(course, extra, need) or await fly(course, extra, need); check(ok, f'AI flies {course} {extra}: at least {need} gates, no crash')
         await b.close()
@@ -188,5 +190,5 @@ async def main(a):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--leaflet'); ap.add_argument('--ort'); ap.add_argument('--only-net', action='store_true'); ap.add_argument('--full', action='store_true'); ap.add_argument('--only-extra', action='store_true'); ap.add_argument('--shot'); ap.add_argument('--seconds', type=int, default=45)
+    ap = argparse.ArgumentParser(); ap.add_argument('--leaflet'); ap.add_argument('--ort'); ap.add_argument('--only-net', action='store_true'); ap.add_argument('--only-late', action='store_true'); ap.add_argument('--full', action='store_true'); ap.add_argument('--only-extra', action='store_true'); ap.add_argument('--shot'); ap.add_argument('--seconds', type=int, default=45)
     asyncio.run(main(ap.parse_args()))
