@@ -63,7 +63,7 @@ async def camera(p, url, leaflet):
         check(r['act'] and len(r['a']) > 10 and any(l.split(',')[1] not in ('0', '-0') for l in r['a']) and all(l.strip().endswith(',0') for l in r['a']), f"SB: A lines go to the radio, yaw stays 0 ({len(r['a'])} lines, e.g. {r['a'][-1].strip() if r['a'] else '-'})")
         check(max(abs(int(l.split(',')[k])) for l in r['a'] for k in (1, 2)) <= 18, 'at most 6 of 35 degrees'); await q.evaluate('st.ail = 30'); await q.wait_for_timeout(200); check(not await q.evaluate('COP.hold.act'), "a stick: the pilot's at once")
         await q.evaluate('st.ail = 0'); await q.wait_for_timeout(500); check(await q.evaluate('COP.hold.act'), 'let go: it holds again'); await q.evaluate("document.getElementById('vid').pause()"); await q.wait_for_timeout(800)
-        r = await q.evaluate("({say: COP.state, out: COP.out, last: sent[sent.length - 1]})"); check('let go: the picture stands still' in r['say'] and r['last'].strip() == 'A,0,0,0', f"the picture freezes: {r['say']} ({r['last'].strip()})")
+        r = await q.evaluate("({say: COP.state, out: COP.out, last: sent.filter(l => l[0] === 'A').pop()})"); check('let go: the picture stands still' in r['say'] and r['last'].strip() == 'A,0,0,0', f"the picture freezes: {r['say']} ({r['last'].strip()})")
         check(not errs, f'no page errors {errs[:3]}'); await b.close()
 
 
