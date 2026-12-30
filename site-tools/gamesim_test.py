@@ -27,7 +27,7 @@ js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl
 const job = JSON.parse(require('fs').readFileSync(0)), out = [];
 for (const [craft, sticks, mode] of job.runs) { opt.mode = mode; const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
   for (const [ail, ele, thr, rud] of sticks) { gates[0].x = S.x + 90; gates[0].z = S.z + 90; let a = 1 / 30; while (a > 1e-6) { const h = Math.min(a, 1 / 400); step(S, C, {ail, ele, rud, thr: thr * 100}, h); a -= h; } path.push([S.x, S.y, S.z, ...S.F, ...S.U]); } out.push(path); }
-const c = {}; for (const k in COURSES) if (!COURSES[k].cube) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
+const c = {}; for (const k in COURSES) if (!COURSES[k].cube && !COURSES[k].room) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
 
 # a flight with smooth random sticks, recorded in gamesim
 runs, paths = [], []
