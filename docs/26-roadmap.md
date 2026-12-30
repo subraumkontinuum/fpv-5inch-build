@@ -50,6 +50,10 @@ flowchart LR
 Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules-all-stages)).
 
 - [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
+- [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
+- [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
+- [ ] Hold position, test 2: props off. Test 3: five times 20 s
+- [ ] Memory for the next gate: distance from its known size, place kept when it leaves the picture; stays only if it halves the crashes under hard conditions
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed)
 - [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
@@ -62,10 +66,11 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
 - [ ] **The network flies Liftoff cleanly**, in stages with a number each ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)):
   - [x] 0 late sticks are what the network cannot take (measured in the simulator): a network that can, delay and gates measured in Liftoff, flight clip (2026-12-30)
-  - [ ] 1 in the game: 5 runs per track, at least 95 % of the gates, no crash
+  - [ ] 1 in the game: VSync off, 1080p window, 5 runs per track, at least 95 % of the gates, no crash
   - [ ] only if 1 misses: 2 measure with `Record Liftoff.bat`, 3 twin and one night of training, 4 a teacher in the game
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
+- [ ] Real gates of the game instead of orange cubes only: a gate detector that learns from pictures labelled by telemetry and track file ([idea](34-ai-pilot.md#similar-projects))
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?
 
 ## 4. Homelab training
@@ -94,7 +99,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [ ] Two hover packs down to "Battery low", battery 1 cm further back: motor balance, `Capa` against the charger (`ibata_scale = 94`)
 - [ ] GPS Rescue at 20–30 m (`gps_rescue_throttle_hover = 1190`), then `gps_rescue_allow_arming_without_fix = OFF`
 - [ ] Ground station open (**Save area offline** at home first): flight line bends the right way, Voice, limits circle, home arrow; replay at home
-- [ ] STEP and DOUBLET, first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox); adjust `YAW90`
+- [ ] STEP and DOUBLET, first [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox), the same log in [Setpoint](https://github.com/ayougo-bit/setpoint) to compare; adjust `YAW90`
 - [ ] Full-throttle punch with the blackbox on: real top speed and thrust
 
 **Later:** dial further right step by step ([plan](06-velox-taming-the-beast.md#letting-the-beast-out-again-step-by-step)), [Betaflight 2026.12](21-firmware-update.md), gyro filter slider 1.2 in Acro, 10 g less wire, photos and a flight video.

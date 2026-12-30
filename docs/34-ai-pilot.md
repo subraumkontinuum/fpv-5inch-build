@@ -1,10 +1,11 @@
 # AI control: from copilot to a whoop that races by itself
 
-The AI steers the quad itself, in the page's built-in simulator, in Liftoff (virtual joystick) or on the real quad (through the radio). There are three kinds of it:
+The AI steers the quad itself, in the page's built-in simulator, in Liftoff (virtual joystick) or on the real quad (through the radio). There are four kinds of it:
 
 | AI | How it works | Where |
 |---|---|---|
 | **Copilot** (rules) | finds a gate, a colour or a marked object in the picture and flies at it; [practises](30-ground-station.md#the-ai-practises) in the simulator | everywhere |
+| **Hold position** (rules) | keeps the quad in place from the picture alone ([how](#hold-position-on-the-whoop)) | simulator; real quad after three tests |
 | **Trained network** | learned to fly from a teacher, sees only the gate colour ([how](#the-network-for-the-built-in-simulator)) | simulators only |
 | **LLM agent** | gives orders (follow this, fly that manoeuvre, stop), never touches the sticks ([how](#stage-6-an-llm-on-top)) | through the page |
 
@@ -178,6 +179,47 @@ When T4 and T5 pass in Liftoff: the same with the Meteor75 indoors (stage 3), st
 ## Stage 3: the real quad through the radio
 
 With the radio on USB (USB-VCP = LUA) and **steer for real** ticked, the page (Web Serial) or `live_telemetry.py` (`POST /ai`) sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 15 times a second. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10).
+
+### Hold position on the whoop
+
+The first thing the AI should do on the real Meteor75: hover in one place while the pilot has only the throttle. Built on 2026-12-30, script `gs-hold` in [`live_telemetry.html`](../tools/live_telemetry.html). The idea to compare every picture with a remembered one, and to fly ahead the commands that are still on their way, comes from [groundbrain](https://github.com/starman-tech/groundbrain); the code is written from scratch.
+
+- **Seeing:** the remembered picture is laid over the new one until about 1300 spots fit: right, up, closer, roll and pitch. Spots that do not fit (somebody walks by) count less, screen texts are left out: they never move and would look like perfect hovering.
+- **Deciding:** place, speed and the steady push (trim error, draught) are estimated, everything the quad was told but the picture does not show yet is flown ahead, then comes the tilt.
+- **Delay:** measured in flight, from the roll sent to the roll seen. The *picture delay* setting is only the start value.
+
+| Test in the simulator, 60 s, 2 m from the shelf | At most away | Mostly |
+|---|---|---|
+| without the AI | 1 m after a few seconds, then the wall | |
+| light draught, picture and sticks 166 ms late | 39 cm | 16 cm |
+| 200 ms late, three different runs | 32 cm | 15 cm |
+| 100 ms late | 15 cm | 7 cm |
+| strong draught | pushed out after 37 s, let go | 27 cm |
+
+With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very strong noise or 15 % light it still held in a second, separate room model ([test](../site-tools/hold_test.py)). A camera picture that swung by 42 cm was measured as 40 cm. **Not flown on the real quad yet.** Expect less there: analog dropouts, propwash and a lens that no model fits exactly. groundbrain held 20 s or more in 30 of 69 attempts.
+
+**Three tests before the first real flight**
+
+| | Do | Passed when |
+|---|---|---|
+| 1 Watch | Skydroid picture, **Hold position**, **Start**, *Steer for real* off. Fly or carry the whoop 30 cm to each side, forward, back | arrow against the movement 10 times out of 10, centimetres about right |
+| 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
+| 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over for 5 s, then 20 s | five times 20 s |
+
+### Similar projects
+
+Looked through on 2026-12-30 for ideas. No code was taken over.
+
+| Project | What it does | What we take from it |
+|---|---|---|
+| [groundbrain](https://github.com/starman-tech/groundbrain) | a stock Air75 flown by a PC from its analog picture: take-off, hold, landing | remembered picture, commands flown ahead, gyro zeroed before arming (already here) |
+| [vision-autopilot](https://github.com/premshyam/vision-autopilot) | the same on a Meteor75 Pro II, in progress | 6° limit, watching first, the warning about the [1:4 telemetry ratio](15-radio.md#step-4-expresslrs-and-binding) |
+| [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | a network inside Betaflight on an Air75, position from markers on the wall | markers as a later option; no own firmware here |
+| [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | network and a filter that knows where the next gate is; most crashes came from the wrong gate | a memory for the next gate (planned) |
+| [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | flies Liftoff races from the track file | VSync off; a teacher that knows the track (stage 4 of the plan) |
+| [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry (planned) |
+| [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
+| [Setpoint](https://github.com/ayougo-bit/setpoint), [LazyTune](https://github.com/availmedia/LazyTune) | tuning advice from blackbox logs in the browser | to check our [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) against |
 
 ## Stage 5: mini simulator and training
 

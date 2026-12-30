@@ -266,6 +266,11 @@ async def game(a):
             ims = [f for f, _ in frames]; dur = [max(40, int(b_[1] - a_[1])) for a_, b_ in zip(frames, frames[1:])] + [120]; f = OUT / name
             ims[0].save(f, save_all=True, append_images=ims[1:], duration=dur, loop=0, quality=62, method=6); print('animation', len(ims), 'pictures', f.stat().st_size // 1024, 'KB', await pg.evaluate('[GAME.passed, GAME.hits]'))
 
+        # hold position: the pilot takes off with the keyboard and hands over
+        pg = await page({'course': 'room'}, viewport={'width': 1500, 'height': 940}); await pg.keyboard.down('w'); await until(pg, 'GAME.S.y > 0.75', 30); await pg.keyboard.up('w'); await pg.keyboard.press('b'); await pg.evaluate("document.getElementById('aitune').open = true")
+        await until(pg, 'GAME.stay && GAME.stay.t > 12 && Math.abs(COP.out.ail) + Math.abs(COP.out.ele) > 4', 90); await pg.screenshot(path=str(OUT / 'ground-station-hold.png')); print('hold', await pg.evaluate('[COP.state, GAME.stay.max]')); await pg.context.close()
+        if a.only == 'hold':
+            await b.close(); return
         # the trained network flies the race track: one picture of the page, then an animation of the FPV picture
         pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1500, 'height': 900})
         await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.evaluate("document.getElementById('gcv').style.imageRendering = 'auto'")
@@ -294,9 +299,9 @@ if __name__ == '__main__':
     ap.add_argument('--diff', default=str(ROOT / 'config/velox-5in/betaflight-4.5.1-diff.txt'))
     ap.add_argument('--batteries', help='JSON list of battery-log entries for the Batteries tab screenshot')
     ap.add_argument('--ort', help='folder with onnxruntime-web dist (else loaded from jsdelivr)')
-    ap.add_argument('--only', choices=['page', 'game'], help='only the live page and its tools, or only the built-in simulator')
+    ap.add_argument('--only', choices=['page', 'game', 'hold'], help='only the live page and its tools, only the built-in simulator, or only its room')
     a = ap.parse_args()
-    if a.only != 'game':
+    if a.only not in ('game', 'hold'):
         asyncio.run(main(a))
     if a.only != 'page':
         asyncio.run(game(a))

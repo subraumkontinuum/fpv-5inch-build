@@ -179,7 +179,7 @@ MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
 # Control API for an LLM (stage 6, docs/34-ai-pilot.md). It never reaches the sticks: it can set the copilot's
 # mode and target and start or stop manoeuvres; steering for real stays the pilot's tick box and SB switch.
 COPILOT = {'status': None, 'status_t': 0, 'cmd': None, 'cmd_id': 0}
-API_MODES = ('marker', 'gate', 'object', 'policy')
+API_MODES = ('marker', 'gate', 'object', 'policy', 'hold')
 
 
 def api_copilot(body):

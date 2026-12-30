@@ -124,6 +124,7 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 | **Follow a coloured marker** | turns towards it; **Hold this distance** also flies forward and back |
 | **Follow an object** | follows the look of what you marked (an RC car), keeps it as big as it was |
 | **Trained network** | a network that learned to fly by itself ([training](34-ai-pilot.md#the-network-for-the-built-in-simulator)); it counts the gates in the picture to know which one is next |
+| **Hold position** | keeps the quad where it is, from the camera picture alone ([below](#hold-position)). The throttle stays with you |
 
 **How it sees a gate:** a patch of the colour with a hole and at least three sides; an opening closed all around by the colour (so gates that touch in the picture stay separate); or four corner markers. A gate cut off at the edge is completed from the side that is visible. **How it flies:** with the simulator's telemetry it turns the picture position into a real direction (camera tilt, FOV, pitch and roll taken out), then controls speed, sideways drift and climb. Without telemetry it only keeps the gate in the middle.
 
@@ -131,11 +132,31 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
-**It lets go by itself** when the picture stands still for a second (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
+**It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s) (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
 
 ![AI following a toy car marked with a box (test picture)](images/ground-station-ai-copilot.png)
 
 **Tested as a loop** ([`site-tools/closed_loop_test.py`](../site-tools/closed_loop_test.py), on every push): the page flies a drawn stand-in with simple physics, orange gates over a straw-coloured field with bales. Straight, slalom and up-and-down tracks: 4 of 4 gates each; oval: 5 gates in 30 s at 12 km/h, 8 at 25 km/h; no frame touched. The version before flew through none of them: it looked for three coloured corners and did not see an ordinary frame. The stand-in is not Liftoff: motor lag, light and real scenery are missing. More: [AI control](34-ai-pilot.md).
+
+### Hold position
+
+Against drifting indoors: the page remembers the picture at the moment you hand over and tilts the quad so that the picture stays the same. No GPS, no telemetry, no markers.
+
+![The page holds the whoop in front of a shelf: cross = the remembered middle, arrow = the wanted tilt](images/ground-station-hold.png)
+
+1. **Play**, course **Room: hold the position** (or choose **Hold position** in the AI panel). Take off yourself, then hand over with SB or key **B**. **Watch the AI** does it all alone.
+2. With a real picture: **Camera**, **Hold position**, **Start**. Nothing is steered yet: the cross shows where the remembered middle is now, the arrow where the AI would tilt, *away from the place* the distance in centimetres.
+3. Set **distance to the wall** roughly (*What the AI sees, fine tuning*). It turns angles into metres.
+4. **Steer for real** and SB: only after the [three tests](34-ai-pilot.md#hold-position-on-the-whoop).
+
+| Rule | |
+|---|---|
+| Throttle | always yours. The line below the picture says *a bit high* or *a bit low* |
+| Tilt | at most 6°, no yaw |
+| A stick you move | takes over at once. Let go and it stops the quad and holds the new place |
+| It lets go by itself | no picture for 0.3 s, the place not recognised for 0.7 s, too little to see, more than 1.2 m away. Then SB back and on again |
+
+**Needs something to look at:** shelves, pictures, furniture. Fog, a covered lens or a nearly dark room make it let go. **Hold here** remembers a new place.
 
 ## Built-in simulator
 
@@ -163,7 +184,8 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox (measured hover throttle 18 %, 10 : 1 thrust) and the Meteor75 (from maker and review figures, hover throttle assumed).
 - **Acro:** a stick is a turn rate and nothing levels by itself. The rules pilot turns to the tilt it wants (up to 28°) and stops there; the network has an own version that learned with turn rates. Keyboard: the arrows turn slower than in Angle, because there is no stick to feel.
 - **After a crash** you start behind the last gate you passed; the lap clock goes on.
-- **AI delay** (66 to 166 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
+- **The room:** a whoop 2 m in front of a shelf, with a **draught** and a trim error that carry it away, a noisy camera picture 166 ms late and screen texts, for [Hold position](#hold-position).
+- **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
@@ -224,6 +246,8 @@ With USB-VCP = LUA the display **Manoeuvres** starts, stops and records the [scr
 The page also works with **Liftoff**: the game picture in the video panel, the sim's telemetry on all displays. Good for trying the flight line, the prediction and the manoeuvres without a quad.
 
 **Quick setup (Windows):** double-click [`tools/Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1). It installs the Python packages (pyserial, pygame, pyvjoy), finds Liftoff in the Steam libraries and its settings folder, writes the telemetry file, checks the vJoy driver (offers its download page), and writes **Start Liftoff AI.bat** plus a desktop shortcut **Liftoff AI**: that starts Liftoff, the tool (`--liftoff`, with `--vjoy` when vJoy is there) and opens the page. No admin rights needed.
+
+**Fastest settings:** VSync off and the game in a 1080p window. The [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot/pull/67) project got even telemetry (100/s) and about 20 ms from stick to game this way.
 
 **Telemetry.** Liftoff can stream telemetry over UDP. `live_telemetry.py --liftoff` writes the file it needs for this by itself (start Liftoff once before, so its folder exists; a different file already there is kept as `.bak`; `--no-liftoff-config` leaves it alone). Restart Liftoff afterwards. By hand: copy [`config/liftoff/TelemetryConfiguration.json`](../config/liftoff/TelemetryConfiguration.json) to
 

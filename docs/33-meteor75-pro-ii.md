@@ -55,6 +55,8 @@ All with **props off**. Done on this quad on 2026-12-29; for a new one or after 
 
 **3. Bind.** Over USB, no battery needed: Betaflight → Receiver → **Bind Receiver**, right after it on the Pocket *SYS → ExpressLRS → Bind*. LED solid green = bound. This quad came with matching firmware. If one never binds, its receiver runs FCC instead of LBT: plug in the battery, wait 60 s for its WiFi (`ExpressLRS RX`, password `expresslrs`), and flash target *BETAFPV 2.4 GHz AIO RX* with the same major version as the Pocket and **Regulatory Domain LBT**.
 
+**Telemetry ratio: Std, never 1:4.** With the Meteor75 model selected, look at *SYS → ExpressLRS → Telem Ratio*. Its Betaflight (2026.6.1) can ignore the throttle after arming at 1:4 ([why](15-radio.md#step-4-expresslrs-and-binding)). After any change there: props off, arm, throttle up slowly, the motors must follow at once.
+
 **4. Settings.** Paste [`setup.txt`](../config/meteor75-pro-ii/setup.txt) in the CLI. It keeps BETAFPV's tune, motor direction and OSD and changes only:
 
 | What | Setting | Why |

@@ -49,7 +49,7 @@ def get_state() -> dict:
 @server.tool()
 def set_copilot(mode: str = None, action: str = None, hue: float = None, box: list = None) -> dict:
     """Configure the AI copilot in the page.
-    mode: 'marker' (one coloured marker), 'gate' (gate with coloured corners), 'object' (follow what is in `box`),
+    mode: 'marker' (one coloured marker), 'gate' (gate with coloured corners), 'object' (follow what is in `box`), 'hold' (stay in this place),
           'policy' (trained network, needs a policy.onnx loaded by the pilot).
     action: 'start' or 'stop'.
     hue: colour of the marker or gate corners in degrees (0 red, 30 orange, 60 yellow, 120 green, 210 blue, 300 magenta, 330 pink).

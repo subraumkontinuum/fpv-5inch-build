@@ -4,6 +4,9 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | **Hold position:** the page keeps a whoop in place from the camera picture alone, throttle stays with the pilot; with a room, draught and noisy picture in the simulator ([how](docs/30-ground-station.md#hold-position), [tests before the real flight](docs/34-ai-pilot.md#hold-position-on-the-whoop)) |
+| 2026-12-30 | Warning: never ELRS telemetry ratio 1:4 with Betaflight 2025.12 to 2026.12.1 ([why](docs/15-radio.md#step-4-expresslrs-and-binding)) |
+| 2026-12-30 | [Similar projects](docs/34-ai-pilot.md#similar-projects) and what to take from them |
 | 2026-12-30 | **Network for late sticks and pictures** (`policy-late.onnx`), used for Liftoff: no gate touched with sticks 99 ms and pictures 66 ms late, where the old one lost every fourth flight. **AI delay** in the built-in simulator to try it |
 | 2026-12-30 | Liftoff: gates taken, touched and missed counted by position, lap times, and how late the quad follows the sticks |
 | 2026-12-30 | **Flight clip:** front window, gate vision, flight path and sticks in one video file ([how](docs/30-ground-station.md)) |

@@ -148,6 +148,8 @@ Rates and expo stay in **Betaflight**. The radio only adds the taming dial.
 | Model Match | **off** (see [radio profiles](15-radio.md#one-radio-two-quads)) |
 | TX power | **Dynamic**, max **100 mW** |
 
+> **Never set the telemetry ratio to 1:4.** Betaflight from 2025.12 to 2026.12.1 can then hold the throttle at zero after arming: the motors idle and the sticks do nothing ([fix](https://github.com/betaflight/betaflight/pull/16157), in 2026.12.2). Another Meteor75 pilot saw the throttle jump to full after 3 s ([report](https://github.com/premshyam/vision-autopilot/pull/14)). The Meteor75 here runs 2026.6.1. **Std** is fine. The setting is stored per model: check it with each model selected.
+
 **Bind** (once per receiver, valid for every model):
 
 1. Quad on a battery, props off.

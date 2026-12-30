@@ -98,7 +98,7 @@ All of them share the radio, one switch layout, the [base configuration](config/
 | **Meteor75 Pro II** | arrived, set up and flown on the same day; Acro on a switch ([first pictures and numbers](docs/33-meteor75-pro-ii.md)) | check that the drift is gone, then Acro |
 | **Argus 5in** | parts arriving | build on Betaflight 2026.12 with a hold button |
 | **Ground station** | connected to the real Pocket, sticks live, video at 59 ms | telemetry of the whoop in flight |
-| **AI** | flies every course of the built-in simulator; Liftoff connected. **Not flown on a real quad yet** | steering test with props off |
+| **AI** | flies every course of the built-in simulator and holds a whoop in place from its camera picture; Liftoff connected. **Not flown on a real quad yet** | hold position: watch only, then props off |
 
 In order, with everything that is open: [plan](docs/26-roadmap.md).
 
@@ -174,6 +174,7 @@ Questions about the build or errors in the docs: open an [issue](https://github.
 
 ## Credits
 
+- **[groundbrain](https://github.com/starman-tech/groundbrain)** and **[vision-autopilot](https://github.com/premshyam/vision-autopilot)** for the idea of holding a whoop in place from its analog picture ([more projects](docs/34-ai-pilot.md#similar-projects)).
 - **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)** for the idea of the AI pilot: a small network that sees only the gates and learned to fly in a simulator. Thank you for the inspiration and the kind words! The code here is written from scratch, not taken from his project.
 
 ## Related projects

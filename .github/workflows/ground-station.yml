@@ -41,3 +41,5 @@ jobs:
         run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
       - name: Built-in simulator (pilot, handover, practising, rules and trained network on all courses)
         run: python site-tools/game_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Hold position (room with draught, late noisy picture, camera and radio path)
+        run: python site-tools/hold_test.py --leaflet /tmp/npm/leaflet/package/dist
