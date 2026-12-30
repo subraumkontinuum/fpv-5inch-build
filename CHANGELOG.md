@@ -4,6 +4,8 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | **Flight model from the real quads:** thrust, motor lag and battery sag measured in the blackbox logs, in the page's simulator and in the training ([numbers](docs/34-ai-pilot.md#the-flight-model)). The whoop hovers at 20 % instead of 35 % throttle. All networks still fly every course cleanly |
+| 2026-12-30 | `tools/flight_model.py` measures the same from any log with motor rpm; battery display in the simulator; best three laps in a row |
 | 2026-12-30 | **Hold position:** the page keeps a whoop in place from the camera picture alone, throttle stays with the pilot; with a room, draught and noisy picture in the simulator ([how](docs/30-ground-station.md#hold-position), [tests before the real flight](docs/34-ai-pilot.md#hold-position-on-the-whoop)) |
 | 2026-12-30 | Warning: never ELRS telemetry ratio 1:4 with Betaflight 2025.12 to 2026.12.1 ([why](docs/15-radio.md#step-4-expresslrs-and-binding)) |
 | 2026-12-30 | [Similar projects](docs/34-ai-pilot.md#similar-projects) and what to take from them |

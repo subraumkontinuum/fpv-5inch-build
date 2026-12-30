@@ -21,7 +21,11 @@ LATE, BACK, FILM = False, 8, 6                                     # late pictur
 CAP = 0.3
 TELE = torch.tensor([1 / 45, 1 / 45, 1 / 3, 1 / 8, 1 / 4, 1 / 5])
 D2R = math.pi / 180
-CRAFT = {'velox': (10.0, 0.18, 0.25, 0.05, 0.16, 0.05), 'meteor': (4.5, 0.35, 0.5, 0.06, 0.06, 0.035)}      # thrust / weight, hover throttle, drag, drag at speed, radius, motor lag
+# Measured in the blackbox logs of the real quads (docs/34-ai-pilot.md#the-flight-model): thrust in weights at full throttle and 4 V per cell without sag, exponent, idle share,
+# volts per cell lost in a hover (grows with thrust^1.5), seconds the motors need to speed up and to slow down. Not measured: climbing speed at which the props of a hover pull no more
+# (from their pitch; few samples of the Velox agree), drag, drag at speed, radius. Last: resting volts per cell (changes from flight to flight)
+CRAFT = {'velox': (19.3, 2.04, 0.08, 0.05, 0.024, 0.016, 20.0, 0.25, 0.05, 0.16, 4.0), 'meteor': (11.3, 1.82, 0.085, 0.076, 0.04, 0.037, 10.0, 0.5, 0.06, 0.06, 4.0)}
+NPAR = 11
 MAXG, SEE = 12, 7                                                  # gates per course; the camera draws the nearest ones
 
 
@@ -50,6 +54,41 @@ NAMES = list(COURSES)
 FULL = {k: len(v[1]) for k, v in COURSES.items()}                             # gates for full marks
 
 
+def spin(par, T, u, h):
+    """thrust in weights after h seconds with throttle u (0 to 1): the battery sags under the load, the motors need time"""
+    full, ex, idle, sag, up, down = par[:, :6].unbind(1); V = (par[:, 10] - sag * T.clamp_min(0) ** 1.5).clamp_min(2.4)
+    want = full * (V / 4) ** 2 * (idle + (1 - idle) * u.clamp(0.02, 1)) ** ex; return T + (want - T) * (h / torch.where(want > T, up, down)).clamp_max(1)
+
+
+def pull(par, T, climb):
+    """what is left of the thrust when the quad already moves along its own axis"""
+    return T * (1 - climb / (par[:, 6] * T.clamp_min(0.05).sqrt())).clamp(0, 1)
+
+
+def throttle(par, T):
+    """the throttle (0 to 1) for a thrust in weights"""
+    full, ex, idle, sag = par[:, :4].unbind(1); T = T.clamp(0, 6); V = (par[:, 10] - sag * T ** 1.5).clamp_min(2.4)
+    return (((T / (full * (V / 4) ** 2)) ** (1 / ex) - idle) / (1 - idle)).clamp(0, 1)
+
+
+def hover(par):
+    return throttle(par, torch.ones_like(par[:, 0]))
+
+
+def brief(par):
+    """the quad in six numbers, for the critic: thrust at full throttle, hover throttle, drag, drag at speed, radius, motor lag"""
+    T = torch.full_like(par[:, 0], 3.0)
+    for _ in range(12):
+        T = 0.5 * (T + par[:, 0] * ((par[:, 10] - par[:, 3] * T ** 1.5).clamp_min(2.4) / 4) ** 2)
+    return torch.stack([T, hover(par), par[:, 7], par[:, 8], par[:, 9], par[:, 4]], 1)
+
+
+def spread(rand, k):
+    """no two quads are alike: factors for training, wider where nothing was measured"""
+    lo = [0.72, 0.96, 0.8, 0.6, 0.7, 0.7, 0.7, 0.8, 0.8, 0.9, 0.89]; hi = [1.3, 1.04, 1.2, 1.5, 1.6, 1.8, 1.6, 1.25, 1.25, 1.14, 1.08]
+    return torch.stack([rand(k, lo=a, hi=b) for a, b in zip(lo, hi)], 1)
+
+
 def unit(v):
     return v / v.norm(dim=-1, keepdim=True).clamp_min(1e-6)
 
@@ -68,7 +107,7 @@ class Sim:
         self.pos, self.vel, self.R, self.U, self.F, self.w, self.T = z(3), z(3), z(3), z(3), z(3), z(3), z()
         self.gates, self.cnt, self.isloop = z(MAXG, 4), z().long(), z().bool()
         self.next, self.passed, self.t, self.prev, self.out = z().long(), z().long(), z().long(), z(4), z(4)
-        self.par, self.kind, self.delay, self.queue = z(6), z().long(), z().long(), z(BACK, 4); self.plate = z().long()
+        self.par, self.kind, self.delay, self.queue = z(NPAR), z().long(), z().long(), z(BACK, 4); self.plate = z().long()
         self.thing, self.tsize = z(2, 3), z(2, 2)                              # things of the gate colour that are no gates: the barn, and in training a random one
         self.tilt, self.fov, self.film, self.lapt = z(), z(), torch.zeros(n, FILM, H, W, dtype=torch.uint8, device=self.dev), z()
         base = torch.zeros(len(NAMES), MAXG, 4, device=self.dev); cnt = []
@@ -106,7 +145,7 @@ class Sim:
         self.kind[m], self.gates[m], self.cnt[m], self.isloop[m] = kind, g, c, self.bloop[kind]
         cr = torch.tensor([CRAFT[self.craft] if self.craft else CRAFT['velox'], CRAFT[self.craft] if self.craft else CRAFT['meteor']], device=self.dev)[(self.rand(k) < 0.35).long()]
         if rnd:
-            cr = cr * self.rand(k, 6, lo=0.88, hi=1.14)
+            cr = cr * spread(self.rand, k)
         self.par[m] = cr
         n_ = (self.idx[None] < c[:, None]).float()[..., None]; mid_ = (g[..., [0, 2]] * n_).sum(1) / c[:, None]; th, ts = torch.zeros(k, 2, 3, device=self.dev), torch.zeros(k, 2, 2, device=self.dev)
         th[:, 0, 0], th[:, 0, 1], th[:, 0, 2] = mid_[:, 0] + 60, 3.2, mid_[:, 1] + 40; ts[:, 0, 0], ts[:, 0, 1] = 7.5, 3.2
@@ -137,8 +176,8 @@ class Sim:
         if self.acro and rnd:                                         # nothing levels by itself: also start tilted
             t = (self.rand(k, 2, lo=-25, hi=25) * mid[:, None].float()) * D2R; R0, U0, F0 = self.R[m], self.U[m], self.F[m]
             F0 = unit(F0 + U0 * t[:, :1].tan()); U0 = torch.linalg.cross(F0, R0); R0, U0 = unit(R0 - U0 * t[:, 1:].tan()), unit(U0 + R0 * t[:, 1:].tan()); self.F[m], self.U[m], self.R[m] = F0, U0, R0
-        self.w[m] = 0; self.T[m] = torch.where(mid, torch.full_like(yaw, 9.81), o)
-        hov = torch.where(mid, cr[:, 1] * 2 - 1, torch.full_like(yaw, -1.0)); st = torch.stack([o, o, hov, o], 1)
+        self.w[m] = 0; self.T[m] = torch.where(mid, torch.ones_like(yaw), o)
+        hov = torch.where(mid, hover(cr) * 2 - 1, torch.full_like(yaw, -1.0)); st = torch.stack([o, o, hov, o], 1)
         self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, BACK, -1)
         self.passed[m] = 0; self.t[m] = 0; self.lapt[m] = -1
         self.dist = self.gdist()
@@ -195,7 +234,7 @@ class Sim:
         yaw = torch.atan2(self.F[:, 0], self.F[:, 2]); s, c = yaw.sin(), yaw.cos(); out = [self.tele() * TELE.to(self.dev), self.out]
         for k in (0, 1):
             g = self.gate(k); d = g[:, :3] - self.pos; out += [torch.stack([d[:, 0] * c - d[:, 2] * s, d[:, 1], d[:, 0] * s + d[:, 2] * c], 1) / 10, torch.stack([(g[:, 3] - yaw).sin(), (g[:, 3] - yaw).cos()], 1)]
-        return torch.cat(out + [self.par], 1)
+        return torch.cat(out + [brief(self.par)], 1)
 
     def turn(self, r, p, y):
         R, U, F = self.R, self.U, self.F; r, p, y = r[:, None], p[:, None], y[:, None]
@@ -207,7 +246,7 @@ class Sim:
         lim = torch.tensor([3 / HZ, 3 / HZ, 9, 3 / HZ], device=self.dev); last = self.out                       # the page changes the sticks by at most 300 % a second
         self.out = last + (want - last).clamp(-lim, lim)
         self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), BACK - 1 - self.delay]
-        tw, hov, k, q, rad, lag = self.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB
+        k, q, rad = self.par[:, 7:10].unbind(1); h = 1 / HZ / SUB
         crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); gone = crash.clone(); got = crash.clone(); near = torch.zeros(self.n, device=self.dev)
         rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2)
         rr = st[:, :2] * (200 + 470 * st[:, :2] ** 2)
@@ -215,8 +254,8 @@ class Sim:
             roll, pitch = torch.atan2(-self.R[:, 1], self.U[:, 1]) / D2R, self.F[:, 1].clamp(-1, 1).asin() / D2R
             wr, wp = (rr[:, 0], -rr[:, 1]) if self.acro else (((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500))
             self.w = self.w + (torch.stack([wr, wp, rate], 1) - self.w) * min(1, h / 0.03); self.turn(self.w[:, 0] * D2R * h, self.w[:, 1] * D2R * h, self.w[:, 2] * D2R * h)
-            u = ((st[:, 2] + 1) / 2).clamp(0.02, 1); self.T = self.T + (9.81 * tw * u ** pw - self.T) * (h / lag).clamp_max(1)
-            v = self.vel.norm(dim=1); old = self.pos; acc = self.U * self.T[:, None] - (k + q * v)[:, None] * self.vel; acc[:, 1] -= 9.81
+            self.T = spin(self.par, self.T, (st[:, 2] + 1) / 2, h)
+            v = self.vel.norm(dim=1); old = self.pos; acc = self.U * 9.81 * pull(self.par, self.T, dot(self.vel, self.U))[:, None] - (k + q * v)[:, None] * self.vel; acc[:, 1] -= 9.81
             self.vel = self.vel + acc * h; self.pos = old + self.vel * h
             low = self.pos[:, 1] < 0.08; crash |= low & ((self.vel[:, 1] < -3.5) | (self.U[:, 1] < 0.5) | (self.vel[:, [0, 2]].norm(dim=1) > 6))
             self.pos[:, 1] = torch.where(low, torch.full_like(v, 0.08), self.pos[:, 1]); self.vel[:, 1] = torch.where(low, self.vel[:, 1].clamp_min(0), self.vel[:, 1]); fr = torch.where(low, math.exp(-6 * h), 1.0); self.vel[:, 0] *= fr; self.vel[:, 2] *= fr
@@ -243,14 +282,14 @@ def stick(rate):
 
 def soon(sim):
     """the same quads at the moment the next stick arrives: the sticks that are still on their way are flown first"""
-    s = copy.copy(sim); s.pos, s.vel = sim.pos.clone(), sim.vel.clone(); tw, hov, k, q, rad, lag = s.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB; row = torch.arange(s.n, device=s.dev)
+    s = copy.copy(sim); s.pos, s.vel = sim.pos.clone(), sim.vel.clone(); k, q = s.par[:, 7:9].unbind(1); h = 1 / HZ / SUB; row = torch.arange(s.n, device=s.dev)
     for j in range(int(sim.delay.max())):
         on = j < sim.delay; st = sim.queue[row, (BACK - sim.delay + j).clamp_max(BACK - 1)]; old = [x.clone() for x in (s.R, s.U, s.F, s.w, s.T, s.pos, s.vel)]; rate, rr = st[:, 3] * (200 + 470 * st[:, 3] ** 2), st[:, :2] * (200 + 470 * st[:, :2] ** 2)
         for _ in range(SUB):
             roll, pitch = torch.atan2(-s.R[:, 1], s.U[:, 1]) / D2R, s.F[:, 1].clamp(-1, 1).asin() / D2R
             wr, wp = (rr[:, 0], -rr[:, 1]) if s.acro else (((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500))
             s.w = s.w + (torch.stack([wr, wp, rate], 1) - s.w) * min(1, h / 0.03); s.turn(s.w[:, 0] * D2R * h, s.w[:, 1] * D2R * h, s.w[:, 2] * D2R * h)
-            s.T = s.T + (9.81 * tw * ((st[:, 2] + 1) / 2).clamp(0.02, 1) ** pw - s.T) * (h / lag).clamp_max(1); acc = s.U * s.T[:, None] - (k + q * s.vel.norm(dim=1))[:, None] * s.vel; acc[:, 1] -= 9.81; s.vel = s.vel + acc * h; s.pos = s.pos + s.vel * h
+            s.T = spin(s.par, s.T, (st[:, 2] + 1) / 2, h); acc = s.U * 9.81 * pull(s.par, s.T, dot(s.vel, s.U))[:, None] - (k + q * s.vel.norm(dim=1))[:, None] * s.vel; acc[:, 1] -= 9.81; s.vel = s.vel + acc * h; s.pos = s.pos + s.vel * h
         s.R, s.U, s.F, s.w, s.T, s.pos, s.vel = (torch.where(on.reshape(-1, *[1] * (x.dim() - 1)), x, o) for x, o in zip((s.R, s.U, s.F, s.w, s.T, s.pos, s.vel), old))
     return s
 
@@ -265,10 +304,10 @@ def teacher(sim, speed=5.0, look=0.35):
     turn = (torch.atan2((g2 - g)[:, 0], (g2 - g)[:, 2]) - g[:, 3]); turn = torch.atan2(turn.sin(), turn.cos()).abs()
     v = torch.as_tensor(speed, device=sim.dev) * (1 - 0.35 * turn.clamp(0, 1)) * (1 - az.abs() / 90).clamp(0.3, 1); vd = d[:, [0, 2]] / dist[:, None] * v[:, None]
     vf, vr = sim.vel[:, 0] * s + sim.vel[:, 2] * c, sim.vel[:, 0] * c - sim.vel[:, 2] * s; wf, wr = vd[:, 0] * s + vd[:, 1] * c, vd[:, 0] * c - vd[:, 1] * s
-    tw, hov, k, q, rad, lag = sim.par.unbind(1); pw = (1 / tw).log() / hov.log(); dr = k + q * sim.vel.norm(dim=1)
+    k, q = sim.par[:, 7:9].unbind(1); dr = k + q * sim.vel.norm(dim=1)
     top = 28 if sim.acro else 55 * CAP                             # degrees it may tilt
     ele = ((3.0 * (wf - vf) + dr * wf) / 9.81).atan() / D2R / 55; ail = ((3.0 * (wr - vr) + dr * wr) / 9.81).atan() / D2R / 55; rud = 0.013 * az
-    climb = (d[:, 1] / dist * v * 1.8).clamp(-2.5, 2.5); acc = (9.81 + 4 * (climb - sim.vel[:, 1])).clamp_min(0) / 9.81 / sim.U[:, 1].clamp_min(0.5); u = (hov * acc ** (1 / pw)).clamp(0, 1)
+    climb = (d[:, 1] / dist * v * 1.8).clamp(-2.5, 2.5); acc = (9.81 + 4 * (climb - sim.vel[:, 1])).clamp_min(0) / 9.81 / sim.U[:, 1].clamp_min(0.5); u = throttle(sim.par, acc)
     if sim.acro:                                                   # tilt wanted -> turn there
         roll, pitch = torch.atan2(-sim.R[:, 1], sim.U[:, 1]) / D2R, sim.F[:, 1].clamp(-1, 1).asin() / D2R
         ail, ele = stick((4.5 * ((ail * 55).clamp(-top, top) - roll)).clamp(-72, 72)), stick((4.5 * ((ele * 55).clamp(-top, top) + pitch)).clamp(-72, 72))

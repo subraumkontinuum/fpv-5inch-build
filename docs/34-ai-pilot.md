@@ -206,6 +206,25 @@ With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very st
 | 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
 | 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over for 5 s, then 20 s | five times 20 s |
 
+### The flight model
+
+A network can only be as good as the world it learned in. [AilotFPV](https://www.ailotfpv.com/) builds its simulator from measurements of real flights: thrust at speed, motors spinning up, battery sag under load, motor torque. Its AI flew the first track of RaceGOW 6 on a real drone, three laps in 8.94 s; the fastest pilot on the list that day had 10.67 s. Up to 2026-12-30 the whoop here was built from maker figures and guesses. Now both quads come from their own blackbox logs ([`tools/flight_model.py`](../tools/flight_model.py), about 15 minutes of whoop flights and 9 of the Velox).
+
+| | Meteor75 before | **Meteor75 measured** | Velox before | **Velox measured** |
+|---|---|---|---|---|
+| Hover throttle | 35 % (guess) | **20 %** | 18 % | **18 %** |
+| Full throttle, thrust to weight | 4.5 (figures) | **≈ 6** (highest in the logs 4.8) | 10 | **≈ 9** (highest in the logs 4.0) |
+| Motors speed up / slow down | 35 ms | **40 / 37 ms** | 50 ms | **24 / 16 ms** |
+| Sag per cell in a hover | none | **0.08 V** | none | **0.05 V** |
+| Sag per cell at four times the weight | none | **0.6 V** | none | **0.4 V** |
+
+- **Check:** the three hardest throttle punches of the whoop, flown again in the model: voltage within 0.06 V (3.12 instead of 3.11 V, 3.26 instead of 3.27 V, 3.18 instead of 3.12 V), thrust 3 to 12 % too high. From 0.7 to 4.3 weights the motor speed and the accelerometer give the same thrust within 6 %. Above about 5 weights (Velox: 4) it is extended, not measured.
+- **Thrust at speed:** props moving along their own axis grip less. This comes from the pitch of the props; the few fast climbs of the Velox agree (18 % less at about 3 m/s). For the whoop it is an estimate.
+- **Left out:** motor torque (the flight controller holds the nose, the model has turn rates), propwash, drag from measurements (the logs hold no speed).
+- **All four networks still fly every course without a touch** with the new model. They had trained with other weights and thrusts in every flight, which paid off here. In training these numbers now vary by up to 80 %, most where nothing was measured.
+
+Best times and practised values start again with this model: they belonged to other quads.
+
 ### Similar projects
 
 Looked through on 2026-12-30 for ideas. No code was taken over.
@@ -219,6 +238,8 @@ Looked through on 2026-12-30 for ideas. No code was taken over.
 | [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | flies Liftoff races from the track file | VSync off; a teacher that knows the track (stage 4 of the plan) |
 | [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry (planned) |
 | [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
+| [AilotFPV](https://www.ailotfpv.com/) | two drone racers, one of them MultiGP world champion 2024; an AI trained in a simulator made from real flight data, flown on real drones | the [measured flight model](#the-flight-model), three laps in a row as the score |
+| [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | a real course with public times to compare with, instead of a gate of our own (planned) |
 | [Setpoint](https://github.com/ayougo-bit/setpoint), [LazyTune](https://github.com/availmedia/LazyTune) | tuning advice from blackbox logs in the browser | to check our [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) against |
 
 ## Stage 5: mini simulator and training
@@ -319,7 +340,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 - **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 20.8 s against 29.4 s).
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept. For that the training simulator must be the same as the page: a test compares both flight models, Angle and Acro.
 - **Practising depends on luck:** the oval ended between 20.8 and 38 s after five to seven tries. Let it run longer, or start again with *Forget all of it*.
-- **Still only a simulator:** no wind, propwash, video noise or battery sag. In Liftoff the AI flew for the first time on 2026-12-29, not on a real quad yet.
+- **Still only a simulator:** thrust, motors and battery are measured, but there is no wind (except in the room), propwash or video noise in the training. In Liftoff the AI flew for the first time on 2026-12-29, not on a real quad yet.
 
 ## Stage 6: an LLM on top
 

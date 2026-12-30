@@ -150,7 +150,7 @@ site-tools/           website, tests, generators, screenshots
 | [Setup Liftoff AI.bat](tools/setup_liftoff.ps1), Install Liftoff tracks.bat, Record Liftoff.bat, [Low latency video.bat](tools/low_latency_video.ps1), Check COM ports.bat | Windows, by double-click: set up Liftoff and the AI · tracks with orange gates for the AI · record the Liftoff quad for training · FPV picture alone without a buffer · why a port does not open |
 | [ai/homelab.sh](ai/README.md) | trains the AI network: sets up, trains, measures, exports; run it again to continue |
 | [ai_bridge.py](tools/ai_bridge.py), [mcp_server.py](tools/mcp_server.py) | Pocket + AI → virtual joystick; [LLM access](docs/34-ai-pilot.md#stage-6-an-llm-on-top) over MCP |
-| [tuning_report.py](tools/tuning_report.py), [bbl_summary.py](tools/bbl_summary.py) | step and frequency response, hover point, voltages and current from a blackbox log |
+| [tuning_report.py](tools/tuning_report.py), [bbl_summary.py](tools/bbl_summary.py), [flight_model.py](tools/flight_model.py) | step and frequency response, hover point, voltages and current from a blackbox log; thrust, motor lag and battery sag for the simulators |
 | [flight_calc.py](tools/flight_calc.py), [fpv_view.py](tools/fpv_view.py) | thrust-to-weight, top speed, flight time; analog video on a PC with OpenCV |
 
 ## Journey

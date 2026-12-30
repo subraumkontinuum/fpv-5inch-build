@@ -55,7 +55,8 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [ ] Hold position, test 2: props off. Test 3: five times 20 s
 - [ ] Memory for the next gate: distance from its known size, place kept when it leaves the picture; stays only if it halves the crashes under hard conditions
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
-- [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed)
+- [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
+- [ ] RaceGOW track 1 in the simulator, first to fly it by hand, then for the AI. Needs the layout: export it as JSON from the [track visualizer](https://racegow.geddyv.lt/track-visualizer/1/)
 - [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
 
 ## 3. Liftoff with the copilot
@@ -77,6 +78,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 
 - [ ] CT `whoop-ai` with the GPU, `./homelab.sh` ([how](34-ai-pilot.md#training-on-the-homelab)); the same with `--mode acro` (today 28.7 s on the oval) and `--world cube`
 - [ ] Race the result against the practised AI in the page, then T6 in Liftoff
+- [x] Thrust, motor lag and battery sag from the logs of the real quads ([flight model](34-ai-pilot.md#the-flight-model), 2026-12-30)
 - [ ] Wind, propwash and video noise in the training before a network flies for real
 
 ## 5. The cube

@@ -29,6 +29,15 @@ FULL = {k: 24 for k in NAMES}                                              # gat
 DS, NP = 0.02, 1300
 
 
+def lift(a):
+    """the throttle output of this network is a thrust: -1..1 -> 0 to 4.5 weights. The page turns it into a throttle for the quad and its battery"""
+    return 4.5 * ((a.clamp(-1, 1) + 1) / 2) ** 1.4327
+
+
+def unlift(T):
+    return (T.clamp(0, 4.5) / 4.5) ** (1 / 1.4327) * 2 - 1
+
+
 def line(kind):
     """the teacher's line: (points x z, heading, curvature 1/m, right = plus), one lap, every 2 cm"""
     segs = ROUTES[kind][2]
@@ -78,8 +87,8 @@ class Cube(G.Sim):
             return
         rnd, dev = self.randomise, self.dev; ar = torch.arange(k, device=dev); kind = self.randint(0, len(NAMES), k) if self.course is None else self.fixed[m]
         self.kind[m] = kind; self.cnt[m] = self.fc[kind]; self.isloop[m] = True; self.gates[m, :8] = self.fy[kind]
-        cr = torch.tensor(G.CRAFT['meteor'], device=dev).expand(k, 6)
-        self.par[m] = cr * self.rand(k, 6, lo=0.88, hi=1.14) if rnd else cr
+        cr = torch.tensor(G.CRAFT['meteor'], device=dev).expand(k, G.NPAR)
+        self.par[m] = cr * G.spread(self.rand, k) if rnd else cr
         self.tilt[m] = (20 + (self.rand(k, lo=-3, hi=3) if rnd else 0)) * D2R; self.fov[m] = (120 + (self.rand(k, lo=-4, hi=4) if rnd else 0)) * D2R; self.delay[m] = self.randint(1, 3, k) if rnd else torch.ones(k, dtype=torch.long, device=dev)
         # start: on the floor 1.6 m in front of the cube, or (training) somewhere on the line, not exactly on it
         yaw = torch.zeros(k, device=dev); pos = torch.tensor([0, 0.08, -A - 1.6], device=dev).repeat(k, 1); vel = torch.zeros(k, 3, device=dev); mid = torch.zeros(k, dtype=torch.bool, device=dev); pi = self.join[kind]; nx = torch.zeros(k, dtype=torch.long, device=dev)
@@ -92,7 +101,7 @@ class Cube(G.Sim):
             nx = torch.where(mid, self.nextface(kind, j), nx)
         self.pos[m], self.vel[m], self.next[m], self.pi[m] = pos, vel, nx, pi
         s, c, o = yaw.sin(), yaw.cos(), torch.zeros(k, device=dev); self.F[m], self.R[m], self.U[m] = torch.stack([s, o, c], 1), torch.stack([c, o, -s], 1), torch.stack([o, o + 1, o], 1)
-        self.w[m] = 0; self.T[m] = torch.where(mid, torch.full((k,), 9.81, device=dev), o); st = torch.stack([o, o, torch.where(mid, self.par[m][:, 1] * 2 - 1, o - 1), o], 1); self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, G.BACK, -1)
+        self.w[m] = 0; self.T[m] = torch.where(mid, o + 1, o); st = torch.stack([o, o, torch.where(mid, o + unlift(torch.ones(1, device=dev)), o - 1), o], 1); self.prev[m] = st; self.out[m] = st; self.queue[m] = st[:, None].expand(-1, G.BACK, -1)
         # turn already done since the last side
         last = (nx - 1) % self.cnt[m]; ly = self.fy[kind, last, 3]; tr = self.turns[kind, last]; ny = self.fy[kind, nx, 3]; rest = torch.remainder(ny - yaw + math.pi, 2 * math.pi) - math.pi
         lh = self.lines[kind, pi, 2]; full = torch.round((self.todo(kind, pi, nx) - rest) / (2 * math.pi)) * 2 * math.pi; self.wind[m] = torch.where(mid, tr - (rest + full), o); self.yaw0[m] = yaw; self.since[m] = torch.where(mid, self.rand(k, lo=0, hi=1.0), o); self.fresh[m] = ~mid; self.appr[m] = ~mid
@@ -156,17 +165,17 @@ class Cube(G.Sim):
 
     def state(self):
         q = self.lines[self.kind, self.pi]; o = torch.nn.functional.one_hot(self.kind, len(NAMES)).float()
-        return torch.cat([self.tele() * TELE.to(self.dev), self.out, self.notes()[:, :4], self.pos, self.vel, self.F, self.R, q[:, :2], o, self.par], 1)
+        return torch.cat([self.tele() * TELE.to(self.dev), self.out, self.notes()[:, :4], self.pos, self.vel, self.F, self.R, q[:, :2], o, G.brief(self.par)], 1)
 
     def step(self, action):
         a = action.clamp(-1, 1); last = self.out; lim = torch.tensor([FAST / HZ, FAST / HZ, 9, FAST / HZ], device=self.dev); self.out = last + (a - last).clamp(-lim, lim)
         self.queue = torch.cat([self.queue[:, 1:], self.out[:, None]], 1); st = self.queue[torch.arange(self.n, device=self.dev), G.BACK - 1 - self.delay]
-        tw, hov, k, q, rad, lag = self.par.unbind(1); pw = (1 / tw).log() / hov.log(); h = 1 / HZ / SUB; crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); got = crash.clone(); rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2); y0 = self.yaw()
+        k, q, rad = self.par[:, 7:10].unbind(1); h = 1 / HZ / SUB; usual = torch.tensor(G.CRAFT['meteor'], device=self.dev).repeat(self.n, 1); usual[:, 10] = self.par[:, 10]; gas = G.throttle(usual, lift(st[:, 2])); crash = torch.zeros(self.n, dtype=torch.bool, device=self.dev); got = crash.clone(); rate = st[:, 3] * (200 + 470 * st[:, 3] ** 2); y0 = self.yaw()
         ar = torch.arange(self.n, device=self.dev)
         for _ in range(SUB):
             roll, pitch = torch.atan2(-self.R[:, 1], self.U[:, 1]) / D2R, self.F[:, 1].clamp(-1, 1).asin() / D2R; wr, wp = ((st[:, 0] * 55 - roll) * 9).clamp(-500, 500), ((-st[:, 1] * 55 - pitch) * 9).clamp(-500, 500)
             self.w = self.w + (torch.stack([wr, wp, rate], 1) - self.w) * min(1, h / 0.03); self.turn(self.w[:, 0] * D2R * h, self.w[:, 1] * D2R * h, self.w[:, 2] * D2R * h)
-            u = ((st[:, 2] + 1) / 2).clamp(0.02, 1); self.T = self.T + (9.81 * tw * u ** pw - self.T) * (h / lag).clamp_max(1); v = self.vel.norm(dim=1); old = self.pos; acc = self.U * self.T[:, None] - (k + q * v)[:, None] * self.vel; acc[:, 1] -= 9.81; self.vel = self.vel + acc * h; self.pos = old + self.vel * h
+            self.T = G.spin(self.par, self.T, gas, h); v = self.vel.norm(dim=1); old = self.pos; acc = self.U * 9.81 * G.pull(self.par, self.T, (self.vel * self.U).sum(1))[:, None] - (k + q * v)[:, None] * self.vel; acc[:, 1] -= 9.81; self.vel = self.vel + acc * h; self.pos = old + self.vel * h
             low = self.pos[:, 1] < 0.08; crash |= low & ((self.vel[:, 1] < -3.5) | (self.U[:, 1] < 0.5) | (self.vel[:, [0, 2]].norm(dim=1) > 6)); self.pos[:, 1] = torch.where(low, torch.full_like(v, 0.08), self.pos[:, 1]); self.vel[:, 1] = torch.where(low, self.vel[:, 1].clamp_min(0), self.vel[:, 1])
             crash |= self.gap(self.pos) < rad; g = self.gates[ar, self.next]; s, c = g[:, 3].sin(), g[:, 3].cos(); d, d0 = self.pos - g[:, :3], old - g[:, :3]; w, w0 = d[:, 0] * s + d[:, 2] * c, d0[:, 0] * s + d0[:, 2] * c; uu = d[:, 0] * c - d[:, 2] * s
             good = (w0 < 0) & (w >= 0) & (torch.maximum(uu.abs(), d[:, 1].abs()) < A) & ~crash; got |= good; self.next = torch.where(good, (self.next + 1) % self.cnt, self.next); self.passed += good.long()
@@ -193,12 +202,12 @@ def teacher(sim, speed=7.0):
     q = at(0); hd, kap = torch.where(ap, 0 * way, q[:, 2]), torch.where(ap, 0 * way, q[:, 3]); q = torch.where((ap & (way > 0))[:, None], torch.stack([q[:, 0], p[:, 2], q[:, 2], q[:, 3]], 1), q); T, N = torch.stack([hd.sin(), hd.cos()], 1), torch.stack([hd.cos(), -hd.sin()], 1); e = q[:, :2] - p[:, [0, 2]]
     kmax = torch.stack([at(m)[:, 3].abs() for m in (0, 6, 12, 18)]).max(0)[0]; v = (speed / kmax.clamp_min(0.35)).sqrt().clamp_max(3.2); v = torch.where(ap, (v * v + 5 * way.clamp_min(0)).sqrt().clamp_max(1.7), v) * (1 - 1.6 * (e.norm(dim=1) - 0.12)).clamp(0.3, 1)
     v = torch.where(sim.pos[:, 1] < 0.8, v * ((sim.pos[:, 1] - 0.2) / 0.55).clamp(0.05, 1), v)
-    pull = 3.5 * e; pull = pull * (1.0 / pull.norm(dim=1).clamp_min(1.0))[:, None]; want = T * v[:, None] + pull; vel = sim.vel[:, [0, 2]]; tw, hov, k, dq, rad, lag = sim.par.unbind(1); pw = (1 / tw).log() / hov.log(); dr = k + dq * sim.vel.norm(dim=1)
+    pull = 3.5 * e; pull = pull * (1.0 / pull.norm(dim=1).clamp_min(1.0))[:, None]; want = T * v[:, None] + pull; vel = sim.vel[:, [0, 2]]; k, dq = sim.par[:, 7:9].unbind(1); dr = k + dq * sim.vel.norm(dim=1)
     lead = torch.where(ap, 0 * way, at((v * LEAD / DS).long())[:, 3])                                    # tilting takes time: lean for the curve a little ahead
     acc = N * (v * v * lead)[:, None] + 5 * (want - vel) + dr[:, None] * want; cl = (3.5 * (MID - sim.pos[:, 1])).clamp(-1, 1.2); az = 6 * (cl - sim.vel[:, 1])
     yaw = sim.yaw() + sim.w[:, 2] * D2R * dt; s, c = yaw.sin(), yaw.cos(); up = (9.81 + az).clamp_min(4); fw, ri = acc[:, 0] * s + acc[:, 1] * c, acc[:, 0] * c - acc[:, 1] * s; ele, ail = (fw / up).atan() / D2R / 55, (ri / up).atan() / D2R / 55
     m = 9; l = at(m); l = torch.where((ap & (way > 0.18))[:, None], 0 * l, l); nose = l[:, 2] + (l[:, 3] * 25 * D2R).clamp(-35 * D2R, 35 * D2R); err = torch.remainder(nose - yaw + math.pi, 2 * math.pi) - math.pi; rud = stick((v * l[:, 3] / D2R + 5 * err / D2R).clamp(-420, 420))
-    u = (hov * ((9.81 + az).clamp_min(0) / 9.81 / sim.U[:, 1].clamp_min(0.5)) ** (1 / pw)).clamp(0, 1); return torch.stack([ail.clamp(-0.98, 0.98), ele.clamp(-0.98, 0.98), u * 2 - 1, rud], 1).clamp(-1, 1)
+    u = (unlift((9.81 + az).clamp_min(0) / 9.81 / sim.U[:, 1].clamp_min(0.5)) + 1) / 2; return torch.stack([ail.clamp(-0.98, 0.98), ele.clamp(-0.98, 0.98), u * 2 - 1, rud], 1).clamp(-1, 1)
 
 
 if __name__ == '__main__':                                       # how good is the teacher on each route, how fast is a lap?

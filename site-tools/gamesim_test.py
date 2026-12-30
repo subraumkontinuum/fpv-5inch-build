@@ -22,10 +22,10 @@ def part(start, end):
     return game[i:game.index(end, i)]
 
 
-js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle', course: 'oval'}; let gates = [], hit = null; const X = {}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
+js = "const D2R = Math.PI / 180, cl = (v, a) => Math.max(-a, Math.min(a, v)), cl01 = v => Math.max(0, Math.min(1, v)), hyp = Math.hypot, opt = {mode: 'angle', course: 'oval'}; let gates = [], hit = null; const X = {}, coach = {on: false}; const crash = w => { hit = w; }, gatePassed = () => {};\n" \
     + part('const CRAFT =', 'const COL =') + part('const norm =', 'function reset(') + part('function turn(', '// ---- laps') .split('function crash')[0].split('// ---- practising')[0] + """
 const job = JSON.parse(require('fs').readFileSync(0)), out = [];
-for (const [craft, sticks, mode] of job.runs) { opt.mode = mode; const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
+for (const [craft, sticks, mode] of job.runs) { opt.mode = mode; const C = CRAFT[craft], S = {x: 0, y: 3, z: 0, ...pose(0), vx: 0, vy: 0, vz: 0, wr: 0, wp: 0, wy: 0, T: 9.81, bat: 4, next: 0, st: {}}, path = []; C.p = Math.log(1 / C.tw) / Math.log(C.hov); gates = [{x: 900, y: 2, z: 900, yaw: 0}]; hit = null;
   for (const [ail, ele, thr, rud] of sticks) { gates[0].x = S.x + 90; gates[0].z = S.z + 90; let a = 1 / 30; while (a > 1e-6) { const h = Math.min(a, 1 / 400); step(S, C, {ail, ele, rud, thr: thr * 100}, h); a -= h; } path.push([S.x, S.y, S.z, ...S.F, ...S.U]); } out.push(path); }
 const c = {}; for (const k in COURSES) if (!COURSES[k].cube && !COURSES[k].room) c[k] = {loop: !!COURSES[k].loop, gates: COURSES[k].gates}; console.log(JSON.stringify({c, CRAFT, IN, OUT, DEEP, out}));"""
 
@@ -34,7 +34,7 @@ runs, paths = [], []
 for craft, mode in [(c, m) for m in ('angle', 'acro') for c in G.CRAFT]:
     s = G.Sim(1, mode=mode, randomise=False, course='straight', craft=craft, seed=3, noise=False)
     s.gates[:] = 900; s.gates[..., 1] = 2; s.reset = lambda m: None
-    s.pos[:] = torch.tensor([0, 3.0, 0]); s.vel[:] = 0; s.T[:] = 9.81; hov = G.CRAFT[craft][1] * 2 - 1; s.out[:, 2] = hov; s.queue[..., 2] = hov
+    s.pos[:] = torch.tensor([0, 3.0, 0]); s.vel[:] = 0; s.T[:] = 1; hov = float(G.hover(s.par)[0]) * 2 - 1; s.out[:, 2] = hov; s.queue[..., 2] = hov
     gen, a, log, path = torch.Generator().manual_seed(5), torch.zeros(4), [], []
     for i in range(240):
         a = 0.92 * a + 0.08 * torch.randn(4, generator=gen) * 4; act = a.clone()
@@ -49,7 +49,7 @@ r = json.loads(r.stdout)
 
 assert (r['IN'], r['OUT'], r['DEEP']) == (G.IN, G.OUT, G.DEEP), 'gate size differs'
 for k, c in r['CRAFT'].items():
-    assert (c['tw'], c['hov'], c['k'], c['q'], c['r'], c['lag']) == G.CRAFT[k], f'craft {k} differs'
+    assert tuple(c[x] for x in ('full', 'ex', 'idle', 'sag', 'up', 'down', 'axial', 'k', 'q', 'r')) == G.CRAFT[k][:10], f'craft {k} differs'
 assert list(r['c']) == G.NAMES, 'other courses'
 for k, c in r['c'].items():
     loop, gs = G.COURSES[k]; assert loop == c['loop'] and len(gs) == len(c['gates']), k
