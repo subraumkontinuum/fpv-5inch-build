@@ -8,7 +8,7 @@ fpv-ground-station.zip   page, Python tool, AI bridge, MCP server, app files, Li
 pocket-sd-card.zip       copy onto the Pocket's SD card: MODELS, SCRIPTS/TELEMETRY/mnvr.lua SOUNDS
 betaflight-configs.zip   CLI files for Velox, Argus, Meteor75 and the shared base
 """
-import argparse, zipfile
+import argparse, subprocess, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -17,6 +17,8 @@ GS_README = """FPV ground station
 ==================
 Open ground-station.html in Chrome or Edge, press "Connect radio" (Pocket on USB, USB-VCP = LUA).
 Or with Python:  python live_telemetry.py --port COM5   then http://localhost:8080
+DJI drone, FPV camera, videos, blackbox:  double-click "Ground station.bat" (needs only Python 3)
+Detection from above (VisDrone):          put visdrone.onnx into the folder models, or choose it once in the page
 Liftoff + AI:    double-click "Setup Liftoff AI.bat" (Python packages, Liftoff telemetry file, vJoy check, start script + desktop shortcut),
                  later just "Liftoff AI.bat";
                  python live_telemetry.py --liftoff  (add --vjoy for the AI copilot, see the docs)
@@ -45,13 +47,17 @@ def main():
         print('espeak-ng is missing: packages without voice files')
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
-    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'requirements.txt', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'rtmp_server.py', 'detect.py', 'get_models.py', 'requirements.txt', 'Ground station.bat', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [(f'fpv-ground-station/Tracks/{f.parent.name}/{f.name}', f) for f in sorted((ROOT / 'config/liftoff/Tracks').glob('*/*.track'))]
     gs += [('fpv-ground-station/liftoff_gates.json', ROOT / 'config/liftoff/liftoff_gates.json')]
     gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
            ('fpv-ground-station/README.txt', GS_README)]
     gs += [(f'fpv-ground-station/{n.name}', n) for n in sorted((ROOT / 'ai/models').glob('*.onnx'))]
+    gs += [(f'fpv-ground-station/media/{f.name}', f) for f in sorted((t / 'media').iterdir())] + [(f'fpv-ground-station/flights/{f.name}', f) for f in sorted((ROOT / 'data/flights').glob('*.json'))]
+    if not (t / 'models/yolo11n.onnx').is_file():
+        subprocess.run([sys.executable, str(t / 'get_models.py')], check=True)
+    gs += [('fpv-ground-station/models/yolo11n.onnx', t / 'models/yolo11n.onnx')]
     gs += [(f'fpv-ground-station/update/{f.relative_to(up).as_posix()}', f) for f in sorted(up.rglob('*')) if f.is_file()]          # the Update tab without internet
     pack('fpv-ground-station.zip', gs)
     e = ROOT / 'config/edgetx'

@@ -195,6 +195,9 @@ The first thing the AI should do on the real Meteor75: hover in one place while 
 | 200 ms late, three different runs | 32 cm | 15 cm |
 | 100 ms late | 15 cm | 7 cm |
 | strong draught | pushed out after 37 s, let go | 27 cm |
+| handed over at 1.1 to 1.6 m/s, 20 random starts, room to stop | 39 cm | |
+
+**Hand over slowly, or with 3 m of free space.** It may lean 6° at most, so it brakes gently: from 2.3 m/s it needs about 2.5 m to stop. In the simulator it slid into the wall when there was less room than that. Between furniture stop the whoop yourself first, then flip SB.
 
 With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very strong noise or 15 % light it still held in a second, separate room model ([test](../site-tools/hold_test.py)). A camera picture that swung by 42 cm was measured as 40 cm. **Not flown on the real quad yet.** Expect less there: analog dropouts, propwash and a lens that no model fits exactly. groundbrain held 20 s or more in 30 of 69 attempts.
 
@@ -204,7 +207,7 @@ With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very st
 |---|---|---|
 | 1 Watch | Skydroid picture, **Hold position**, **Start**, *Steer for real* off. Fly or carry the whoop 30 cm to each side, forward, back | arrow against the movement 10 times out of 10, centimetres about right |
 | 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
-| 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over for 5 s, then 20 s | five times 20 s |
+| 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over **while it hovers, not while it moves**, for 5 s, then 20 s | five times 20 s |
 
 ### Gate memory
 
@@ -462,4 +465,4 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 ---
 
-<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
+<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [DJI camera, object detection and video analysis](40-object-detection.md) →</sub>

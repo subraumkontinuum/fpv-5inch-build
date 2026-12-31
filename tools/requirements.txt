@@ -1,4 +1,5 @@
 opencv-python>=4.9
+onnxruntime>=1.17
 pandas>=2.0
 pyserial>=3.5
 numpy>=1.26

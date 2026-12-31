@@ -211,7 +211,7 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 ## Ideas for later
 
 - **Punch test** (1 s full throttle) for [flight math](24-flight-math.md): needs throttle, so only with explicit throttle limits and on the Argus.
-- Manoeuvres driven by the [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) on the PC (follow an object): the USB link and the heartbeat are already there; it would send stick commands instead of a manoeuvre number.
+- Manoeuvres driven by the [object detection](40-object-detection.md) on the PC (follow an object): the USB link and the heartbeat are already there; it would send stick commands instead of a manoeuvre number.
 
 ---
 

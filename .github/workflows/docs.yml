@@ -25,6 +25,8 @@ jobs:
       - run: pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.5,<10" numpy
       - name: Speech for the radio's voice files (made here, not stored in the repo)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+      - name: Model of the object detection (YOLO11n by Ultralytics, AGPL-3.0; fetched here, not stored in the repo)
+        run: python tools/get_models.py
       - run: mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3
         with:

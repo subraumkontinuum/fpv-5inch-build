@@ -159,7 +159,7 @@ For the **spotter** this is the better choice: they see the live FPV picture and
 
 ### Object detection while flying with the Quest
 
-The Quest occupies the first Skydroid. For [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) at the same time, a **second receiver on the laptop** is the clean setup:
+The Quest occupies the first Skydroid. For [object detection](40-object-detection.md) at the same time, a **second receiver on the laptop** is the clean setup:
 
 ```
 VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI Link)
@@ -173,7 +173,7 @@ VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI
 | Wi-Fi | not needed | needed (hotspot in the field) |
 | OSD and passthrough in the image | OSD only | everything the pilot sees |
 
-Detection runs on the raw feed and does not touch the pilot's view: `python fpv_detect.py --device <n> --model visdrone --http 8080` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](https://github.com/subraumkontinuum/fpv-drone-object-detection#watching-the-detection-in-a-meta-quest).
+Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
 
 ## Later
 

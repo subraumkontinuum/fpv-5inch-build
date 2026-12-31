@@ -49,7 +49,7 @@ To compare two ways: ground station → **Latency** → **Counter mode**, point 
 
 ## OpenCV
 
-[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and is the starting point for object detection.
+[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and saves snapshots. [Object detection](40-object-detection.md) works on the same picture.
 
 ```
 pip install opencv-python

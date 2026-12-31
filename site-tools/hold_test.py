@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Hold position: the page keeps a whoop in place in the simulator's room, from the camera picture alone.
 
-The room has a draught, a trim error, a noisy late picture and screen texts. The clock is turned by hand, so the result does not depend on the machine.
+The room has a draught, a trim error, a noisy late picture and screen texts. The clock is turned by hand, so a slow machine changes nothing;
+only the chance at the start (where the draught has carried it) differs from run to run.
 Checks: at most 0.5 m off in 60 s with 166 and 200 ms delay, drifts away without the AI, the pilot takes over at once, it lets go when it cannot see.
   python site-tools/hold_test.py [--leaflet DIR] [--full] [--shot FILE]
 """
@@ -109,8 +110,9 @@ async def main(a):
                 if a.shot:
                     await q.evaluate("document.getElementById('aitune').open = true; fly(0.2, {sb: 1})"); await q.wait_for_timeout(200); await q.screenshot(path=a.shot)
                 # a stick: the pilot has it at once, afterwards the new place counts
-                x0 = r['x']; r = await q.evaluate("fly(0.1, {sb: 1, ail: 0.35})"); check('ail' in r['blocked'] and not r['act'], 'a moved stick is the pilot\'s at once'); await q.evaluate("fly(0.7, {sb: 1, ail: 0.35})"); r = await q.evaluate("fly(9, {sb: 1})")
-                check(r['act'] and not r['crashes'] and not r['why'] and abs(r['x'] - x0) > 0.3 and r['max'] < 0.5, f"let go again: stops and holds the new place ({r['x'] - x0:+.2f} m from the old one, {text(r)})")
+                # (towards the side with more room: with 6 degrees it needs about 2.5 m to stop from 2.3 m/s, the walls are 3.4 m from the middle)
+                x0, push = r['x'], -0.35 if r['x'] > 0 else 0.35; r = await q.evaluate(f"fly(0.1, {{sb: 1, ail: {push}}})"); check('ail' in r['blocked'] and not r['act'], 'a moved stick is the pilot\'s at once'); await q.evaluate(f"fly(0.5, {{sb: 1, ail: {push}}})"); r = await q.evaluate("fly(9, {sb: 1})")
+                check(r['act'] and not r['crashes'] and not r['hits'] and not r['why'] and abs(r['x'] - x0) > 0.3 and r['max'] < 0.5, f"let go again: stops and holds the new place ({r['x'] - x0:+.2f} m from the old one, {text(r)})")
                 r = await q.evaluate("fly(0.2, {sb: -1})"); check(not r['act'] and 'watching' in r['say'], f"SB back: only watching ({r['say']})")
                 # the picture goes: it lets go and stays out until SB is flipped again
                 await q.evaluate("fly(2, {sb: 1})"); r = await q.evaluate("(() => { const real = GAME.holdPic = COP.holder.look; COP.holder.look = (pic, ...x) => { for (const m of pic) for (let i = 0; i < m.g.length; i++) m.g[i] = 90 + 12 * Math.random(); return real(pic, ...x); }; return fly(1.2, {sb: 1}); })()")

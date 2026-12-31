@@ -123,7 +123,9 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
 - [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](34-ai-pilot.md#the-gate-eye) instead of colour
 - [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
-- [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest; GPS position per detection
+- [ ] First [stream from the Mini 3 Pro](40-object-detection.md#the-camera-of-a-dji-drone) to the page, delay measured; VisDrone on the graphics card, looks a second noted
+- [ ] Detection: click an object, the [AI](34-ai-pilot.md) follows it; GPS position per detection
+- [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest
 - [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed
 - [ ] GitHub release with the three ZIPs
 
@@ -133,7 +135,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 |---|---|
 | 2026-12-22 | Velox built, wired and set up |
 | 2026-12-24 | First flights, tamed the same day |
-| 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) |
+| 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](40-object-detection.md) |
 | 2026-12-27 | Velox [hover test](32-velox-flight-log-2026-12-27.md), current sensor calibrated, base configuration and backup; radio models with dial, callouts and battery warnings; ground station with blackbox, config check, battery log; docs website |
 | 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge (T1, T3); AI stages 1, 2, 3, 5 and 6 built; tests on every push |
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |

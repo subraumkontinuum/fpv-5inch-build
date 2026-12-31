@@ -50,6 +50,8 @@ jobs:
         run: python site-tools/hangar_tables.py --check
       - name: Every change of radio files and quad settings has a version (config/releases.yml)
         run: python site-tools/update_package.py --check
+      - name: Flights for the Blackbox tab (index fits, no positions in them)
+        run: node site-tools/flights.mjs --check
       - name: Points of the compared projects match data/projects.yml
         run: python site-tools/diagrams/projects.py --check
       - name: Docs build and links

@@ -19,6 +19,13 @@ def on_pre_build(config):
         (ROOT / "docs" / "demo" / name).write_bytes((ROOT / "tools" / name).read_bytes())
     for net in (ROOT / "ai" / "models").glob("*.onnx"):     # trained gate networks (Angle, Acro), loaded by the page's "trained network"
         (ROOT / "docs" / "demo" / net.name).write_bytes(net.read_bytes())
+    # the Video tab: the example flight with what was counted in it; the detection model (11 MB) is fetched by the workflow and is not in the repo
+    for f in [*sorted((ROOT / "tools" / "media").iterdir()), *sorted((ROOT / "tools" / "models").glob("yolo11n.onnx"))]:
+        (ROOT / "docs" / "demo" / f.name).write_bytes(f.read_bytes())
+    (ROOT / "docs" / "demo" / "flights").mkdir(exist_ok=True)              # the Blackbox tab: all flights as reports, without positions
+    for f in (ROOT / "data" / "flights").glob("*.json"):
+        if f.name != "names.json":
+            (ROOT / "docs" / "demo" / "flights" / f.name).write_bytes(f.read_bytes())
     # the Update tab installs from here: radio files and quad settings with versions; the voice files are made now (espeak-ng) and are not in the repo
     import sys
     sys.path.insert(0, str(ROOT / "site-tools"))

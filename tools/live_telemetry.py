@@ -11,6 +11,7 @@ Usage:
   python tools/live_telemetry.py --list                   # list serial ports
   python tools/live_telemetry.py --replay capture.bin     # replay a raw capture (testing)
   python tools/live_telemetry.py --liftoff                # Liftoff simulator telemetry (UDP 127.0.0.1:9001)
+  python tools/live_telemetry.py --dji                    # no radio: only the page, and it takes the live stream of a DJI drone (RTMP)
 
 Opens a live page on http://localhost:8080 (tools/live_telemetry.html: battery per cell, link, height,
 artificial horizon, GPS map with home and distance, 2-minute charts, armed timer) and prints a status line.
@@ -177,6 +178,10 @@ APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/mani
              '/gs-icon-192.png': ('gs-icon-192.png', 'image/png'), '/gs-icon-512.png': ('gs-icon-512.png', 'image/png')}
 
 
+DJI = {'srv': None, 'error': None, 'port': 1935}   # RTMP server for DJI Fly (tools/rtmp_server.py), started by --dji or by the page
+FETCH = {}     # detection models being downloaded: name -> bytes done, bytes in all, error
+MODELS = {'yolo11n.onnx': 'https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.onnx', 'visdrone.onnx': None}   # None: made by tools/get_models.py
+MEDIA = {'example-traffic.mp4': 'video/mp4', 'example-traffic.json': 'application/json'}   # example flight and what was counted in it
 MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
 PICS = None    # pictures for the gate trainer (tools/gate_pictures.py), set by --liftoff
 # Control API for an LLM (stage 6, docs/34-ai-pilot.md). It never reaches the sticks: it can set the copilot's
@@ -220,6 +225,56 @@ def api_state():
     return {'telemetry': d, 'copilot': cp if fresh else None, 'bridge': MIXER.info if MIXER is not None else None}
 
 
+def dji_set(on):
+    # the RTMP server runs only while somebody wants it: Windows asks about the firewall when it starts
+    if on and DJI['srv'] is None:
+        import rtmp_server
+        try:
+            DJI['srv'], DJI['error'] = rtmp_server.RtmpServer(DJI['port']), None
+        except OSError as e:
+            DJI['error'] = f"port {DJI['port']} is taken ({e.strerror}): another RTMP server is running, close it"
+    elif not on and DJI['srv'] is not None:
+        DJI['srv'].stop()
+        DJI['srv'] = None
+    return dji_info()
+
+
+def dji_info():
+    return DJI['srv'].info() if DJI['srv'] is not None else {'on': False, 'live': False, 'error': DJI['error']}
+
+
+def beside(name, *folders):
+    # a file next to this script, in one of these folders next to it, or in the repo
+    root = PAGE.parents[1]
+    return next((p for p in [PAGE.with_name(name)] + [b / f / name for f in folders for b in (PAGE.parent, root)] if p.is_file()), None)
+
+
+def model_fetch(name):
+    # downloads a detection model once, into the folder "models" next to this script
+    import urllib.request
+    url, to = MODELS[name], PAGE.parent / 'models' / name
+    f = FETCH[name] = {'done': 0, 'size': 0, 'error': None}
+    try:
+        to.parent.mkdir(exist_ok=True)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'fpv-ground-station'}), timeout=30) as r, open(to.with_suffix('.part'), 'wb') as fh:
+            f['size'] = int(r.headers.get('Content-Length') or 0)
+            while True:
+                b = r.read(1 << 17)
+                if not b:
+                    break
+                fh.write(b)
+                f['done'] += len(b)
+        if f['size'] and f['done'] != f['size']:
+            raise OSError('download broken off')
+        to.with_suffix('.part').replace(to)
+    except OSError as e:
+        f['error'] = str(e)
+
+
+def models_info():
+    return {n: {'here': beside(n, 'models', 'ai/models') is not None, 'can_fetch': MODELS[n] is not None, **FETCH.get(n, {})} for n in MODELS}
+
+
 class Handler(BaseHTTPRequestHandler):
     # The copilot posts up to 30 times a second: keep the connection open, send each answer in one packet without waiting
     protocol_version = 'HTTP/1.1'
@@ -255,6 +310,18 @@ class Handler(BaseHTTPRequestHandler):
                     res = {'ok': ok, 'error': None if ok else 'no radio on the serial port',
                            'note': 'the radio starts it only with SB down and the sticks centred'}
                 self.reply(json.dumps(res).encode(), 'application/json')
+                return
+            if path == '/dji':                               # the page starts and stops the RTMP server for DJI Fly
+                self.reply(json.dumps(dji_set(bool(body.get('on')))).encode(), 'application/json')
+                return
+            if path == '/models':                            # the page asks for a detection model that is not here yet
+                name = body.get('name')
+                if not MODELS.get(name):
+                    raise ValueError('this model cannot be downloaded here: python tools/get_models.py visdrone')
+                if beside(name, 'models', 'ai/models') is None and FETCH.get(name, {'error': 'not started'})['error'] is not None:
+                    threading.Thread(target=model_fetch, args=(name,), daemon=True).start()
+                    time.sleep(0.05)
+                self.reply(json.dumps(models_info()).encode(), 'application/json')
                 return
             if path == '/gate-picture':                      # the page saves what the game shows, for ai/gate_eye.py
                 self.reply(json.dumps(PICS.picture(body) if PICS else {'ok': False, 'error': 'only with --liftoff'}).encode(), 'application/json')
@@ -314,6 +381,24 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:                              # page closed or reloaded
                 self.close_connection = True
                 return
+        if self.path.startswith('/dji/video'):           # the drone's pictures as they arrive (records, see rtmp_server.frames)
+            if DJI['srv'] is None:
+                self.send_error(404)
+                return
+            import rtmp_server
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Connection', 'close')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.close_connection = True
+            srv = DJI['srv']
+            try:
+                for rec in rtmp_server.frames(srv.stream, lambda: srv.on):
+                    self.wfile.write(rec)
+            except OSError:
+                pass
+            return
         if self.path.startswith('/data.json'):
             last_poll = time.time()
             with lock:
@@ -329,6 +414,17 @@ class Handler(BaseHTTPRequestHandler):
                 d['copilot_cmd'] = COPILOT['cmd']
             d['age'] = None if d['last'] is None else round(time.time() - d['last'], 2)
             body, ctype = json.dumps(d).encode(), 'application/json'
+        elif self.path.startswith('/dji/state'):
+            body, ctype = json.dumps(dji_info()).encode(), 'application/json'
+        elif self.path.startswith('/models/state'):
+            body, ctype = json.dumps(models_info()).encode(), 'application/json'
+        elif self.path.split('?')[0][1:] in MODELS or self.path.split('?')[0][1:] in MEDIA:
+            name = self.path.split('?')[0][1:]
+            f = beside(name, 'models', 'ai/models', 'media')
+            if f is None:
+                self.send_error(404)
+                return
+            body, ctype = f.read_bytes(), MEDIA.get(name, 'application/octet-stream')
         elif self.path.startswith('/api/state'):
             body, ctype = json.dumps(api_state()).encode(), 'application/json'
         elif self.path.startswith('/api/session'):
@@ -345,10 +441,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             body, ctype = f.read_bytes(), 'application/octet-stream'
-        elif self.path.startswith('/update/'):           # radio files and quad settings for the Update tab, if the package came with them (the page asks the website first)
-            up = PAGE.with_name('update').resolve()
-            f = (up / self.path.split('?')[0][8:]).resolve()
-            if up not in f.parents or not f.is_file():
+        elif self.path.startswith(('/update/', '/flights/')):    # radio files and quad settings for the Update tab (the page asks the website first), flights for the Blackbox tab
+            kind, _, name = self.path.split('?')[0][1:].partition('/')
+            f = None
+            for up in (PAGE.with_name(kind).resolve(), (PAGE.parents[1] / 'data' / kind).resolve()):
+                g = (up / name).resolve()
+                if f is None and up in g.parents and g.is_file():
+                    f = g
+            if f is None:
                 self.send_error(404)
                 return
             body, ctype = f.read_bytes(), 'application/octet-stream'
@@ -591,6 +691,7 @@ def main():
     ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
     ap.add_argument('--liftoff', nargs='?', const=9001, type=int, metavar='UDP_PORT',
                     help='read Liftoff simulator telemetry instead of the radio (default UDP port 9001)')
+    ap.add_argument('--dji', nargs='?', const=1935, type=int, metavar='RTMP_PORT', help='take the live stream of a DJI drone from the start (DJI Fly, RTMP, default port 1935); works alone or with the other sources')
     import ai_bridge
     ai_bridge.add_args(ap)
     ap.add_argument('--liftoff-format', default=','.join(LIFTOFF_DEFAULT),
@@ -612,14 +713,20 @@ def main():
     if a.vjoy_show:
         ai_bridge.run(None, threading.Event(), show=True, want=a.vjoy_input)
         return
-    if not a.port and not a.replay and not a.liftoff:
-        ap.error('--port, --replay or --liftoff needed (see --list)')
+    alone = not a.port and not a.replay and not a.liftoff          # only the page: camera, DJI stream, video analysis, blackbox
 
     state['cells'] = a.cells
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     state['log'] = f'telemetry-{stamp}.csv'
     stop = threading.Event()
-    threading.Thread(target=logger, args=(state['log'], stop), daemon=True).start()
+    if alone:
+        state['log'] = None
+    else:
+        threading.Thread(target=logger, args=(state['log'], stop), daemon=True).start()
+    if a.dji:
+        DJI['port'] = a.dji
+        i = dji_set(True)
+        print('DJI stream: ' + (i['error'] or 'in DJI Fly choose Transmission > Live Streaming Platforms > RTMP and enter ' + ' or '.join(i['addresses'])))
     if a.http:
         try:
             srv = Server((a.bind, a.http), Handler)
@@ -633,7 +740,7 @@ def main():
         if a.bind != '127.0.0.1':
             print(f'Page and API open in the network on {a.bind}:{a.http} (anyone in the LAN can read telemetry and set the copilot target)')
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        print(f'Live page: http://localhost:{a.http}   log: {state["log"]}   Ctrl+C to stop')
+        print(f'Live page: http://localhost:{a.http}   {"log: " + state["log"] + "   " if state["log"] else ""}Ctrl+C to stop')
 
     if a.vjoy:                                      # AI pilot stage 2: Pocket joystick + copilot -> vJoy
         global MIXER
@@ -662,6 +769,13 @@ def main():
             print(status_line())
             print(f"frames {state['frames']}, CRC errors {state['bad_crc']}")
             return
+        if alone:                                      # nothing to read here: the page works with camera, DJI stream, videos and logs
+            while True:
+                time.sleep(1)
+                i = dji_info()
+                if i['on']:
+                    sys.stdout.write('\r' + (f"DJI stream from {i['from']}: {i['codec']} {i['fps']:.0f} pictures/s, {i['kbps']} kbit/s" if i['live'] else 'DJI stream: waiting' + (f" ({i['error']})" if i['error'] else '')).ljust(90))
+                    sys.stdout.flush()
         import serial
         global ser
         ser = serial.Serial(a.port, a.baud, timeout=0.1)

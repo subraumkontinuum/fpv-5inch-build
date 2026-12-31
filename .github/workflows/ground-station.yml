@@ -47,6 +47,10 @@ jobs:
         run: python site-tools/gate_eye_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Update tab (SD card and quad as stand-ins)
         run: sudo apt-get install -y -qq espeak-ng && pip install pyyaml && python site-tools/update_test.py --leaflet /tmp/npm/leaflet/package/dist
+      - name: DJI stream, object detection, video analysis, list of flights
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install opencv-python-headless && python tools/get_models.py
+          python site-tools/detect_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: What the AI sees (the small picture moves in every setup)
         run: python site-tools/sees_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: RaceGOW tracks, track files, gyro over USB

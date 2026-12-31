@@ -88,6 +88,7 @@ nav:
       - Ground station (PC): 30-ground-station.md
       - Scripted manoeuvres: 31-scripted-manoeuvres.md
       - AI control: 34-ai-pilot.md
+      - DJI camera, object detection: 40-object-detection.md
   - 6 · Deep dive:
       - Why these parts: 22-why-these-parts.md
       - Signal flow: 23-signal-flow.md

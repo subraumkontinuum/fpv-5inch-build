@@ -1,0 +1,41 @@
+{
+ "20261224_160752": {
+  "quad": "Velox 5in",
+  "what": "First day, log #",
+  "date": "2026-12-24",
+  "logs": {
+   "23": "First flights, full power, log 23",
+   "27": "First flights, full power, log 27",
+   "38": "First long flight, tamed, log 38"
+  }
+ },
+ "20261227_140233": {
+  "quad": "Velox 5in",
+  "what": "Hover test, log #",
+  "date": "2026-12-27",
+  "logs": {
+   "3": "Props on the wrong motors, log 3",
+   "46": "Hover test 1, log 46",
+   "47": "Hover test 2, log 47",
+   "48": "Hover test 3, log 48"
+  }
+ },
+ "METEOR_20261229_183151": {
+  "quad": "Meteor75 Pro II",
+  "what": "First pack, log #",
+  "date": "2026-12-29 18:31",
+  "logs": {
+   "1": "Factory test, log 1",
+   "4": "Factory test, log 4",
+   "6": "Factory test, log 6",
+   "8": "Factory test, log 8",
+   "9": "Factory test, log 9",
+   "10": "Factory test, log 10"
+  }
+ },
+ "METEOR_20261229_193708": {
+  "quad": "Meteor75 Pro II",
+  "what": "Second pack, trimmed, log #",
+  "date": "2026-12-29 19:37"
+ }
+}

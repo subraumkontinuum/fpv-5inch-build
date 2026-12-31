@@ -76,7 +76,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 |---|---|---|
 | DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
 | Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](18-mixed-reality-quest.md), tested |
-| Phone / laptop | analog FPV via Skydroid (UVC) | [video](17-video.md), object detection |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](17-video.md), [object detection](40-object-detection.md) |
 
 ## Ground station, power, workshop
 

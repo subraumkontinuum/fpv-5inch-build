@@ -8,6 +8,7 @@ The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One pa
 |---|---|---|
 | [Page alone](#without-python-open-the-page-directly) | Chrome or Edge, double-click on the file | the usual way, also on a laptop at the field |
 | [Python tool](#with-python) | `pip install -r tools/requirements.txt` | any browser, CSV written continuously, raw capture and replay of the bytes |
+| [DJI drone](40-object-detection.md) | `Ground station.bat` or the Python tool with `--dji` | live picture of a DJI drone, no extra packages |
 | [Liftoff](#liftoff-simulator) | the Python tool with `--liftoff` | trying everything without a quad |
 
 ## Without Python: open the page directly
@@ -37,14 +38,14 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 
 | Place | What is there |
 |---|---|
-| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**, [**DJI**](40-object-detection.md#the-camera-of-a-dji-drone)), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
 | **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
-| **Lights and values** below the window | lamps for data, armed, flight mode and GPS, armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
+| **Lights and values** below the window | lamps for data, armed, flight mode and GPS, the switch for [object detection](40-object-detection.md#detection-in-the-live-picture), armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
 | **Autopilot panel**, right | everything of the [AI](#ai-control): on top in amber the next thing to do, below it a light for each condition, the two switches that let it steer, its sticks |
 | **Flight display**, bottom left | as in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind |
 | **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Gyro** ([below](#gyro-and-3d-view)), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
-| **Right display** | keys **Sticks**, **Manoeuvres**, **Camera** (source, tilt, FOV), **Recording**, **Connection** |
+| **Right display** | keys **Sticks**, **Manoeuvres**, **Detection**, **Camera** (source, tilt, FOV, brightness), **Recording**, **Connection** |
 
 Colours: magenta = the AI and what it predicts, blue = the pilot and what can be pressed. In a window narrower than 1320 px the displays share one with all keys; on a phone everything stands in one column. The page remembers which key was pressed last. What the source cannot give is left out.
 
@@ -380,14 +381,27 @@ Every change of the radio files or settings gets a version and a line that says 
 
 ## More tools in the same page
 
-The tabs at the top add four tools. They need no radio and no internet; everything stays in the browser.
+The tabs at the top add more tools; [Update](#update-radio-and-quads-from-the-browser) has its own section. They need no radio and no internet; everything stays in the browser.
 
 | Tab | What it does |
 |---|---|
-| **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
+| **Video** | [Counts cars, people and more](40-object-detection.md#video-analysis) in your own videos, with statistics |
+| **Blackbox** | On top **all flights** in one table: date, quad, time in the air, hover throttle, volts per cell, balance, findings. Click one for the full analysis and **Replay in Live**. The flights of this repo are in it ([how they get there](#all-flights-in-one-list)), and every log you open joins by itself and stays in this browser.<br>Below, drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
 | **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
 | **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
 | **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20 (Meteor75 with the Skydroid: **59 ms**). **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+
+### All flights in one list
+
+![Table of all flights with their key numbers](images/ground-station-flights.png)
+
+32 flights of the Velox and the Meteor75 so far, half an hour in the air. The raw logs are not in the repo: they are up to 100 MB each and hold GPS positions. [`site-tools/flights.mjs`](../site-tools/flights.mjs) turns them into small reports with the page's own code (numbers, curves, attitude for the replay, **no positions**) in [`data/flights`](../data/flights):
+
+```bash
+node site-tools/flights.mjs BTFL_BLACKBOX_LOG_….BBL     # name and quad: data/flights/names.json
+```
+
+A log whose header is damaged (the flash was busy at the start) is read with the field list of its neighbour. That brought back a first flight of 2026-12-24 with 141 A at its peak.
 
 ![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
 
@@ -436,7 +450,9 @@ Undo: uninstall the device in the Device Manager with *remove driver*, replug. T
 
 | File | Content |
 |---|---|
-| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log |
+| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log; without a source only the page |
+| `tools/Ground station.bat` | double-click: the page with the DJI stream ready, needs only Python |
+| [`tools/rtmp_server.py`](../tools/rtmp_server.py), [`tools/detect.py`](../tools/detect.py) | [DJI stream and object detection](40-object-detection.md#files) |
 | [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |

@@ -106,4 +106,4 @@ M10 chip (many satellite systems at once, faster fix) plus a QMC5883 compass. Th
 
 ---
 
-<sub>← [AI control: from copilot to a whoop that races by itself](34-ai-pilot.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>
+<sub>← [DJI camera, object detection and video analysis](40-object-detection.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>

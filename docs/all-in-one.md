@@ -33,6 +33,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [30 Ground station: live telemetry, video and log tools on the PC](#ground-station-live-telemetry-video-and-log-tools-on-the-pc)
 - [31 Scripted manoeuvres from the radio](#scripted-manoeuvres-from-the-radio)
 - [34 AI control: from copilot to a whoop that races by itself](#ai-control-from-copilot-to-a-whoop-that-races-by-itself)
+- [40 DJI camera, object detection and video analysis](#dji-camera-object-detection-and-video-analysis)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
 - [24 Flight math](#flight-math)
@@ -93,6 +94,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 | Station | What happens | Script in the page | More |
 |---|---|---|---|
 | Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](34-ai-pilot.md#the-gate-eye) |
+| Names | cars, people and more, each with a number; for the pilot's eyes, the AI does not use it yet (not on the poster yet, like the DJI stream) | `gs-detect`, `gs-dji` | [object detection](40-object-detection.md) |
 | Remembers | where the gates stand, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
 | Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
 | Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules-all-stages) |
@@ -242,6 +244,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
+| [`detect_test.py`](../site-tools/detect_test.py) | DJI stream with a real RTMP sender, detection on and off, a video counted, results kept, all blackbox flights; page and command line count alike |
 | [`sees_test.py`](../site-tools/sees_test.py) | the small picture *What the AI sees* moves on every kind of course, in every mode, AI on and off, with a camera, on a laptop and a phone; on the pipe tracks its map lies on the camera picture (3 % of an opening's width) |
 | [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
@@ -2686,7 +2689,7 @@ To compare two ways: ground station → **Latency** → **Counter mode**, point 
 
 ### OpenCV
 
-[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and is the starting point for object detection.
+[tools/fpv_view.py](../tools/fpv_view.py) shows the feed with a frame-rate counter and saves snapshots. [Object detection](40-object-detection.md) works on the same picture.
 
 ```
 pip install opencv-python
@@ -2863,7 +2866,7 @@ For the **spotter** this is the better choice: they see the live FPV picture and
 
 #### Object detection while flying with the Quest
 
-The Quest occupies the first Skydroid. For [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) at the same time, a **second receiver on the laptop** is the clean setup:
+The Quest occupies the first Skydroid. For [object detection](40-object-detection.md) at the same time, a **second receiver on the laptop** is the clean setup:
 
 ```
 VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI Link)
@@ -2877,7 +2880,7 @@ VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI
 | Wi-Fi | not needed | needed (hotspot in the field) |
 | OSD and passthrough in the image | OSD only | everything the pilot sees |
 
-Detection runs on the raw feed and does not touch the pilot's view: `python fpv_detect.py --device <n> --model visdrone --http 8080` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](https://github.com/subraumkontinuum/fpv-drone-object-detection#watching-the-detection-in-a-meta-quest).
+Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
 
 ### Later
 
@@ -3169,6 +3172,7 @@ The Pocket passes the ELRS telemetry from the quad on to the PC over USB. One pa
 |---|---|---|
 | [Page alone](#without-python-open-the-page-directly) | Chrome or Edge, double-click on the file | the usual way, also on a laptop at the field |
 | [Python tool](#with-python) | `pip install -r tools/requirements.txt` | any browser, CSV written continuously, raw capture and replay of the bytes |
+| [DJI drone](40-object-detection.md) | `Ground station.bat` or the Python tool with `--dji` | live picture of a DJI drone, no extra packages |
 | [Liftoff](#liftoff-simulator) | the Python tool with `--liftoff` | trying everything without a quad |
 
 ### Without Python: open the page directly
@@ -3198,14 +3202,14 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 
 | Place | What is there |
 |---|---|
-| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**, [**DJI**](40-object-detection.md#the-camera-of-a-dji-drone)), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
 | **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
-| **Lights and values** below the window | lamps for data, armed, flight mode and GPS, armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
+| **Lights and values** below the window | lamps for data, armed, flight mode and GPS, the switch for [object detection](40-object-detection.md#detection-in-the-live-picture), armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
 | **Autopilot panel**, right | everything of the [AI](#ai-control): on top in amber the next thing to do, below it a light for each condition, the two switches that let it steer, its sticks |
 | **Flight display**, bottom left | as in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind |
 | **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Gyro** ([below](#gyro-and-3d-view)), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
-| **Right display** | keys **Sticks**, **Manoeuvres**, **Camera** (source, tilt, FOV), **Recording**, **Connection** |
+| **Right display** | keys **Sticks**, **Manoeuvres**, **Detection**, **Camera** (source, tilt, FOV, brightness), **Recording**, **Connection** |
 
 Colours: magenta = the AI and what it predicts, blue = the pilot and what can be pressed. In a window narrower than 1320 px the displays share one with all keys; on a phone everything stands in one column. The page remembers which key was pressed last. What the source cannot give is left out.
 
@@ -3541,14 +3545,27 @@ Every change of the radio files or settings gets a version and a line that says 
 
 ### More tools in the same page
 
-The tabs at the top add four tools. They need no radio and no internet; everything stays in the browser.
+The tabs at the top add more tools; [Update](#update-radio-and-quads-from-the-browser) has its own section. They need no radio and no internet; everything stays in the browser.
 
 | Tab | What it does |
 |---|---|
-| **Blackbox** | Drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
+| **Video** | [Counts cars, people and more](40-object-detection.md#video-analysis) in your own videos, with statistics |
+| **Blackbox** | On top **all flights** in one table: date, quad, time in the air, hover throttle, volts per cell, balance, findings. Click one for the full analysis and **Replay in Live**. The flights of this repo are in it ([how they get there](#all-flights-in-one-list)), and every log you open joins by itself and stays in this browser.<br>Below, drop a `.BBL` file (straight from the flash). The page lists all logs in it and analyses the one you click: flight and hover data, battery per cell, mAh, motor balance with a top view, I-term, lag and tracking, noise removed by the filters, plus charts (voltage/current/throttle, motors, gyro spectrum, stick against gyro) and plain-language warnings: nose-heavy, swapped props or a slow take-off, pack too deep, current sensor reading too low, motors saturating. **Add to battery log** carries the numbers into the Batteries tab. |
 | **Config check** | Paste the output of `diff all` (or open the saved .txt). It lists modes, ports, features and key settings and warns about leftovers (duplicate modes, servo features on a quad), missing ARM, GPS rescue without a fix check, an uncalibrated current sensor and more. |
 | **Batteries** | Logbook per pack: date, quad, flight time, start and resting voltage, mAh charged back, internal resistance from the charger. Shows cycles, total flight time, mAh per minute and a warning when the resistance rises. Stored in this browser; **Export CSV** and **Backup (JSON)** / **Restore** move it between computers. |
 | **Latency** | Measures the video delay with the Skydroid: point the quad camera at the flashing square, press Start; the page finds each flash in the video and shows the median of 20 (Meteor75 with the Skydroid: **59 ms**). **Counter mode** shows a millisecond counter for the photo method instead. Includes the screen's own lag (≈ 5–20 ms). |
+
+#### All flights in one list
+
+![Table of all flights with their key numbers](images/ground-station-flights.png)
+
+32 flights of the Velox and the Meteor75 so far, half an hour in the air. The raw logs are not in the repo: they are up to 100 MB each and hold GPS positions. [`site-tools/flights.mjs`](../site-tools/flights.mjs) turns them into small reports with the page's own code (numbers, curves, attitude for the replay, **no positions**) in [`data/flights`](../data/flights):
+
+```bash
+node site-tools/flights.mjs BTFL_BLACKBOX_LOG_….BBL     # name and quad: data/flights/names.json
+```
+
+A log whose header is damaged (the flash was busy at the start) is read with the field list of its neighbour. That brought back a first flight of 2026-12-24 with 141 A at its peak.
 
 ![Blackbox tab with the log of 2026-12-27](images/ground-station-blackbox.png)
 
@@ -3597,7 +3614,9 @@ Undo: uninstall the device in the Device Manager with *remove driver*, replug. T
 
 | File | Content |
 |---|---|
-| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log |
+| [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log; without a source only the page |
+| `tools/Ground station.bat` | double-click: the page with the DJI stream ready, needs only Python |
+| [`tools/rtmp_server.py`](../tools/rtmp_server.py), [`tools/detect.py`](../tools/detect.py) | [DJI stream and object detection](40-object-detection.md#files) |
 | [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
@@ -3822,7 +3841,7 @@ Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_mo
 ### Ideas for later
 
 - **Punch test** (1 s full throttle) for [flight math](24-flight-math.md): needs throttle, so only with explicit throttle limits and on the Argus.
-- Manoeuvres driven by the [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) on the PC (follow an object): the USB link and the heartbeat are already there; it would send stick commands instead of a manoeuvre number.
+- Manoeuvres driven by the [object detection](40-object-detection.md) on the PC (follow an object): the USB link and the heartbeat are already there; it would send stick commands instead of a manoeuvre number.
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](31-scripted-manoeuvres.md)</sub>
@@ -4026,6 +4045,9 @@ The first thing the AI should do on the real Meteor75: hover in one place while 
 | 200 ms late, three different runs | 32 cm | 15 cm |
 | 100 ms late | 15 cm | 7 cm |
 | strong draught | pushed out after 37 s, let go | 27 cm |
+| handed over at 1.1 to 1.6 m/s, 20 random starts, room to stop | 39 cm | |
+
+**Hand over slowly, or with 3 m of free space.** It may lean 6° at most, so it brakes gently: from 2.3 m/s it needs about 2.5 m to stop. In the simulator it slid into the wall when there was less room than that. Between furniture stop the whoop yourself first, then flip SB.
 
 With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very strong noise or 15 % light it still held in a second, separate room model ([test](../site-tools/hold_test.py)). A camera picture that swung by 42 cm was measured as 40 cm. **Not flown on the real quad yet.** Expect less there: analog dropouts, propwash and a lens that no model fits exactly. groundbrain held 20 s or more in 30 of 69 attempts.
 
@@ -4035,7 +4057,7 @@ With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very st
 |---|---|---|
 | 1 Watch | Skydroid picture, **Hold position**, **Start**, *Steer for real* off. Fly or carry the whoop 30 cm to each side, forward, back | arrow against the movement 10 times out of 10, centimetres about right |
 | 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
-| 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over for 5 s, then 20 s | five times 20 s |
+| 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over **while it hovers, not while it moves**, for 5 s, then 20 s | five times 20 s |
 
 #### Gate memory
 
@@ -4293,6 +4315,204 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
+
+---
+
+## DJI camera, object detection and video analysis
+
+The [ground station page](30-ground-station.md) takes the live picture of a DJI drone, finds cars, people and more in any picture it shows, and counts them in recorded videos. Everything runs on your own PC, nothing is uploaded.
+
+![City traffic from above: every motorbike, car and pedestrian has its box](images/detection-traffic.webp)
+
+*The example flight with the boxes the page draws. Counted with the VisDrone model: 34 motorbikes, 13 cars, 5 pedestrians in 26 seconds. [Try it](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html), choose **Example flight**.*
+
+| I want to | Where |
+|---|---|
+| see my DJI drone live on the PC | button **DJI** ([how](#the-camera-of-a-dji-drone)) |
+| find objects in the live picture | light **Detection** below the front window: one click on, one click off ([how](#detection-in-the-live-picture)) |
+| count cars and people in a video | tab **Video** ([how](#video-analysis)) |
+| do it without a browser, on a server, for the Quest | [`tools/detect.py`](#command-line) |
+
+### The camera of a DJI drone
+
+```
+DJI drone ──► Goggles 2 or RC-N1 ─ USB ─► phone with DJI Fly ─ Wi-Fi, RTMP ─► PC: live_telemetry.py ──► page
+                                                                                        └──► VLC, OBS, tools/detect.py
+```
+
+1. **PC:** double-click **`Ground station.bat`** from the [package](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest), or run `python tools/live_telemetry.py --dji`. It needs only Python 3, no extra packages. The page opens at http://localhost:8080.
+2. Press **DJI**. The page shows the address to enter, for example `rtmp://192.168.178.20:1935/live`. Windows asks about the firewall once: allow Python in **private networks**.
+3. **Phone in the same Wi-Fi** as the PC. In the field: the hotspot of the phone, with the PC in it.
+4. **DJI Fly**, camera view: **…** → **Transmission** → **Live Streaming Platforms** → **RTMP**. Enter the address, 720p, about 3 Mbit/s, **Start**.
+5. The picture appears by itself in the front window, and comes back by itself when the stream was interrupted.
+
+![The page waits for the drone and shows the address to enter](images/ground-station-dji.png)
+
+**The plain DJI RC with its built-in screen cannot stream** ([source](https://upstream.so/integrations/dji/)). For the Mini 3 Pro of this hangar the way is **Goggles 2 with the phone on USB-C**, or an RC-N1 with the phone. Newer DJI controllers with a screen can, but want a microphone plugged in.
+
+| Good to know | |
+|---|---|
+| Delay | DJI Fly encodes and sends over Wi-Fi, so the picture is clearly later than in the goggles. The page adds almost nothing: it shows each picture as soon as it is there. **For watching, not for flying** |
+| Other programs | VLC → Open network stream → `rtmp://127.0.0.1:1935/live` shows the same stream at the same time |
+| Other senders | everything that speaks RTMP with H.264: OBS, ffmpeg, an Android app that streams the FPV receiver. The newest sender wins |
+| Only a relay | `python tools/rtmp_server.py` |
+| From the website | not possible: a web page alone cannot receive a drone stream. The page has to come from the program on your PC |
+
+| It keeps waiting | Try |
+|---|---|
+| DJI Fly says it cannot connect | same Wi-Fi? Guest networks often keep devices apart. Firewall: allow Python for private networks. Several addresses shown: try the next one |
+| *port 1935 is taken* | another RTMP server is running, for example an old one with Node.js: close it |
+| *The stream is H265* | choose H.264 in the sending app |
+
+### Detection in the live picture
+
+![Detection in the front window, counts at the top right, settings at the bottom right](images/ground-station-detection.png)
+
+Click **Detection off** below the front window. It works on every picture: DJI, Skydroid, game window, simulator, a video. The first start loads the model. Boxes carry a number for each object; at the top right stands how many of each kind are in view. In full-screen HUD the boxes are there too.
+
+The display key **Detection** (bottom right) has the settings:
+
+| Setting | Meaning |
+|---|---|
+| **model** | [COCO or VisDrone](#coco-or-visdrone), or your own YOLO file |
+| **sure enough from** | lower finds more, also more nonsense. 35 % is a good start |
+| **only these** | for example `car, person` |
+| **looks, at most** | how often a second it looks. Lower it when the PC gets loud |
+| **check for signal** | Skydroid only: snow or one plain colour means the link is gone, then it does not look for objects in the snow |
+| **now / counted** | in view right now / different objects since the start |
+| **Record video** | the front window as a file, with or without boxes; **Analyse it** hands it to the [Video](#video-analysis) tab |
+| **Photo**, **Events** | a picture; a list with one line for every object that appears or leaves (JSONL) |
+
+**Speed:** the network runs on the graphics card (WebGPU, Chrome or Edge), in a worker of its own, so neither the display nor the [AI pilot](34-ai-pilot.md) waits for it. Without a usable card it runs on one processor core: COCO about 0.3 s a look, VisDrone 2 to 3 s. That is too slow to follow live, but fine for videos.
+
+#### COCO or VisDrone
+
+| | COCO (YOLO11n) | VisDrone (YOLO11m) |
+|---|---|---|
+| Learned from | everyday photos, seen from the side | drone pictures, seen from above |
+| Knows | 80 things: person, car, dog, boat … | pedestrian, people (sitting, riding), bicycle, car, van, truck, tricycle, covered tricycle, bus, motor |
+| Size, speed | 11 MB, fast | 80 MB, about 7 times slower |
+| Example video, boxes in 26 s | 504 | **11,702** |
+| of them cars | 337 | 2,918 |
+| nonsense (boats, trains) | 89 | 0 |
+
+![The same picture with COCO and with VisDrone](images/coco-vs-visdrone.webp)
+
+**From a drone use VisDrone.** The page takes it by itself for DJI and video files as soon as it is there:
+
+- **COCO** comes by itself: with the website, with the package, or fetched once by the Python tool.
+- **VisDrone** is made once: `pip install ultralytics huggingface_hub`, then `python tools/get_models.py visdrone`. That writes `tools/models/visdrone.onnx`. Or press **Choose a model file** in the page: it stays in this browser.
+- **Your own:** any YOLO model exported to ONNX by Ultralytics; the names of its classes are read from the file.
+
+### Video analysis
+
+![Video tab: player with boxes, table of counted objects, objects in view over time, a small picture of every object](images/ground-station-video.png)
+
+1. Tab **Video**, drop a video (MP4, WebM, MOV with H.264) or a photo.
+2. Choose the model and how many **looks per second of video** it takes: 5 is good, 10 for fast traffic, 2 for a quick overview.
+3. **Analyse the whole video.** A bar shows the time left; **Stop** keeps what is counted so far.
+
+| Result | |
+|---|---|
+| **Table** | for each kind: counted, most at once, on average, how long in view |
+| **In view over time** | one lane for each kind. Point at it for the numbers, click to jump there in the video |
+| **Every object** | a small picture, when it came and how long it stayed; click jumps there |
+| **Boxes** | play the video with the boxes from the analysis, without further computing |
+| **Take it along** | table and list as CSV, events as JSONL, the whole analysis as JSON (opens again here), **Video with boxes** |
+| **Analysed before** | all analyses stay in this browser |
+
+**find objects while playing** does the same live, without counting the whole video. **Play in the front window** runs a video in a loop like a camera, so everything on the Live tab can be tried with it. The same example is in the course list of the [built-in simulator](30-ground-station.md#built-in-simulator) under *Real flights, video*.
+
+#### How it counts
+
+Every look finds boxes; a follower gives each object a number and keeps it while the object is in the picture: where should it be now, which box is nearest, is it the same kind. Doubtful boxes only continue objects that are already known. In the video analysis pieces that belong together (a car behind a tree for a second) are joined afterwards.
+
+It is an estimate, not a census:
+
+- Whoever leaves the picture for longer and comes back counts twice.
+- Two motorbikes crossing closely can swap their numbers.
+- VisDrone finds a motorbike **and** its rider: two objects.
+
+The result should not depend on how often it looks. The first version did, this one much less (same video, same boxes):
+
+| Looks a second | Cars, first version | Cars, now | Motorbikes, first version | Motorbikes, now |
+|---|---|---|---|---|
+| 10 | 15 | 13 | 47 | 47 |
+| 5 | 14 | 13 | 27 | 35 |
+| 2 | 5 | 8 | 7 | 34 |
+
+Two looks a second are too few for the cars here: the drone turns quickly. Page and command line count the same way; [`site-tools/detect_test.py`](../site-tools/detect_test.py) compares them.
+
+### Command line
+
+[`tools/detect.py`](../tools/detect.py) does what a page cannot: a PC without a screen, RTSP cameras, YouTube links, NVIDIA cards with CUDA, a picture for other devices. `pip install opencv-python numpy onnxruntime`, models with [`tools/get_models.py`](../tools/get_models.py).
+
+```bash
+python tools/detect.py --list-devices                      # which number has the receiver?
+python tools/detect.py --device 1 --model visdrone         # Skydroid, window with boxes
+python tools/detect.py --dji                               # DJI Fly streams to this PC
+python tools/detect.py --source flight.mp4 --count         # count a video, print the table
+python tools/detect.py --source photo.jpg                  # a photo
+python tools/detect.py --source rtsp://192.168.1.50:8554/live     # phone app, IP camera
+python tools/detect.py --source https://youtu.be/...       # needs: pip install yt-dlp
+python tools/detect.py --device 1 --record flight.mp4 --record-raw raw.mp4 --events events.jsonl
+```
+
+| Option | Meaning |
+|---|---|
+| `--model coco\|visdrone`, `--weights file.onnx` | which network |
+| `--conf 0.35`, `--classes person,car` | sure enough from; only these |
+| `--every 3`, `--threads 4` | look only at every third picture; processor threads |
+| `--http 8090`, `--http-quality 60` | picture with boxes for every browser in the network |
+| `--no-window`, `--count` | without a screen; only the table at the end |
+| `--record`, `--record-raw`, `--events`, `--events-mode all` | video with boxes, video without, list of events |
+| `--no-signal-check`, `--static-threshold 0.85` | the check for snow |
+| `--backend`, `--width 720 --height 576` | how to open the receiver (PAL: 720 × 576) |
+
+**Graphics card:** `onnxruntime-gpu` (NVIDIA) or `onnxruntime-directml` (Windows, any card) instead of `onnxruntime`; it is used by itself.
+
+#### On the Meta Quest or a phone
+
+```bash
+python tools/detect.py --device 1 --model visdrone --http 8090 --no-window
+```
+
+It prints the address, for example `http://192.168.178.20:8090/`. Open it in the browser of the Quest, next to the [FPV window](18-mixed-reality-quest.md). Same Wi-Fi, firewall as above. About 100 to 200 ms later than the direct picture: for watching. With a second receiver on the laptop the pilot's view stays untouched ([setup](18-mixed-reality-quest.md#object-detection-while-flying-with-the-quest)).
+
+**The FPV receiver on a phone instead of the PC:** an Android app such as *USB Camera* reads the Skydroid and serves it as RTSP (`--source rtsp://…`), or pushes RTMP to the address of the **DJI** button.
+
+### Licences and other people
+
+- **Weights:** YOLO11 comes from [Ultralytics](https://github.com/ultralytics/ultralytics) under AGPL-3.0. The [VisDrone](https://github.com/VisDrone/VisDrone-Dataset) data is for non-commercial research (CC BY-NC-SA 3.0); that applies to models trained with it. That is why neither is in this repo. The website carries the unchanged YOLO11n file.
+- **Example footage:** "Royalty-Free 4K Drone Footage, City Traffic, No Copyright", so labelled by its uploader; made smaller here.
+- **People and number plates** in your own footage are personal data as soon as somebody can be recognised. Counting is harmless, publishing is not ([regulations](02-regulations.md)).
+
+### Where it comes from
+
+Until 2026-12-31 this was two projects of their own: *dji-drone-rtmp-object-detection* (DJI stream, YOLO, SSD) and *fpv-drone-object-detection* (Skydroid, VisDrone, tracking, a page of its own). Everything they could is in here now:
+
+| Then | Now |
+|---|---|
+| RTMP relay with Node.js (`server.js`) | [`tools/rtmp_server.py`](../tools/rtmp_server.py), Python only, starts with the **DJI** button |
+| `detect.py` and `fpv_detect.py` | [`tools/detect.py`](../tools/detect.py), all sources and options in one |
+| `web/index.html` | detection on the Live tab, plus the Video tab |
+| `download_model.py`, `get_visdrone_model.py` | [`tools/get_models.py`](../tools/get_models.py) |
+| old SSD MobileNet network | left out: it finds less than YOLO11n and needs an OpenCV older than version 5 |
+
+New on top: the DJI picture in the page, analysis of whole videos with statistics, steadier counting.
+
+### Files
+
+| File | Content |
+|---|---|
+| [`tools/rtmp_server.py`](../tools/rtmp_server.py) | takes the stream, passes the pictures on as they are |
+| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: scripts `gs-dji`, `gs-detect`, `gs-video` |
+| [`tools/detect.py`](../tools/detect.py), [`tools/get_models.py`](../tools/get_models.py) | command line, models |
+| [`tools/media/`](../tools/media) | the example flight and what was counted in it |
+| [`site-tools/detect_test.py`](../site-tools/detect_test.py) | the test: a real RTMP sender, the real server, the page in a browser |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](40-object-detection.md)</sub>
 
 ---
 
@@ -4888,7 +5108,9 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
 - [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](34-ai-pilot.md#the-gate-eye) instead of colour
 - [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
-- [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest; GPS position per detection
+- [ ] First [stream from the Mini 3 Pro](40-object-detection.md#the-camera-of-a-dji-drone) to the page, delay measured; VisDrone on the graphics card, looks a second noted
+- [ ] Detection: click an object, the [AI](34-ai-pilot.md) follows it; GPS position per detection
+- [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest
 - [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed
 - [ ] GitHub release with the three ZIPs
 
@@ -4898,7 +5120,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 |---|---|
 | 2026-12-22 | Velox built, wired and set up |
 | 2026-12-24 | First flights, tamed the same day |
-| 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](https://github.com/subraumkontinuum/fpv-drone-object-detection) |
+| 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](40-object-detection.md) |
 | 2026-12-27 | Velox [hover test](32-velox-flight-log-2026-12-27.md), current sensor calibrated, base configuration and backup; radio models with dial, callouts and battery warnings; ground station with blackbox, config check, battery log; docs website |
 | 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge (T1, T3); AI stages 1, 2, 3, 5 and 6 built; tests on every push |
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
@@ -5092,7 +5314,7 @@ Sources: Velox measured on 2026-12-27, energy computed from take-off weight and 
 |---|---|---|
 | DJI Goggles 2 | DJI digital video only (Mini 3 Pro) | **cannot receive analog**; no hack known for Goggles 2 |
 | Meta Quest 2 | analog FPV via Skydroid + HDMI Link app | [mixed reality](18-mixed-reality-quest.md), tested |
-| Phone / laptop | analog FPV via Skydroid (UVC) | [video](17-video.md), object detection |
+| Phone / laptop | analog FPV via Skydroid (UVC) | [video](17-video.md), [object detection](40-object-detection.md) |
 
 ### Ground station, power, workshop
 

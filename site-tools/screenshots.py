@@ -310,6 +310,36 @@ async def game(a):
         await until(pg, 'GAME.passed >= 1', 90); await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(1200); await pg.screenshot(path=str(OUT / 'ground-station-game-mobile.png')); print('phone'); await b.close()
 
 
+async def detect(a):
+    """DJI stream, detection, video analysis, list of flights: the page as the website serves it, with the example flight and what was counted in it."""
+    def body(name):
+        return next((f.read_bytes() for f in (ROOT / 'tools' / (name or 'live_telemetry.html'), ROOT / 'tools/media' / (name or 'x'), ROOT / 'data' / (name or 'x')) if f.is_file()), None)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']); c = await b.new_context(viewport={'width': 1500, 'height': 940})
+
+        async def serve(r):
+            u = r.request.url
+            if u.startswith('http://localhost:1/'):
+                name = u[19:].split('?')[0]
+                if name.startswith('dji'):
+                    return await r.fulfill(body=json.dumps({'on': True, 'live': False, 'error': None, 'addresses': ['rtmp://192.168.178.20:1935/live']}), content_type='application/json')
+                d = b'{"track": [], "track_from": 0, "track_n": 0, "frames": 0, "last": null, "age": null, "cells": 6, "bad_crc": 0}' if name == 'data.json' else body(name)
+                return await (r.fulfill(body=d, content_type='application/octet-stream' if name else 'text/html') if d else r.fulfill(status=404, body=''))
+            if 'leaflet' in u and a.leaflet:
+                return await r.fulfill(path=str(Path(a.leaflet) / u.split('/dist/')[1]))
+            await r.abort()
+        await c.route('**/*', serve); q = await c.new_page(); await q.goto('http://localhost:1/'); await q.wait_for_timeout(900)
+        await q.click('#vdji'); await q.wait_for_timeout(900); await (await q.query_selector('#centre')).screenshot(path=str(OUT / 'ground-station-dji.png')); await q.evaluate('DJI.stop(); showVideo(false)')
+        await q.evaluate("DECK.show('det', true); $('novex').click()"); await q.wait_for_function('FILM.el && FILM.el.currentTime > 15.3 && DETECT.dets.length > 10', timeout=60000); await q.screenshot(path=str(OUT / 'ground-station-detection.png')); print('detection', await q.text_content('#detmsg'))
+        await q.click('nav.tabs button[data-t=vid]'); await q.click('#vaex'); await q.wait_for_function('VIDEO.R'); await q.evaluate("$('vavid').pause(); $('vavid').currentTime = 17"); await q.wait_for_timeout(1200); await q.screenshot(path=str(OUT / 'ground-station-video.png'), full_page=True); print('video', await q.text_content('#vahead'))
+        await q.click('nav.tabs button[data-t=bb]'); await q.wait_for_timeout(1200); await (await q.query_selector('#t_bb .card')).screenshot(path=str(OUT / 'ground-station-flights.png')); print('flights', await q.text_content('#flsum'))
+        # the example with its boxes, picture by picture: the page draws, nothing is painted by hand
+        await q.evaluate('''async () => { const v = window.__v = document.createElement('video'); v.muted = true; v.src = await FILM.traffic(); await new Promise(f => { v.onloadeddata = f; }); window.__c = Object.assign(document.createElement('canvas'), {width: 960, height: 540}); }'''); pics = []
+        for i in range(72):
+            d = await q.evaluate('''async t => { const v = __v, g = __c.getContext('2d'); v.currentTime = t; await new Promise(f => { v.onseeked = f; }); g.drawImage(v, 0, 0, 960, 540); DETECT.paint(g, VIDEO.boxesAt(VIDEO.R, t), 0, 0, 960, 0.9); return __c.toDataURL('image/jpeg', 0.92); }''', 13 + i / 8); pics.append(Image.open(io.BytesIO(__import__('base64').b64decode(d.split(',')[1]))).resize((720, 405)))
+        pics[0].save(OUT / 'detection-traffic.webp', save_all=True, append_images=pics[1:], duration=125, loop=0, quality=52, method=6); print('film', (OUT / 'detection-traffic.webp').stat().st_size // 1000, 'KB'); await b.close()
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--leaflet', help='folder with leaflet.js / leaflet.css (else loaded from unpkg.com)')
@@ -317,9 +347,11 @@ if __name__ == '__main__':
     ap.add_argument('--diff', default=str(ROOT / 'config/velox-5in/betaflight-4.5.1-diff.txt'))
     ap.add_argument('--batteries', help='JSON list of battery-log entries for the Batteries tab screenshot')
     ap.add_argument('--ort', help='folder with onnxruntime-web dist (else loaded from jsdelivr)')
-    ap.add_argument('--only', choices=['page', 'game', 'hold', 'racegow', 'update'], help='only the live page and its tools, only the built-in simulator, or only its room or pipe track')
+    ap.add_argument('--only', choices=['page', 'game', 'hold', 'racegow', 'update', 'detect'], help='only the live page and its tools, only the built-in simulator, or only its room or pipe track')
     a = ap.parse_args()
-    if a.only not in ('game', 'hold', 'racegow', 'update'):
+    if a.only not in ('game', 'hold', 'racegow', 'update', 'detect'):
         asyncio.run(main(a))
-    if a.only != 'page':
+    if a.only not in ('page', 'detect'):
         asyncio.run(game(a))
+    if a.only in (None, 'detect'):
+        asyncio.run(detect(a))

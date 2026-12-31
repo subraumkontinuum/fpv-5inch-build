@@ -17,9 +17,10 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 | **Build** | parts with prices, [frame assembly with drawings and photos](docs/38-manta-assembly.md), wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) that say every switch, whether telemetry arrives, when the battery is low, and give a crash alarm, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
-| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
+| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, [blackbox analysis with all flights so far](docs/30-ground-station.md#more-tools-in-the-same-page), config check, battery logbook. Data from the Pocket over USB or from Liftoff |
 | **Update tab** | [radio and quads from the browser](docs/30-ground-station.md#update-radio-and-quads-from-the-browser): choose the SD card, Flash; compare and write a quad's settings over USB. With backup, log, way back and a warning when the repo has something newer |
 | **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube and three [RaceGOW tracks](docs/30-ground-station.md#racegow-tracks) for the whoop, your own track as a file, two craft, lap times and a ghost to race |
+| **DJI camera, object detection** | [the live picture of a DJI drone](docs/40-object-detection.md) in the same page, cars and people found and followed in any picture at one click, [videos counted](docs/40-object-detection.md#video-analysis) with statistics |
 | **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, remembers where the gates stand, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
 | **Numbers** | [all test results with charts](docs/37-test-results.md), [this and nine other AI drone projects compared](docs/39-projects-compared.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
 | **Video** | [analog 5.8 GHz](docs/17-video.md) on laptop, phone and [Meta Quest 2](docs/18-mixed-reality-quest.md), 59 ms from camera to browser |
@@ -77,6 +78,10 @@ Next: the first steering test on the real whoop with its props off, gates in Lif
 | Follow an object: draw a box, it stays on it | Blackbox log of a real hover test |
 |---|---|
 | ![The AI follows a marked toy car](docs/images/ground-station-ai-copilot.png) | ![Blackbox tab: findings, battery, motor balance, charts](docs/images/ground-station-blackbox.png) |
+
+**Cars and people from above.** The page takes the stream of a DJI drone, finds and follows what is in the picture, and counts it in your own videos ([how](docs/40-object-detection.md), [try the example](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html)):
+
+![City traffic from above with a box around every motorbike, car and pedestrian](docs/images/detection-traffic.webp)
 
 **With your own radio:** open [`tools/live_telemetry.html`](tools/live_telemetry.html) or the [website version](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) in Chrome or Edge, Pocket on USB, **Connect radio**. No Python needed; Windows needs a [driver fix](docs/30-ground-station.md#windows-driver-for-the-pocket) for the Pocket once. For Liftoff and other browsers: `python tools/live_telemetry.py` ([all ways](docs/30-ground-station.md)).
 
@@ -142,7 +147,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 | **2b · Meteor75 Pro II** | [33 Setup, flying, charging](docs/33-meteor75-pro-ii.md) · [36 Flight log](docs/36-meteor75-flight-log-2026-12-29.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **4 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [34 AI control](docs/34-ai-pilot.md) |
+| **5 · Upgrades and extras** | [21 Firmware 2026.12](docs/21-firmware-update.md) · [30 Ground station (PC)](docs/30-ground-station.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [34 AI control](docs/34-ai-pilot.md) · [40 DJI camera, object detection](docs/40-object-detection.md) |
 | **6 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
 | **7 · Outlook** | [26 Plan and open items](docs/26-roadmap.md) |
 | **Reference** | [27 Manuals](docs/27-manuals.md) · [28 Glossary](docs/28-glossary.md) · [29 Hangar](docs/29-hangar.md) |
@@ -179,12 +184,13 @@ site-tools/           website, tests, generators, screenshots
 | 2026-11-29 | Velox: motors, ESC, FC and camera soldered |
 | 2026-12-22 | Velox: everything wired, Betaflight set up (modes, failsafe, GPS Rescue, VTX) |
 | 2026-12-24 | Velox: first flight far too wild, tamed the same day. Published as this repo |
-| 2026-12-25 | Object detection on the analog feed ([fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection)) |
+| 2026-12-25 | Object detection on the analog feed, at first as a project of its own |
 | 2026-12-26 | Pocket setup with the taming dial for both quads, OSD layout v2, deep dives, Argus 5in added. FPV feed running in the Meta Quest 2 |
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
 | 2026-12-28 | First hover log analysed, current sensor calibrated; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II chosen as the third quad; AI copilot, vJoy bridge, radio path and LLM access; tests on every push |
 | 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle, Acro and the cube fly too. **Meteor75 arrives and flies the same day**, the Pocket talks to the page, video delay measured |
 | 2026-12-30 | After the first AI flights in Liftoff: a network for late sticks, a memory for the gates, a flight model measured in the quads' own logs. The page holds a whoop in place from its camera picture (simulator) |
+| 2026-12-31 | RaceGOW tracks, live gyro, radio and quads updated from the browser; the camera of the DJI drone and [object detection](docs/40-object-detection.md) move into this repo, every blackbox flight in one list |
 
 Every change: [changelog](CHANGELOG.md).
 
@@ -198,11 +204,6 @@ Questions about the build or errors in the docs: open an [issue](https://github.
 - **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)** for the idea of the AI pilot: a small network that sees only the gates and learned to fly in a simulator. Thank you for the inspiration and the kind words! The code here is written from scratch, not taken from his project.
 
 - **[RaceGOW](https://racegow.kwayzu.com/)** and the designers of its tracks (Sabj, AyyyKayyy), **GeddyV** for the [track visualizer](https://racegow.geddyv.lt/), [DanLeonti](https://github.com/DanLeonti/velocidrone-racegow6-track2) and [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator) for publishing the layouts.
-
-## Related projects
-
-- [fpv-drone-object-detection](https://github.com/subraumkontinuum/fpv-drone-object-detection): YOLO object detection and tracking on this quad's analog feed (browser and Python)
-- [dji-drone-rtmp-object-detection](https://github.com/subraumkontinuum/dji-drone-rtmp-object-detection): the RTMP project it grew out of
 
 ## Safety
 

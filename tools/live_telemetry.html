@@ -82,10 +82,20 @@ main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0
 .vwrap{position:absolute;inset:0;background:#000}
 #vid{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 #vov,#aiov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiov.pick{pointer-events:auto;cursor:crosshair}
+#detov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#detsum{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}#detsum span,.chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}#detsum span{padding:2px 9px;border-radius:4px;background:#0c1012cc;font-size:14px;font-weight:600}#detsum span::before,.chip::before,#detcount span::before{content:"";flex:none;width:10px;height:10px;border-radius:2px;background:var(--c)}.game #detsum{top:44px}
+#detbtn{border:0;font:inherit;font-size:14px;cursor:pointer}#lamps #detbtn{min-width:112px;color:#c3ced1}#lamps #detbtn.ok{color:#6df0c0}
+.pg.det{padding:10px 14px}.detgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px 18px}.detset{display:grid;gap:7px}.detset label{display:grid;gap:3px;font-size:13px;color:var(--mute)}.detset b{color:var(--ink);font-weight:600}.detset :is(select,input[type=text]){width:100%;color:var(--ink);padding:5px 8px}.detset input[type=range]{width:100%}
+#detcount{font-size:14px}#detcount td{padding:3px 6px 3px 0}#detcount :is(td+td,th+th){text-align:right}#detcount th{font-size:13px;padding:0 6px 2px 0}#detcount span{display:inline-flex;align-items:center;gap:7px}#detmsg.bad,#vamsg.bad{color:#ff8a8a}#deton{min-width:84px}#deton.stop,#detrec.stop{background:#6b2626;color:#fff}
+#djiwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0f1518;padding:20px;overflow:auto}#djiwait[hidden]{display:none}#djiwait>div{max-width:560px}#djiwait h3{margin:0 0 10px;font-size:20px;font-weight:600}#djiwait ol{margin:0 0 12px;padding-left:20px;line-height:1.55}#djiurl{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}#djiurl button{font-size:19px;font-weight:600;padding:9px 14px;text-align:left;background:#123145;color:#d6eeff;user-select:text}#djiurl button.ok{background:#0f3f2e}#djimsg{color:var(--mute)}#djimsg.bad{color:#ffb340}
+.vagrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:24px;align-items:start}@media(max-width:900px){.vagrid{grid-template-columns:minmax(0,1fr)}}
+#vabox{position:relative;background:#000;border-radius:6px;overflow:hidden}#vabox :is(video,img){display:block;width:100%;max-height:66vh;object-fit:contain}#vabox [hidden]{display:none}#vaov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#vabar{width:100%;height:6px;margin-top:8px;accent-color:var(--acc)}#vamsg{min-height:22px;margin-top:8px;color:var(--mute)}
+#vares{display:flex;flex-direction:column;gap:24px}#vares[hidden]{display:none}#vakinds td:nth-child(n+2),#vakinds th:nth-child(n+2){text-align:right}#vakinds td{font-size:16px;padding:7px 8px 7px 0;white-space:nowrap}.lane{position:relative}#vachart{display:block;width:100%;cursor:pointer}#vacur{position:absolute;top:0;width:1px;background:var(--ink);opacity:.6;pointer-events:none}#vatip{font-size:14px;color:var(--mute);min-height:20px}
+#vaobj{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:440px;overflow-y:auto}.obj{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:0 0 6px;text-align:left;font-size:13px;background:#141b1e;overflow:hidden}.obj img{grid-column:1/-1;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}.obj .chip{padding-left:7px;overflow:hidden}.obj b{padding-right:7px;font-weight:600}.obj small{grid-column:1/-1;padding-left:7px;color:var(--mute)}
 #verr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:14px 22px;background:#2b2107;color:#ffd894;border-radius:8px;text-align:center}
-#novid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:linear-gradient(#26343c,#141c20 62%,#0e1416 62%,#0c1012);text-align:center}#vidcard.on~#novid{display:none}
+#novid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px 20px;background:linear-gradient(#26343c,#141c20 62%,#0e1416 62%,#0c1012);text-align:center}#vidcard.on~#novid{display:none}
 #novid p{margin:0;font-size:19px}#novid>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-#novid button{width:220px;padding:14px 16px;white-space:normal;text-align:left;line-height:1.35;color:var(--mute);background:#1b262bee;border-color:#3b4a51}#novid button:hover{border-color:var(--acc);background:#22313a}#novid b{display:block;margin-bottom:3px;font-size:17px;font-weight:600;color:var(--ink)}
+#novid button{flex:1 1 160px;max-width:220px;padding:12px 14px;white-space:normal;text-align:left;line-height:1.35;color:var(--mute);background:#1b262bee;border-color:#3b4a51}#novid button:hover{border-color:var(--acc);background:#22313a}#novid b{display:block;margin-bottom:3px;font-size:17px;font-weight:600;color:var(--ink)}
 #coaming{background:var(--frame);border-radius:0 0 14px 14px;padding:0 10px 9px;box-shadow:0 2px 5px #0006}
 #lamps{display:flex;gap:6px;align-items:center;padding:2px 0 7px}
 /* legend lights: dark until there is something to say */
@@ -128,7 +138,7 @@ main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0
 #aichain li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#39454a}
 #aichain b{font-weight:400}#aichain :is(span,button){display:none}
 #aichain li.yes{color:#9ff5d6;background:#0f2a21}#aichain li.yes::before{background:var(--ok)}
-#aichain li.now{order:-1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 8px 7px 11px;background:var(--warn);color:#241600}#aichain li.now::before{display:none}#aichain li.now b{font-weight:600}
+#aichain li.now{order:-1;grid-column:1/-1;white-space:normal;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 8px 7px 11px;background:var(--warn);color:#241600}#aichain li.now::before{display:none}#aichain li.now b{font-weight:600}
 #aichain li.now span{display:block;grid-column:1;font-size:13px;line-height:1.2}#aichain li.now button:not([hidden]){display:block;grid-area:1/2/3/3;padding:6px 12px;font-size:14px;background:#241600;color:#ffd894}
 /* toggle switches, lever up = on; the two that move the quad */
 .switches{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.2}
@@ -173,7 +183,7 @@ body.sim .radioonly,body.sim #p_gps,body.sim #p_mode,body.novolt .needsvolt,body
 .card{background:var(--panel);border-radius:8px;padding:14px 16px;box-shadow:0 0 0 6px var(--frame),0 3px 8px #0006}
 .card h2{margin:0 0 10px;font-size:16px;font-weight:600}
 .tab{padding:20px;display:flex;flex-direction:column;gap:24px;background:var(--paint)}
-#bblist .tblwrap{max-height:260px;overflow-y:auto}#bbout{display:flex;flex-direction:column;gap:24px}
+#bblist .tblwrap{max-height:260px;overflow-y:auto}#flwrap{max-height:430px;overflow:auto}#fllist :is(td,th){white-space:nowrap;padding-right:16px}#fllist th{position:sticky;top:0;background:var(--panel)}#fllist td:nth-child(n+4):not(:last-child),#fllist th:nth-child(n+4){text-align:right}#fllist button{padding:2px 8px;font-size:13px}#bbout{scroll-margin-top:60px}#bbout{display:flex;flex-direction:column;gap:24px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.pg .grid2{gap:14px}
 @media(max-width:1180px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}@media(max-width:760px){.tab .grid2,.grid4{grid-template-columns:1fr}}
 .drop{outline:1px dashed #6d7c83;outline-offset:-8px}.drop.over{outline-color:var(--acc);background:#12222c}
@@ -193,17 +203,20 @@ body.replay{padding-bottom:64px}body.replay #nodata{display:none!important}
 dialog{background:var(--frame);color:var(--ink);border:1px solid #46545b;border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}
 /* night: dark panel, dim red displays, the picture keeps its colours */
 body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(header,#coaming,#gamebar,.mfd,#side,.card,#rpbar){filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}body.night #vidcard{filter:brightness(.75)}
+/* small screens */
+@media(max-width:1480px){#lamps .pill{min-width:58px;padding:4px 8px}}@media(max-width:1400px){#vbig{display:none}}
+@media(max-width:620px){#novid{gap:8px;padding:8px 10px}#novid p{font-size:15px}#novid>div{gap:6px}#novid>div{flex-direction:row}#novid button{flex:1 1 40%;max-width:none;padding:7px 10px;font-size:0}#novid b{font-size:15px;margin:0}#detsum span{font-size:12px;padding:1px 7px}#detsum span:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <h1><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb4ff"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/><circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/><path d="M10 10l12 12M22 10L10 22"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="url(#lg)"/></svg>FPV ground station</h1>
-  <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button><button data-t="upd" id="updtab">Update</button></nav>
+  <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="vid">Video</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button><button data-t="upd" id="updtab">Update</button></nav>
   <span class="spacer"></span>
   <div class="tools">
     <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
-    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vdji" title="Camera of a DJI drone: DJI Fly streams to this PC (RTMP)">DJI</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
     <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
     <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
   </div>
@@ -213,14 +226,15 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
   <div id="centre">
     <div id="shield">
       <div id="vidcard">
-        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><canvas id="aipip" title="What the AI sees. Click: out of the way"></canvas><button id="gx" title="Leave full screen">×</button></div>
+        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="detov"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="detsum"></div><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><canvas id="aipip" title="What the AI sees. Click: out of the way"></canvas><button id="gx" title="Leave full screen">×</button></div>
+        <div id="djiwait" hidden><div><h3>Stream of a DJI drone</h3><ol><li>Phone with DJI Fly and this PC in the same Wi-Fi. In the field: the phone's hotspot. (The DJI RC with a screen of its own cannot stream: use the phone, on the goggles or on an RC-N1.)</li><li>DJI Fly, camera view: <b>…</b>, <b>Transmission</b>, <b>Live Streaming Platforms</b>, <b>RTMP</b>.</li><li>Enter this address, 720p, about 3 Mbit/s, then <b>Start</b>:<div id="djiurl"></div></li><li>Windows asks about the firewall: allow Python in <b>private networks</b>.</li></ol><div id="djimsg"></div></div></div>
         <div id="verr" hidden></div>
       </div>
       <div id="novid"><p>Choose what you want to see out of the front window.</p>
-        <div><button data-for="vgame"><b>Built-in simulator</b>Fly gates yourself or let the AI fly. Needs nothing else.</button><button data-for="vwin"><b>Game window</b>Liftoff or VelociDrone. The browser asks which window.</button><button data-for="vbtn"><b>FPV camera</b>The real quad through the Skydroid on USB.</button></div></div>
+        <div><button data-for="vgame"><b>Built-in simulator</b>Fly gates yourself or let the AI fly. Needs nothing else.</button><button data-for="vwin"><b>Game window</b>Liftoff or VelociDrone. The browser asks which window.</button><button data-for="vbtn"><b>FPV camera</b>The real quad through the Skydroid on USB.</button><button data-for="vdji"><b>DJI drone</b>Live stream from DJI Fly over Wi-Fi.</button><button id="novex"><b>Example flight</b>City traffic from above, with object detection.</button></div></div>
     </div>
     <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" class="nocube noroom" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button></div>
-    <div id="coaming"><div id="lamps"><span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NO DATA</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span><button class="pill warn" id="p_upd" hidden title="Something newer than on your radio or quad is ready to install">UPDATE</button><span class="spacer"></span><span id="timer" title="Armed time">00:00</span></div><div id="annun"></div></div>
+    <div id="coaming"><div id="lamps"><span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NO DATA</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span><button class="pill warn" id="p_upd" hidden title="Something newer than on your radio or quad is ready to install">UPDATE</button><button class="pill" id="detbtn" title="Finds cars, people and more in the picture of the front window" aria-pressed="false">Detection off</button><span class="spacer"></span><span id="timer" title="Armed time">00:00</span></div><div id="annun"></div></div>
   </div>
   <aside id="side"><div class="card" id="aicard">
       <div class="aitop"><h2 id="aihead">AI</h2><button id="aion">Start</button></div>
@@ -326,7 +340,12 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
       <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
       <div class="row" id="mnmsg"></div>
     </div>
-    <div class="pg" data-p="cam" data-n="Camera"><div class="simset"><label class="nogame">picture from<select id="vsel" title="Where the picture comes from"></select></label><label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label></div><div class="row"><span><label><input type="checkbox" id="vovon" checked>flight line</label></span><b id="vinfo"></b></div><p class="mute">Camera tilt and field of view must be the same as in the game or on the quad: the AI and the flight line need them.</p></div>
+    <div class="pg det" data-p="det" data-n="Detection"><div class="ctl" style="margin-top:0"><button id="deton">Turn on</button><span class="mute" id="detmsg"></span><label class="fbtn" id="detfile" hidden>Choose .onnx<input type="file" id="detonnx" accept=".onnx" hidden></label></div>
+      <div class="detgrid"><div class="detset" data-block></div><div><table id="detcount"></table><div class="mute" id="detnone">Counts show up here: how many are in view, how many there have been.</div></div></div>
+      <div class="detset"><label>looks, at most <b id="detratev"></b><input type="range" id="detrate" min="1" max="30"></label></div>
+      <div class="ctl"><label class="gchk"><input type="checkbox" id="detboxes">boxes in the picture</label><label class="gchk" title="Skydroid only: snow or one colour means the link is gone"><input type="checkbox" id="detsig">check for signal</label></div>
+      <div class="ctl"><button id="detrec" title="Records the front window">Record video</button><label class="gchk"><input type="checkbox" id="detrecbox" checked>with boxes</label><button id="detana" hidden>Analyse it</button><button id="detsnap">Photo</button><button id="detevents" title="One line for each object that appears or leaves">Events</button><button id="detreset">Count from 0</button></div><datalist id="detlist"></datalist></div>
+    <div class="pg" data-p="cam" data-n="Camera"><div class="simset"><label class="nogame">picture from<select id="vsel" title="Where the picture comes from"></select></label><label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label><label title="Only for your eyes: the AI and the detection get the picture as it is">brightness<input type="range" id="cambr" min="50" max="200" step="5" value="100"></label><label title="Only for your eyes">contrast<input type="range" id="camct" min="50" max="200" step="5" value="100"></label></div><div class="row"><span><label><input type="checkbox" id="vovon" checked>flight line</label></span><b id="vinfo"></b></div><p class="mute">Camera tilt and field of view must be the same as in the game or on the quad: the AI and the flight line need them.</p></div>
     <div class="pg" data-p="rec" data-n="Recording"><div class="ctl"><button id="clipbtn">Record a flight clip</button><span class="mute" id="clipinfo">A video of the front window with gate vision, flight path and sticks</span></div>
       <div class="row">this session <b id="recinfo">–</b></div>
       <div class="ctl"><button id="recnew" title="Close this session and start a new one">New session</button><button id="expcsv">CSV</button><button id="expgpx" title="Track for Google Earth and map apps">GPX</button><button id="expjson" title="Session file for replay">Session file</button></div>
@@ -349,10 +368,33 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
     <footer id="foot">–</footer></div>
   </div>
 </main>
+<section class="tab" id="t_vid" hidden>
+  <div class="card drop" id="vadrop"><h2>Video analysis</h2>
+    <p>Drop a video or a photo here or <label class="fbtn">choose a file<input type="file" id="vafile" accept="video/*,image/*,.json" hidden></label>. It counts cars, people and more, and shows when they were there. Everything runs in this browser; nothing is uploaded.</p>
+    <div class="ctl"><button id="vaex">Open the example: city traffic</button></div></div>
+  <div class="vagrid">
+    <div class="card"><h2 id="vatitle">No video yet</h2><div id="vabox" hidden><video id="vavid" controls playsinline muted loop></video><img id="vaimg" alt="" hidden><canvas id="vaov"></canvas></div>
+      <progress id="vabar" max="1" value="0" hidden></progress><div id="vamsg"></div>
+      <div class="ctl"><button class="go" id="varun" disabled>Analyse the whole video</button><button id="vafront" title="Runs the video in a loop out of the front window, like a camera">Play in the front window</button><label class="gchk"><input type="checkbox" id="vaboxes" checked>boxes</label><label class="gchk" id="vaplayl"><input type="checkbox" id="vaplay">find objects while playing</label></div></div>
+    <div class="card"><h2>What to look for</h2><div class="detset" data-block></div><div class="detset" style="margin-top:7px"><label id="varatel">looks per second of video<select id="varate"><option value="2">2, quick</option><option value="5" selected>5</option><option value="10">10, fast traffic</option><option value="25">25, every picture</option></select></label></div>
+      <div class="ctl"><label class="fbtn" id="vaonnxl">Choose a model file (.onnx)<input type="file" id="vaonnx" accept=".onnx" hidden></label></div>
+      <p class="mute">From a drone, VisDrone finds far more than COCO. With a graphics card a look takes a few hundredths of a second, on the processor alone up to a few seconds.</p></div>
+  </div>
+  <div id="vares" hidden>
+    <div class="card"><h2 id="vahead"></h2><div class="mute" id="vasub"></div><div class="tblwrap"><table id="vakinds"></table></div>
+      <p class="mute">Counted by following each object. Whoever leaves the picture for a while and comes back counts twice. VisDrone counts a motorbike and its rider separately.</p>
+      <div class="ctl"><button id="vasum">Table (CSV)</button><button id="vacsv">All objects (CSV)</button><button id="vajsonl">Events (JSONL)</button><button id="vajson">Analysis (JSON)</button><button id="vavideo">Video with boxes</button></div></div>
+    <div class="card"><h2>In view over time</h2><div class="lane"><canvas id="vachart"></canvas><i id="vacur"></i></div><div id="vatip"></div></div>
+    <div class="card"><h2>Every object</h2><div class="ctl" style="margin-top:0"><select id="vakind" aria-label="Kind"></select><select id="vasort" aria-label="Order"><option value="from">in order of appearance</option><option value="long">longest in view first</option><option value="best">surest first</option></select></div><div id="vaobj"></div></div>
+  </div>
+  <div class="card" id="valistc" hidden><h2>Analysed before</h2><div class="tblwrap"><table id="valist"></table></div></div>
+</section>
+
 <section class="tab" id="t_bb" hidden>
+  <div class="card"><h2>All flights</h2><div class="ctl" style="margin-top:0"><select id="flquad" aria-label="Quad"></select><span class="mute" id="flsum">Loading …</span></div><div class="tblwrap" id="flwrap"><table id="fllist"></table></div></div>
   <div class="card drop" id="bbdrop">
-    <h2>Blackbox analysis</h2>
-    <p>Drop a <b>.BBL</b> / <b>.BFL</b> file here or <label class="fbtn">choose a file<input type="file" id="bbfile" accept=".bbl,.bfl,.BBL,.BFL,.txt" hidden></label>. Everything runs in this browser; nothing is uploaded.</p>
+    <h2>Open a log</h2>
+    <p>Drop a <b>.BBL</b> / <b>.BFL</b> file here or <label class="fbtn">choose a file<input type="file" id="bbfile" accept=".bbl,.bfl,.BBL,.BFL,.txt" hidden></label>. Everything runs in this browser; nothing is uploaded. The result joins the list above and stays in this browser.</p>
     <div id="bblist"></div>
   </div>
   <div id="bbout" hidden>
@@ -488,9 +530,9 @@ const IDB = (() => {
   let dbp = null;
   const db = () => dbp || (dbp = new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no IndexedDB'));
-    const r = indexedDB.open('fpv-ground-station', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('tiles'); r.result.createObjectStore('sessions'); };
-    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    const r = indexedDB.open('fpv-ground-station', 2);
+    r.onupgradeneeded = () => { for (const n of ['tiles', 'sessions', 'models', 'analyses', 'flights']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); }; r.onerror = () => no(r.error);
   }));
   const run = (store, mode, fn) => db().then(d => new Promise((ok, no) => {
     const tx = d.transaction(store, mode), req = fn(tx.objectStore(store));
@@ -1238,6 +1280,9 @@ function manoeuvres(m) {
 
 // Optional FPV video: the Skydroid receiver is a USB camera (UVC); the browser may use it on localhost
 let stream = null;
+// a file that belongs to the page: next to it, or from the website when the page was opened by double-click
+const HOMEPAGE = 'https://subraumkontinuum.github.io/fpv-5inch-build/demo/', ownFile = async name => { for (const b of location.protocol === 'file:' ? [HOMEPAGE] : ['', ...(location.href.startsWith(HOMEPAGE) ? [] : [HOMEPAGE])]) { const r = await fetch(b + name).catch(() => null); if (r && r.ok && !/html/.test(r.headers.get('content-type') || '')) return r; } return null; };
+const SRC = window.SRC = {kind: ''};                    // where the picture comes from: camera, screen, dji, file, game
 const store = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } };
 async function listCams() {
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
@@ -1250,7 +1295,7 @@ async function listCams() {
 }
 // the picture is the front window; what went wrong with it stands in the window itself
 function showVideo(on, err) { $('vidcard').classList.toggle('on', on); $('verr').hidden = !err; $('verr').textContent = err || ''; if (window.DECK) DECK.fit(); }
-function stopVideo() { if (window.GAME) GAME.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+function stopVideo() { if (window.GAME) GAME.stop(); if (window.DJI && DJI.on) DJI.stop(); if (window.FILM) FILM.stop(); SRC.kind = ''; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startVideo() {
   stopVideo(); const id = $('vsel').value;
   try {
@@ -1259,7 +1304,7 @@ async function startVideo() {
       stream.getVideoTracks()[0].addEventListener('ended', () => { showVideo(true, 'The window is gone. Press Game window to choose it again.'); });
     } else
     stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}, width: {ideal: 1280}} : true, audio: false});
-    $('vid').srcObject = stream;
+    $('vid').srcObject = stream; SRC.kind = id === 'screen' ? 'screen' : 'camera';
     if (!id) await listCams();                       // labels appear only after the first permission
     const st = stream.getVideoTracks()[0].getSettings();
     $('vinfo').textContent = `${st.width}×${st.height} @ ${Math.round(st.frameRate || 0)} fps`;
@@ -1281,8 +1326,10 @@ $('vwin').onclick = async () => {                   // straight to the window pi
   if (!$('vsel').querySelector('option[value=screen]')) await listCams();
   $('vsel').value = 'screen'; await startVideo();
 };
+$('novex').onclick = async () => { await FILM.example(); if (window.DETECT && !DETECT.on) DETECT.set(true); };
+for (const id of ['cambr', 'camct']) $(id).oninput = () => { const a = +$('cambr').value, b = +$('camct').value; $('vid').style.filter = a === 100 && b === 100 ? '' : `brightness(${a}%) contrast(${b}%)`; };
 $('vbig').onclick = () => { $('vbig').textContent = document.querySelector('main').classList.toggle('big') ? 'Smaller' : 'Bigger'; DECK.fit(); };
-for (const b of document.querySelectorAll('#novid button')) { b.onclick = () => $(b.dataset.for).click(); if (b.dataset.for === 'vwin') b.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
+for (const b of document.querySelectorAll('#novid button[data-for]')) { b.onclick = () => $(b.dataset.for).click(); if (b.dataset.for === 'vwin') b.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
 if (navigator.mediaDevices && store('video') === 'on') listCams().then(startVideo);
 
 // the flown track: the tool sends only the points this page does not have yet
@@ -1325,12 +1372,57 @@ if (SERVED && window.EventSource) {
   };
 }
 </script>
+<script id="gs-dji">
+// ---- the camera of a DJI drone: DJI Fly sends RTMP to live_telemetry.py, that hands the pictures on as they are (H.264), and they are decoded here, on the graphics card.
+// Nothing is stored in between: a picture is shown as soon as it is there. The newest one counts, there is no buffer to run full.
+const DJI = window.DJI = (() => {
+const X = {on: false, live: false, info: null, shown: 0}, cv = document.createElement('canvas'), g = cv.getContext('2d', {desynchronized: true}); let stop = null, dec = null, timer = null, out = null, from = 0;
+const say = (t, err) => { $('djimsg').textContent = t; $('djimsg').classList.toggle('bad', !!err); };
+X.start = async () => {
+  stopVideo(); X.on = true; SRC.kind = 'dji'; showVideo(true); $('djiwait').hidden = false; $('vbtn').textContent = 'Stop picture'; $('djiurl').replaceChildren(); store('video', 'off');
+  if (!('VideoDecoder' in window)) { say('This browser cannot decode the stream. Use Chrome or Edge.', true); return; }
+  if (!SERVED) { say('This needs the program on your PC: a web page alone cannot receive a drone stream. Unzip the package, double-click "Ground station.bat", and press DJI in the page that opens.', true); return; }
+  let i; try { i = await (await fetch('/dji', {method: 'POST', body: '{"on":true}'})).json(); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); return; } if (!X.on) return;
+  if (!i.on) { say(i.error || 'The RTMP server did not start.', true); return; }
+  $('djiurl').replaceChildren(...i.addresses.map(a => { const b = document.createElement('button'); b.textContent = a; b.title = 'Copy'; b.onclick = () => navigator.clipboard.writeText(a).then(() => { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); }).catch(() => {}); return b; }));
+  say('Waiting for the drone …'); if (window.slog) slog('DJI stream: waiting at ' + i.addresses.join(' or '), 'ok'); stopDemo('DJI stream'); clearInterval(timer); timer = setInterval(watch, 1000); watch(); };
+async function watch() {                                         // once a second: is somebody sending, and does a picture arrive?
+  let i; try { i = await (await fetch('/dji/state')).json(); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); return; } if (!X.on) return; X.info = i;
+  if (!i.live) { say(i.error ? 'Refused: ' + i.error : 'Waiting for the drone …', !!i.error); if (X.live) { X.live = false; $('djiwait').hidden = false; $('vinfo').textContent = 'stream ended'; if (window.slog) slog('DJI stream ended', 'warn'); } return; }
+  if (i.codec && i.codec !== 'h264') { say(`The stream is ${i.codec.toUpperCase()}, this page needs H.264.`, true); return; }
+  if (!stop) play(); $('vinfo').textContent = `DJI ${cv.width} × ${cv.height}, ${i.fps.toFixed(0)} pictures/s, ${(i.kbps / 1000).toFixed(1)} Mbit/s`; }
+async function play() {
+  const ctl = stop = new AbortController(); let head = null, wantKey = true;
+  const paint = f => { if (cv.width !== f.displayWidth || cv.height !== f.displayHeight) { cv.width = f.displayWidth; cv.height = f.displayHeight; } g.drawImage(f, 0, 0); f.close(); X.shown++; X.at = performance.now(); if (!X.live) first(); };
+  const make = () => { if (dec && dec.state !== 'closed') dec.close(); dec = new VideoDecoder({output: f => { if (stop === ctl) paint(f); else f.close(); }, error: e => { X.err = e.message; wantKey = true; dec = null; }}); dec.configure({codec: 'avc1.' + [1, 2, 3].map(i => head[i].toString(16).padStart(2, '0')).join(''), description: head, optimizeForLatency: true}); wantKey = true; };
+  try {
+    const r = await fetch('/dji/video', {signal: ctl.signal}), rd = r.body.getReader(); let buf = new Uint8Array(0);
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break; if (buf.length) { const b = new Uint8Array(buf.length + value.length); b.set(buf); b.set(value, buf.length); buf = b; } else buf = value; let i = 0; const D = new DataView(buf.buffer, buf.byteOffset, buf.length);
+      while (buf.length - i >= 9) { const n = D.getUint32(i), kind = D.getUint8(i + 4), ts = D.getUint32(i + 5); if (buf.length - i < 9 + n) break; const d = buf.slice(i + 9, i + 9 + n); i += 9 + n;
+        if (kind === 3) continue; if (kind === 0) { if (!head || head.length !== d.length || head.some((v, k) => v !== d[k])) { head = d; make(); } continue; }
+        if (!head) continue; if (!dec || dec.state !== 'configured') { if (kind !== 1) continue; make(); } if (wantKey && kind !== 1) continue; wantKey = false; dec.decode(new EncodedVideoChunk({type: kind === 1 ? 'key' : 'delta', timestamp: ts * 1000, data: d})); }
+      buf = i ? buf.slice(i) : buf; }
+  } catch (e) { if (e.name !== 'AbortError') X.err = e.message; } finally { if (stop === ctl) { stop = null; if (dec && dec.state !== 'closed') dec.close(); dec = null; } } }
+function first() {                                               // the canvas becomes the picture of the front window like any camera
+  X.live = true; $('djiwait').hidden = true; if (!out) out = cv.captureStream(); if (stream !== out) { stream = out; $('vid').srcObject = out; } $('vid').play().catch(() => {}); if (window.DECK) DECK.fit(); if (window.slog) slog(`DJI stream from ${X.info && X.info.from}: ${cv.width} × ${cv.height}`, 'ok'); }
+X.stop = () => { X.on = X.live = false; clearInterval(timer); $('djiwait').hidden = true; if (stop) stop.abort(); stop = null; if (dec && dec.state !== 'closed') dec.close(); dec = null; out = null; };
+$('vdji').onclick = () => { if (X.on) { stopVideo(); showVideo(false); $('vbtn').textContent = 'Camera'; } else X.start(); };
+return X; })();
+// ---- a video file as the picture: the example flight, or one of your own from the video tab. It runs in a loop, everything on the page treats it like a camera
+const FILM = window.FILM = {el: null, async play(url, name) {
+  stopVideo(); const v = FILM.el = document.createElement('video'); Object.assign(v, {muted: true, loop: true, playsInline: true, src: url}); SRC.kind = 'file'; showVideo(true); $('vbtn').textContent = 'Stop picture';
+  try { await v.play(); if (FILM.el !== v) return; stream = v.captureStream(); $('vid').srcObject = stream; $('vid').play().catch(() => {}); $('vinfo').textContent = `${name}, ${v.videoWidth} × ${v.videoHeight}`; stopDemo('video file'); } catch (e) { if (FILM.el === v) showVideo(true, 'Cannot play this video: ' + e.message); } },
+  stop() { if (FILM.el) { FILM.el.pause(); FILM.el.removeAttribute('src'); FILM.el = FILM.R = null; } }, async traffic() {                                              // fetched once and kept: only then the player can jump to any moment
+    if (!FILM.kept) { const r = await ownFile('example-traffic.mp4'); if (!r) throw new Error('The example video is not next to this page, and there is no internet.'); FILM.kept = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'video/mp4'})); } return FILM.kept; },
+  async example() { try { const u = await FILM.traffic(), r = await ownFile('example-traffic.json'); await FILM.play(u, 'City traffic'); FILM.R = r && await r.json(); } catch (e) { showVideo(true, e.message); } }};
+</script>
 <script id="cockpit">
 // ---- the cockpit: every page has its fixed display; the front window gets all the room the screen has left
 const DECK = window.DECK = (() => {
   const main = document.querySelector('main'), body = document.body.classList, store = $('pages'), pages = {}, now = {}, slots = {left: $('d_left'), mid: $('d_mid'), right: $('d_right')};
   for (const p of [...store.children]) pages[p.dataset.p] = p;
-  const HOME = {mid: ['map', 'gyro', 'path', 'speed', 'trend', 'bat'], right: ['stk', 'mn', 'cam', 'rec', 'con']}, LEFT = ['sim', 'bat', 'stk'], ALL = ['sim', 'bat', 'map', 'gyro', 'path', 'speed', 'trend', 'stk', 'mn', 'cam', 'rec', 'con'];
+  const HOME = {mid: ['map', 'gyro', 'path', 'speed', 'trend', 'bat'], right: ['stk', 'mn', 'det', 'cam', 'rec', 'con']}, LEFT = ['sim', 'bat', 'stk'], ALL = ['sim', 'bat', 'map', 'gyro', 'path', 'speed', 'trend', 'stk', 'mn', 'det', 'cam', 'rec', 'con'];
   let want = {mid: 'map', right: 'stk', one: 'bat'}, key = '';
   try { Object.assign(want, JSON.parse(localStorage.getItem('deck') || '{}')); } catch (e) {}
   const wide = () => innerWidth >= 1320, tall = () => wide() && innerHeight >= 1050, there = p => p === 'sim' ? body.contains('game') : p === 'bat' ? !body.contains('novolt') : p === 'mn' ? !body.contains('sim') : true;
@@ -1414,7 +1506,9 @@ const BBL = (() => {
   }
 
   function decode(u8, start, end, opts = {}) {
-    const {h, defs, dataStart} = header(u8, start, end);
+    let {h, defs, dataStart} = header(u8, start, end);
+    if (opts.like) {                                          // header damaged: field list of another log of the same file; the data starts behind the last line of text
+      ({h, defs} = header(u8, ...opts.like)); h = {...h, 'Log start datetime': ''}; for (let i = start + 80, e = Math.min(end, start + 16000); i < e; i++) if (u8[i - 1] === 10 && u8[i] === 72 && u8[i + 1] === 32) { let q = i; while (q < e && u8[q] >= 32 && u8[q] < 127) q++; if (u8[q] === 10) dataStart = q + 1; } }
     const num = (k, d) => (h[k] !== undefined && h[k] !== '' ? parseInt(h[k]) : d);
     const iInt = num('I interval', 32);
     let pNum = 1, pDen = 1;
@@ -1612,7 +1706,14 @@ const BBL = (() => {
     const out = {}; want.forEach((nm, k) => out[nm] = cols[k].subarray(0, n));
     return {h, defs, I, S, G, idx, sIdx, gIdx, n, time: tcol.subarray(0, n), col: out, slowRows, gps, events, corrupt, iInt, pNum, pDen};
   }
-  return {split, header, decode, DISARM};
+  const whole = (u8, [a, b]) => { const D = header(u8, a, b).defs, I = D.I, P = D.P; return !!(I && P && I.name && [I.predictor, I.encoding, I.signed, P.predictor, P.encoding].every(x => x && x.length === I.name.length)); };
+  // log i of a file; with a damaged header the nearest log whose header is whole lends its field list
+  function open(u8, parts, i, opts = {}) {
+    if (whole(u8, parts[i])) return decode(u8, ...parts[i], opts);
+    const near = parts.map((_, k) => k).filter(k => k !== i && whole(u8, parts[k])).sort((a, b) => Math.abs(a - i) - Math.abs(b - i)).slice(0, 3);
+    for (const k of near) { const d = decode(u8, ...parts[i], {...opts, like: parts[k]}); if (d.n > 200 && d.corrupt < d.n / 4) { d.lent = k + 1; return d; } }
+    throw new Error('damaged header (field list does not match)'); }
+  return {split, header, decode, open, DISARM};
 })();
 </script>
 <script id="bbl-analysis">
@@ -1786,15 +1887,36 @@ const BBA = (() => {
 
     // events
     out.disarm = d.events.filter(e => e.type === 15).map(e => e.data.text);
+    if (d.lent) out.info.push(`The header of this log is damaged. Its field list came from log ${d.lent} of the same file.`);
     if (d.corrupt > 10) out.info.push(`${d.corrupt} damaged bytes skipped (normal at the end of a full flash).`);
     return out;
   }
   return {COLS, MOTOR, analyse, median, pct, welch};
 })();
 </script>
+<script id="bbl-report">
+// ---- one log as a report small enough to keep: the numbers, curves with a few hundred points, and five attitudes a second for the replay. Positions are left out on purpose
+const BBR = (() => {
+const D2 = Math.PI / 180, r = (x, n = 2) => x == null || !isFinite(x) ? null : +(+x).toFixed(n), round = (o, n) => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? r(v, n) : v]));
+function bins(y, n, f, k) { const len = y.length, st = Math.max(1, Math.ceil(len / n)), out = []; for (let i = 0; i < len; i += st) { let s = 0, c = 0; for (let j = i; j < Math.min(len, i + st); j++) { s += y[j]; c++; } out.push(r(f(s / c), k)); } return out; }
+function make(d, a, m) {
+  const h = d.h, start = (h['Log start datetime'] || '').replace('T', ' ').slice(0, 16), out = {schema: 1, id: '', file: m.file, log: m.log, date: start.startsWith('0000') ? (((m.file || '').match(/_(20\d{2})(\d\d)(\d\d)_/) || []).slice(1).join('-') || '') : start, craft: h['Craft name'] || '', fw: (h['Firmware revision'] || '').split(' ').slice(0, 2).join(' '), duration: r(a.duration, 2), ...m.more}; if (a.empty) return {...out, empty: true};
+  const c = d.col, cells = a.cells || 6, N = 500, t = a.t, no = new Float32Array(d.n), lo = (h.motorOutput || '48,2047').split(',').map(Number)[1] >= 2000 ? [48, 1999] : [1000, 1000];
+  out.id = [out.craft || 'quad', d.n, Math.round(a.duration * 1000), Math.round((a.mah || 0) * 10)].join('-').replace(/[^\w-]+/g, '-').toLowerCase();
+  for (const k of ['flyTime', 'hoverThr', 'hoverRpm', 'motorHz', 'fs', 'saturation', 'iMed0', 'iMed1', 'vStart', 'vMin', 'vEnd', 'vHoverStart', 'mah', 'aFly', 'aMax']) out[k] = r(a[k], 3); for (const k of ['cells', 'scale', 'disarm', 'warn', 'info']) out[k] = a[k]; out.motorMed = (a.motorMed || []).map(x => r(x)); out.motorMax = (a.motorMax || []).map(x => r(x)); out.cg = round(a.cg, 2); out.track = a.track.map(x => round(x, 2));
+  out.curves = {x: bins(t, N, x => x, 2), volt: bins(c.vbatLatest || no, N, x => x / 100 / cells, 3), amp: bins(c.amperageLatest || no, N, x => x / 100, 2), thr: bins(c['rcCommand[3]'] || no, N, x => (x - 1000) / 10, 1), mot: [0, 1, 2, 3].filter(k => c[`motor[${k}]`]).map(k => bins(c[`motor[${k}]`], N, x => (x - lo[0]) / lo[1] * 100, 1))};
+  out.noise = a.noise.map(q => { const n = q.f.findIndex(f => f > Math.min(a.fs / 2, 700)), len = n < 0 ? q.f.length : n, st = Math.max(1, Math.round(len / 350)), pick = p => { const o = []; for (let i = 0; i < len; i += st) { let s = 0, k = 0; for (let j = i; j < Math.min(len, i + st); j++) { s += p[j]; k++; } o.push(+(s / k).toPrecision(3)); } return o; }; return {axis: q.axis, reductionDb: r(q.reductionDb, 1), peakHz: r(q.peakHz, 0), df: r(q.f[1] * st, 4), pu: pick(q.pu), pg: pick(q.pg)}; });
+  const s0 = c['setpoint[0]'], s1 = c['setpoint[1]']; if (s0 && s1 && c['gyroADC[0]'] && a.flyTime > 5) {          // the 4 s with the most stick movement
+    const win = Math.round(4 * a.fs), hop = Math.round(a.fs / 4), st = Math.max(1, Math.round(a.fs / 125)); let best = 0, b = 0; for (let i = 0; i + win < d.n; i += hop) { if (!a.fly[i] || !a.fly[i + win - 1]) continue; let q = 0; for (let k = i; k < i + win; k += 16) q += Math.abs(s0[k]) + Math.abs(s1[k]); if (q > best) { best = q; b = i; } }
+    const cut = y => { const o = []; for (let k = b; k < Math.min(d.n, b + win); k += st) o.push(r(y[k], 0)); return o; }; out.sticks = {dt: r(st / a.fs, 5), y: [0, 1].map(x => [cut(c[`setpoint[${x}]`]), cut(c[`gyroADC[${x}]`])])}; }
+  try { if (typeof bblFrames === 'function') { const F = bblFrames(d).filter((_, i) => i % 2 === 0), K = ['pitch', 'roll', 'yaw', 'alt', 'vspd', 'volt', 'amp', 'mah', 'ail', 'ele', 'rud', 'thr', 'gspd_kmh', 'hdg'], t0 = F[0].t; out.replay = {t: F.map(f => Math.round(f.t - t0)), mode: F.map(f => f.mode).join().replace(/(\w+)(,\1)+/g, q => q.split(',')[0] + '*' + q.split(',').length)}; for (const k of K) if (F.some(f => f[k] != null)) out.replay[k] = F.map(f => r(f[k], k === 'volt' ? 2 : k === 'mah' || k === 'hdg' || k === 'yaw' ? 0 : 1)); } } catch (e) {}
+  return out; }
+function frames(R) { const P = R.replay; if (!P) return []; const mode = P.mode.split(',').flatMap(q => { const [m, n] = q.split('*'); return new Array(+n || 1).fill(m); }), t0 = Date.parse((R.date || '').replace(' ', 'T')) || Date.now(); return P.t.map((t, i) => { const f = {t: t0 + t, mode: mode[i]}; for (const k in P) if (k !== 't' && k !== 'mode') f[k] = P[k][i]; return f; }); }
+return {make, frames}; })();
+</script>
 <script id="tabs">
 // ---- Tabs: Live / Blackbox / Config check / Batteries / Latency
-const TABS = {live: 'main', bb: 't_bb', cfg: 't_cfg', bat: 't_bat', lat: 't_lat', upd: 't_upd'};
+const TABS = {live: 'main', vid: 't_vid', bb: 't_bb', cfg: 't_cfg', bat: 't_bat', lat: 't_lat', upd: 't_upd'};
 function showTab(k) {
   Object.entries(TABS).forEach(([key, id]) => {
     const el = id === 'main' ? document.querySelector('main') : $(id);
@@ -1807,6 +1929,7 @@ function showTab(k) {
   if (k === 'bat') batRender();
   if (k === 'live' && window.DECK) DECK.fit();
   if (k === 'bb' && BBV.a) setTimeout(bbCharts, 30);
+  if (k === 'vid' && window.VIDEO) setTimeout(VIDEO.draw, 30); else if (window.VIDEO) $('vavid').pause();
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 
@@ -1882,15 +2005,16 @@ async function bbAnalyse(i) {
   document.querySelectorAll('#bblist tr.click').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i === i));
   $('bbout').hidden = false; $('bbtitle').textContent = `Log ${i + 1}: decoding …`; $('bbwarn').innerHTML = '';
   await new Promise(r => setTimeout(r, 30));
-  try { BBV.d = BBL.decode(BBV.u8, l.s, l.e, {cols: BBA.COLS}); BBV.a = BBA.analyse(BBV.d); }
+  try { const d = BBL.open(BBV.u8, BBV.logs.map(q => [q.s, q.e]), i, {cols: BBA.COLS.concat('baroAlt')}); BBV.a = BBR.make(d, BBA.analyse(d), {file: BBV.name, log: i + 1}); BBV.own = true; }
   catch (e) { $('bbtitle').textContent = `Log ${i + 1}: cannot be read (${e.message})`; BBV.a = null; return; }
+  if (!BBV.a.empty && BBV.a.flyTime >= 3) FLIGHTS.keep(BBV.a);
   bbRender();
 }
 const f1 = (v, d = 1) => v == null || !isFinite(v) ? '–' : (+v).toFixed(d);
 const rowh = (k, v) => `<div class="row">${k} <b>${v}</b></div>`;
 function bbRender() {
-  const a = BBV.a, d = BBV.d, h = d.h, l = BBV.logs[BBV.sel];
-  $('bbtitle').textContent = `Log ${BBV.sel + 1}${l.date ? ' · ' + l.date : ''}${h['Craft name'] ? ' · ' + h['Craft name'] : ''} · ${f1(a.duration, 0)} s`;
+  const a = BBV.a;
+  $('bbtitle').textContent = `${a.what || 'Log ' + a.log} · ${a.date || a.file || ''}${a.quad || a.craft ? ' · ' + (a.quad || a.craft) : ''} · ${f1(a.duration, 0)} s`;
   if (a.empty) { $('bbwarn').innerHTML = '<li class="mute">Too short to analyse (armed only briefly).</li>'; return; }
   const w = a.warn.map(([c, t]) => `<li class="${c}">${t}</li>`).concat(a.info.map(t => `<li class="ok">${t}</li>`));
   if (!a.warn.length) w.unshift('<li class="ok">Nothing unusual found.</li>');
@@ -1909,10 +2033,9 @@ function bbRender() {
   bbCharts();
 }
 function bbCharts() {
-  const a = BBV.a, d = BBV.d; if (!a || a.empty) return;
-  const c = d.col, t = a.t, cells = a.cells || 6;
+  const a = BBV.a; if (!a || a.empty) return; const c = a.curves, x = c.x;
   // balance
-  const cv = $('bbcg'), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  const cv = $('bbcg'), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); $('bbcgtxt').innerHTML = '';
   if (a.motorMed && a.motorMed.length === 4) {
     const pos = [[230, 160], [230, 60], [90, 160], [90, 60]], mx = Math.max(...a.motorMed);
     g.strokeStyle = '#333a44'; g.lineWidth = 6; g.beginPath(); g.moveTo(90, 60); g.lineTo(230, 160); g.moveTo(230, 60); g.lineTo(90, 160); g.stroke();
@@ -1921,36 +2044,40 @@ function bbCharts() {
       g.fillStyle = '#e8eaed'; g.font = '600 12px system-ui'; g.fillText('M' + (k + 1) + ' ' + m.toFixed(1) + ' %', x, y + (y < 100 ? -r - 6 : r + 14)); });
     $('bbcgtxt').innerHTML = a.cg ? rowh('front / rear', f1(a.cg.front, 1) + ' / ' + f1(a.cg.rear, 1) + ' %') + rowh('left / right', f1(a.cg.left, 1) + ' / ' + f1(a.cg.right, 1) + ' %') : '<div class="mute">Needs at least 5 s in the air.</div>';
   }
-  const V = Float32Array.from(c.vbatLatest || [], v => v / 100 / cells), A = Float32Array.from(c.amperageLatest || [], v => v / 100);
-  const T = Float32Array.from(c['rcCommand[3]'], v => (v - 1000) / 10);
-  const vb = binned(t, V); const vv = vb.y.filter(isFinite);
-  plot($('bbp1'), {series: [{...vb, color: PC[0]}], title: 'V per cell', ymin: Math.max(3.0, Math.min(...vv) - 0.1), ymax: Math.min(4.35, Math.max(...vv) + 0.05), hlines: [[3.6, '3.6 V battery low'], [3.5, '3.5 V land']]});
-  plot($('bbp2'), {series: [{...binned(t, A), color: PC[1]}], title: 'current A (as logged)', ymin: 0});
-  plot($('bbp3'), {series: [{...binned(t, T), color: PC[2]}], title: 'throttle at the FC %', ymin: 0, xlabel: 's'});
-  const ms = [0, 1, 2, 3].filter(k => c['motor[' + k + ']']).map(k => ({...binned(t, c['motor[' + k + ']'].map(v => (v - 48) / 19.99)), label: 'M' + (k + 1) + ' ' + BBA.MOTOR[k], color: PC[k], w: 1.2}));
-  plot($('bbp4'), {series: ms, ymin: 0, xlabel: 's', legend: true});
-  a.noise.forEach(x => {
-    const lim = Math.min(a.fs / 2, 700), keep = x.f.map(f => f <= lim);
-    const fx = x.f.filter((_, k) => keep[k]);
-    plot($('bbn' + x.axis), {series: [{x: fx, y: Array.from(x.pu).filter((_, k) => keep[k]), color: '#8a919c', w: 1, label: 'raw'}, {x: fx, y: Array.from(x.pg).filter((_, k) => keep[k]), color: PC[0], w: 1.3, label: 'filtered'}],
-      logy: true, title: ['Roll', 'Pitch', 'Yaw'][x.axis], xlabel: 'Hz', xmin: 0, xmax: lim, vlines: a.motorHz ? [[a.motorHz, (a.motorHz).toFixed(0) + ' Hz']] : []});
-  });
-  // 4 s window with the most stick movement
-  const sp0 = c['setpoint[0]'], sp1 = c['setpoint[1]'];
-  if (sp0 && a.flyTime > 5) {
-    const win = Math.round(4 * a.fs), stp = Math.round(a.fs / 4); let best = 0, bi = 0;
-    for (let i = 0; i + win < d.n; i += stp) { if (!a.fly[i] || !a.fly[i + win - 1]) continue; let s = 0; for (let k = i; k < i + win; k += 16) s += Math.abs(sp0[k]) + Math.abs(sp1[k]); if (s > best) { best = s; bi = i; } }
-    [0, 1].forEach(ax => { const tt = [], s1 = [], g1 = []; for (let k = bi; k < bi + win; k += 2) { tt.push(t[k] - t[bi]); s1.push(c['setpoint[' + ax + ']'][k]); g1.push(c['gyroADC[' + ax + ']'][k]); }
-      plot($('bbp' + (5 + ax)), {series: [{x: tt, y: s1, color: '#8a919c', label: 'stick (setpoint)'}, {x: tt, y: g1, color: PC[ax], label: 'gyro'}], title: ['Roll °/s', 'Pitch °/s'][ax], xlabel: ax ? 's' : ''}); });
-  }
+  const v = c.volt.filter(q => q != null), n = y => y.map(q => q == null ? NaN : q);
+  plot($('bbp1'), {series: [{x, y: n(c.volt), color: PC[0]}], title: 'V per cell', ymin: Math.max(3.0, Math.min(...v, 4) - 0.1), ymax: Math.min(4.35, Math.max(...v, 3.7) + 0.05), hlines: [[3.6, '3.6 V battery low'], [3.5, '3.5 V land']]});
+  plot($('bbp2'), {series: [{x, y: n(c.amp), color: PC[1]}], title: 'current A (as logged)', ymin: 0});
+  plot($('bbp3'), {series: [{x, y: n(c.thr), color: PC[2]}], title: 'throttle at the FC %', ymin: 0, xlabel: 's'});
+  plot($('bbp4'), {series: c.mot.map((y, k) => ({x, y: n(y), label: 'M' + (k + 1) + ' ' + BBA.MOTOR[k], color: PC[k], w: 1.2})), ymin: 0, xlabel: 's', legend: true});
+  for (const k of [0, 1, 2]) { const q = $('bbn' + k); q.getContext('2d').clearRect(0, 0, q.width, q.height); } for (const k of [5, 6]) { const q = $('bbp' + k); q.getContext('2d').clearRect(0, 0, q.width, q.height); }
+  a.noise.forEach(q => { const f = q.pu.map((_, k) => k * q.df); plot($('bbn' + q.axis), {series: [{x: f, y: q.pu, color: '#8a919c', w: 1, label: 'raw'}, {x: f, y: q.pg, color: PC[0], w: 1.3, label: 'filtered'}], logy: true, title: ['Roll', 'Pitch', 'Yaw'][q.axis], xlabel: 'Hz', xmin: 0, xmax: f[f.length - 1], vlines: a.motorHz ? [[a.motorHz, a.motorHz.toFixed(0) + ' Hz']] : []}); });
+  if (a.sticks) a.sticks.y.forEach(([sp, gy], ax) => { const x = sp.map((_, k) => k * a.sticks.dt); plot($('bbp' + (5 + ax)), {series: [{x, y: sp, color: '#8a919c', label: 'stick (setpoint)'}, {x, y: gy, color: PC[ax], label: 'gyro'}], title: ['Roll °/s', 'Pitch °/s'][ax], xlabel: ax ? 's' : ''}); });
 }
 $('bbtobat').onclick = () => {
-  const a = BBV.a, l = BBV.logs[BBV.sel]; if (!a) return;
+  const a = BBV.a; if (!a) return;
   showTab('bat');
-  $('bdate').value = (l.date || new Date().toISOString()).slice(0, 10); $('bquad').value = BBV.d.h['Craft name'] || '';
-  $('bmin').value = f1(a.flyTime / 60, 1); $('bvs').value = f1(a.vStart, 2); $('bve').value = ''; $('bnote').value = `log ${BBV.sel + 1}, end under load ${f1(a.vEnd, 2)} V/cell, logged ${f1(a.mah, 0)} mAh`;
+  $('bdate').value = (a.date || new Date().toISOString()).slice(0, 10); $('bquad').value = a.quad || a.craft || '';
+  $('bmin').value = f1(a.flyTime / 60, 1); $('bvs').value = f1(a.vStart, 2); $('bve').value = ''; $('bnote').value = `log ${a.log}, end under load ${f1(a.vEnd, 2)} V/cell, logged ${f1(a.mah, 0)} mAh`;
   $('bmsg').textContent = 'Filled from the log: add the pack name, resting voltage and charger mAh.';
 };
+// ---- every flight in one list: the ones of this repo (data/flights, made with site-tools/flights.mjs) and each log ever opened in this browser
+const FLIGHTS = window.FLIGHTS = (() => {
+  const X = {all: []}, W = HOMEPAGE; let base = '', open = '';
+  const sum = r => ({id: r.id, date: r.date, quad: r.quad || r.craft || '', what: r.what || `${r.file || ''} log ${r.log}`, flyTime: r.flyTime, hoverThr: r.hoverThr, vStart: r.vStart, vMin: r.vMin, aFly: r.aFly, front: r.cg ? r.cg.fb : null, warn: r.warn.filter(w => w[0] !== 'ok').length});
+  X.load = async () => {
+    let repo = []; for (const b of ['', W]) { if (repo.length || b && location.href.startsWith(W)) continue; try { const r = await fetch(b + 'flights/index.json', {cache: 'no-cache'}); if (r.ok) { repo = (await r.json()).flights; base = b; } } catch (e) {} }
+    const known = new Set(repo.map(f => f.id)), own = []; for (const k of await IDB.keys('flights').catch(() => [])) if (!known.has(k)) { const r = await IDB.get('flights', k).catch(() => null); if (r) own.push({...sum(r), own: true}); }
+    X.all = [...repo, ...own].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.what).localeCompare(String(a.what), undefined, {numeric: true})); X.show(); };
+  X.keep = async r => { if (X.all.some(f => f.id === r.id)) return; await IDB.put('flights', r.id, r).catch(() => {}); X.load(); };
+  X.show = () => {
+    const q = $('flquad'), had = q.value, names = [...new Set(X.all.map(f => f.quad))].filter(Boolean); q.replaceChildren(new Option('all quads', ''), ...names.map(n => new Option(n))); q.value = names.includes(had) ? had : ''; const l = X.all.filter(f => !q.value || f.quad === q.value);
+    $('flsum').textContent = l.length ? `${l.length} flights, ${(l.reduce((a, f) => a + f.flyTime, 0) / 60).toFixed(0)} minutes in the air` : 'No flights yet: open a log below';
+    const cell = t => { const d = document.createElement('td'); d.textContent = t; return d; }, head = document.createElement('tr'); head.innerHTML = '<th>date</th><th>quad</th><th>flight</th><th>in the air</th><th>hover throttle</th><th>V per cell, start and lowest</th><th>current</th><th>nose heavy</th><th>findings</th><th></th>';
+    $('fllist').replaceChildren(head, ...l.map(f => { const r = document.createElement('tr'); r.className = 'click' + (f.id === open ? ' sel' : ''); r.append(cell(f.date || '–'), cell(f.quad), cell(f.what), cell(`${Math.floor(f.flyTime / 60)}:${String(Math.round(f.flyTime % 60)).padStart(2, '0')}`), cell(f1(f.hoverThr, 0) + ' %'), cell(`${f1(f.vStart, 2)}, ${f1(f.vMin, 2)}`), cell(f1(f.aFly, 1) + ' A'), cell(f.front == null ? '–' : `${f.front > 0 ? '+' : ''}${f.front.toFixed(0)} %`), cell(f.warn || 'none')); const d = cell(''); if (f.own) { const b = document.createElement('button'); b.textContent = 'Delete'; b.onclick = async e => { e.stopPropagation(); if (!confirmDel(b)) return; await IDB.del('flights', f.id); X.load(); }; d.append(b); } r.append(d); r.onclick = () => X.open(f); return r; })); };
+  X.open = async f => {
+    let r = null; try { r = f.own ? await IDB.get('flights', f.id) : await (await fetch(`${base}flights/${f.id}.json`)).json(); } catch (e) {} if (!r) { $('flsum').textContent = 'This flight could not be loaded'; return; }
+    open = f.id; BBV.a = r; BBV.own = false; $('bbout').hidden = false; X.show(); bbRender(); $('bbout').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  $('flquad').onchange = X.show; X.load(); return X; })();
 
 // ---- Config check tab
 const MODES = {0: 'ARM', 1: 'ANGLE', 2: 'HORIZON', 3: 'ALTHOLD (2025+) / BARO', 5: 'MAG', 6: 'HEADFREE', 7: 'HEADADJ', 8: 'CAMSTAB', 11: 'POSHOLD (2025+)', 12: 'PASSTHRU',
@@ -2458,13 +2585,14 @@ function bblFrames(d) {
   }
   return out;
 }
+window.bblFrames = bblFrames;
 $('bbreplay').onclick = () => {
-  const l = BBV.logs && BBV.logs[BBV.sel]; if (!l) return;
+  const a = BBV.a; if (!a || a.empty) return; const l = BBV.own && BBV.logs[BBV.sel];
+  if (!l) { const F = BBR.frames(a); if (F.length) RP.load(F, `${a.quad || a.craft}: ${a.what || a.file}`); else $('bbnote').textContent = 'No attitude was kept for this flight.'; return; }
   try {
-    const d = BBL.decode(BBV.u8, l.s, l.e, {cols: ['gyroADC[0]', 'gyroADC[1]', 'gyroADC[2]', 'rcCommand[0]', 'rcCommand[1]', 'rcCommand[2]', 'rcCommand[3]', 'vbatLatest', 'amperageLatest', 'baroAlt']});
+    const d = BBL.open(BBV.u8, BBV.logs.map(q => [q.s, q.e]), BBV.sel, {cols: ['gyroADC[0]', 'gyroADC[1]', 'gyroADC[2]', 'rcCommand[0]', 'rcCommand[1]', 'rcCommand[2]', 'rcCommand[3]', 'vbatLatest', 'amperageLatest', 'baroAlt']});
     RP.load(bblFrames(d), `${BBV.name} log ${BBV.sel + 1}`);
-    slog('Blackbox replay: attitude is integrated from the gyro (drifts slowly), map only if the log has GPS frames.');
-  } catch (e) { slog('Blackbox replay failed: ' + e.message, 'bad'); }
+  } catch (e) { $('bbnote').textContent = 'Replay not possible: ' + e.message; }
 };
 
 // ===== auto-tune the prediction on recorded flight =====
@@ -2588,6 +2716,7 @@ function hudDraw(d) {
   const p = lastPos(d); x.fillStyle = GR;
   if (home && p) { const dist = haversine(home, p); x.fillText(`HOME ${Math.round(dist)} m`, ox + pw - 70 * s, oy + ph - 18 * s); if (dist > 2) arrow(x, ox + pw - 40 * s, oy + ph - 24 * s, 16 * s, bearing(p, home) - (hdg ?? 0), GR); x.fillStyle = GR; }
   const z = zoneState(d), warn = !d.age || d.age < 2 ? (cell != null && cell < landV ? 'LAND NOW' : z.f >= 1 ? 'OUTSIDE LIMIT' : d.rqly != null && d.rqly < 50 ? 'LINK LOW' : '') : 'NO TELEMETRY';
+  if (window.DETECT) DETECT.hud(x, ox, oy, pw, s);
   if (window.COP) COP.hud(x, ox, oy, pw, ph, s);
   if (warn) { x.fillStyle = '#ff5d5d'; x.textAlign = 'center'; x.font = `800 ${Math.round(30 * s)}px ${MONO}`; x.fillText(warn, cx, oy + ph * 0.3); }
   x.restore();
@@ -3850,7 +3979,7 @@ function cubeUI() { const on = tube(), line = gow(), ro = indoor(); document.bod
 function full() { const w = document.querySelector('.vwrap'); const fake = () => document.body.classList.toggle('fakefull'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.body.classList.contains('fakefull') || !w.requestFullscreen) fake(); else w.requestFullscreen().catch(fake); }          // iPhones have no real full screen for this
 X.start = () => { $('vgame').blur();
   if (X.on) return; stopVideo(); if (window.RP && RP.on) $('rpclose').click(); try { if (!gl && !init()) throw new Error('no WebGL'); } catch (e) { showVideo(true); $('vinfo').textContent = 'The simulator needs WebGL (graphics acceleration in the browser settings): ' + e.message; return; }
-  X.on = true; document.body.classList.add('game'); GSX.play(true); course(); render(); try { stream = cv.captureStream(); $('vid').srcObject = stream; $('vid').play().catch(() => {}); } catch (e) { stream = null; } showVideo(true); $('vbtn').textContent = 'Stop picture'; $('vinfo').textContent = ''; stopDemo('built-in simulator');
+  X.on = true; document.body.classList.add('game'); GSX.play(true); course(); render(); try { stream = cv.captureStream(); $('vid').srcObject = stream; SRC.kind = 'game'; $('vid').play().catch(() => {}); } catch (e) { stream = null; } showVideo(true); $('vbtn').textContent = 'Stop picture'; $('vinfo').textContent = ''; stopDemo('built-in simulator');
   if (opt.pilot && !indoor() && !tube()) { $('gpilot').value = $('aimode').value = opt.pilot; $('aimode').onchange(); }
   sbKey = false; block.thr = false; for (const id of ['aisend', 'aithr']) if (!$(id).checked) $(id).click(); sound(); last = performance.now(); X.clock = Math.max(X.clock, last); frames = 0; requestAnimationFrame(loop); slog('Built-in simulator started. SB down (or key B) hands over to the AI; nothing leaves this page.', 'ok'); };
 X.stop = () => { if (!X.on) return; X.on = false; coach.stop(); watch(false); $('gwatch').hidden = true; document.body.classList.remove('fakefull'); wiz = null; say(''); document.body.classList.remove('game'); if (document.fullscreenElement) document.exitFullscreen(); if (window.COP) COP.setOn(false); GSX.play(false); for (const id of ['aisend', 'aithr']) if ($(id).checked) $(id).click(); sound(); FAST.d = null; if (WS.port || !SERVED) FAST.t = -1e9; };      // steering for real never carries over from the game to a quad
@@ -3891,7 +4020,8 @@ $('ghand').onclick = () => { sbKey = !sbKey; $('ghand').blur(); };
 $('gshow').onclick = () => { if (coach.on) coach.stop(); if (tube() && show) { watch(false); COP.setOn(false); reset(true); return; } if (!show) watch(true); else { show.end = true; COP.land(true); } }; $('gwatch').onclick = () => watch(true); $('gx').onclick = full;
 // a phone has nothing to steer with: Play means watch there
 $('vgame').onclick = () => TOUCH && !pad() ? watch(true) : X.on ? (watch(false), COP.setOn(false), reset(true)) : X.start(); if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $('vwin').hidden = true; $('gfull').onclick = full; const again = () => { if (show) { show.t = show.down = 0; show.end = false; COP.land(false); } }; $('greset').onclick = () => { if (coach.on) return coach.from(); again(); reset(true); }; $('gwiz').onclick = () => { if (wiz) { if (wiz.i === 4) finish(); else { wiz = null; say(''); $('gwiz').textContent = 'Set up sticks'; } } else { wiz = {t: performance.now()}; $('gwiz').textContent = 'Skip'; } };
-const menu = () => { const e = $('gcourse'); e.textContent = ''; for (const [t, ok] of [['Gates outdoors', c => !c.cube && !c.gow && !c.room], ['Pipes at home, whoop', c => c.gow || c.cube], ['Practise', c => c.room]]) { const g = document.createElement('optgroup'); g.label = t; for (const [k, v] of Object.entries(COURSES)) if (ok(v)) g.append(new Option(v.name, k)); e.append(g); } e.value = opt.course; }; menu();
+const menu = () => { const e = $('gcourse'); e.textContent = ''; for (const [t, ok] of [['Gates outdoors', c => !c.cube && !c.gow && !c.room], ['Pipes at home, whoop', c => c.gow || c.cube], ['Practise', c => c.room]]) { const g = document.createElement('optgroup'); g.label = t; for (const [k, v] of Object.entries(COURSES)) if (ok(v)) g.append(new Option(v.name, k)); e.append(g); } { const g = document.createElement('optgroup'); g.label = 'Real flights, video'; g.append(new Option('City traffic, with object detection', 'film')); e.append(g); } e.value = opt.course; }; menu();
+$('gcourse').addEventListener('change', e => { if ($('gcourse').value !== 'film') return; e.stopImmediatePropagation(); $('gcourse').value = opt.course; $('gcourse').blur(); $('novex').click(); }, true);          // a filmed flight: nothing to steer, so the simulator makes room for it
 // a track of your own: JSON from the RaceGOW visualizer or from TinyLaps. Read here, kept in this browser
 X.open = (text, name) => { const T = LINE.read(JSON.parse(text)); LINE.build(T, 0.61); ownTrack(T, name); try { localStorage.setItem('gowtrack', JSON.stringify({name, T})); } catch (e) {} for (const k in LINES) if (k.startsWith('gow-own')) delete LINES[k]; opt.course = 'gow-own'; menu(); keep(); if (X.on) { coach.stop(); again(); course(); } return T; };
 $('gfile').onchange = async () => { const f = $('gfile').files[0]; $('gfile').value = ''; if (!f) return; try { if (f.size > 2e6) throw new Error('the file is too big'); X.open(await f.text(), f.name.replace(/\.(visualizer|tinylaps)?\.?json$/i, '')); $('gfileinfo').textContent = ''; } catch (e) { $('gfileinfo').textContent = 'Could not open it: ' + (e instanceof SyntaxError ? 'not a JSON file' : e.message); } };
@@ -3979,7 +4109,7 @@ const CLIP = window.CLIP = (() => {
   function draw() {
     const v = $('vid'), d = data(), ai = window.COP && COP.on, o = ai && COP.out, st = d.sticks, now = performance.now(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const ar = v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) / 2; if (v.videoWidth) g.drawImage(v, x, y, w, h);
-    for (const id of ['vov', 'aiov']) { const c = $(id), a = c.clientWidth, b = c.clientHeight; if (!a || !b || !c.width) continue; const pw = Math.min(a, b * ar), ph = pw / ar, k = c.width / a, q = c.height / b; g.drawImage(c, (a - pw) / 2 * k, (b - ph) / 2 * q, pw * k, ph * q, x, y, w, h); }
+    for (const id of ['detov', 'vov', 'aiov']) { const c = $(id), a = c.clientWidth, b = c.clientHeight; if (!a || !b || !c.width) continue; const pw = Math.min(a, b * ar), ph = pw / ar, k = c.width / a, q = c.height / b; g.drawImage(c, (a - pw) / 2 * k, (b - ph) / 2 * q, pw * k, ph * q, x, y, w, h); }
     // gate vision
     const m = $('aimask'); glass(16, H - 166, 200, 150, {hold: 'What it holds on to', line: 'The map it flies by', object: 'What it follows', marker: 'Marker vision'}[$('aimode').value] || 'Gate vision'); if (m.width) { g.imageSmoothingEnabled = false; const s = Math.min(200 / m.width, 150 / m.height); g.drawImage(m, 16 + (200 - m.width * s) / 2, H - 166 + (150 - m.height * s) / 2, m.width * s, m.height * s); g.imageSmoothingEnabled = true; }
     // the way flown in the last 20 seconds, seen from above, north is up
@@ -4002,6 +4132,227 @@ const CLIP = window.CLIP = (() => {
   X.stop = () => { if (!X.on) return; X.on = false; stop(); rec.stop(); $('clipbtn').classList.remove('on'); $('clipbtn').textContent = 'Record a flight clip'; };
   $('clipbtn').onclick = () => X.on ? X.stop() : X.start(); return X;
 })();
+</script>
+<script id="gs-detect">
+// ---- object detection on any picture of this page (YOLO, ONNX Runtime Web). It runs in a worker of its own: neither the display nor the AI pilot waits for it.
+// Boxes are kept as [x, y, w, h] in widths of the picture (0..1 across), so they fit every size it is drawn in.
+const DETECT = window.DETECT = (() => {
+const X = {on: false, dets: [], ms: 0, fps: 0, ep: '', err: '', tr: null, events: [], ok: true}, say = (id, t) => { const e = $(id); if (e && e._t !== t) { e._t = t; e.textContent = t; } };
+const LIB = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const MODELS = {coco: {file: 'yolo11n.onnx', name: 'COCO: everyday things, from the side', short: 'COCO'}, visdrone: {file: 'visdrone.onnx', name: 'VisDrone: traffic and people, from above', short: 'VisDrone'}, own: {file: '', name: 'Own YOLO file (.onnx)', short: 'own model'}};
+const S = X.S = Object.assign({model: 'coco', conf: 0.35, rate: 15, classes: '', boxes: true, signal: true, every: 5}, (() => { try { return JSON.parse(localStorage.getItem('detect')) || {}; } catch (e) { return {}; } })());
+const keep = () => { try { localStorage.setItem('detect', JSON.stringify(S)); } catch (e) {} };
+// one colour per kind of object, the same everywhere; things that are easily mistaken for each other share a group, so an object may change its name without becoming a new one
+const KIND = {car: ['#338ced', 'v'], van: ['#9887ef', 'v'], truck: ['#e24d8b', 'v'], bus: ['#0aac23', 'v'], train: ['#0aac23', 't'], person: ['#e76624', 'p'], pedestrian: ['#e76624', 'p'], people: ['#d28e05', 'p'], motor: ['#00a888', 'm'], motorcycle: ['#00a888', 'm'], motorbike: ['#00a888', 'm'], bicycle: ['#eb6263', 'm'], tricycle: ['#7fb2a8', 'm'], 'awning-tricycle': ['#7fb2a8', 'm']};
+const NICE = {motor: 'motorbike', 'awning-tricycle': 'covered tricycle', people: 'rider, sitting', others: 'other'}, colour = n => (KIND[n] || ['#a3afb2'])[0], nice = n => NICE[n] || n, group = n => (KIND[n] || [0, n])[1];
+X.colour = colour; X.nice = nice;
+
+// ---- the worker: letterbox, network, boxes, doubles out
+function work() {
+  let s = null, M = null; const c = new OffscreenCanvas(640, 640), g = c.getContext('2d', {willReadFrequently: true});
+  const over = (a, b) => { const w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]), h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0; const i = w * h; return i / (a[2] * a[3] + b[2] * b[3] - i); };
+  function boxes(o, conf, P) {                                   // Ultralytics exports: [1, 4 + classes, n] or turned round; or already sorted out: [1, n, 6]
+    const [, a, b] = o.dims, D = o.data, out = [], add = (x, y, w, h, p, k) => out.push([(x - P.dx) / P.s / P.iw, (y - P.dy) / P.s / P.iw, w / P.s / P.iw, h / P.s / P.iw, p, k]);
+    if (b === 6 && a <= 1000) { for (let j = 0; j < a; j++) { const i = j * 6; if (D[i + 4] >= conf) add(D[i], D[i + 1], D[i + 2] - D[i], D[i + 3] - D[i + 1], D[i + 4], Math.round(D[i + 5])); } return out; }
+    const turned = a > b, n = turned ? a : b, K = (turned ? b : a) - 4, v = turned ? (k, j) => D[j * b + k] : (k, j) => D[k * n + j];
+    for (let j = 0; j < n; j++) { let p = conf, k = -1; for (let q = 0; q < K; q++) { const x = turned ? D[j * b + 4 + q] : D[(4 + q) * n + j]; if (x >= p) { p = x; k = q; } } if (k >= 0) { const w = v(2, j), h = v(3, j); add(v(0, j) - w / 2, v(1, j) - h / 2, w, h, p, k); } }
+    out.sort((q, r) => r[4] - q[4]); const kept = []; for (const q of out) { if (kept.length >= 600) break; if (!kept.some(r => { const u = over(q, r); return u > 0.45 && r[5] === q[5] || u > 0.75; })) kept.push(q); } return kept; }
+  onmessage = async e => { const m = e.data; try {
+    if (m.load) {
+      if (!self.ort) { importScripts(m.lib + 'ort.webgpu.min.js'); ort.env.wasm.wasmPaths = m.lib; ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; }
+      if (s) { await s.release(); s = null; } M = m.info; let ep = 'cpu'; const bytes = new Uint8Array(m.load);
+      const ad = m.gpu && navigator.gpu ? await navigator.gpu.requestAdapter({powerPreference: 'high-performance'}).catch(() => null) : null, soft = ad && (ad.isFallbackAdapter || ad.info && (ad.info.isFallbackAdapter || /swiftshader|llvmpipe/i.test(ad.info.architecture + ad.info.description)));          // a graphics card that is only software is slower than the processor
+      if (ad && (!soft || m.gpu === 2)) try { s = await ort.InferenceSession.create(bytes, {executionProviders: ['webgpu']}); await s.run({[s.inputNames[0]]: new ort.Tensor('float32', new Float32Array(3 * M.size * M.size), [1, 3, M.size, M.size])}); ep = 'graphics card'; } catch (x) { s = null; }
+      if (!s) s = await ort.InferenceSession.create(bytes, {executionProviders: ['wasm']}); postMessage({id: m.id, ep}); return; }
+    const b = m.pic, iw = b.width, ih = b.height, N = M.size, H = M.free ? Math.max(32, Math.ceil(N * Math.min(1, ih / iw) / 32) * 32) : N, W = M.free && ih > iw ? Math.max(32, Math.ceil(N * iw / ih / 32) * 32) : N, HH = ih > iw ? N : H, k = Math.min(W / iw, HH / ih), nw = Math.round(iw * k), nh = Math.round(ih * k), dx = (W - nw) >> 1, dy = (HH - nh) >> 1, A = W * HH;
+    if (c.width !== W || c.height !== HH) { c.width = W; c.height = HH; } g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, W, HH); g.drawImage(b, dx, dy, nw, nh); b.close();
+    const p = g.getImageData(0, 0, W, HH).data, x = new Float32Array(3 * A); for (let i = 0; i < A; i++) { x[i] = p[i * 4] / 255; x[A + i] = p[i * 4 + 1] / 255; x[2 * A + i] = p[i * 4 + 2] / 255; }
+    const t = performance.now(), r = await s.run({[s.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, HH, W])}), o = r[s.outputNames[0]]; if (o.getData && o.location && o.location !== 'cpu') await o.getData(true);
+    postMessage({id: m.id, dets: boxes(o, m.conf, {iw, dx, dy, s: k}), ms: performance.now() - t, ar: ih / iw});
+  } catch (x) { postMessage({id: m.id, err: String(x && x.message || x).slice(0, 300)}); } }; }
+let W = null, n = 0; const wait = new Map();
+const ask = (m, move) => new Promise((ok, no) => { if (!W) { W = new Worker(URL.createObjectURL(new Blob([`(${work})()`], {type: 'text/javascript'}))); W.onmessage = e => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); if (e.data.err) q[1](new Error(e.data.err)); else q[0](e.data); }; W.onerror = e => { for (const q of wait.values()) q[1](new Error(e.message || 'the worker stopped')); wait.clear(); W = null; have = ''; }; } m.id = ++n; wait.set(n, [ok, no]); W.postMessage(m, move); });
+
+// ---- models: from this browser, from next to the page, or fetched by live_telemetry.py
+function read(buf) {                                             // Ultralytics files carry the names of their classes and the input size as text at the end
+  const b = new Uint8Array(buf), t = new TextDecoder('latin1').decode(b.subarray(Math.max(0, b.length - 65536))), l = (t.match(/\{0: '[^}]*\}/g) || []).pop() || '', names = [...l.matchAll(/\d+: ["']([^"']*)["']/g)].map(m => m[1]), z = t.match(/\[(\d{3,4}), \d{3,4}\]/);
+  if (!names.length) throw new Error('no class names in this file: it has to be a YOLO model exported by Ultralytics'); return {names, size: z ? +z[1] : 640, free: /'dynamic': True/.test(t)}; }
+let have = '', loading = null;
+async function bytes(key, note) {
+  const M = MODELS[key]; const kept = await IDB.get('models', key).catch(() => null); if (kept) return kept.bytes || kept;
+  if (!M.file) throw new Error('Choose your .onnx file first.');
+  const get = async () => { const r = SERVED ? await fetch(M.file).then(r => r.ok ? r : null).catch(() => null) : await ownFile(M.file); if (!r) return null; note(`Loading ${M.short} …`); return r.arrayBuffer(); };
+  let b = await get(); if (b) return b;
+  if (SERVED && key === 'coco') { for (let i = 0; i < 600; i++) { const s = (await (await fetch(i ? '/models/state' : '/models', i ? {} : {method: 'POST', body: JSON.stringify({name: M.file})})).json())[M.file]; if (!s) break; if (s.error) throw new Error('Download failed: ' + s.error); if (s.here && (b = await get())) return b; note(`Downloading ${M.short}: ${s.size ? Math.round(s.done / s.size * 100) : 0} %`); await new Promise(f => setTimeout(f, 400)); } }
+  throw new Error(key === 'visdrone' ? 'The VisDrone model is not here yet. Choose your visdrone.onnx once, it stays in this browser. To make one: python tools/get_models.py visdrone' : 'The model file yolo11n.onnx is not next to this page. Choose it once, it stays in this browser.'); }
+X.ready = (note = () => {}) => {                                  // resolves when the chosen model can be asked; loads it only once
+  if (loading) return loading; if (have === S.model && W) return Promise.resolve(); const key = S.model;
+  return loading = (async () => { try { X.err = ''; const b = await bytes(key, note); const info = read(b); note(`Starting ${MODELS[key].short} …`); const o = new URLSearchParams(location.search), gpu = o.has('gpu') ? 2 : !o.has('cpu'), r = await ask({load: b.slice(0), lib: LIB, info, gpu}); X.info = info; X.ep = r.ep; have = key; X.names = info.names; $('detlist').replaceChildren(...info.names.map(n => new Option(nice(n)))); note(''); } finally { loading = null; } if (S.model !== key) return X.ready(note); })(); };
+X.has = async key => !!await IDB.get('models', key).catch(() => null) || SERVED && await fetch('/models/state').then(r => r.json()).then(j => !!(j[MODELS[key].file] || {}).here).catch(() => false);
+X.fit = async kind => { if (S.chosen) return; const key = ['dji', 'file'].includes(kind) && await X.has('visdrone') ? 'visdrone' : 'coco'; if (key !== S.model) { S.model = key; show(); } };          // until you choose one yourself
+X.use = async file => { const b = await file.arrayBuffer(), info = read(b), key = info.names.includes('awning-tricycle') ? 'visdrone' : info.names.length === 80 && info.names[0] === 'person' ? 'coco' : 'own'; await IDB.put('models', key, {bytes: b, name: file.name}).catch(() => {}); S.model = key; S.chosen = true; have = ''; keep(); show(); return key; };
+X.look = async (source, conf = S.conf) => { await X.ready(); const pic = await createImageBitmap(source), r = await ask({pic, conf}, [pic]); X.ms += (r.ms - X.ms) * (X.ms ? 0.2 : 1); return r; };
+const wanted = () => { const l = S.classes.toLowerCase().split(',').map(s => s.trim()).filter(Boolean); return l.length ? new Set(X.names.map((n, i) => l.includes(n) || l.includes(nice(n)) ? i : -1).filter(i => i >= 0)) : null; }; X.wanted = wanted;
+
+// ---- one number for each object as long as it is in the picture. Every look: where should it be now, which box is nearest, first the sure boxes, then the doubtful ones for objects already known
+class Tracker {
+  constructor(names) { Object.assign(this, {names, list: [], next: 1, t: null, gone: [], drift: [0, 0], done: []}); }
+  update(all, t, conf) {
+    const dt = this.t == null ? 0 : Math.max(1e-3, t - this.t), G = i => group(this.names[i]), age = Math.max(1, 5 * dt), fresh = [], closed = []; this.t = t; if (dt > 3) { closed.push(...this.close()); }
+    for (const o of this.list) { const v = o.hits > 1 ? [o.vx, o.vy] : this.drift; o.q = [o.b[0] + v[0] * (t - o.last), o.b[1] + v[1] * (t - o.last), o.b[2], o.b[3]]; }
+    const left = new Set(all.keys()), free = new Set(this.list), match = (ok, tight) => { const P = []; for (const i of left) { const d = all[i]; if (!ok(d)) continue; for (const o of free) { if (G(o.k) !== G(d[5]) || tight && !o.id) continue; const s = near(o.q, d) * (o.k === d[5] ? 1 : 0.85); if (s > 0.2) P.push([s, o, i]); } } P.sort((a, b) => b[0] - a[0]);
+      for (const [, o, i] of P) { if (!free.has(o) || !left.has(i)) continue; free.delete(o); left.delete(i); const d = all[i], h = Math.max(1e-3, t - o.last), f = o.hits > 1 ? 0.4 : 1; o.vx += ((d[0] + d[2] / 2 - o.b[0] - o.b[2] / 2) / h - o.vx) * f; o.vy += ((d[1] + d[3] / 2 - o.b[1] - o.b[3] / 2) / h - o.vy) * f; o.b = d.slice(0, 4); o.p = d[4]; o.votes[d[5]] = (o.votes[d[5]] || 0) + d[4]; o.k = +Object.keys(o.votes).reduce((a, b) => o.votes[b] > o.votes[a] ? b : a); o.hits++; o.last = t; if (d[4] > o.best) { o.best = d[4]; o.top = true; } if (!o.id && (o.hits >= 3 || o.hits >= 2 && dt > 0.3)) { o.id = this.next++; fresh.push(o); } } };
+    match(d => d[4] >= conf); match(d => d[4] < conf, true);
+    for (const i of left) { const d = all[i]; if (d[4] >= conf) this.list.push({id: 0, k: d[5], b: d.slice(0, 4), p: d[4], best: d[4], top: true, votes: {[d[5]]: d[4]}, vx: this.drift[0], vy: this.drift[1], hits: 1, first: t, last: t}); }
+    const v = this.list.filter(o => o.last === t && o.hits > 2), mid = k => { const l = v.map(o => o[k]).sort((a, b) => a - b); return l[l.length >> 1]; }; if (v.length > 3) this.drift = [mid('vx'), mid('vy')];          // how the picture itself moves: new objects start with it
+    this.list = this.list.filter(o => { const out = o.q && (o.q[0] > 1.02 || o.q[1] < -0.02 - o.q[3] || o.q[0] + o.q[2] < -0.02); if (t - o.last > (o.id ? age : dt * 1.5) || out && o.last < t) { if (o.id) { closed.push(o); this.done.push(o); } return false; } return true; });
+    return {seen: this.list.filter(o => o.last === t), fresh, closed}; }
+  close() { const l = this.list.filter(o => o.id); this.done.push(...l); this.list = []; return l; }
+  totals() { const T = {}; for (const o of [...this.done, ...this.list]) if (o.id) { const n = this.names[o.k]; T[n] = (T[n] || 0) + 1; } return T; } }
+function near(a, b) {                                             // 1 = same place and size; small objects may move by more than their own size between two looks
+  const w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]), h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]), A = a[2] * a[3], B = b[2] * b[3], i = w > 0 && h > 0 ? w * h : 0, u = i / (A + B - i), r = Math.min(A, B) / Math.max(A, B), d = Math.hypot(a[0] + a[2] / 2 - b[0] - b[2] / 2, a[1] + a[3] / 2 - b[1] - b[3] / 2) / Math.sqrt((A + B) / 2);
+  return Math.max(u, r > 0.35 ? 0.75 * (1 - d / 1.1) * Math.sqrt(r) : 0); }
+X.Tracker = Tracker;
+
+// ---- drawing: shared by the front window, the head-up display, recordings and the video tab
+X.paint = (g, list, ox, oy, pw, sc = 1) => {
+  const many = list.length > 14; g.save(); g.font = `600 ${Math.round(12 * sc)}px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.shadowBlur = 0; g.lineJoin = 'miter';
+  for (const o of list) { const [x, y, w, h] = o.b, X0 = ox + x * pw, Y0 = oy + y * pw, w1 = w * pw, h1 = h * pw, c = colour(o.n); g.strokeStyle = '#000a'; g.lineWidth = 3.5 * sc; g.strokeRect(X0, Y0, w1, h1); g.strokeStyle = c; g.lineWidth = (o.id ? 2 : 1) * sc; g.strokeRect(X0, Y0, w1, h1);
+    if (many && w1 < 38 * sc) continue; const t = o.id ? `${nice(o.n)} ${o.id}` : nice(o.n), tw = g.measureText(t).width + 8 * sc, th = 16 * sc, ty = Y0 - th >= oy ? Y0 - th : Y0 + h1; g.fillStyle = c; g.fillRect(X0 - sc, ty, tw, th); g.fillStyle = '#0b0f11'; g.fillText(t, X0 + 3 * sc, ty + th / 2 + 0.5); }
+  g.restore(); };
+const named = l => l.map(o => ({b: o.b, id: o.id, n: X.names[o.k], p: o.p}));
+
+// ---- live, on the front window
+const vid = $('vid'), box = (W, H) => { const r = (vid.videoWidth || 16) / (vid.videoHeight || 9), pw = Math.min(W, H * r), ph = pw / r; return {ox: (W - pw) / 2, oy: (H - ph) / 2, pw, ph}; };
+const picture = () => $('vidcard').classList.contains('on') && vid.videoWidth > 0 && vid.readyState >= 2, analog = () => SRC.kind === 'camera';
+let sc = null; function signal() {                                // an analog receiver without a signal shows one colour or snow: neighbouring points of a real picture are alike, those of snow are not
+  sc = sc || Object.assign(document.createElement('canvas'), {width: 320, height: 240}); const g = sc.getContext('2d', {willReadFrequently: true}), w = Math.min(320, vid.videoWidth >> 1), h = Math.min(240, vid.videoHeight >> 1); g.drawImage(vid, (vid.videoWidth - w) >> 1, (vid.videoHeight - h) >> 1, w, h, 0, 0, w, h); const p = g.getImageData(0, 0, w, h).data; let a = 0, b = 0, aa = 0, bb = 0, ab = 0, n = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w - 1; x += 2) { const i = (y * w + x) * 4 + 1, u = p[i], v = p[i + 4]; a += u; b += v; aa += u * u; bb += v * v; ab += u * v; n++; } const va = aa / n - (a / n) ** 2, vb = bb / n - (b / n) ** 2; if (Math.sqrt(va) < 5) return 'one colour'; return (ab / n - a * b / n / n) / Math.max(1e-6, Math.sqrt(va * vb)) < 0.8 ? 'snow' : ''; }
+let last = 0, sig = 0, beat = performance.now(), looks = 0, run = 0;
+async function live() {
+  const me = ++run; await X.fit(SRC.kind); if (me !== run) return;
+  if (SRC.kind === 'file' && FILM.R && S.model !== 'visdrone') { X.note = ''; X.replay = true; status.k = null; while (X.on && me === run && SRC.kind === 'file' && FILM.el) { X.dets = VIDEO.boxesAt(FILM.R, FILM.el.currentTime); draw(); await new Promise(f => setTimeout(f, 30)); } X.replay = false; if (X.on && me === run) return live(); return; }          // the example without the big model: what was counted beforehand
+  try { await X.ready(t => { X.note = t; status(); }); } catch (e) { X.err = e.message; X.set(false, true); status(); return; } X.note = ''; X.tr = new Tracker(X.names); X.events = [];
+  while (X.on && me === run) {
+    const t = performance.now(); if (!picture() || t - last < 1000 / S.rate - 4) { if (!picture()) { X.dets = []; draw(); } await new Promise(f => setTimeout(f, picture() ? 6 : 200)); continue; } last = t;
+    if (X.tr.names !== X.names) { X.tr = new Tracker(X.names); } if (S.signal && analog()) { if (t - sig > 400) { sig = t; X.lost = signal(); } } else X.lost = '';
+    if (X.lost) { X.dets = []; draw(); await new Promise(f => setTimeout(f, 100)); continue; }
+    try { const r = await X.look(vid, S.conf * 0.5), only = wanted(); if (!X.on || me !== run) break; const q = X.tr.update(only ? r.dets.filter(d => only.has(d[5])) : r.dets, t / 1000, S.conf); X.dets = named(q.seen.filter(o => o.p >= S.conf || o.id)); for (const [kind, l] of [['appear', q.fresh], ['leave', q.closed]]) for (const o of l) note(kind, o, r.ar); }
+    catch (e) { X.err = e.message; X.set(false, true); break; }
+    looks++; if (t - beat > 1000) { X.fps = looks * 1000 / (t - beat); looks = 0; beat = t; } draw(); }
+  if (me === run) { X.dets = []; draw(); } status(); }
+const note = (kind, o, ar) => { X.events.push({ts: new Date().toISOString(), event: kind, id: o.id, class: X.names[o.k], best_conf: +o.best.toFixed(3), seconds: +(o.last - o.first).toFixed(2), bbox: [o.b[0], o.b[1] / ar, o.b[2], o.b[3] / ar].map(v => +v.toFixed(4))}); if (X.events.length > 20000) X.events.splice(0, 1000); };
+function draw() { const c = $('detov'), g = c.clientWidth ? fitCanvas(c) : null; if (g && X.on && S.boxes) { const r = box(c.clientWidth, c.clientHeight); X.paint(g, X.dets, r.ox, r.oy, r.pw, Math.max(0.8, r.pw / 900)); } status(); }
+X.hud = (g, ox, oy, pw, s) => { if (X.on && S.boxes) X.paint(g, X.dets, ox, oy, pw, s); };
+let shown = 0; function status() {
+  const b = $('detbtn'); b.classList.toggle('ok', X.on && !X.note && !X.lost); b.classList.toggle('warn', !!(X.on && (X.note || X.lost))); b.setAttribute('aria-pressed', X.on); say('detbtn', !X.on ? 'Detection off' : X.note ? 'Loading …' : X.lost ? 'NO SIGNAL' : `Detection: ${X.dets.length}`); if (performance.now() - shown < 150 && X.on) return; shown = performance.now();
+  say('deton', X.on ? 'Turn off' : 'Turn on'); $('deton').classList.toggle('stop', X.on); say('detmsg', X.err || X.note || (X.lost ? `No signal (${X.lost})` : X.replay ? 'Example, counted beforehand with VisDrone' : X.on && !picture() ? 'No picture in the front window yet' : X.on ? X.ms > 500 ? `${(X.ms / 1000).toFixed(1)} s a look on the ${X.ep === 'cpu' ? 'processor' : X.ep}: too slow to follow live. The Video tab counts without hurry` : `${X.fps.toFixed(0)} looks/s, ${X.ms.toFixed(0)} ms each on the ${X.ep === 'cpu' ? 'processor' : X.ep}` : 'Works on every picture in the front window')); $('detmsg').classList.toggle('bad', !!X.err); $('detfile').hidden = !(X.err && /[Cc]hoose/.test(X.err)) && S.model !== 'own';
+  const T = X.replay ? Object.fromEntries(FILM.R.kinds.map(k => [k.n, k.count])) : X.tr ? X.tr.totals() : {}, now = {}; for (const o of X.dets) now[o.n] = (now[o.n] || 0) + 1; const k = [...new Set([...Object.keys(T), ...Object.keys(now)])].sort((a, b) => (T[b] || 0) - (T[a] || 0)), key = k.map(n => n + (now[n] || 0) + '/' + (T[n] || 0)).join(); if (status.k === key + X.on) return; status.k = key + X.on;
+  const chip = (n, t) => { const e = document.createElement('span'); e.style.setProperty('--c', colour(n)); e.textContent = `${nice(n)} ${t}`; return e; }; $('detsum').replaceChildren(...(X.on ? k.filter(n => now[n]).slice(0, 6).map(n => chip(n, now[n])) : [])); $('detcount').replaceChildren(...(k.length ? [Object.assign(document.createElement('tr'), {innerHTML: '<th></th><th>now</th><th>counted</th>'}), ...k.map(n => { const r = document.createElement('tr'); r.innerHTML = '<td></td><td></td><td></td>'; r.children[0].append(chip(n, '')); r.children[1].textContent = now[n] || 0; r.children[2].textContent = T[n] || 0; return r; })] : [])); $('detnone').hidden = !!k.length; }
+X.set = (on, quiet) => { if (on === X.on) return; X.on = on; if (on) { X.err = ''; live(); } else { run++; X.dets = []; X.note = X.lost = ''; draw(); } if (!quiet && window.slog) slog(on ? 'Object detection on' : 'Object detection off'); status(); };
+$('detbtn').onclick = $('deton').onclick = () => X.set(!X.on);
+
+// ---- settings: the same block here and in the video tab
+function block(el) { el.innerHTML = `<label>model<select data-k="model">${Object.entries(MODELS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('')}</select></label><label>sure enough from <b></b><input type="range" data-k="conf" min="0.1" max="0.9" step="0.05"></label><label>only these <input type="text" data-k="classes" placeholder="all, or: car, person" list="detlist"></label>`;
+  for (const e of el.querySelectorAll('[data-k]')) e.addEventListener(e.type === 'range' ? 'input' : 'change', () => { const k = e.dataset.k; S[k] = k === 'conf' ? +e.value : e.value; if (k === 'model') S.chosen = true; keep(); if (k === 'model') { X.err = ''; status.k = null; if (X.on) { X.set(false, true); X.set(true, true); } } show(); }); }
+function show() { for (const e of document.querySelectorAll('.detset [data-k]')) { if (document.activeElement !== e || e.type !== 'text') e.value = S[e.dataset.k]; const b = e.parentElement.querySelector('b'); if (b) b.textContent = Math.round(S.conf * 100) + ' %'; } $('detrate').value = S.rate; $('detratev').textContent = S.rate + ' a second'; $('detboxes').checked = S.boxes; $('detsig').checked = S.signal; status(); }
+for (const e of document.querySelectorAll('[data-block]')) block(e); $('detrate').oninput = () => { S.rate = +$('detrate').value; keep(); show(); }; $('detboxes').onchange = () => { S.boxes = $('detboxes').checked; keep(); draw(); }; $('detsig').onchange = () => { S.signal = $('detsig').checked; keep(); };
+for (const id of ['detonnx', 'vaonnx']) $(id).onchange = async () => { const f = $(id).files[0]; $(id).value = ''; if (!f) return; try { const k = await X.use(f); X.err = ''; if (window.slog) slog(`Detection model ${f.name} kept in this browser (${MODELS[k].short})`, 'ok'); if (id === 'detonnx') { X.set(false, true); X.set(true); } else VIDEO.say(`${MODELS[k].short} is ready`); } catch (e) { X.err = e.message; if (id === 'vaonnx') VIDEO.say(e.message, true); status(); } };
+$('detreset').onclick = () => { if (X.tr) X.tr = new Tracker(X.names); X.events = []; status.k = null; status(); };
+
+// ---- keep it: photo, video with or without boxes, list of events
+const stamp = () => new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-'), save = X.save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+const shot = (c, boxes) => { const g = c.getContext('2d'); g.drawImage(vid, 0, 0, c.width, c.height); if (boxes) X.paint(g, X.dets, 0, 0, c.width, Math.max(0.8, c.width / 1100)); };
+$('detsnap').onclick = () => { if (!picture()) { X.err = 'No picture in the front window yet'; status(); return; } const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; shot(c, S.boxes && X.on); c.toBlob(b => save(b, `picture-${stamp()}.png`)); };
+$('detevents').onclick = () => save(new Blob([X.events.map(e => JSON.stringify(e)).join('\n') + '\n'], {type: 'application/x-ndjson'}), `objects-${stamp()}.jsonl`);
+let rec = null; X.type = () => window.MediaRecorder && ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+$('detrec').onclick = () => {
+  if (rec) { rec.stop(); return; } if (!picture()) { X.err = 'No picture in the front window yet'; status(); return; } const c = document.createElement('canvas'), type = X.type(), parts = [], t0 = performance.now(), withBoxes = $('detrecbox').checked; if (!type) { X.err = 'This browser cannot record video.'; status(); return; } c.width = vid.videoWidth & ~1; c.height = vid.videoHeight & ~1; shot(c, false);
+  const tick = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); tick.onmessage = () => { if (picture()) shot(c, withBoxes && X.on); $('detrec').textContent = `Stop (${((performance.now() - t0) / 1000).toFixed(0)} s)`; };
+  rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 8e6}); rec.ondataavailable = e => e.data.size && parts.push(e.data); rec.onstop = () => { tick.terminate(); rec = null; $('detrec').textContent = 'Record video'; $('detrec').classList.remove('stop'); const b = X.film = new Blob(parts, {type: type.split(';')[0]}), name = `drone-${stamp()}.${/mp4/.test(type) ? 'mp4' : 'webm'}`; save(b, name); $('detana').hidden = false; $('detana').onclick = () => { showTab('vid'); VIDEO.open(new File([b], name, {type: b.type})); }; }; rec.start(1000); $('detrec').classList.add('stop'); };
+X.names = []; show(); return X; })();
+</script>
+<script id="gs-video">
+// ---- video analysis: every object of a video counted and listed. The video stays on this PC; the results are kept in this browser
+const VIDEO = window.VIDEO = (() => {
+const X = {R: null, busy: false}, v = $('vavid'), img = $('vaimg'), S = DETECT.S; let url = null, file = null, quit = false, still = false, liveT = null;
+const clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`, el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+X.say = (t, bad) => { $('vamsg').textContent = t; $('vamsg').classList.toggle('bad', !!bad); };
+const row = (cells, tag = 'td') => { const r = el('tr'); for (const c of cells) { const d = el(tag); if (c instanceof Node) d.append(c); else d.textContent = c ?? ''; r.append(d); } return r; }, chip = n => { const e = el('span', DETECT.nice(n), 'chip'); e.style.setProperty('--c', DETECT.colour(n)); return e; };
+
+// ---- open
+X.open = async (f, name) => {
+  if (!f) return; if (/\.json$/i.test(f.name || '')) { try { X.show(JSON.parse(await f.text())); if (X.R.example) await source(await FILM.traffic(), X.R.name); X.say('Analysis opened' + (X.R.example ? '' : '. Choose its video to see the boxes')); } catch (e) { X.say('Not an analysis of this page: ' + e.message, true); } return; }
+  file = f; const same = X.R && X.R.name === (name || f.name); if (!same) X.show(null); still = /^image\//.test(f.type); await source(URL.createObjectURL(f), name || f.name); };
+async function source(u, name) {
+  stopLive(); if (url && url !== FILM.kept) URL.revokeObjectURL(url); url = u; X.name = name; $('vabox').hidden = false; v.hidden = still; img.hidden = !still; $('varun').disabled = false; $('vatitle').textContent = name; $('varatel').hidden = $('vaplayl').hidden = still; $('varun').textContent = still ? 'Find the objects' : 'Analyse the whole video'; $('vafront').hidden = still;
+  try { await new Promise((ok, no) => { const e = still ? img : v; e.onerror = () => no(new Error('this browser cannot read the file' + (still ? '' : ' (H.265 from the drone? Try Edge, or convert it to H.264)'))); if (still) { e.onload = ok; } else { e.onloadeddata = ok; } e.src = u; }); X.say(still ? `${img.naturalWidth} × ${img.naturalHeight}` : `${clock(v.duration)}, ${v.videoWidth} × ${v.videoHeight}`); draw(); } catch (e) { X.say(e.message, true); $('varun').disabled = true; } }
+X.example = async () => { still = false; file = null; try { await source(await FILM.traffic(), 'City traffic'); } catch (e) { X.say(e.message, true); return; } try { const r = await ownFile('example-traffic.json'); if (r) { X.show(await r.json()); X.say('Counted beforehand with the VisDrone model. Press play, or analyse it yourself'); } } catch (e) {} v.play().catch(() => {}); };
+$('vafile').onchange = () => { const f = $('vafile').files[0]; $('vafile').value = ''; X.open(f); }; $('vaex').onclick = X.example;
+for (const e of ['dragover', 'dragenter']) $('vadrop').addEventListener(e, ev => { ev.preventDefault(); $('vadrop').classList.add('over'); }); for (const e of ['dragleave', 'drop']) $('vadrop').addEventListener(e, ev => { ev.preventDefault(); $('vadrop').classList.remove('over'); }); $('vadrop').addEventListener('drop', ev => X.open(ev.dataTransfer.files[0]));
+$('vafront').onclick = async () => { showTab('live'); FILM.play(file ? URL.createObjectURL(file) : await FILM.traffic(), X.name); };
+
+// ---- count: look at n pictures a second, follow every object, then join the pieces of objects that were hidden for a moment
+const seek = t => new Promise(ok => { const done = () => { clearTimeout(w); v.removeEventListener('seeked', done); ok(); }, w = setTimeout(done, 3000); v.addEventListener('seeked', done); v.currentTime = t; });
+$('varun').onclick = async () => {
+  if (X.busy) { quit = true; return; } stopLive(); X.busy = true; quit = false; v.pause(); $('varun').textContent = 'Stop'; const bar = $('vabar'); bar.hidden = false; bar.value = 0;
+  try {
+    await DETECT.fit('file'); await DETECT.ready(t => t && X.say(t)); const names = DETECT.names, only = DETECT.wanted(), tr = new DETECT.Tracker(names), F = [], A = new Map(), conf = S.conf, rate = +$('varate').value, dur = still ? 0 : v.duration, w = still ? img.naturalWidth : v.videoWidth, h = still ? img.naturalHeight : v.videoHeight, ar = h / w, n = still ? 1 : Math.max(1, Math.floor(dur * rate)), t0 = performance.now(), th = document.createElement('canvas'), tg = th.getContext('2d'); th.width = 96; th.height = 72;
+    for (let i = 0; i < n && !quit; i++) {
+      const t = still ? 0 : Math.min(dur - 0.02, (i + 0.5) / rate); if (!still) await seek(t); const pic = still ? img : v, r = await DETECT.look(pic, still ? conf : conf * 0.5), ds = only ? r.dets.filter(d => only.has(d[5])) : r.dets, q = still ? {seen: ds.map((d, k) => ({id: k + 1, k: d[5], b: d.slice(0, 4), p: d[4], best: d[4], first: 0, last: 0, hits: 1, top: true}))} : tr.update(ds, t, conf); if (still) tr.done = q.seen;
+      F.push([+t.toFixed(3), q.seen]); for (const o of q.seen) { if (!o.path) o.path = []; o.path.push([t, ...o.b]); if (o.top) { o.top = false; const [x, y, bw, bh] = o.b, s = Math.max(bw, bh * 96 / 72, 0.02) * 1.5, sx = Math.max(0, Math.min(1 - s, x + bw / 2 - s / 2)), sy = Math.max(0, Math.min(ar - s * 72 / 96, y + bh / 2 - s * 36 / 96)); tg.drawImage(pic, sx * w, sy * w, s * w, s * 72 / 96 * w, 0, 0, 96, 72); o.img = th.toDataURL('image/jpeg', 0.7); } }
+      X.R = null; paint(q.seen.filter(o => o.id || o.p >= conf).map(o => ({b: o.b, id: o.id, n: names[o.k]}))); bar.value = (i + 1) / n; const left = (performance.now() - t0) / (i + 1) * (n - i - 1) / 1000; if (!still) X.say(`${clock(t)} of ${clock(dur)}, ${r.ms.toFixed(0)} ms a look, ${left > 90 ? Math.round(left / 60) + ' min' : Math.ceil(left) + ' s'} left`); }
+    if (!still) tr.close(); if (!F.length) throw new Error('stopped'); const O = join(tr.done, names, still ? 1 : 1 / rate);
+    const R = {schema: 1, id: Date.now(), name: X.name, date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' '), model: S.model, only: S.classes, conf, rate, still, dur, w, h, looked: F.length, whole: !quit, times: F.map(f => f[0]), objects: O}; finish(R); X.show(R); await IDB.put('analyses', R.id, R).catch(() => {}); list(); X.say(`${O.length} objects in ${still ? 'this picture' : clock(quit ? F[F.length - 1][0] : dur) + ' of video'}${quit ? ', stopped early' : ''}. Kept in this browser`); if (!still) await seek(0); draw();
+  } catch (e) { X.say(e.message === 'stopped' ? 'Stopped before the first look' : e.message, true); $('vaonnxl').hidden = !/[Cc]hoose/.test(e.message); } finally { X.busy = false; bar.hidden = true; $('varun').textContent = still ? 'Find the objects' : 'Analyse the whole video'; } };
+// pieces that belong together: one ends, another of the same kind starts within two seconds where the first would be by then
+function join(done, names, step) {
+  const kind = o => (n => /^(car|van|truck|bus)$/.test(n) ? 'v' : /^(person|pedestrian|people)$/.test(n) ? 'p' : /^(motor|motorcycle|motorbike|bicycle|tricycle|awning-tricycle)$/.test(n) ? 'm' : n)(names[o.k]), L = done.filter(o => o.id && o.path).sort((a, b) => a.first - b.first), gone = new Set();
+  for (const a of L) { if (gone.has(a)) continue; for (;;) { let best = null, bs = 1.5; for (const b of L) { const g = b.first - a.last; if (b === a || gone.has(b) || g <= 0 || g > 2 || kind(a) !== kind(b)) continue; const p = [a.b[0] + a.b[2] / 2 + a.vx * g, a.b[1] + a.b[3] / 2 + a.vy * g], q = b.path[0], z = Math.sqrt(a.b[2] * a.b[3]), r = Math.sqrt(q[3] * q[4]) / z, d = Math.hypot(q[1] + q[3] / 2 - p[0], q[2] + q[4] / 2 - p[1]) / z; if (r > 0.5 && r < 2 && d < bs) { bs = d; best = b; } } if (!best) break; gone.add(best); a.path.push(...best.path); a.last = best.last; a.b = best.b; a.vx = best.vx; a.vy = best.vy; if (best.best > a.best) { a.best = best.best; a.img = best.img; } if (best.votes && a.votes) for (const k in best.votes) a.votes[k] = (a.votes[k] || 0) + best.votes[k]; } if (a.votes) a.k = +Object.keys(a.votes).reduce((p, q) => a.votes[q] > a.votes[p] ? q : p); }
+  return L.filter(o => !gone.has(o)).map((o, i) => ({id: i + 1, n: names[o.k], from: +o.first.toFixed(2), to: +o.last.toFixed(2), best: +o.best.toFixed(3), img: o.img, path: o.path.map(p => p.map((x, k) => +x.toFixed(k ? 4 : 2)))})); }
+function finish(R) {                                             // the numbers of the tables: per kind counted, most at once, average, and how many at every look
+  const T = R.times, C = {}, at = new Map(T.map((t, i) => [t.toFixed(2), i])); for (const o of R.objects) { const c = C[o.n] = C[o.n] || {n: o.n, count: 0, first: 1e9, best: 0, seconds: 0, line: new Array(T.length).fill(0)}; c.count++; c.first = Math.min(c.first, o.from); c.best = Math.max(c.best, o.best); c.seconds += o.to - o.from; for (const p of o.path) { const i = at.get(p[0].toFixed(2)); if (i != null) c.line[i]++; } }
+  R.kinds = Object.values(C).map(c => ({...c, seconds: +(c.seconds / c.count).toFixed(1), most: Math.max(...c.line), mean: +(c.line.reduce((a, b) => a + b, 0) / T.length).toFixed(1)})).sort((a, b) => b.count - a.count); }
+X.finish = finish;
+
+// ---- the boxes over the playing video: from the analysis, or fresh when there is none and "find objects while playing" is on
+const boxesAt = X.boxesAt = (R, t) => { const gap = R.still ? 1 : Math.max(0.25, 1.6 / R.rate), out = []; for (const o of R.objects) { if (!R.still && (t < o.from - gap / 2 || t > o.to + gap / 2)) continue; const P = o.path; let i = 0, j = P.length - 1; while (i < j) { const m = (i + j) >> 1; if (P[m][0] < t) i = m + 1; else j = m; } const b = P[i], a = P[Math.max(0, i - 1)]; if (!R.still && Math.min(Math.abs(b[0] - t), Math.abs(a[0] - t)) > gap) continue; const k = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 1; out.push({id: o.id, n: o.n, b: k < 1 && b[0] - a[0] > gap * 1.5 ? b.slice(1) : [1, 2, 3, 4].map(q => a[q] + (b[q] - a[q]) * k)}); } return out; };
+function paint(l) { const c = $('vaov'), g = fitCanvas(c); if (!g) return; const W = c.clientWidth, H = c.clientHeight, r = still ? img.naturalWidth / img.naturalHeight : v.videoWidth / v.videoHeight, pw = Math.min(W, H * r); if ($('vaboxes').checked) DETECT.paint(g, l, (W - pw) / 2, (H - pw / r) / 2, pw, Math.max(0.8, pw / 1000)); }
+function draw() { if (X.busy || $('t_vid').hidden) return; if (X.R) paint(boxesAt(X.R, still ? 0 : v.currentTime)); else if (!liveT) paint([]); cursor(); }
+let raf = 0; const roll = () => { cancelAnimationFrame(raf); draw(); if (!v.paused && !v.ended) raf = requestAnimationFrame(roll); }; for (const e of ['play', 'seeked', 'pause', 'timeupdate']) v.addEventListener(e, roll); window.addEventListener('resize', () => { if (!$('t_vid').hidden) { draw(); chart(); } });
+const stopLive = () => { if (liveT) { liveT.on = false; liveT = null; } };
+async function live() { if (X.R || X.busy || !$('vaplay').checked || liveT) return; const me = liveT = {on: true}; try { await DETECT.fit('file'); await DETECT.ready(t => t && X.say(t)); X.say(''); const tr = new DETECT.Tracker(DETECT.names); let was = -1; while (me.on && !v.paused && !v.ended) { if (v.currentTime === was) { await new Promise(f => setTimeout(f, 10)); continue; } was = v.currentTime; const r = await DETECT.look(v, S.conf * 0.5), only = DETECT.wanted(); if (!me.on) break; const q = tr.update(only ? r.dets.filter(d => only.has(d[5])) : r.dets, was, S.conf); paint(q.seen.filter(o => o.id || o.p >= S.conf).map(o => ({b: o.b, id: o.id, n: DETECT.names[o.k]}))); X.say(`${q.seen.length} objects in view, ${r.ms.toFixed(0)} ms a look`); } } catch (e) { X.say(e.message, true); $('vaonnxl').hidden = !/[Cc]hoose/.test(e.message); } if (liveT === me) liveT = null; }
+v.addEventListener('play', live); $('vaplay').onchange = () => { if ($('vaplay').checked) { if (!v.paused) live(); } else { stopLive(); draw(); } }; $('vaboxes').onchange = draw;
+
+// ---- the results
+X.show = R => {
+  X.R = R; $('vares').hidden = !R; if (!R) return; if (!R.kinds) finish(R); still = !!R.still; stopLive(); $('vahead').textContent = R.objects.length ? `${R.objects.length} objects counted` : 'Nothing found'; $('vasub').textContent = `${R.name}, ${R.date}, ${{coco: 'COCO', visdrone: 'VisDrone'}[R.model] || 'own model'}, sure enough from ${Math.round(R.conf * 100)} %${R.only ? ', only ' + R.only : ''}${R.still ? '' : `, ${R.rate} looks a second${R.whole ? '' : ', stopped early'}`}`;
+  $('vakinds').replaceChildren(row(['', 'counted', ...(R.still ? [] : ['most at once', 'on average', 'in view for'])], 'th'), ...R.kinds.map(k => row([chip(k.n), k.count, ...(R.still ? [] : [k.most, k.mean.toFixed(1), k.seconds.toFixed(1) + ' s'])]))); $('vachart').hidden = $('vatip').hidden = !!R.still; objects(); chart(); draw(); };
+let sortBy = 'from', kindOnly = ''; function objects() {
+  const R = X.R, l = R.objects.filter(o => !kindOnly || o.n === kindOnly).sort((a, b) => sortBy === 'long' ? (b.to - b.from) - (a.to - a.from) : sortBy === 'best' ? b.best - a.best : a.from - b.from), pick = $('vakind'); pick.replaceChildren(new Option('all kinds', ''), ...R.kinds.map(k => new Option(`${DETECT.nice(k.n)} (${k.count})`, k.n))); pick.value = R.kinds.some(k => k.n === kindOnly) ? kindOnly : ''; if (pick.value !== kindOnly) { kindOnly = ''; return objects(); }
+  $('vaobj').replaceChildren(...l.slice(0, 400).map(o => { const b = el('button', null, 'obj'), i = el('img'); i.loading = 'lazy'; i.alt = ''; if (o.img) i.src = o.img; b.append(i, chip(o.n), el('b', String(o.id)), el('small', R.still ? `${Math.round(o.best * 100)} %` : `${clock(o.from)}, ${(o.to - o.from).toFixed(1)} s`)); b.title = `${DETECT.nice(o.n)} ${o.id}: ${clock(o.from)} to ${clock(o.to)}, at best ${Math.round(o.best * 100)} % sure`; b.onclick = () => { if (url && !R.still) { v.pause(); v.currentTime = (o.from + o.to) / 2; $('vabox').scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }; return b; })); }
+$('vakind').onchange = () => { kindOnly = $('vakind').value; objects(); }; $('vasort').onchange = () => { sortBy = $('vasort').value; objects(); };
+// how many were in view: one lane for each kind, all on the same time axis
+const G = {l: 118, r: 40, h: 46, t: 6}; let hover = null; function chart() {
+  const R = X.R, c = $('vachart'); if (!R || R.still || !R.times.length) return; const K = R.kinds.slice(0, 6), css = getComputedStyle(document.body), ink = css.getPropertyValue('--ink'), mute = css.getPropertyValue('--mute'), line = css.getPropertyValue('--line'); c.style.height = K.length * G.h + 26 + 'px'; const g = fitCanvas(c); if (!g) return; const W = c.clientWidth, pw = W - G.l - G.r, end = R.whole ? R.dur : R.times[R.times.length - 1], X0 = t => G.l + t / end * pw; g.font = '13px "Segoe UI",sans-serif'; g.textBaseline = 'middle';
+  K.forEach((k, j) => { const y = G.t + j * G.h, h = G.h - 12, m = Math.max(1, k.most), Y = n => y + h - n / m * h; g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(G.l, y + h + 0.5); g.lineTo(W - G.r, y + h + 0.5); g.stroke(); g.beginPath(); g.moveTo(X0(R.times[0]), y + h); R.times.forEach((t, i) => g.lineTo(X0(t), Y(k.line[i]))); g.lineTo(X0(R.times[R.times.length - 1]), y + h); g.closePath(); g.fillStyle = DETECT.colour(k.n) + '40'; g.fill(); g.beginPath(); R.times.forEach((t, i) => g[i ? 'lineTo' : 'moveTo'](X0(t), Y(k.line[i]))); g.strokeStyle = DETECT.colour(k.n); g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(); g.fillStyle = ink; g.textAlign = 'left'; g.fillText(DETECT.nice(k.n), 0, y + h / 2); g.fillStyle = mute; g.textAlign = 'left'; g.fillText(String(m), W - G.r + 8, y + 6); });
+  const y1 = G.t + K.length * G.h, st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(s => end / s <= pw / 60) || 1200; g.fillStyle = mute; g.textAlign = 'center'; for (let t = 0; t <= end + 0.01; t += st) g.fillText(end >= 60 ? clock(t).replace(/\.0$/, '') : t + ' s', X0(t), y1 + 6); cursor(); }
+function cursor() { const R = X.R, m = $('vacur'), c = $('vachart'); if (!R || R.still || c.hidden) { m.hidden = true; return; } const end = R.whole ? R.dur : R.times[R.times.length - 1], t = hover ?? v.currentTime; m.hidden = false; m.style.left = G.l + Math.min(1, t / end) * (c.clientWidth - G.l - G.r) + 'px'; m.style.height = c.clientHeight - 20 + 'px'; let i = 0; while (i < R.times.length - 1 && Math.abs(R.times[i + 1] - t) < Math.abs(R.times[i] - t)) i++; $('vatip').textContent = `${clock(t)}: ` + (R.kinds.slice(0, 6).map(k => `${DETECT.nice(k.n)} ${k.line[i]}`).join(', ') || 'nothing'); }
+const timeAt = e => { const c = $('vachart'), r = c.getBoundingClientRect(), R = X.R, end = R.whole ? R.dur : R.times[R.times.length - 1]; return Math.max(0, Math.min(end, (e.clientX - r.left - G.l) / (r.width - G.l - G.r) * end)); }; $('vachart').onpointermove = e => { if (X.R) { hover = timeAt(e); cursor(); } }; $('vachart').onpointerleave = () => { hover = null; cursor(); }; $('vachart').onclick = e => { if (X.R && url) v.currentTime = timeAt(e); };
+
+// ---- take it along
+const base = () => X.R.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[^\w -]+/g, ' ').trim() || 'video', csv = r => r.map(c => c.map(x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x).join(',')).join('\r\n') + '\r\n';
+$('vacsv').onclick = () => DETECT.save(new Blob([csv([['id', 'kind', 'from_s', 'to_s', 'seconds', 'best_confidence'], ...X.R.objects.map(o => [o.id, o.n, o.from, o.to, (o.to - o.from).toFixed(2), o.best])])], {type: 'text/csv'}), base() + ' objects.csv');
+$('vasum').onclick = () => DETECT.save(new Blob([csv([['kind', 'counted', 'most_at_once', 'average_in_view', 'average_seconds', 'first_seen_s'], ...X.R.kinds.map(k => [k.n, k.count, k.most, k.mean, k.seconds, k.first])])], {type: 'text/csv'}), base() + ' counted.csv');
+$('vajsonl').onclick = () => DETECT.save(new Blob([X.R.objects.flatMap(o => [['appear', o.from, o.path[0]], ['leave', o.to, o.path[o.path.length - 1]]].map(([event, t, p]) => ({t, event, id: o.id, class: o.n, best_conf: o.best, bbox: p.slice(1).map((x, i) => Math.round(x * X.R.w))}))).sort((a, b) => a.t - b.t).map(e => JSON.stringify(e)).join('\n') + '\n'], {type: 'application/x-ndjson'}), base() + ' events.jsonl');
+$('vajson').onclick = () => DETECT.save(new Blob([JSON.stringify(X.R)], {type: 'application/json'}), base() + ' analysis.json');
+$('vavideo').onclick = async () => {                              // plays it once and records the picture with its boxes
+  if (!url || X.R.still || X.busy) { X.say('Choose the video of this analysis first', true); return; } const type = DETECT.type(); if (!type) { X.say('This browser cannot record video', true); return; } const c = document.createElement('canvas'), g = c.getContext('2d'), parts = [], b = $('vavideo'); c.width = v.videoWidth & ~1; c.height = v.videoHeight & ~1; const put = () => { g.drawImage(v, 0, 0, c.width, c.height); DETECT.paint(g, boxesAt(X.R, v.currentTime), 0, 0, c.width, Math.max(0.8, c.width / 1100)); };
+  await seek(0); put(); const rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 8e6}); rec.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise(ok => { rec.onstop = ok; }), tick = setInterval(() => { put(); b.textContent = `${clock(v.currentTime)} of ${clock(v.duration)}`; }, 33); rec.start(1000); await v.play(); await new Promise(ok => { v.addEventListener('ended', ok, {once: true}); v.addEventListener('pause', ok, {once: true}); }); clearInterval(tick); rec.stop(); await done; b.textContent = 'Video with boxes'; DETECT.save(X.film = new Blob(parts, {type: type.split(';')[0]}), base() + ' objects.' + (/mp4/.test(type) ? 'mp4' : 'webm')); };
+async function list() {
+  const keys = await IDB.keys('analyses').catch(() => []), all = (await Promise.all(keys.map(k => IDB.get('analyses', k).catch(() => null)))).filter(Boolean).sort((a, b) => b.id - a.id); $('valistc').hidden = !all.length;
+  $('valist').replaceChildren(row(['video', 'when', 'model', 'length', 'counted', ''], 'th'), ...all.map(R => { const o = el('button', R.name), d = el('button', 'Delete'); o.onclick = () => { if (X.name !== R.name) { stopLive(); v.pause(); url = null; $('vabox').hidden = true; $('varun').disabled = true; } X.show(R); X.say(X.name === R.name ? '' : `Opened from the list. Choose ${R.name} again to see the picture`); }; d.onclick = async () => { if (!confirmDel(d)) return; await IDB.del('analyses', R.id); list(); }; return row([o, R.date, {coco: 'COCO', visdrone: 'VisDrone'}[R.model] || 'own', R.still ? 'photo' : clock(R.dur), (R.kinds || []).slice(0, 4).map(k => `${k.count} ${DETECT.nice(k.n)}`).join(', ') || 'nothing', d]); })); }
+X.list = list; X.draw = () => { draw(); chart(); }; list(); return X; })();
 </script>
 <script id="gs-update">
 // ---- the Update tab: radio files onto the SD card, settings into the quad. Always: keep the old state first, write, read back, compare, write it down.

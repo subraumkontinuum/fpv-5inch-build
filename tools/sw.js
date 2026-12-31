@@ -7,7 +7,7 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c =>
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.pathname.endsWith('/data.json') || u.pathname.endsWith('/cmd')) return;
+  if (e.request.method !== 'GET' || /\/(data\.json|cmd|stream|dji\/.*|models\/.*|visdrone\.onnx|example-traffic\.mp4)$/.test(u.pathname)) return;     // streams never end: keeping a copy would fill the memory
   if (u.hostname === 'unpkg.com')            // library: from the cache first
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(n => { caches.open(CACHE).then(c => c.put(e.request, n.clone())); return n; })));
   else if (u.origin === location.origin)    // the page: newest from the network, the kept copy when offline
