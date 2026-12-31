@@ -41,6 +41,8 @@ jobs:
         run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
       - name: Gate memory (courses it has never seen, wind, broken and late picture)
         run: python site-tools/memory_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Own place from the picture (no position from the simulator, wrong assumptions, analog picture)
+        run: python site-tools/place_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Gate eye (pictures from the game window label themselves, gates without a colour)
         run: python site-tools/gate_eye_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Update tab (SD card and quad as stand-ins)

@@ -7,11 +7,11 @@ Who else lets an AI fly an FPV drone, and how far is their technology? Seventeen
 **What it shows (2026-12-31, evening):**
 
 - **The top is no longer only universities.** Sulimo came fifth in the AI Grand Prix, and its whole code is public.
-- **Flying for real makes the difference.** The first seven have all done it. This project has the parts (networks, gate memory, a simulator measured on the real quads), but its AI has not flown a real quad yet: 13th place with 11 points.
+- **Flying for real makes the difference.** The first six have all done it. This project comes right behind them, first of those that fly in a simulator only: 7th place with 13 points.
 - **The same quad as here hovers by itself already:** vision-autopilot held a Meteor75 Pro II for more than two minutes on 2026-12-30.
-- **One recipe has won through:** a small network finds the *corners* of the gates, a filter works out the place from them and from the sticks already sent, a second small network flies. tAInyPilot, IO-dronez, autonomous-drone and autonomous-fpv-drone-racing all do it like that. Here the first and the last part exist, the filter in the middle still gets its speed from the simulator.
+- **One recipe has won through:** a small network finds the *corners* of the gates, a filter works out the place from them and from the sticks already sent, a second small network flies. tAInyPilot, IO-dronez, autonomous-drone and autonomous-fpv-drone-racing all do it like that. Since this evening this project has the filter in the middle too ([how](34-ai-pilot.md#own-place-from-the-picture)); instead of corners it uses the edges of the frame.
 
-Compared with the list of the morning: seven projects more, and new points for tAInyPilot and vision-autopilot. This project fell from 8th to 13th without having become worse; the others are quick.
+Compared with the list of the morning: seven projects more, and new points for tAInyPilot and vision-autopilot. That pushed this project from 8th to 13th; the filter was the answer to it.
 
 ## The questions
 
@@ -42,13 +42,13 @@ The last column holds the answers in the order of the questions above: ● yes, 
 | 4 | [tAInyPilot](https://www.youtube.com/@saqoosha) | 15 | ten laps of four gates, power loops; technology as two followers describe it | `●●●●●●◐○○` |
 | 5 | [AilotFPV](https://www.ailotfpv.com/) | 14 to 16 | a computer beside the course flies the drone | `●●●◐?●●◐○` |
 | 6 | [groundbrain](https://github.com/starman-tech/groundbrain) | 13 | 69 take-offs, 30 holds of 20 s and more, 17 landings by itself | `●●○◐●○●○●` |
-| 7 | [EE>>>SWE](https://www.dronecamps.com/news/ai-grand-prix-ohio-autonomous-racing) | 12 to 18 | won the AI Grand Prix on 2026-12-11: 20 gates in 14.62 s | `●●●??●?●○` |
-| 8 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | 12 | 1.4 % failed races in 14,336 flights | `○●●●●◐◐○●` |
-| 9 | [autonomous-drone](https://github.com/benjaminrisbey/autonomous-drone) | 12 | RaceGOW tracks by camera, ten clean laps in 97 of 100 simulated tries | `○●●●●◐◐○●` |
-| 10 | [IO-dronez](https://github.com/harveymoon/IO-dronez) | 12 | gate corners, filter and network after the example of tAInyPilot | `○●●●●◐◐○●` |
-| 11 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | 11 | network inside Betaflight, markers on the wall | `●◐●○◐○◐◐◐` |
-| 12 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | 11 | since 2026-12-30 with throttle: holds of 138 and 115 s | `●●○◐◐○◐○●` |
-| 13 | **this project** | 11 | flies in simulators; speed and position still come from their telemetry | `○◐●●◐◐●○●` |
+| 7 | **this project** | 13 | unknown courses by camera alone, without a position; in the simulator | `○●●●●◐●○●` |
+| 8 | [EE>>>SWE](https://www.dronecamps.com/news/ai-grand-prix-ohio-autonomous-racing) | 12 to 18 | won the AI Grand Prix on 2026-12-11: 20 gates in 14.62 s | `●●●??●?●○` |
+| 9 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | 12 | 1.4 % failed races in 14,336 flights | `○●●●●◐◐○●` |
+| 10 | [autonomous-drone](https://github.com/benjaminrisbey/autonomous-drone) | 12 | RaceGOW tracks by camera, ten clean laps in 97 of 100 simulated tries | `○●●●●◐◐○●` |
+| 11 | [IO-dronez](https://github.com/harveymoon/IO-dronez) | 12 | gate corners, filter and network after the example of tAInyPilot | `○●●●●◐◐○●` |
+| 12 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | 11 | network inside Betaflight, markers on the wall | `●◐●○◐○◐◐◐` |
+| 13 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | 11 | since 2026-12-30 with throttle: holds of 138 and 115 s | `●●○◐◐○◐○●` |
 | 14 | [haltere](https://github.com/skulitom/haltere) | 10 | a network wired like a fruit fly's brain, finishes one of three races | `○◐●●◐◐◐○●` |
 | 15 | [Deep Whoop Racing](https://github.com/AAPPHH/tinywhoop_bc_racing) | 9 to 11 | gate masks like here, 2 billion steps of training | `○●●◐?◐◐○●` |
 | 16 | [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | 9 | beats every bot in Liftoff on two tracks; knows the track from its file | `○◐●●◐◐◐○◐` |
@@ -94,8 +94,7 @@ We picked these rows ourselves, so of course they suit us. That is why there are
 
 | Step | Points | Where it stands |
 |---|---|---|
-| Hold position on the real Meteor75, then a gate | up to 4 | works in the simulator with the real picture delay, [test plan](34-ai-pilot.md#hold-position-on-the-whoop) and safety rules are ready, first test without props. 15 points would be level with tAInyPilot |
-| Position without the simulator's telemetry | 1 to 2 | the way is known now: gate corners, their real size, and the sticks already sent ([plan](26-roadmap.md#2-ai-on-the-meteor75)) |
+| Hold position on the real Meteor75, then a gate | up to 4 | works in the simulator with the real picture delay, [test plan](34-ai-pilot.md#hold-position-on-the-whoop) and safety rules are ready, first test without props. 17 points would be 4th place |
 | Computing on board | 1 to 2 | not planned for the whoop (35 g); possible on the Argus |
 
 ---

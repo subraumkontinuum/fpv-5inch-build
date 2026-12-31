@@ -169,7 +169,7 @@ station(1960, 925, 'DJI drone', ['streams over the phone', 'and Wi-Fi (RTMP)'], 
 station(2040, CPT, 'Finds and counts', ['cars and people, live', 'and in your own videos'], '40-object-detection/', 'below')
 station(2230, AI, 'Picture', ['camera, game', 'or simulator'], '30-ground-station/#fpv-video-on-the-same-page', 'left-up', wide=6)
 station(1960, AI, 'Sees', ['a colour, a marked object,', 'gates of any colour'], '34-ai-pilot/#the-gate-eye', state='sim')
-station(1700, AI, 'Remembers', ['where the gates stand, the wind,', 'the picture it has to hold'], '34-ai-pilot/#gate-memory', state='sim')
+station(1700, AI, 'Remembers', ['where it is and where the gates', 'stand, the wind, a picture to hold'], '34-ai-pilot/#gate-memory', state='sim')
 station(1440, AI, 'Decides', ['rules, trained networks,', 'hold position'], '34-ai-pilot/', state='sim')
 station(1180, AI, 'Limits', ['at most 30 % stick,', 'your stick or SB wins'], '34-ai-pilot/#safety-rules-all-stages', state='sim')
 station(1700, SIM, 'Built-in simulator', ['five courses, RaceGOW tracks, a room, the cube;', 'wind, a broken picture, late sticks'], '30-ground-station/#built-in-simulator')

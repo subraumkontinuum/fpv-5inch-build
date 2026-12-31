@@ -48,7 +48,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 |---|---|---|---|
 | Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](34-ai-pilot.md#the-gate-eye) |
 | Names | cars, people and more, each with a number; for the pilot's eyes, the AI does not use it yet (on the poster: *Finds and counts*) | `gs-detect`, `gs-dji` | [object detection](40-object-detection.md) |
-| Remembers | where the gates stand, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
+| Remembers | where the gates stand and where it is itself, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-place`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [own place](34-ai-pilot.md#own-place-from-the-picture), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
 | Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
 | Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules-all-stages) |
 | Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge), [real quad](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio) |

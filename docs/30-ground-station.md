@@ -224,7 +224,8 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **The room:** a whoop 2 m in front of a shelf, with a **draught** and a trim error that carry it away, a noisy camera picture 166 ms late and screen texts, for [Hold position](#hold-position).
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
-- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
+- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, a noisy **analog picture**, or all of it.
+- **AI is told:** *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates in the picture ([how](34-ai-pilot.md#own-place-from-the-picture)). The displays keep showing the truth.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *Fine tuning*.
 
 The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.

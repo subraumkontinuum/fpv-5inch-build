@@ -246,7 +246,50 @@ The rules pilot used to know only the gate it saw: out of the picture meant stop
 
 The trained network gets the remembered gates drawn into its small picture. That helps, and it is the fastest of them, but it loses more flights than the rules: **for Liftoff take *Fly through gates* with the memory on.** Check: [`site-tools/memory_test.py`](../site-tools/memory_test.py) (`--compare` makes the table).
 
-**Limit:** it needs the quad's position. The simulators send it, the Meteor75 has none, so on the real whoop the memory is off.
+**Limit:** it needs the quad's position. Simulators send it, the Meteor75 has none. For that there is the next part.
+
+### Own place from the picture
+
+![One flight from above: where it really flew, where the filter believed it was, and where the sent sticks alone would put it. Right: the noisy picture it gets and the frames it expects in it](images/ai-own-place.png)
+
+The whoop has no GPS and no height sensor, and its attitude arrives about once a second. Since 2026-12-31 the page works out **where the quad is, how fast and how high** from what is left: the sticks that were sent and the gates in the picture (script `gs-place` in [`live_telemetry.html`](../tools/live_telemetry.html), written from scratch; the idea comes from [IO-dronez and autonomous-drone](#similar-projects)).
+
+1. **Fly ahead:** a model of the quad ([measured](#the-flight-model)) flies the sent sticks, from one picture to the next.
+2. **Compare:** for every gate it knows, it looks along 40 spots of the frame how far the real edge lies beside the expected one, and pulls its guess there. A gate that is cut off or half covered still helps.
+3. **Learn on the way:** how strong the quad is, how it is trimmed, which way the air pushes. New gates join the map by themselves; the [gate memory](#gate-memory) flies by that map.
+
+**Try it:** built-in simulator, *AI is told*: **like the whoop**, and *trouble*: **analog picture**. The small picture *What the AI sees* shows in blue where it expects the frames.
+
+**Clean flights** on courses that were not used while building it, ten gates each, 12 km/h, up to 60 s:
+
+| | Told everything | **Like the whoop** | Like the whoop, and everything it assumes about the quad is wrong |
+|---|---|---|---|
+| nothing in the way | 11 of 12 | **11 of 12** | 9 of 12 |
+| picture breaks off | 11 of 12 | **11 of 12** | 10 of 12 |
+| wind | 12 of 12 | **11 of 12** | 11 of 12 |
+| sticks 133 ms late | 11 of 12 | **11 of 12** | 10 of 12 |
+| all of it | 12 of 12 | **11 of 12** | 9 of 12 |
+| together | 57 of 60 | **55 of 60** | 49 of 60 |
+| the 60 flights of the gate memory's table | 58 of 60 | **59 of 60** | |
+| noisy analog picture | 10 of 12 | **11 of 12** | 11 of 12 |
+| analog picture and all of it | 8 of 12 | **10 of 12** | 7 of 12 |
+
+The mark was set before the first flight: at least 48 of 60, otherwise it would have been thrown out again. "Wrong" means another mistake in every flight: thrust up to 15 %, drag 40 %, response 25 %, delay 30 ms, camera 2° of tilt and 4° of field of view. Differences of one or two flights are chance.
+
+- **Without the filter** and without a position the AI does not even take off.
+- **How exact:** 2 cm beside the truth at the gate, 5 cm from 3 to 6 m away, 12 cm from 6 to 12 m (half of the time better than that; 95 %: 9, 23 and 52 cm). With wrong assumptions three to four times as much, and then it trusts itself too much: only about half of the errors stay within the ± that the page shows, instead of 9 out of 10.
+- **Its map may be off, the gates are hit all the same.** In the picture above the lens was assumed wrong on purpose, so the map got too big, 3 m at the end. The gates are on the same map, so that does not matter.
+- **Also flown:** Meteor75 8 of 8, Acro 6 of 6, handed over in flight 6 of 6, three minutes of laps on the oval and the race track, both trained networks. Lap times as with a position (race track 62.9 s, with position 63.4 s). It takes about 3 ms a picture.
+- **What goes wrong:** where two parts of a course cross, it sometimes takes the wrong gate next (course 26 of the table, with a position too). Without a plan nobody can know the order.
+
+| Learned while building it | |
+|---|---|
+| **A gate turned left looks like one turned right.** Beyond about 8 m the picture cannot tell. The first version settled for one side, was wrong half of the time and pulled its own place along: 0 of 8 flights | both sides are laid over the picture until one clearly fits better; until then the gate is flown at straight |
+| Telemetry was thrown away when it disagreed too much, which is just when it is needed | the attitude always counts |
+| A gate that moves by a few centimetres on the map while the quad flies through it was never "passed" | remembered on which side of the gate the quad was before |
+| The first test with a noisy picture was perfect, because the noise never reached the picture | the test now asks the page whether it knows the setting |
+
+**Not on the real quad yet, and not switched on there.** What is different in the room: a lens that bends lines, pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
 
 ### The gate eye
 

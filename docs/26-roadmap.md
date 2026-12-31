@@ -55,8 +55,10 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
-- [ ] **Place from the picture, not from the simulator:** corners of the gates (the [gate eye](34-ai-pilot.md#the-gate-eye) finds them), their known size, and a filter that flies the sent sticks ahead and learns thrust and delay by itself ([who does it](39-projects-compared.md)). First in the built-in simulator with its telemetry switched off
-- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
+- [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](34-ai-pilot.md#own-place-from-the-picture))
+- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
+- [ ] For that the page needs: lens of the real camera measured (it bends lines), filter in watching mode with the Pocket's sticks
+- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
 - [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](30-ground-station.md#racegow-tracks))
@@ -144,7 +146,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
 | 2026-12-29 | Meteor75 set up and [flown](36-meteor75-flight-log-2026-12-29.md); Pocket connected to the page ([driver fix](30-ground-station.md#windows-driver-for-the-pocket)), sticks live; video delay measured: 59 ms |
 | 2026-12-30 | Network for late sticks, [gate memory](34-ai-pilot.md#gate-memory), gate eye, flight model from the real logs, hold position in the simulator |
-| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared |
+| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared; the AI flies [without a position](34-ai-pilot.md#own-place-from-the-picture) |
 
 ---
 

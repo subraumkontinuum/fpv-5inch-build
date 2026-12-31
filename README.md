@@ -57,6 +57,10 @@ Practised after ten to twelve tries; every run learns differently. In Acro the A
 
 ![The same unknown course with wind, a broken and late picture: lost after three gates without memory, all ten with it](docs/images/ai-gate-memory.png)
 
+**It finds its own place.** The whoop has no GPS and no height sensor. So the page works out where it is from the sticks that were sent and from the gates in the picture, 2 cm exact at the gate, even with a noisy analog picture. 114 of 120 flights over courses it had never seen were clean, without being told place, height or speed; in the simulator so far ([how and all numbers](docs/34-ai-pilot.md#own-place-from-the-picture)).
+
+![One flight from above: where it really flew and where the filter believed it was](docs/images/ai-own-place.png)
+
 **The cube.** Saqoosha's tube cube in its real size, for the Meteor75 indoors: 61 cm wide, in on one side and out on the next. The network flies it lap after lap without touching a pipe, **1.6 s** a lap ([try it](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin), [how](docs/30-ground-station.md#the-cube)). Next: build it for real ([parts](docs/34-ai-pilot.md#building-the-real-cube)) and let the whoop fly.
 
 ![The network flies through the cube](docs/images/ai-cube-flying.webp)
@@ -67,7 +71,7 @@ Practised after ten to twelve tries; every run learns differently. In Acro the A
 
 ![The line pilot flies track 2, seen from the whoop](docs/images/racegow-flying.webp)
 
-**Where does this stand among others?** [Seventeen AI drone projects compared](docs/39-projects-compared.md): ahead are those whose AI has flown for real. This one is 13th until it has done that too; around the AI it offers more than the others.
+**Where does this stand among others?** [Seventeen AI drone projects compared](docs/39-projects-compared.md): ahead are those whose AI has flown for real. This one is 7th, the first of those in a simulator only; around the AI it offers more than the others.
 
 Next: the first steering test on the real whoop with its props off, gates in Liftoff, longer training on the homelab GPU ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
 
@@ -122,7 +126,7 @@ All of them share the radio, one switch layout, the [base configuration](config/
 | **Meteor75 Pro II** | arrived, set up and flown on the same day; Acro on a switch ([first pictures and numbers](docs/33-meteor75-pro-ii.md)) | check that the drift is gone, then Acro |
 | **Argus 5in** | parts arriving | build on Betaflight 2026.12 with a hold button |
 | **Ground station** | connected to the real Pocket, sticks live, video at 59 ms; radio and quads updated from the page; object detection and video analysis | telemetry of the whoop in flight, first stream from the DJI drone, first real update |
-| **AI** | flies every course of the built-in simulator and holds a whoop in place from its camera picture; Liftoff connected. **Not flown on a real quad yet** | hold position: watch only, then props off, then hover |
+| **AI** | flies every course of the built-in simulator and holds a whoop in place from its camera picture and flies courses without being told its position; Liftoff connected. **Not flown on a real quad yet** | hold position: watch only, then props off, then hover |
 
 In order, with everything that is open: [plan](docs/26-roadmap.md).
 

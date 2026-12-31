@@ -9,6 +9,7 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Question | Answer |
 |---|---|
 | Does it help to remember the gates? | yes: 58 of 60 flights without a mistake instead of 32 ([chart](#gate-memory)) |
+| Can the AI fly without being told where it is? | yes, in the simulator: 59 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](34-ai-pilot.md#own-place-from-the-picture)) |
 | What throws a trained network off? | late sticks, hardly anything else ([chart](#late-sticks)) |
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
@@ -123,6 +124,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | Test | What it proves |
 |---|---|
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
+| [`place_test.py`](../site-tools/place_test.py) `--compare --seeds 21-32` | flying without a position: the table; `--wrong 1` with wrong assumptions about the quad, `--sense full` with a position, `--draw` for the picture |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |

@@ -95,7 +95,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 |---|---|---|---|
 | Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](34-ai-pilot.md#the-gate-eye) |
 | Names | cars, people and more, each with a number; for the pilot's eyes, the AI does not use it yet (on the poster: *Finds and counts*) | `gs-detect`, `gs-dji` | [object detection](40-object-detection.md) |
-| Remembers | where the gates stand, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
+| Remembers | where the gates stand and where it is itself, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-place`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [own place](34-ai-pilot.md#own-place-from-the-picture), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
 | Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
 | Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules-all-stages) |
 | Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge), [real quad](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio) |
@@ -127,6 +127,7 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Question | Answer |
 |---|---|
 | Does it help to remember the gates? | yes: 58 of 60 flights without a mistake instead of 32 ([chart](#gate-memory)) |
+| Can the AI fly without being told where it is? | yes, in the simulator: 59 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](34-ai-pilot.md#own-place-from-the-picture)) |
 | What throws a trained network off? | late sticks, hardly anything else ([chart](#late-sticks)) |
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
@@ -241,6 +242,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | Test | What it proves |
 |---|---|
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
+| [`place_test.py`](../site-tools/place_test.py) `--compare --seeds 21-32` | flying without a position: the table; `--wrong 1` with wrong assumptions about the quad, `--sense full` with a position, `--draw` for the picture |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
@@ -269,11 +271,11 @@ Who else lets an AI fly an FPV drone, and how far is their technology? Seventeen
 **What it shows (2026-12-31, evening):**
 
 - **The top is no longer only universities.** Sulimo came fifth in the AI Grand Prix, and its whole code is public.
-- **Flying for real makes the difference.** The first seven have all done it. This project has the parts (networks, gate memory, a simulator measured on the real quads), but its AI has not flown a real quad yet: 13th place with 11 points.
+- **Flying for real makes the difference.** The first six have all done it. This project comes right behind them, first of those that fly in a simulator only: 7th place with 13 points.
 - **The same quad as here hovers by itself already:** vision-autopilot held a Meteor75 Pro II for more than two minutes on 2026-12-30.
-- **One recipe has won through:** a small network finds the *corners* of the gates, a filter works out the place from them and from the sticks already sent, a second small network flies. tAInyPilot, IO-dronez, autonomous-drone and autonomous-fpv-drone-racing all do it like that. Here the first and the last part exist, the filter in the middle still gets its speed from the simulator.
+- **One recipe has won through:** a small network finds the *corners* of the gates, a filter works out the place from them and from the sticks already sent, a second small network flies. tAInyPilot, IO-dronez, autonomous-drone and autonomous-fpv-drone-racing all do it like that. Since this evening this project has the filter in the middle too ([how](34-ai-pilot.md#own-place-from-the-picture)); instead of corners it uses the edges of the frame.
 
-Compared with the list of the morning: seven projects more, and new points for tAInyPilot and vision-autopilot. This project fell from 8th to 13th without having become worse; the others are quick.
+Compared with the list of the morning: seven projects more, and new points for tAInyPilot and vision-autopilot. That pushed this project from 8th to 13th; the filter was the answer to it.
 
 ### The questions
 
@@ -304,13 +306,13 @@ The last column holds the answers in the order of the questions above: ● yes, 
 | 4 | [tAInyPilot](https://www.youtube.com/@saqoosha) | 15 | ten laps of four gates, power loops; technology as two followers describe it | `●●●●●●◐○○` |
 | 5 | [AilotFPV](https://www.ailotfpv.com/) | 14 to 16 | a computer beside the course flies the drone | `●●●◐?●●◐○` |
 | 6 | [groundbrain](https://github.com/starman-tech/groundbrain) | 13 | 69 take-offs, 30 holds of 20 s and more, 17 landings by itself | `●●○◐●○●○●` |
-| 7 | [EE>>>SWE](https://www.dronecamps.com/news/ai-grand-prix-ohio-autonomous-racing) | 12 to 18 | won the AI Grand Prix on 2026-12-11: 20 gates in 14.62 s | `●●●??●?●○` |
-| 8 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | 12 | 1.4 % failed races in 14,336 flights | `○●●●●◐◐○●` |
-| 9 | [autonomous-drone](https://github.com/benjaminrisbey/autonomous-drone) | 12 | RaceGOW tracks by camera, ten clean laps in 97 of 100 simulated tries | `○●●●●◐◐○●` |
-| 10 | [IO-dronez](https://github.com/harveymoon/IO-dronez) | 12 | gate corners, filter and network after the example of tAInyPilot | `○●●●●◐◐○●` |
-| 11 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | 11 | network inside Betaflight, markers on the wall | `●◐●○◐○◐◐◐` |
-| 12 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | 11 | since 2026-12-30 with throttle: holds of 138 and 115 s | `●●○◐◐○◐○●` |
-| 13 | **this project** | 11 | flies in simulators; speed and position still come from their telemetry | `○◐●●◐◐●○●` |
+| 7 | **this project** | 13 | unknown courses by camera alone, without a position; in the simulator | `○●●●●◐●○●` |
+| 8 | [EE>>>SWE](https://www.dronecamps.com/news/ai-grand-prix-ohio-autonomous-racing) | 12 to 18 | won the AI Grand Prix on 2026-12-11: 20 gates in 14.62 s | `●●●??●?●○` |
+| 9 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | 12 | 1.4 % failed races in 14,336 flights | `○●●●●◐◐○●` |
+| 10 | [autonomous-drone](https://github.com/benjaminrisbey/autonomous-drone) | 12 | RaceGOW tracks by camera, ten clean laps in 97 of 100 simulated tries | `○●●●●◐◐○●` |
+| 11 | [IO-dronez](https://github.com/harveymoon/IO-dronez) | 12 | gate corners, filter and network after the example of tAInyPilot | `○●●●●◐◐○●` |
+| 12 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | 11 | network inside Betaflight, markers on the wall | `●◐●○◐○◐◐◐` |
+| 13 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | 11 | since 2026-12-30 with throttle: holds of 138 and 115 s | `●●○◐◐○◐○●` |
 | 14 | [haltere](https://github.com/skulitom/haltere) | 10 | a network wired like a fruit fly's brain, finishes one of three races | `○◐●●◐◐◐○●` |
 | 15 | [Deep Whoop Racing](https://github.com/AAPPHH/tinywhoop_bc_racing) | 9 to 11 | gate masks like here, 2 billion steps of training | `○●●◐?◐◐○●` |
 | 16 | [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | 9 | beats every bot in Liftoff on two tracks; knows the track from its file | `○◐●●◐◐◐○◐` |
@@ -356,8 +358,7 @@ We picked these rows ourselves, so of course they suit us. That is why there are
 
 | Step | Points | Where it stands |
 |---|---|---|
-| Hold position on the real Meteor75, then a gate | up to 4 | works in the simulator with the real picture delay, [test plan](34-ai-pilot.md#hold-position-on-the-whoop) and safety rules are ready, first test without props. 15 points would be level with tAInyPilot |
-| Position without the simulator's telemetry | 1 to 2 | the way is known now: gate corners, their real size, and the sticks already sent ([plan](26-roadmap.md#2-ai-on-the-meteor75)) |
+| Hold position on the real Meteor75, then a gate | up to 4 | works in the simulator with the real picture delay, [test plan](34-ai-pilot.md#hold-position-on-the-whoop) and safety rules are ready, first test without props. 17 points would be 4th place |
 | Computing on board | 1 to 2 | not planned for the whoop (35 g); possible on the Argus |
 
 
@@ -3420,7 +3421,8 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **The room:** a whoop 2 m in front of a shelf, with a **draught** and a trim error that carry it away, a noisy camera picture 166 ms late and screen texts, for [Hold position](#hold-position).
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
-- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
+- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, a noisy **analog picture**, or all of it.
+- **AI is told:** *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates in the picture ([how](34-ai-pilot.md#own-place-from-the-picture)). The displays keep showing the truth.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *Fine tuning*.
 
 The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
@@ -4128,7 +4130,50 @@ The rules pilot used to know only the gate it saw: out of the picture meant stop
 
 The trained network gets the remembered gates drawn into its small picture. That helps, and it is the fastest of them, but it loses more flights than the rules: **for Liftoff take *Fly through gates* with the memory on.** Check: [`site-tools/memory_test.py`](../site-tools/memory_test.py) (`--compare` makes the table).
 
-**Limit:** it needs the quad's position. The simulators send it, the Meteor75 has none, so on the real whoop the memory is off.
+**Limit:** it needs the quad's position. Simulators send it, the Meteor75 has none. For that there is the next part.
+
+#### Own place from the picture
+
+![One flight from above: where it really flew, where the filter believed it was, and where the sent sticks alone would put it. Right: the noisy picture it gets and the frames it expects in it](images/ai-own-place.png)
+
+The whoop has no GPS and no height sensor, and its attitude arrives about once a second. Since 2026-12-31 the page works out **where the quad is, how fast and how high** from what is left: the sticks that were sent and the gates in the picture (script `gs-place` in [`live_telemetry.html`](../tools/live_telemetry.html), written from scratch; the idea comes from [IO-dronez and autonomous-drone](#similar-projects)).
+
+1. **Fly ahead:** a model of the quad ([measured](#the-flight-model)) flies the sent sticks, from one picture to the next.
+2. **Compare:** for every gate it knows, it looks along 40 spots of the frame how far the real edge lies beside the expected one, and pulls its guess there. A gate that is cut off or half covered still helps.
+3. **Learn on the way:** how strong the quad is, how it is trimmed, which way the air pushes. New gates join the map by themselves; the [gate memory](#gate-memory) flies by that map.
+
+**Try it:** built-in simulator, *AI is told*: **like the whoop**, and *trouble*: **analog picture**. The small picture *What the AI sees* shows in blue where it expects the frames.
+
+**Clean flights** on courses that were not used while building it, ten gates each, 12 km/h, up to 60 s:
+
+| | Told everything | **Like the whoop** | Like the whoop, and everything it assumes about the quad is wrong |
+|---|---|---|---|
+| nothing in the way | 11 of 12 | **11 of 12** | 9 of 12 |
+| picture breaks off | 11 of 12 | **11 of 12** | 10 of 12 |
+| wind | 12 of 12 | **11 of 12** | 11 of 12 |
+| sticks 133 ms late | 11 of 12 | **11 of 12** | 10 of 12 |
+| all of it | 12 of 12 | **11 of 12** | 9 of 12 |
+| together | 57 of 60 | **55 of 60** | 49 of 60 |
+| the 60 flights of the gate memory's table | 58 of 60 | **59 of 60** | |
+| noisy analog picture | 10 of 12 | **11 of 12** | 11 of 12 |
+| analog picture and all of it | 8 of 12 | **10 of 12** | 7 of 12 |
+
+The mark was set before the first flight: at least 48 of 60, otherwise it would have been thrown out again. "Wrong" means another mistake in every flight: thrust up to 15 %, drag 40 %, response 25 %, delay 30 ms, camera 2° of tilt and 4° of field of view. Differences of one or two flights are chance.
+
+- **Without the filter** and without a position the AI does not even take off.
+- **How exact:** 2 cm beside the truth at the gate, 5 cm from 3 to 6 m away, 12 cm from 6 to 12 m (half of the time better than that; 95 %: 9, 23 and 52 cm). With wrong assumptions three to four times as much, and then it trusts itself too much: only about half of the errors stay within the ± that the page shows, instead of 9 out of 10.
+- **Its map may be off, the gates are hit all the same.** In the picture above the lens was assumed wrong on purpose, so the map got too big, 3 m at the end. The gates are on the same map, so that does not matter.
+- **Also flown:** Meteor75 8 of 8, Acro 6 of 6, handed over in flight 6 of 6, three minutes of laps on the oval and the race track, both trained networks. Lap times as with a position (race track 62.9 s, with position 63.4 s). It takes about 3 ms a picture.
+- **What goes wrong:** where two parts of a course cross, it sometimes takes the wrong gate next (course 26 of the table, with a position too). Without a plan nobody can know the order.
+
+| Learned while building it | |
+|---|---|
+| **A gate turned left looks like one turned right.** Beyond about 8 m the picture cannot tell. The first version settled for one side, was wrong half of the time and pulled its own place along: 0 of 8 flights | both sides are laid over the picture until one clearly fits better; until then the gate is flown at straight |
+| Telemetry was thrown away when it disagreed too much, which is just when it is needed | the attitude always counts |
+| A gate that moves by a few centimetres on the map while the quad flies through it was never "passed" | remembered on which side of the gate the quad was before |
+| The first test with a noisy picture was perfect, because the noise never reached the picture | the test now asks the page whether it knows the setting |
+
+**Not on the real quad yet, and not switched on there.** What is different in the room: a lens that bends lines, pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
 
 #### The gate eye
 
@@ -5076,8 +5121,10 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
-- [ ] **Place from the picture, not from the simulator:** corners of the gates (the [gate eye](34-ai-pilot.md#the-gate-eye) finds them), their known size, and a filter that flies the sent sticks ahead and learns thrust and delay by itself ([who does it](39-projects-compared.md)). First in the built-in simulator with its telemetry switched off
-- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
+- [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](34-ai-pilot.md#own-place-from-the-picture))
+- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
+- [ ] For that the page needs: lens of the real camera measured (it bends lines), filter in watching mode with the Pocket's sticks
+- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
 - [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](30-ground-station.md#racegow-tracks))
@@ -5165,7 +5212,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
 | 2026-12-29 | Meteor75 set up and [flown](36-meteor75-flight-log-2026-12-29.md); Pocket connected to the page ([driver fix](30-ground-station.md#windows-driver-for-the-pocket)), sticks live; video delay measured: 59 ms |
 | 2026-12-30 | Network for late sticks, [gate memory](34-ai-pilot.md#gate-memory), gate eye, flight model from the real logs, hold position in the simulator |
-| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared |
+| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared; the AI flies [without a position](34-ai-pilot.md#own-place-from-the-picture) |
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](26-roadmap.md)</sub>
