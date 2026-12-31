@@ -4,6 +4,9 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **Gate memory:** the page remembers where the gates stand and flies on without seeing them, leans against the wind and notices a wrong gate size. 58 of 60 flights over unknown courses clean, with wind, a broken picture and late sticks; before 32 ([numbers](docs/34-ai-pilot.md#gate-memory)) |
+| 2026-12-31 | Built-in simulator: **Unknown course** (ten gates, different every time) and **trouble**: wind, a picture that breaks off, or both |
+| 2026-12-31 | **Gate eye:** `ai/gate_eye.py` trains a network that finds gates of any colour, from drawn pictures alone; the first one flies grey gates the colour marker cannot see (**find gates of any colour**); the page saves pictures of Liftoff that label themselves ([how](docs/34-ai-pilot.md#the-gate-eye)) |
 | 2026-12-30 | **Flight model from the real quads:** thrust, motor lag and battery sag measured in the blackbox logs, in the page's simulator and in the training ([numbers](docs/34-ai-pilot.md#the-flight-model)). The whoop hovers at 20 % instead of 35 % throttle. All networks still fly every course cleanly |
 | 2026-12-30 | `tools/flight_model.py` measures the same from any log with motor rpm; battery display in the simulator; best three laps in a row |
 | 2026-12-30 | **Hold position:** the page keeps a whoop in place from the camera picture alone, throttle stays with the pilot; with a room, draught and noisy picture in the simulator ([how](docs/30-ground-station.md#hold-position), [tests before the real flight](docs/34-ai-pilot.md#hold-position-on-the-whoop)) |

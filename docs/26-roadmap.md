@@ -27,7 +27,7 @@ flowchart LR
 | **1** | **Next (2026-12-30):** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
-| 4 | [Liftoff with the network for late pictures](#3-liftoff-with-the-copilot) | PC | 15 min | 5 runs per track, at least 95 % of the gates |
+| 4 | [Liftoff with the gate memory](#3-liftoff-with-the-copilot): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
 | 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
@@ -53,7 +53,7 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Test 3: five times 20 s
-- [ ] Memory for the next gate: distance from its known size, place kept when it leaves the picture; stays only if it halves the crashes under hard conditions
+- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
 - [ ] RaceGOW track 1 in the simulator, first to fly it by hand, then for the AI. Needs the layout: export it as JSON from the [track visualizer](https://racegow.geddyv.lt/track-visualizer/1/)
@@ -71,7 +71,8 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
   - [ ] only if 1 misses: 2 measure with `Record Liftoff.bat`, 3 twin and one night of training, 4 a teacher in the game
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
-- [ ] Real gates of the game instead of orange cubes only: a gate detector that learns from pictures labelled by telemetry and track file ([idea](34-ai-pilot.md#similar-projects))
+- [x] Gate eye: a network that finds gates of any colour, trained on drawn pictures; the page saves pictures of the game that label themselves (2026-12-30, [how](34-ai-pilot.md#the-gate-eye))
+- [ ] Gate eye with real pictures: fly 5 minutes on *ai-oval* and *ai-slalom* with **save pictures for training** on, then label and train. After that a track with the game's own gates
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?
 
 ## 4. Homelab training
@@ -116,7 +117,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 ## 8. Later and ideas
 
 - [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
-- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; a trained gate detector instead of colour
+- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](34-ai-pilot.md#the-gate-eye) instead of colour
 - [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
 - [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest; GPS position per detection
 - [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed

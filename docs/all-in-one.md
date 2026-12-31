@@ -2849,6 +2849,10 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Two settings must match the game:** camera tilt and FOV (key **Camera**). In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode (Liftoff: **LEVEL**, key A); the list says so when it does not level itself.
 
+**It remembers the gates.** Where the simulator sends the position (built-in simulator, Liftoff), the page keeps a map of every gate it has seen and flies on when one leaves the picture, breaks off or comes late: *flying to the remembered gate*. In Liftoff set **gate size** once (outer edge; our tracks 4 m). With wind, a broken picture and late sticks at the same time it still flew most courses it had never seen, without the memory none ([numbers](34-ai-pilot.md#gate-memory)).
+
+**Gates of any colour:** tick **find gates of any colour** instead of choosing one. A small network then looks for the shape ([how, and how to train it on Liftoff](34-ai-pilot.md#the-gate-eye)).
+
 **Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s) (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
@@ -2900,15 +2904,16 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you move is yours at once.
 
 - **AI pilot:** *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](34-ai-pilot.md#the-network-for-the-built-in-simulator)). It needs the internet once (onnxruntime-web).
-- **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox and the Meteor75, both with thrust, motor lag and battery sag [measured in their own flights](34-ai-pilot.md#the-flight-model).
+- **Courses:** four in a row, slalom, up and down, oval, race track with height changes, and **Unknown course**: ten gates, thrown differently every time, so nothing can be learned by heart. **Angle** or **Acro**, two craft: the Velox and the Meteor75, both with thrust, motor lag and battery sag [measured in their own flights](34-ai-pilot.md#the-flight-model).
 - **Acro:** a stick is a turn rate and nothing levels by itself. The rules pilot turns to the tilt it wants (up to 28°) and stops there; the network has an own version that learned with turn rates. Keyboard: the arrows turn slower than in Angle, because there is no stick to feel.
 - **After a crash** you start behind the last gate you passed; the lap clock goes on.
 - **The room:** a whoop 2 m in front of a shelf, with a **draught** and a trim error that carry it away, a noisy camera picture 166 ms late and screen texts, for [Hold position](#hold-position).
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
+- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
-The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, and wind only in the room, so it is for practice and for testing the AI, not for tuning the quad.
+The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
 **Battery:** the pack empties while you fly and sags when you push (key **Battery** below the picture, volts per cell next to the speed). **Restart** puts in a fresh one. **Three laps in a row** is the best sum of three clean laps on the round courses, the way [RaceGOW](https://racegow.kwayzu.com/) scores.
 
@@ -3391,7 +3396,7 @@ In the page it flies slalom, hills, oval and race with 133 ms in all without tou
 | Stage | What | Who | Done when |
 |---|---|---|---|
 | **0 Delay** | network for late sticks and pictures; delay measured in flight; gates in Liftoff counted by position (`tools/gate_counter.py`); flight clip as proof | done 2026-12-30 | flies all five courses with 133 ms delay |
-| **1 In the game** | 5 runs per track with this network. The page and the black window count gates, touches and lap times and show the delay; a flight clip shows the rest | pilot, 15 min | at least 95 % of the gates, no crash: then stage 5 |
+| **1 In the game** | 5 runs per track, first with *Fly through gates* and the [gate memory](#gate-memory) (gate size 4 m), then with the network. The page and the black window count gates, touches and lap times and show the delay; a flight clip shows the rest | pilot, 15 min | at least 95 % of the gates, no crash: then stage 5 |
 | **2 Measure** | `Record Liftoff.bat`, twice: one to build with, one to check with | pilot, 10 min | both recordings say GOOD |
 | **3 Twin and training** | thrust, drag, tilt per stick, motor lag and delay fitted to the first recording, the sticks of the second one replayed in it. Then one night on the homelab with this quad. Only if the twin is not close enough: a small network learns what is left over (as in [Swift](https://www.nature.com/articles/s41586-023-06419-4)) | code, one night | twin at most 0.3 m off after 1 s; number of stage 1 |
 | **4 Teacher in the game** | the network flies by picture; a teacher that knows position and gates writes down what the sticks should be; the network learns from that and flies again (teacher and student, [Zurich 2024](https://arxiv.org/abs/2403.12203)) | 2 to 3 rounds of 30 min | number of stage 1 |
@@ -3492,6 +3497,74 @@ With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very st
 | 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
 | 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over for 5 s, then 20 s | five times 20 s |
 
+#### Gate memory
+
+The rules pilot used to know only the gate it saw: out of the picture meant stop and look around. Since 2026-12-30 the page **remembers where the gates stand** (script `gs-memory` in [`live_telemetry.html`](../tools/live_telemetry.html), tick box *remember the gates*).
+
+- **Distance** comes from the known size of the gate, direction and turn from its two upright edges. Every new look sharpens the place; along the line of sight it stays vague longer than across it.
+- **Flying:** along the axis of the gate through its middle, the nose already towards the next one, slower before a sharp turn and while it is still beside the line. A gate it knows can be out of the picture, hidden or late.
+- **Wind:** what the tilt does not explain is taken as a steady push, and it leans against it.
+- **Which gate is next:** judged from the last gate and the way through it: near, ahead, and turned so that it can be flown. After one lap it knows the order.
+- **Mistakes are dropped:** where a remembered gate should be in the picture but no gate colour is, it is forgotten. A clearly bigger gate in the picture always wins over the memory.
+- **Size:** in the built-in simulator known. For Liftoff set **gate size** (our tracks: 4 m, the outer edge). If it is wrong the page notices while flying: five metres closer has to look like five metres closer.
+
+**With and without memory,** 12 courses nobody had seen before, ten gates each, 12 km/h, up to 60 s:
+
+| | Without memory | With memory |
+|---|---|---|
+| nothing in the way | 11 of 12 clean, 37.1 s | **12 of 12**, 33.6 s |
+| picture breaks off | 10 of 12, 39.6 s | **12 of 12**, 33.7 s |
+| wind | 0 of 12 | **11 of 12**, 36.2 s |
+| sticks 133 ms late | 11 of 12, 37.3 s | **12 of 12**, 33.7 s |
+| all of it | 0 of 12 | **11 of 12**, 36.1 s |
+| together | 32 of 60 | **58 of 60** |
+
+![One of the courses with all of it: lost after three gates without memory, all ten with it](images/ai-gate-memory.png)
+
+"All of it" is wind of 4 m/s with gusts, a picture that breaks off for 0.3 to 1 s, and sticks 133 ms late. The aim was to halve the lost flights; otherwise the memory would have been thrown out again. Clean means every gate in the right order and no frame touched. The courses of this table were not used while building it.
+
+| Also measured, 8 courses each | Without | With memory |
+|---|---|---|
+| 20 km/h, nothing in the way | 4 clean, 28.0 s | 8 clean, 24.8 s |
+| 20 km/h, all of it | 0 | 6 |
+| Meteor75, nothing in the way | 7 clean, 41.8 s | 8 clean, 33.6 s |
+| Meteor75, all of it | 0 | 4: 4 m/s of wind is close to what it can hold at its allowed tilt |
+| Trained network, nothing in the way | 3 clean, 22.2 s | 6 clean, 23.5 s |
+| Trained network, all of it | 0 | 2 |
+
+The trained network gets the remembered gates drawn into its small picture. That helps, and it is the fastest of them, but it loses more flights than the rules: **for Liftoff take *Fly through gates* with the memory on.** Check: [`site-tools/memory_test.py`](../site-tools/memory_test.py) (`--compare` makes the table).
+
+**Limit:** it needs the quad's position. The simulators send it, the Meteor75 has none, so on the real whoop the memory is off.
+
+#### The gate eye
+
+The colour marker needs gates in a colour that is nowhere else. Real tracks do not have that. [`ai/gate_eye.py`](../ai/gate_eye.py) trains a small network that knows what a gate **looks like**: 256 × 144 picture in, gate frame yes or no for every pixel out. Everything behind it (memory, steering, networks) stays the same.
+
+1. **Drawn pictures:** frames of any colour, size and shape before any background, made up while it trains. Nobody has to collect or label anything.
+2. **Pictures of the game that label themselves:** tick **save pictures for training** in the AI panel and fly one of our tracks by hand, 5 minutes are enough. `live_telemetry.py` saves the pictures with the quad's place, in the folder `gate-pictures` beside `Liftoff AI.bat`. Copy it into the repo on the machine with the GPU, then:
+
+   ```bash
+   cd ai
+   python gate_eye.py label ../gate-pictures/20270102-180000                     # look at check.jpg in that folder afterwards
+   python gate_eye.py train --name eye2 --pictures ../gate-pictures/*            # result: runs/eye/eye2/gate-eye.onnx
+   ```
+
+   `label` knows where the gates stand (`liftoff_gates.json`) and finds camera angle, FOV and picture delay by itself, by trying until the frames in the pictures lie on the known gates. In the test it was told 22° and 120° and found 26.9° and 112° (right: 27° and 112°).
+3. **The game's own gates:** build a track with them in Liftoff's editor and fly it. `gate_eye.py items FILE.track` lists what stands in it, `label … --track FILE.track --item NAME --opening 2.5 --outside 3` uses it.
+
+**The first network** ([`gate-eye.onnx`](../ai/models), 2026-12-30) comes with the page: tick **find gates of any colour**. It learned for an hour on two CPU cores, from drawn pictures alone, and has never seen a game:
+
+![Top: drawn pictures it learns from. Bottom: a game it has never seen. Magenta is what it takes for a gate](images/ai-gate-eye.png)
+
+| Test | Result |
+|---|---|
+| Stand-in for Liftoff, **grey** gates, straight and slalom | all 8 gates flown, none touched; by colour none |
+| Built-in simulator, 8 unknown courses, with the gate memory | 7 clean, 79 of 80 gates |
+| the same with wind, broken picture and late sticks | 3 clean, 58 of 80 gates (by colour 11 of 12) |
+| Time for one picture | 18 ms, the colour takes 3 to 5 |
+
+Not tried on pictures of the real Liftoff yet; that is what the recording is for. Until then the orange gates of our tracks and the colour are the safer choice. Check: [`site-tools/gate_eye_test.py`](../site-tools/gate_eye_test.py). On the homelab: `./homelab.sh --eye`.
+
 #### The flight model
 
 A network can only be as good as the world it learned in. [AilotFPV](https://www.ailotfpv.com/) builds its simulator from measurements of real flights: thrust at speed, motors spinning up, battery sag under load, motor torque. Its AI flew the first track of RaceGOW 6 on a real drone, three laps in 8.94 s; the fastest pilot on the list that day had 10.67 s. Up to 2026-12-30 the whoop here was built from maker figures and guesses. Now both quads come from their own blackbox logs ([`tools/flight_model.py`](../tools/flight_model.py), about 15 minutes of whoop flights and 9 of the Velox).
@@ -3520,9 +3593,9 @@ Looked through on 2026-12-30 for ideas. No code was taken over.
 | [groundbrain](https://github.com/starman-tech/groundbrain) | a stock Air75 flown by a PC from its analog picture: take-off, hold, landing | remembered picture, commands flown ahead, gyro zeroed before arming (already here) |
 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | the same on a Meteor75 Pro II, in progress | 6° limit, watching first, the warning about the [1:4 telemetry ratio](15-radio.md#step-4-expresslrs-and-binding) |
 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | a network inside Betaflight on an Air75, position from markers on the wall | markers as a later option; no own firmware here |
-| [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | network and a filter that knows where the next gate is; most crashes came from the wrong gate | a memory for the next gate (planned) |
+| [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | network and a filter that knows where the next gate is; most crashes came from the wrong gate | the [gate memory](#gate-memory) |
 | [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | flies Liftoff races from the track file | VSync off; a teacher that knows the track (stage 4 of the plan) |
-| [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry (planned) |
+| [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry, for the [gate eye](#the-gate-eye) |
 | [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
 | [AilotFPV](https://www.ailotfpv.com/) | two drone racers, one of them MultiGP world champion 2024; an AI trained in a simulator made from real flight data, flown on real drones | the [measured flight model](#the-flight-model), three laps in a row as the score |
 | [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | a real course with public times to compare with, instead of a gate of our own (planned) |
@@ -3623,9 +3696,9 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | A crash was followed by the next one | the restart was below the gate, taking off hit its lower edge | restart behind the gate |
 
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
-- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 20.8 s against 29.4 s).
+- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 22.3 s against 26.3 s, with the [gate memory](#gate-memory)).
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept. For that the training simulator must be the same as the page: a test compares both flight models, Angle and Acro.
-- **Practising depends on luck:** the oval ended between 20.8 and 38 s after five to seven tries. Let it run longer, or start again with *Forget all of it*.
+- **Practising depends on luck:** before the gate memory the oval ended between 20.8 and 38 s after five to seven tries. Let it run longer, or start again with *Forget all of it*.
 - **Still only a simulator:** thrust, motors and battery are measured, but there is no wind (except in the room), propwash or video noise in the training. In Liftoff the AI flew for the first time on 2026-12-29, not on a real quad yet.
 
 ### Stage 6: an LLM on top
@@ -4163,7 +4236,7 @@ flowchart LR
 | **1** | **Next (2026-12-30):** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
-| 4 | [Liftoff with the network for late pictures](#3-liftoff-with-the-copilot) | PC | 15 min | 5 runs per track, at least 95 % of the gates |
+| 4 | [Liftoff with the gate memory](#3-liftoff-with-the-copilot): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
 | 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
@@ -4189,7 +4262,7 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Test 3: five times 20 s
-- [ ] Memory for the next gate: distance from its known size, place kept when it leaves the picture; stays only if it halves the crashes under hard conditions
+- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
 - [ ] RaceGOW track 1 in the simulator, first to fly it by hand, then for the AI. Needs the layout: export it as JSON from the [track visualizer](https://racegow.geddyv.lt/track-visualizer/1/)
@@ -4207,7 +4280,8 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
   - [ ] only if 1 misses: 2 measure with `Record Liftoff.bat`, 3 twin and one night of training, 4 a teacher in the game
 - [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
-- [ ] Real gates of the game instead of orange cubes only: a gate detector that learns from pictures labelled by telemetry and track file ([idea](34-ai-pilot.md#similar-projects))
+- [x] Gate eye: a network that finds gates of any colour, trained on drawn pictures; the page saves pictures of the game that label themselves (2026-12-30, [how](34-ai-pilot.md#the-gate-eye))
+- [ ] Gate eye with real pictures: fly 5 minutes on *ai-oval* and *ai-slalom* with **save pictures for training** on, then label and train. After that a track with the game's own gates
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?
 
 ### 4. Homelab training
@@ -4252,7 +4326,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 ### 8. Later and ideas
 
 - [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
-- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; a trained gate detector instead of colour
+- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](34-ai-pilot.md#the-gate-eye) instead of colour
 - [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
 - [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest; GPS position per detection
 - [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed

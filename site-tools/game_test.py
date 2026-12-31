@@ -29,7 +29,7 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx') and net.is_file() else None
+            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx', '/gate-eye.onnx') and net.is_file() else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -143,12 +143,12 @@ async def main(a):
         check(r['craft'] == 'meteor' and r['hidden'] and r['through'] == [[1, 0, 0], [2, 0, 0], [3, 0, 0]] and 'beaten by' in r['beat'], f'cube: in, out, lap ({r})'); check(r['touch'][1] >= 1 and r['touch'][2] == 0 and r['crash'][2] == 1, 'cube: touching a pipe bounces, hitting it fast is a crash')
         await q.select_option('#gcourse', 'oval'); await q.wait_for_timeout(400); r = await q.evaluate("[GAME.opt.craft, document.getElementById('aimode').value, GAME.bridge.max]"); check(r[:2] == ['velox', 'gate'], f'after the cube everything is as before ({r})'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # it practises: faster than at the start, only clean laps kept, the values survive a reload and stay in the game
-        q = await page('{"course":"straight"}'); await q.click('#gpractise')
-        for _ in range(420):
-            await q.wait_for_timeout(1000); r = await q.evaluate("(() => { const D = GAME.coach.D; return {n: D.log.length, kept: D.log.filter(e => e.res === 'kept').length, start: D.start, t: D.t, crashes: GAME.crashes}; })()")
+        q = await page('{"course":"straight"}'); await q.click('#gpractise'); await q.evaluate("window.__raf = requestAnimationFrame; window.requestAnimationFrame = () => 0; 1")
+        for _ in range(420):                                       # flown ahead instead of waited for: a slow machine only needs longer
+            r = await q.evaluate("(() => { for (let i = 0; i < 120; i++) GAME.skip(1 / 30); const D = GAME.coach.D; return {n: D.log.length, kept: D.log.filter(e => e.res === 'kept').length, start: D.start, t: D.t, crashes: GAME.crashes}; })()")
             if r['kept'] >= 2 and r['t'] < r['start'] * 0.97 or r['n'] >= 25:                # the steps are random: some runs start slowly
                 break
-        check(r['kept'] >= 2 and r['t'] < r['start'] * 0.97, f'the AI practises and gets faster ({r})')
+        await q.evaluate('window.requestAnimationFrame = window.__raf; 1'); check(r['kept'] >= 2 and r['t'] < r['start'] * 0.97, f'the AI practises and gets faster ({r})')
         await q.click('#gpractise'); r = await q.evaluate("({on: GAME.coach.on, game: COP.P.speed, base: COP.BASE.speed, text: document.getElementById('gptext').textContent, vis: document.getElementById('gpcv').getBoundingClientRect().height})")
         check(not r['on'] and r['game'] != r['base'] and '% faster' in r['text'] and r['vis'] > 60, f"practised values stay, curve and text are there ({r})")
         await q.reload(); await q.wait_for_timeout(700); await q.click('#vgame'); await q.wait_for_timeout(700); check(await q.evaluate('COP.P.speed') == r['game'], 'and after a reload'); check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()

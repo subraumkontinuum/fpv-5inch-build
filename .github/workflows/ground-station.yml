@@ -1,6 +1,6 @@
 name: Ground station
 
-# The page in a headless browser: takes about 20 minutes, so only when the page, the AI or their tests change
+# The page in a headless browser: takes up to an hour, so only when the page, the AI or their tests change
 on:
   push:
     paths: ['tools/**', 'ai/**', 'site-tools/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
@@ -41,5 +41,9 @@ jobs:
         run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
       - name: Built-in simulator (pilot, handover, practising, rules and trained network on all courses)
         run: python site-tools/game_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Gate memory (courses it has never seen, wind, broken and late picture)
+        run: python site-tools/memory_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: Gate eye (pictures from the game window label themselves, gates without a colour)
+        run: python site-tools/gate_eye_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Hold position (room with draught, late noisy picture, camera and radio path)
         run: python site-tools/hold_test.py --leaflet /tmp/npm/leaflet/package/dist

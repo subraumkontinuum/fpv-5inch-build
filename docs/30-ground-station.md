@@ -130,6 +130,10 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Two settings must match the game:** camera tilt and FOV (key **Camera**). In the bench 12° too little tilt still worked, 15° too much flew over every gate. A wide window sees little below the horizon: 15 to 20° tilt is easier for the AI than 30°. The sim quad must fly in **Angle** mode (Liftoff: **LEVEL**, key A); the list says so when it does not level itself.
 
+**It remembers the gates.** Where the simulator sends the position (built-in simulator, Liftoff), the page keeps a map of every gate it has seen and flies on when one leaves the picture, breaks off or comes late: *flying to the remembered gate*. In Liftoff set **gate size** once (outer edge; our tracks 4 m). With wind, a broken picture and late sticks at the same time it still flew most courses it had never seen, without the memory none ([numbers](34-ai-pilot.md#gate-memory)).
+
+**Gates of any colour:** tick **find gates of any colour** instead of choosing one. A small network then looks for the shape ([how, and how to train it on Liftoff](34-ai-pilot.md#the-gate-eye)).
+
 **Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s) (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
@@ -181,15 +185,16 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you move is yours at once.
 
 - **AI pilot:** *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](34-ai-pilot.md#the-network-for-the-built-in-simulator)). It needs the internet once (onnxruntime-web).
-- **Courses:** four in a row, slalom, up and down, oval, race track with height changes. **Angle** or **Acro**, two craft: the Velox and the Meteor75, both with thrust, motor lag and battery sag [measured in their own flights](34-ai-pilot.md#the-flight-model).
+- **Courses:** four in a row, slalom, up and down, oval, race track with height changes, and **Unknown course**: ten gates, thrown differently every time, so nothing can be learned by heart. **Angle** or **Acro**, two craft: the Velox and the Meteor75, both with thrust, motor lag and battery sag [measured in their own flights](34-ai-pilot.md#the-flight-model).
 - **Acro:** a stick is a turn rate and nothing levels by itself. The rules pilot turns to the tilt it wants (up to 28°) and stops there; the network has an own version that learned with turn rates. Keyboard: the arrows turn slower than in Angle, because there is no stick to feel.
 - **After a crash** you start behind the last gate you passed; the lap clock goes on.
 - **The room:** a whoop 2 m in front of a shelf, with a **draught** and a trim error that carry it away, a noisy camera picture 166 ms late and screen texts, for [Hold position](#hold-position).
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
+- **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
-The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, and wind only in the room, so it is for practice and for testing the AI, not for tuning the quad.
+The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
 **Battery:** the pack empties while you fly and sags when you push (key **Battery** below the picture, volts per cell next to the speed). **Restart** puts in a fresh one. **Three laps in a row** is the best sum of three clean laps on the round courses, the way [RaceGOW](https://racegow.kwayzu.com/) scores.
 

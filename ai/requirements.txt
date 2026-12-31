@@ -1,5 +1,6 @@
 # AI pilot: simulator and training (homelab: CUDA build of torch comes from PyPI)
 numpy>=1.26
+pillow>=10.0
 gymnasium>=1.0
 stable-baselines3>=2.4
 torch>=2.4

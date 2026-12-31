@@ -176,6 +176,7 @@ APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/mani
 
 
 MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
+PICS = None    # pictures for the gate trainer (tools/gate_pictures.py), set by --liftoff
 # Control API for an LLM (stage 6, docs/34-ai-pilot.md). It never reaches the sticks: it can set the copilot's
 # mode and target and start or stop manoeuvres; steering for real stays the pilot's tick box and SB switch.
 COPILOT = {'status': None, 'status_t': 0, 'cmd': None, 'cmd_id': 0}
@@ -252,6 +253,9 @@ class Handler(BaseHTTPRequestHandler):
                     res = {'ok': ok, 'error': None if ok else 'no radio on the serial port',
                            'note': 'the radio starts it only with SB down and the sticks centred'}
                 self.reply(json.dumps(res).encode(), 'application/json')
+                return
+            if path == '/gate-picture':                      # the page saves what the game shows, for ai/gate_eye.py
+                self.reply(json.dumps(PICS.picture(body) if PICS else {'ok': False, 'error': 'only with --liftoff'}).encode(), 'application/json')
                 return
             if self.path == '/ai':
                 ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
@@ -332,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.split('?')[0] in APP_FILES:      # installable app: manifest, service worker, icons
             name, ctype = APP_FILES[self.path.split('?')[0]]
             body = PAGE.with_name(name).read_bytes()
-        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx'):  # trained gate networks: next to this script, or from the repo
+        elif self.path.split('?')[0] in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx', '/gate-eye.onnx'):  # trained networks: next to this script, or from the repo
             name = self.path.split('?')[0][1:]
             f = next((p for p in (PAGE.with_name(name), PAGE.parents[1] / 'ai/models' / name) if p.is_file()), None)
             if f is None:
@@ -531,10 +535,12 @@ def liftoff_apply(v, cells):
 
 
 def liftoff_loop(port, fmt, cells, stop):
+    global PICS
     import socket
-    import gate_counter
+    import gate_counter, gate_pictures
     import collections, stick_lag
     count, turns = gate_counter.Counter(), collections.deque(maxlen=2000)
+    PICS = gate_pictures.Pictures()
     if MIXER is not None:
         threading.Thread(target=stick_lag.watch, args=(MIXER.sent, turns, state, stop), daemon=True).start()
     sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -550,6 +556,8 @@ def liftoff_loop(port, fmt, cells, stop):
             if v.get('Position') and v.get('Timestamp'):
                 line = count.feed(v['Timestamp'][0], v['Position'])
                 state['gates'] = count.info()
+                if state.get('yaw') is not None:
+                    PICS.pose(v['Timestamp'][0], v['Position'], state['yaw'], state['pitch'], state['roll'])
                 if line:
                     print('\n' + line)
             if v.get('Gyro'):

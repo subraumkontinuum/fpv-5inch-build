@@ -33,9 +33,9 @@ Inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha): his tiny
 
 | Pilot | How it flies | Oval, Angle | Oval, Acro |
 |---|---|---|---|
-| **Rules** | finds the gate in the picture, flies at its middle | 44.3 s | 44.3 s |
-| **Rules, practised** | the same, after it changed its own values a few times and kept what was faster and clean | 29.4 s | **20.8 s** |
-| **Trained network** | learned from a teacher in a simulator, half an hour on two CPU cores; nobody told it how to fly. One network for each flight mode | **27.6 s** | 28.7 s |
+| **Rules** | finds the gates in the picture, remembers where they stand, flies through their middle | 40.8 s | 40.8 s |
+| **Rules, practised** | the same, after it changed its own values a few times and kept what was faster and clean | **26.3 s** | **22.3 s** |
+| **Trained network** | learned from a teacher in a simulator, half an hour on two CPU cores; nobody told it how to fly. One network for each flight mode | 28.8 s | 28.7 s |
 
 ![Flight paths of the trained network on all five courses and what it sees](docs/images/ai-network-flights.png)
 
@@ -43,7 +43,11 @@ Inspired by [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha): his tiny
 |---|---|
 | ![Curve: lap time falls from 10.4 to 6.2 seconds](docs/images/ground-station-practise.png) | <img src="docs/images/ground-station-game-mobile.png" alt="Built-in simulator on a phone" width="260"> |
 
-Practised after five to seven tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator.
+Practised after ten to twelve tries; every run learns differently. In Acro the AI may lean further, so it is faster. Everything here is the simulator.
+
+**It remembers the gates.** The page keeps a map of every gate it has seen and flies on when one leaves the picture, when the picture breaks off or comes late, and leans against the wind. On 60 flights over courses it had never seen, with wind, a broken picture and late sticks, 58 were clean; without the memory 32 ([how and all numbers](docs/34-ai-pilot.md#gate-memory)).
+
+![The same unknown course with wind, a broken and late picture: lost after three gates without memory, all ten with it](docs/images/ai-gate-memory.png)
 
 **The cube.** Saqoosha's tube cube in its real size, for the Meteor75 indoors: 61 cm wide, in on one side and out on the next. The network flies it lap after lap without touching a pipe, **1.6 s** a lap ([try it](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin), [how](docs/30-ground-station.md#the-cube)). Next: build it for real ([parts](docs/34-ai-pilot.md#building-the-real-cube)) and let the whoop fly.
 
@@ -165,6 +169,7 @@ site-tools/           website, tests, generators, screenshots
 | 2026-12-27 | Ground station in the browser, 31 scripted manoeuvres on the radio, tuning report, Argus hold button and Betaflight 2026.12 plan |
 | 2026-12-28 | First hover log analysed, current sensor calibrated; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II chosen as the third quad; AI copilot, vJoy bridge, radio path and LLM access; tests on every push |
 | 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle, Acro and the cube fly too. **Meteor75 arrives and flies the same day**, the Pocket talks to the page, video delay measured |
+| 2026-12-30 | After the first AI flights in Liftoff: a network for late sticks, a memory for the gates, a flight model measured in the quads' own logs. The page holds a whoop in place from its camera picture (simulator) |
 
 Every change: [changelog](CHANGELOG.md).
 

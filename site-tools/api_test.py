@@ -45,6 +45,10 @@ async def main(a):
         names = sorted(t.name for t in tools)
         check(names == ['get_session', 'get_state', 'set_copilot', 'start_manoeuvre', 'stop_manoeuvre'], f'MCP tools: {names}')
         check(not any('stick' in t.name for t in tools), 'no MCP tool for the sticks')
+        import base64, io
+        from PIL import Image
+        pic = io.BytesIO(); Image.new('RGB', (384, 216), (90, 120, 150)).save(pic, 'JPEG'); r = j(base + '/gate-picture', {'jpg': base64.b64encode(pic.getvalue()).decode(), 'age': 5, 'tilt': 20, 'fov': 120, 'track': ''})
+        d = tmp / r['folder'] if r.get('ok') else None; check(d is not None and (d / '00001.jpg').is_file() and len((d / 'poses.csv').read_text().splitlines()) > 5, f'POST /gate-picture saves the picture and where the quad was ({r})')
         st2 = mcp_server.get_state(); check(st2['telemetry']['link'] == 'liftoff', 'MCP get_state works')
         # the page applies an LLM command: follow the toy car in this box
         from page_test import y4m, car
