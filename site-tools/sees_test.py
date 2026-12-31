@@ -15,7 +15,7 @@ FAIL = []
 WATCH = """async ([n, sim]) => { const c = document.getElementById('aimask'), r = c.getBoundingClientRect(), box = document.getElementById('aicard').getBoundingClientRect(); let was = null, moved = 0, pink = 0;
   for (let i = 0; i < n; i++) { if (sim) GAME.skip(0.15); await new Promise(f => setTimeout(f, 220)); const w = c.width, h = c.height, p = w && h ? c.getContext('2d').getImageData(0, 0, w, h).data : []; let s = w * h, k = 0; for (let j = 0; j < p.length; j += 4) { s = (s * 31 + p[j] * 3 + p[j + 1] * 5 + p[j + 2]) | 0; if (p[j] > 200 && p[j + 1] < 130 && p[j + 2] > 180) k++; }
     if (was != null && s !== was) moved++; was = s; pink += k / (w * h || 1); }
-  const t = document.getElementById('aiseet'); return {moved: moved / (n - 1), pink: pink / n, seen: r.height > 60 && r.top >= box.top && r.bottom <= box.bottom + 1, text: t ? t.textContent : ''}; }"""
+  const t = document.getElementById('aiseet'); return {moved: moved / (n - 1), pink: pink / n, seen: r.height > 60 && r.top >= box.top && r.bottom <= box.bottom + 1 && document.getElementById('aicard').scrollWidth <= document.getElementById('aicard').clientWidth, text: t ? t.textContent : ''}; }"""
 
 
 def give(folder): return lambda r: r.fulfill(path=str(Path(folder) / r.request.url.split('/dist/')[1]))
@@ -99,7 +99,7 @@ async def main(a):
         await q.evaluate("document.getElementById('vid').srcObject = null"); await q.wait_for_timeout(500); check((await q.evaluate(WATCH, [3, False]))['text'] == 'No picture yet', 'picture gone: it says so instead of showing the last one')
 
         # ---- a small laptop and a phone
-        for size, kw, name in (((1366, 768), {}, 'laptop 1366 x 768'), ((390, 844), {'has_touch': True, 'is_mobile': True}, 'phone')):
+        for size, kw, name in (((1366, 768), {}, 'laptop 1366 x 768'), ((1600, 1000), {}, 'screen 1600 x 1000'), ((390, 844), {'has_touch': True, 'is_mobile': True}, 'phone')):
             q = await page(size, **kw); await q.evaluate("() => { const e = document.getElementById('gcourse'); e.value = 'gow-1'; e.onchange(); }"); await q.click('#vgame'); await q.wait_for_timeout(700); await q.evaluate("GAME.watch(true)"); await q.wait_for_timeout(1500); r = await q.evaluate(WATCH, [8, False]); check(r['moved'] > 0.5 and r['seen'], f"{name}, RaceGOW: {r['moved'] * 100:.0f} % new pictures")
             if a.shots:
                 await q.screenshot(path=f"{a.shots}/{name.split()[0]}.png", full_page=True)
