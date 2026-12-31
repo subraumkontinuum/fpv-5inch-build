@@ -29,7 +29,7 @@ async def main(a):
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; net = NET.with_name(path[1:] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx', '/gate-eye.onnx') and net.is_file() else None
+            path = self.path.split('?')[0]; net = NET.with_name(path.rsplit('/', 1)[-1] or 'x'); body = html if path == '/' else net.read_bytes() if path in ('/policy.onnx', '/policy-acro.onnx', '/policy-cube.onnx', '/policy-late.onnx', '/gate-eye.onnx') and net.is_file() else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if path == '/' else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)

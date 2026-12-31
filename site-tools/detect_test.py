@@ -51,7 +51,8 @@ def traffic(seed):
 async def main(a):
     import detect
     names = ['pedestrian', 'people', 'bicycle', 'car', 'van', 'truck', 'tricycle', 'awning-tricycle', 'bus', 'motor', 'others']; tmp = Path(tempfile.mkdtemp()); clip = tmp / 'clip.mp4'
-    subprocess.run(ff('-ss', '14', '-t', '6', '-i', str(ROOT / 'tools/media/example-traffic.mp4'), '-c:v', 'libx264', '-preset', 'fast', '-g', '15', str(clip)), check=True); subprocess.run(ff('-ss', '3', '-i', str(clip), '-frames:v', '1', str(tmp / 'photo.jpg')), check=True)
+    # a corner of the example, four times as large: COCO sees 3 to 5 vehicles there in every look, not one at the limit
+    subprocess.run(ff('-ss', '12', '-t', '6', '-i', str(ROOT / 'tools/media/example-traffic.mp4'), '-vf', 'crop=320:180:560:60,scale=1280:720', '-c:v', 'libx264', '-preset', 'fast', '-g', '15', str(clip)), check=True); subprocess.run(ff('-ss', '3', '-i', str(clip), '-frames:v', '1', str(tmp / 'photo.jpg')), check=True)
     srv = subprocess.Popen([sys.executable, str(ROOT / 'tools/live_telemetry.py'), '--http', str(HTTP), '--dji', str(RTMP)], cwd=tmp, stdout=subprocess.DEVNULL); send = None
     try:
         async with async_playwright() as p:
@@ -104,7 +105,7 @@ async def main(a):
             await q.click('nav.tabs button[data-t=vid]'); await q.click('#vaex'); check(await until("VIDEO.R && VIDEO.R.example && $('vavid').duration > 25", 15), 'example flight open'); r = await q.evaluate("Object.fromEntries(VIDEO.R.kinds.map(k => [k.n, [k.count, k.most]]))"); check(r.get('car', [0])[0] == 13, f'example, counted with VisDrone: {r}')
             await q.evaluate("$('vavid').pause(); $('vavid').currentTime = 16"); await q.wait_for_timeout(900); n = await q.evaluate("(() => { const c = $('vaov'), p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i]) n++; return n; })()"); check(n > 2000, f'boxes on the paused video ({n} points)'); await shot('video-example', full_page=True)
             # ---- an own video, counted here
-            await q.set_input_files('#vafile', str(clip)); check(await until("$('vatitle').textContent === 'clip.mp4' && !$('varun').disabled && !VIDEO.R", 10), 'own video open'); await q.select_option('#varate', '2'); await q.click('#varun'); check(await until("!VIDEO.busy && VIDEO.R", 240), f"own video counted: {await q.text_content('#vamsg')}"); r = await q.evaluate("[VIDEO.R.objects.length, VIDEO.R.looked, VIDEO.R.kinds.map(k => k.n)]"); check(r[1] == 12 and r[0] >= 1, f'{r[1]} looks, {r[0]} objects, {r[2]}')
+            await q.set_input_files('#vafile', str(clip)); check(await until("$('vatitle').textContent === 'clip.mp4' && !$('varun').disabled && !VIDEO.R", 10), 'own video open'); await q.select_option('#varate', '2'); await q.click('#varun'); check(await until("!VIDEO.busy && VIDEO.R", 240), f"own video counted: {await q.text_content('#vamsg')}"); r = await q.evaluate("[VIDEO.R.objects.length, VIDEO.R.looked, VIDEO.R.kinds.map(k => k.n)]"); check(r[1] == 12 and r[0] >= 3, f'{r[1]} looks, {r[0]} objects, {r[2]}')
             async with q.expect_download() as dl:
                 await q.click('#vacsv')
             t = Path(await (await dl.value).path()).read_text(); check(t.startswith('id,kind,from_s') and len(t.splitlines()) == r[0] + 1, 'list of objects as CSV')
