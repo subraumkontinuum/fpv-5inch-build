@@ -3,9 +3,9 @@ name: Ground station
 # The page in a headless browser: takes up to an hour, so only when the page, the AI or their tests change
 on:
   push:
-    paths: ['tools/**', 'ai/**', 'site-tools/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
+    paths: ['tools/**', 'ai/**', 'site-tools/**', '!site-tools/diagrams/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
   pull_request:
-    paths: ['tools/**', 'ai/**', 'site-tools/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
+    paths: ['tools/**', 'ai/**', 'site-tools/**', '!site-tools/diagrams/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
   workflow_dispatch:
 
 permissions:
