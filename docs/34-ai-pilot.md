@@ -403,7 +403,20 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | Practising crept forward in tiny steps | the first good direction was tiny and was repeated as it was | when a direction works again, the next step is bigger |
 | The cube network touched pipes in the page, never in training | the page told it its last stick command one step late (33 ms, 8 cm of flight), and its looks came 25 to 40 ms apart instead of 33 | logged what it sees in the page, compared it number by number with the training, fixed both: 26 clean laps |
 | A crash was followed by the next one | the restart was below the gate, taking off hit its lower edge | restart behind the gate |
+| The gate memory took the wrong gate next | it judged from wherever the nose pointed after the turn | judge from the last gate and the way through it |
+| ... and still took the wrong one now and then | far away, a gate turned left and one turned right look the same; and a gate of unknown turn got a bonus | trust the turn only when the picture settles it, near looks count most, unknown costs as much as average |
+| Gates in the memory that do not exist | two gates grown together in the picture, coloured things beside them | look again: where a remembered gate should be, there must be gate colour along its frame |
+| It flew past a gate and straight on, forever | the gate stayed its target although it had passed three metres beside it | beside and past it: come back from the other side |
+| At 20 km/h it touched frames after sharp turns | too fast to get back onto the line of the gate | not faster than the allowed tilt can still correct: 3 of 8 clean flights became 8 of 8 |
+| Practising never got past the first gate again | after a restart it still remembered the lap as closed and flew back to gate 1 | forget the order on a restart |
+| The Acro network crashed on the oval, twice in the same place | the lean against the wind is a tilt, its sticks are turn rates | no lean for the Acro network |
+| A wrong gate size made every distance wrong | the game does not tell the size | compare the way flown with the way seen: five metres closer has to look like five metres closer |
+| The simulated whoop hovered at 35 % throttle | a guess; the logs say 20 % | measure the flight model in the quads' own logs |
+| A test failed only on GitHub | it waited a fixed time; the slow machine managed 4 tries instead of 10 | turn the simulator's clock by hand instead of waiting |
 
+- **Test on courses it was not built on.** Several of the faults above showed up only when fresh ones came; on the old ones the pilot already looked perfect. All comparisons with pictures: [test results](37-test-results.md).
+- **Rules with a memory lose fewer flights than the network.** The network is faster; both together come next.
+- **Drawn pictures are enough for a start:** the gate eye learned from invented scenes only and flies in two simulators it never saw.
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
 - **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 22.3 s against 26.3 s, with the [gate memory](#gate-memory)).
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept. For that the training simulator must be the same as the page: a test compares both flight models, Angle and Acro.

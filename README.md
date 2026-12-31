@@ -19,9 +19,15 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 | **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) with battery callouts, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
 | **Ground station** | [one browser page](docs/30-ground-station.md): flight display, predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
 | **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube for the whoop, two craft, lap times and a ghost to race |
-| **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
-| **Numbers** | [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
+| **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, remembers where the gates stand, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
+| **Numbers** | [all test results with charts](docs/37-test-results.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
 | **Video** | [analog 5.8 GHz](docs/17-video.md) on laptop, phone and [Meta Quest 2](docs/18-mixed-reality-quest.md), 59 ms from camera to browser |
+
+### The whole loop on one poster
+
+[![Line map of the whole project: from the stick through the radio to the motors, the picture back to the eyes and to the AI in the browser](docs/images/system-map.png)](docs/35-system-map.md)
+
+Every part and what travels between them. [Explained station by station](docs/35-system-map.md) · [with links](https://subraumkontinuum.github.io/fpv-5inch-build/images/system-map.svg) · [PDF to print, A2](docs/system-map.pdf)
 
 **The pilot always wins.** The AI steers only while the pilot allows it (switch SB, or key B in the simulator), at most 30 %, and any stick takes over at once. On a real quad the throttle stays with the pilot.
 
@@ -120,7 +126,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 
 | Part | Docs |
 |---|---|
-| **Start** | [All docs on one page](docs/all-in-one.md) |
+| **Start** | [35 The whole loop (poster)](docs/35-system-map.md) · [37 Test results](docs/37-test-results.md) · [All docs on one page](docs/all-in-one.md) |
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) · [32 Flight log](docs/32-velox-flight-log-2026-12-27.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
@@ -136,7 +142,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 docs/                 the guide, also the website
 config/               shared/ base setup, OSD, blackbox · velox-5in/ · argus-5in/ · meteor75-pro-ii/
                       edgetx/ Pocket models and manoeuvre script · liftoff/ telemetry file
-data/hangar.yml       numbers of every aircraft; the comparison tables are written from it
+data/                 hangar.yml: numbers of every aircraft · results.yml: numbers of every test; tables and charts are written from them
 hardware/             wiring diagrams (HTML) and pad photos
 tools/                ground station and PC tools
 ai/                   training simulators, learning, the trained network

@@ -4,6 +4,8 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **Poster of the whole project:** [the whole loop](docs/35-system-map.md), from the stick to the motor and back through picture, browser and AI, as a line map with links and as a PDF in A2. Replaces the old overview picture |
+| 2026-12-31 | **[Test results](docs/37-test-results.md):** every comparison with charts on one page, all numbers in `data/results.yml`; the faults found on the way in [lessons learned](docs/34-ai-pilot.md#lessons-learned) |
 | 2026-12-31 | **Gate memory:** the page remembers where the gates stand and flies on without seeing them, leans against the wind and notices a wrong gate size. 58 of 60 flights over unknown courses clean, with wind, a broken picture and late sticks; before 32 ([numbers](docs/34-ai-pilot.md#gate-memory)) |
 | 2026-12-31 | Built-in simulator: **Unknown course** (ten gates, different every time) and **trouble**: wind, a picture that breaks off, or both |
 | 2026-12-31 | **Gate eye:** `ai/gate_eye.py` trains a network that finds gates of any colour, from drawn pictures alone; the first one flies grey gates the colour marker cannot see (**find gates of any colour**); the page saves pictures of Liftoff that label themselves ([how](docs/34-ai-pilot.md#the-gate-eye)) |
@@ -94,7 +96,7 @@ Newest day first.
 | 2026-12-27 | Screenshots on the main page: ground station (desktop and phone) and tuning report |
 | 2026-12-27 | Project streamlined: README feature list and status, EdgeTX README with what is in each model (GVs, logical switches), roadmap regrouped (ground station / manoeuvres / Argus), manoeuvre doc with sounds, screen and troubleshooting, cheat sheet manoeuvre block, video page renamed |
 | 2026-12-27 | 10 more tuning manoeuvres (31 in total): DOUBLET, 3-2-1-1, PRBS, MULTISTEP, RAMP, SNAP, FFTEST, CROSS, YAWSWEEP, WINDROSE; radio menu by group; `tools/tuning_report.py` (step and frequency response, coupling, noise, hints) with self-test |
-| 2026-12-27 | Diagram of all hardware and software (`docs/images/full-system.png`, `site-tools/diagrams/full_system.py`) in README, signal flow and hangar |
+| 2026-12-27 | Diagram of all hardware and software (since 2026-12-31: [the whole loop](docs/35-system-map.md)) in README, signal flow and hangar |
 | 2026-12-27 | 15 more manoeuvres (21 in total): SWEEP, BRAKE, YAWSTEP, DRIFT, TRI, PENTA, STAR, NOSESQ, SLALOM, ZIGZAG, PENDUL, WAVE, YES, NO, MACRO-R; PC page groups them |
 | 2026-12-27 | Live page: FPV video panel removed again (video stays in goggles, Quest or `fpv_view.py`) |
 | 2026-12-27 | Manoeuvres from the PC page: USB-VCP = LUA link (`mnvr.lua` sends telemetry and status, takes start/stop/record), Manoeuvres card with SB permission, heartbeat stop after 0.5 s, Space/Esc = stop |

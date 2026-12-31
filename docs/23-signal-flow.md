@@ -4,9 +4,9 @@ How a stick movement becomes motor speed, and how the picture gets back to your 
 
 ## Overview
 
-![All hardware and software, from the motors to the script and the screen](images/full-system.png)
+[![Line map of the whole project](images/system-map.png)](35-system-map.md)
 
-*Everything in one picture: PC tools, the Pocket with EdgeTX and the [manoeuvre script](31-scripted-manoeuvres.md), the quad from receiver to motors, and the analog video path. Source: [`site-tools/diagrams/full_system.py`](../site-tools/diagrams/full_system.py).*
+*Everything in one picture, with the AI and the simulators: [the whole loop](35-system-map.md). Below: the Velox in detail.*
 
 ![System overview](images/system-overview.png)
 

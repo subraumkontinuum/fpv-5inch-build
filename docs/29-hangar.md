@@ -6,9 +6,9 @@ Everything in the inventory, what works with what, and which doc covers it.
 
 *Picture without the Meteor75 Pro II, which joined on 2026-12-28.*
 
-![All hardware and software in one picture](images/full-system.png)
+[![Line map of the whole project](images/system-map.png)](35-system-map.md)
 
-*How the gear connects: details in [signal flow](23-signal-flow.md).*
+*How the gear connects: [the whole loop](35-system-map.md), details in [signal flow](23-signal-flow.md).*
 
 ## Comparison
 

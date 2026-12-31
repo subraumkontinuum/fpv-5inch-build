@@ -1,0 +1,75 @@
+# Every comparison of this project in numbers. site-tools/diagrams/results.py draws docs/images/results-*.png from it;
+# what they mean stands in docs/37-test-results.md. All flights here are simulator flights unless it says "real".
+
+gate_memory:                    # site-tools/memory_test.py --compare --seeds 201-212
+  date: 2026-12-31
+  what: Unknown course, ten gates each, Velox, 12 km/h, rules pilot. clean = all gates in order, nothing touched. s = mean time of the clean ones
+  flights: 12
+  rows:
+    - {name: nothing in the way,    without: {clean: 11, gates: 119, s: 37.1}, with: {clean: 12, gates: 120, s: 33.6}}
+    - {name: picture breaks off,    without: {clean: 10, gates: 113, s: 39.6}, with: {clean: 12, gates: 120, s: 33.7}}
+    - {name: wind 4 m/s with gusts, without: {clean: 0, gates: 31},            with: {clean: 11, gates: 116, s: 36.2}}
+    - {name: sticks 133 ms late,    without: {clean: 11, gates: 119, s: 37.3}, with: {clean: 12, gates: 120, s: 33.7}}
+    - {name: all of it,             without: {clean: 0, gates: 25},            with: {clean: 11, gates: 120, s: 36.1}}
+
+gate_memory_more:               # the same test with --kmh 20, --craft meteor, --pilot policy, --seeds 201-208
+  date: 2026-12-31
+  flights: 8
+  rows:
+    - {name: '20 km/h',                       without: {clean: 4, gates: 72, s: 28.0}, with: {clean: 8, gates: 80, s: 24.8}}
+    - {name: '20 km/h, all of it',            without: {clean: 0, gates: 15},          with: {clean: 6, gates: 72, s: 30.1}}
+    - {name: Meteor75,                        without: {clean: 7, gates: 79, s: 41.8}, with: {clean: 8, gates: 80, s: 33.6}}
+    - {name: 'Meteor75, all of it',           without: {clean: 0, gates: 14},          with: {clean: 4, gates: 62, s: 46.9}}
+    - {name: trained network,                 without: {clean: 3, gates: 55, s: 22.2}, with: {clean: 6, gates: 66, s: 23.5}}
+    - {name: 'trained network, all of it',    without: {clean: 0, gates: 33},          with: {clean: 2, gates: 49, s: 25.3}}
+
+gate_eye:                       # site-tools/gate_eye_test.py; memory_test.py --compare --eye --seeds 201-208
+  date: 2026-12-31
+  grey_gates: {of: 8, by_colour: 0, by_eye: 8}
+  unknown_courses: {of: 8, nothing_in_the_way: {clean: 7, gates: 79, s: 37.3}, all_of_it: {clean: 3, gates: 58, s: 34.8}}
+  drawn_pictures: {found: 0.86, real: 0.77}       # share of the frame pixels found; share of what it found that is frame
+  stand_in_pictures: {found: 0.91, real: 0.92}    # a drawn game it had not learned from
+  camera_found: {tilt: 26.7, fov: 112, really: {tilt: 27, fov: 112}, told: {tilt: 22, fov: 120}}
+  ms_per_picture: 18
+
+late_network:                   # five courses in the training world, share of flights lost, percent
+  date: 2026-12-30
+  rows:
+    - {name: 'sticks 66 ms, picture 66 ms', old: 0, new: 0}
+    - {name: 'sticks 99 ms, picture 0',     old: 36, new: 0}
+    - {name: 'sticks 99 ms, picture 66 ms', old: 24, new: 0}
+    - {name: 'sticks 132 ms and more',      old: 100, new: [32, 84]}
+
+what_disturbs_a_network:        # the first network, one thing changed at a time, share of flights lost, percent
+  date: 2026-12-30
+  rows: [[nothing, 0], ['gates 3 m / 4 m instead of 2.2 m / 2.9 m', 0], ['picture 2.3:1 instead of 16:9', 3], ['camera tilt 10° or 30° instead of 20°', 0], ['FOV 100° instead of 120°', 3], ['hover throttle 12 % or 28 %', 0], ['tilt per stick 40° or 70°', 0], ['picture 66 ms late', 0], ['sticks 99 ms late', [20, 36]], ['sticks 132 ms late', 100]]
+
+oval_lap:                       # built-in simulator, Velox, seconds
+  date: 2026-12-31
+  rows:
+    - {name: 'rules, before the memory', angle: 44.3, acro: 44.3}
+    - {name: rules,                      angle: 40.8, acro: 40.8}
+    - {name: trained network,            angle: 28.8, acro: 28.7}
+    - {name: 'rules, practised',         angle: 26.3, acro: 22.3}       # after 12 and 10 tries
+
+hold_position:                  # site-tools/hold_test.py, 60 s, 2 m from the shelf, centimetres away from the place
+  date: 2026-12-30
+  rows:
+    - {name: '100 ms late',                     most: 15, mostly: 7}
+    - {name: 'light draught, 166 ms late',      most: 39, mostly: 16}
+    - {name: '200 ms late',                     most: 32, mostly: 15}
+  strong_draught: {lets_go_after_s: 37, mostly: 27}
+
+delays:                         # milliseconds, Meteor75 and Skydroid
+  - {name: camera to browser,                    low: 47, mid: 59, high: 78, how: measured on the real chain}
+  - {name: AI looks and decides,                 low: 3, high: 5, how: measured in the page}
+  - {name: the same with the gate eye,           low: 17, high: 19, how: measured in the page}
+  - {name: waiting for the next line to the radio, low: 0, high: 66, how: 15 lines a second}
+  - {name: radio link,                           low: 0, high: 4, how: 250 packets a second}
+  - {name: motors change speed,                  low: 24, high: 40, how: measured in the blackbox logs}
+
+flight_model:                   # tools/flight_model.py, blackbox logs of the real quads (15 min whoop, 9 min Velox)
+  date: 2026-12-30
+  meteor: {hover_before: 35, hover: 20, thrust_to_weight_before: 4.5, thrust_to_weight: 6, highest_in_logs: 4.8, up_ms: 40, down_ms: 37, sag_hover_v: 0.08, sag_4g_v: 0.6}
+  velox: {hover_before: 18, hover: 18, thrust_to_weight_before: 10, thrust_to_weight: 9, highest_in_logs: 4.0, up_ms: 24, down_ms: 16, sag_hover_v: 0.05, sag_4g_v: 0.4}
+  punches_v: [[3.11, 3.12], [3.27, 3.26], [3.12, 3.18]]                  # lowest cell voltage in the log, in the model
