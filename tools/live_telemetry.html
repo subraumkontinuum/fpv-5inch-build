@@ -116,15 +116,16 @@ main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0
 .game .nogame,.game [data-p=bat]>div:not(.needsvolt){display:none!important}
 .vwrap:fullscreen{display:flex;align-items:center}
 .fakefull .vwrap{position:fixed;inset:0;z-index:60}.fakefull #gx,.vwrap:fullscreen #gx{display:block;position:absolute;right:10px;top:10px;font-size:20px;padding:4px 14px;opacity:.7}
+#aipip{display:none}:is(.fakefull .vwrap,.vwrap:fullscreen) #aipip:not([hidden]){display:block;position:absolute;left:12px;bottom:12px;width:clamp(130px,20%,300px);aspect-ratio:16/9;object-fit:contain;background:#0c1012;border:1px solid #5b6a70;border-radius:4px;image-rendering:pixelated;cursor:pointer}
 
 /* autopilot panel */
 #aicard{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:10px 12px;background:var(--glass);border-radius:5px;border-top:3px solid var(--line);transition:border-color .2s}#aicard.flying{border-top-color:var(--ai)}
 .aitop{display:flex;align-items:center;gap:12px;margin-bottom:9px;min-height:44px}#aihead{flex:1;margin:0;font-size:19px;font-weight:600;line-height:1.15}#aicard.flying #aihead{color:var(--ai)}
 #aion{background:var(--ai);color:#26001f;font-weight:600;font-size:16px;padding:9px 20px}#aion:hover{background:#ff86f3}#aion.stop{background:#742b2b;color:#ffe9e9}
 #aimode{width:100%}#aicard>.ctl button,#aicard>.ctl .fbtn{flex:1 1 auto;text-align:center;padding:6px 8px}#aicard>.ctl{margin-top:7px}#aipolrow .mute{font-size:13px;flex-basis:100%}.game #aipolrow .fbtn{display:none}#aicount{width:58px}
-#aichain{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;grid-auto-flow:dense}
-#aichain li{display:flex;align-items:center;gap:8px;min-height:27px;padding:2px 9px;border-radius:4px;background:#151b1e;font-size:14px;color:#7f8b8f}
-#aichain li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#39454a}
+#aichain{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:4px;grid-auto-flow:dense}
+#aichain li{display:flex;align-items:center;gap:6px;min-height:23px;padding:1px 6px;border-radius:4px;background:#151b1e;font-size:13px;color:#7f8b8f;white-space:nowrap}
+#aichain li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#39454a}
 #aichain b{font-weight:400}#aichain :is(span,button){display:none}
 #aichain li.yes{color:#9ff5d6;background:#0f2a21}#aichain li.yes::before{background:var(--ok)}
 #aichain li.now{order:-1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 8px 7px 11px;background:var(--warn);color:#241600}#aichain li.now::before{display:none}#aichain li.now b{font-weight:600}
@@ -142,7 +143,7 @@ main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:2px 0 0 63px;white-space:nowrap}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:3px;background:var(--ai)}.legend span+span::before{background:var(--acc)}
 #aitune{border-top:1px solid var(--line);padding-top:8px}
 #aitune label.sl{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;font-size:14px;color:var(--mute);height:28px}#aitune label.sl b{color:var(--ink);font-weight:600;text-align:right}
-#aimask{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;background:var(--well);border-radius:4px;image-rendering:pixelated;margin:8px 0 4px}
+#aisee{margin:8px 0}#aimask{display:block;width:100%;height:clamp(110px,14vh,180px);object-fit:contain;background:var(--well);border-radius:4px;image-rendering:pixelated}#aiseet{height:18px;margin-top:3px;font-size:12.5px;line-height:18px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* pages on the displays */
 #map{isolation:isolate;background:var(--well)}
@@ -212,7 +213,7 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
   <div id="centre">
     <div id="shield">
       <div id="vidcard">
-        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><button id="gx" title="Leave full screen">×</button></div>
+        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><canvas id="aipip" title="What the AI sees. Click: out of the way"></canvas><button id="gx" title="Leave full screen">×</button></div>
         <div id="verr" hidden></div>
       </div>
       <div id="novid"><p>Choose what you want to see out of the front window.</p>
@@ -226,10 +227,11 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
       <select id="aimode" title="What the AI does"><option value="gate">Fly through gates</option><option value="marker">Follow a coloured marker</option><option value="object">Follow an object (draw a box)</option><option value="policy">Trained network flies through gates</option><option value="hold">Hold position</option><option value="line" id="aimline" hidden>Fly the line of the track</option></select>
       <div class="ctl"><button id="aifind" title="Looks for a coloured frame in the picture and sets colour and tolerance by itself">Find gate</button><button id="aipick" title="Then click the colour in the picture">Pick colour</button><button id="ailock" disabled title="Keep the target as big as it is now">Hold this distance</button><button id="ailand" hidden title="Stops, goes straight down and switches the motors off (simulator)">Land</button></div>
       <div class="ctl" id="aipolrow" hidden><label class="fbtn">Load policy.onnx<input type="file" id="aionnx" accept=".onnx"></label><label class="nogame" title="So the network knows which gate comes next (the built-in simulator knows it)">gates per lap<input type="number" id="aicount" min="1" max="30" value="8"></label><span class="mute" id="aipolinfo">trained in ai/, needs the gate colour too</span></div>
+      <figure id="aisee"><canvas id="aimask" width="320" height="180" aria-label="What the AI sees"></canvas><figcaption id="aiseet" title="What the AI sees">No picture yet</figcaption></figure>
       <ol id="aichain"></ol>
       <div class="switches">
-        <label><input type="checkbox" id="aisend">Steer for real<small>while SB is down; a stick you move takes over</small></label>
-        <label><input type="checkbox" id="aithr">Throttle too<small>simulator only; your stick or SB up takes it back</small></label>
+        <label><input type="checkbox" id="aisend">Steer for real<small>with SB down; your stick takes over</small></label>
+        <label><input type="checkbox" id="aithr">Throttle too<small>simulator only; stick or SB up ends it</small></label>
       </div>
       <div class="aibars">
         <div><span>roll</span><div class="aibar"><i id="ai_ail"></i><u id="pl_ail"></u></div><b id="ai_ailv">–</b></div>
@@ -238,18 +240,17 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
         <div><span>throttle</span><div class="aibar from0"><i id="ai_thr"></i><u id="pl_thr"></u></div><b id="ai_thrv">–</b></div>
         <div class="legend"><span>AI</span><span>quad gets</span></div>
       </div>
-      <details id="aitune"><summary>What the AI sees, fine tuning</summary>
-        <canvas id="aimask" width="64" height="48" title="Magenta: everything that counts as the target colour"></canvas>
+      <details id="aitune"><summary>Fine tuning</summary>
         <label class="sl" id="aispdL">speed<input type="range" id="aispd" min="5" max="40" value="12"><b id="aispdv"></b></label>
         <label class="sl" id="ahdistL" title="From the quad to the wall or shelf it looks at. A rough guess is enough">distance to the wall<input type="range" id="ahdist" min="1" max="6" step="0.5" value="2"><b id="ahdistv"></b></label>
         <label class="sl nogame" id="ahlateL" title="From a stick movement until you see it in the picture. Measured while flying; this is where it starts">picture delay<input type="range" id="ahlate" min="60" max="400" step="10" value="170"><b id="ahlatev"></b></label>
         <label class="sl" id="aitolL">tolerance<input type="range" id="aitol" min="5" max="45" value="18"><b id="aitolv"></b></label>
-        <label class="sl">max steering<input type="range" id="aimax" min="5" max="30" value="30"><b id="aimaxv"></b></label>
+        <label class="sl" id="aimaxL">max steering<input type="range" id="aimax" min="5" max="30" value="30"><b id="aimaxv"></b></label>
         <label class="sl nogame" id="aigsizeL" title="Outer edge of the gates: Liftoff ai-* tracks 4 m, the built-in simulator 2.9 m (it knows that)">gate size<input type="range" id="aigsize" min="0.6" max="6" step="0.1" value="4"><b id="aigsizev"></b></label>
         <label class="gchk" id="aimemL" title="Remembers where the gates stand and flies on when one leaves the picture. Needs a position: simulators only"><input type="checkbox" id="aimem" checked>remember the gates</label>
         <label class="gchk" id="aieyeL" title="A small network that knows what a gate looks like, whatever its colour. Takes a little longer per picture than the colour"><input type="checkbox" id="aieye">find gates of any colour <span class="mute" id="aieyen"></span></label>
         <label class="gchk nogame" id="aipicsL" title="With Liftoff: saves about four pictures a second and where the quad was, in the folder gate-pictures. ai/gate_eye.py learns from them"><input type="checkbox" id="aipics">save pictures for training <span class="mute" id="aipicsn"></span></label>
-        <label class="sl">strength<input type="range" id="aigain" min="2" max="20" value="8"><b id="aigainv"></b></label>
+        <label class="sl" id="aigainL">strength<input type="range" id="aigain" min="2" max="20" value="8"><b id="aigainv"></b></label>
         <div class="row">state <b id="aistate">off</b></div>
         <div class="row">gates flown <b id="aigates">0</b></div>
         <div class="row" id="ahoff" title="How far the quad is from the place it holds">away from the place <b id="ahoffv">–</b></div>
@@ -1370,7 +1371,7 @@ const DECK = window.DECK = (() => {
   new MutationObserver(arrange).observe(document.body, {attributes: true, attributeFilter: ['class']});
   for (const e of ['loadedmetadata', 'resize']) $('vid').addEventListener(e, fit);
   if (window.ResizeObserver) { const r = new ResizeObserver(() => fit()); r.observe($('coaming')); r.observe($('gamebar')); r.observe(document.querySelector('header')); }
-  arrange(); if (tall()) $('aitune').open = true; return {show, fit};
+  arrange(); { const e = $('aitune'); let k = null; try { k = localStorage.getItem('aitune'); } catch (x) {} e.open = k == null ? tall() : k === '1'; e.addEventListener('toggle', () => { try { localStorage.setItem('aitune', e.open ? '1' : '0'); } catch (x) {} }); } return {show, fit};
 })();
 </script>
 <script id="bbl-decoder">
@@ -2937,7 +2938,7 @@ function findGate() {
   ready('gate found, press Start'); if (window.slog) slog(`AI: gate colour found (hue ${Math.round(C.hsv[0])}°, tolerance ${$('aitol').value}°)`, 'ok'); return true;
 }
 function ready(t) { C.pick = false; C.ref = null; C.last = null; $('aiov').classList.remove('pick'); $('aion').disabled = false; if (!C.on) C.state = t; labels(); }
-const labels = () => { const o = mode() === 'object'; const h = holding(); $('aitolL').hidden = o || h; $('ahdistL').hidden = $('ahlateL').hidden = $('ahoff').hidden = !h; $('aipick').hidden = h; $('aipolrow').hidden = mode() !== 'policy'; if (mode() === 'policy') ownPolicy(); $('aifind').hidden = o || h; $('ailock').hidden = mode() === 'gate' || mode() === 'policy'; $('ailock').textContent = h ? 'Hold here' : 'Hold this distance'; $('ailock').title = h ? 'Remember the place where the quad is now' : 'Keep the target as big as it is now';
+const labels = () => { const o = mode() === 'object'; const h = holding(), n = known(); $('aimaxL').hidden = $('aigainL').hidden = n; $('aitolL').hidden = o || h || n; $('ahdistL').hidden = $('ahlateL').hidden = $('ahoff').hidden = !h; $('aipick').hidden = h; $('aipolrow').hidden = mode() !== 'policy'; if (mode() === 'policy') ownPolicy(); $('aifind').hidden = o || h; $('ailock').hidden = mode() === 'gate' || mode() === 'policy'; $('ailock').textContent = h ? 'Hold here' : 'Hold this distance'; $('ailock').title = h ? 'Remember the place where the quad is now' : 'Keep the target as big as it is now';
   $('aipick').textContent = C.pick ? (o ? 'Draw a box around it …' : 'Click the colour …') : o ? 'Mark object' : 'Pick colour'; $('aispdL').hidden = mode() !== 'gate'; $('aimemL').hidden = $('aigsizeL').hidden = $('aieyeL').hidden = !['gate', 'policy'].includes(mode()); };
 // pick: the most colourful pixels of a small patch around the click, so a click near the edge still gets the colour
 $('aiov').addEventListener('click', e => {
@@ -3066,7 +3067,8 @@ C.look = () => runStep(22);
 $('ailand').onclick = () => C.land(!C.landing);
 C.setOn = on => { if (on !== C.on) setOn(on); };
 C.reset = (gate = 0) => { MG.reset(); LEAN = {ail: 0, ele: 0}; HP.reset(); HL.act = false; HL.why = ''; count.n = gate; count.last = null; POL.out = null; POL.fill = POL.newSent = true; C.last = C.next = null; C.el = C.nextEl = C.nextHd = null; C.phase = C.on ? 'track' : 'off'; lostSince = null; prev = {rud: 0, ele: 0, ail: 0}; TH.on = false; };       // the quad was put somewhere else
-C.paint = ([r, g, b]) => { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; C.hsv = [h * 60, d / mx, mx]; C.sk = 0.55; $('aion').disabled = false; };                // the colour is known: no need to look for a gate
+const tint = ([r, g, b]) => { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [[h * 60, d / mx, mx], 0.55]; };
+C.paint = col => { [C.hsv, C.sk] = tint(col); $('aion').disabled = false; };                // the colour is known: no need to look for a gate
 C.forget = () => { C.hsv = null; setOn(false); };
 $('ailock').onclick = () => { if (holding()) { if (!HL.act || !HL.why) HP.here(); return; } if (C.last && C.last.found) { C.ref = C.last.area; C.state = 'holding distance'; } };
 for (const [id, unit] of [['aimax', ' %'], ['aispd', ' km/h'], ['aitol', '°'], ['aigain', ''], ['ahdist', ' m'], ['ahlate', ' ms'], ['aigsize', ' m']]) { const show = () => { $(id + 'v').textContent = $(id).value + unit; }; $(id).addEventListener('input', show); show(); }
@@ -3223,9 +3225,9 @@ function along(d) {                                              // pipe tracks 
   nFrames++; const w = performance.now(); if (w - tFps > 1000) { C.fps = nFrames * 1000 / (w - tFps); nFrames = 0; tFps = w; } draw(d); }
 function step() {
   const d = now_(); angleCheck(d); shoot(d);
-  if (known()) { TH.on = false; if (C.on && onLine()) along(d); else { C.out = null; draw(d); } return; }
-  if (!C.on || (!C.hsv && mode() !== 'object' && !holding())) { TH.on = false; draw(d); return; }
-  const t0 = clk(), w0 = performance.now(), P = playing() && C.P || BASE, eye = eyes(), f = eye ? seeing() : grab(); if (!f) { if (!eye) C.state = 'no picture'; draw(d); return; }
+  if (known()) { TH.on = false; if (C.on && onLine()) along(d); else { C.out = null; draw(d); } peek(); return; }
+  if (!C.on || (!C.hsv && mode() !== 'object' && !holding())) { TH.on = false; draw(d); peek(); return; }
+  const t0 = clk(), w0 = performance.now(), P = playing() && C.P || BASE, eye = eyes(), f = eye ? seeing() : grab(); if (!f) { if (!eye) { C.state = 'no picture'; peek(); } draw(d); return; }
   let s = 0; for (let i = 0; i < f.p32.length; i += 37) s = (s * 31 + f.p32[i]) | 0; if (s !== sig) { sig = s; sigT = t0; } C.frozen = t0 - sigT > (holding() ? 300 : 1000) && !C.landing;   // the same picture for a second: game paused or minimised
   const dt = tPrev ? Math.max(0.004, Math.min(0.3, (t0 - tPrev) / 1000)) : 0.05, mem = C.hsv && recalls(d) ? recall(f, d) : null, r = C.landing ? {found: false} : holding() ? holdLook(f, d, dt) : find(f, mem); tPrev = t0; LEAN = mem && !(acro() && mode() === 'policy' && POL.mode === 'acro') ? windLean(mem) : {ail: 0, ele: 0};           // the Acro network's sticks are turn rates: nothing to lean with
   const max = atCube() ? 100 : Math.min(+$('aimax').value, C.bridge && C.bridge.max || 100),       // the cube needs full sticks: only in the built-in simulator
@@ -3306,7 +3308,7 @@ function step() {
   if (st && r.hold && !HL.act) for (const [a, b] of [[ail, st.ail], [ele, st.ele]]) if (Math.abs(a) > 3 && Math.abs(b) > 3) { C.agree.push(Math.sign(a) === Math.sign(b) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
   send();
   C.ms += ((performance.now() - w0) - C.ms) * 0.1; nFrames++; if (w0 - tFps > 1000) { C.fps = nFrames * 1000 / (w0 - tFps); nFrames = 0; tFps = w0; }
-  if (nFrames % 3 === 0) sees(f, r); draw(d, st);
+  if (performance.now() - SEE.t > 45) sees(f, r); draw(d, st);
 }
 // ---- steering out: the bridge (live_telemetry.py --vjoy) or mnvr.lua on the radio adds it, only while SB is down
 let pending = false;
@@ -3355,12 +3357,27 @@ function fit(c) {                                               // canvas at scr
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H); return g; }
 window.fitCanvas = fit;
 const bar = (id, v, a = 100) => { const e = $(id), k = v == null ? '0' : Math.round(v); if (e._v === k) return; e._v = k; if (v == null) { e.style.width = '0'; return; } const p = Math.max(-100, Math.min(100, v / a * 100)); e.style.left = (p >= 0 ? 50 : 50 + p / 2) + '%'; e.style.width = Math.abs(p) / 2 + '%'; };
-function sees(f, r) {                                           // small picture: only what counts as target colour
-  const c = $('aimask'); if (!$('aitune').open && !(window.CLIP && CLIP.on)) return; const pol = r.policy, w = pol ? 64 : f.w, h = pol ? 48 : f.h; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint32Array(im.data.buffer), obj = r.object || r.hold || mode() === 'object';
-  for (let i = 0; i < o.length; i++) o[i] = pol ? (r.mask[i] ? 0xFFF05CFF : 0xFF1C1816) : obj ? f.p32[i] : hits(f, i) ? 0xFFF05CFF : 0xFF000000 | ((f.p32[i] >> 2) & 0x3F3F3F);
-  g.putImageData(im, 0, 0); if (r.hold && HL.spots) { g.fillStyle = '#ff5cf0'; for (const [x, y] of HL.spots) g.fillRect(x * w - 1, y * h - 1, 2, 2); }
-}
+// the small picture: what the AI works with right now. It runs in every mode, and goes on while the AI is off, so you can see what it would see
+const SEE = {t: 0}, TEXT = {gate: 'Magenta: what counts as gate', policy: 'What the network gets. Magenta: gate', marker: 'Magenta: what counts as marker', object: 'Magenta box: the object it follows', hold: 'Magenta: the spots it holds on to', line: 'Its map, not the picture. Magenta: next opening'};
+const looked = () => $('aimask').clientWidth > 0 && !document.hidden || !!(window.CLIP && CLIP.on);
+function sees(f, r) {
+  if (!looked()) return; SEE.t = performance.now(); const m = mode(), c = $('aimask'), w = f.w, h = f.h; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint32Array(im.data.buffer), raw = m === 'object' || m === 'hold';
+  if (r.mask) for (let y = 0, i = 0; y < h; y++) { const k = (y * 48 / h | 0) * 64; for (let x = 0; x < w; x++, i++) o[i] = r.mask[k + (x * 64 / w | 0)] ? 0xFFF05CFF : 0xFF1C1816; }          // the 64 x 48 points of the network
+  else for (let i = 0; i < o.length; i++) o[i] = raw ? f.p32[i] : !r.plain && hits(f, i) ? 0xFFF05CFF : 0xFF000000 | ((f.p32[i] >> 2) & 0x3F3F3F);
+  g.putImageData(im, 0, 0); g.fillStyle = g.strokeStyle = '#ff5cf0'; if (r.hold && HL.spots) for (const [x, y] of HL.spots) g.fillRect(x * w - 1, y * h - 1, 2, 2);
+  if (r.object && r.found) { const [x0, y0, x1, y1] = r.box; g.strokeRect(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); }
+  say('aiseet', r.text || TEXT[m]); corner(); }
+// full screen: the same picture in the corner, until it is clicked away
+function corner() { const c = $('aimask'), p = $('aipip'); if (!p.clientWidth) return; if (p.width !== c.width || p.height !== c.height) { p.width = c.width; p.height = c.height; } p.getContext('2d').drawImage(c, 0, 0); }
+$('aipip').onclick = () => { $('aipip').hidden = true; }; $('gfull').addEventListener('click', () => { $('aipip').hidden = false; });
+// the AI is off, or flies by its map: about 10 pictures a second
+function peek() {
+  if (performance.now() - SEE.t < 90 || !looked()) return; const m = mode(), c = $('aimask');
+  if (known() && onLine()) { SEE.t = performance.now(); GAME.sketch(c); say('aiseet', TEXT.line); corner(); return; }
+  const f = grab(); if (!f) { SEE.t = performance.now(); c.getContext('2d').clearRect(0, 0, c.width, c.height); say('aiseet', 'No picture yet'); return; }
+  const gate = m === 'gate' || m === 'policy', own = C.hsv && !C.hsv.eye, q = !gate && m !== 'marker' ? null : own ? [C.hsv, C.sk] : gate && playing() ? tint(GAME.tint()) : null; if (q) setLut(q[0], +$('aitol').value, q[1]);
+  sees(f, {plain: !q, text: q ? (gate ? TEXT.gate : TEXT.marker) : gate ? (C.hsv ? 'Press Start: it finds gates of any colour' : 'No gate colour yet: press Find gate') : m === 'marker' ? 'No colour yet: press Pick colour' : m === 'object' ? (T.tpl ? 'Object marked: press Start' : 'Nothing marked yet: press Mark object') : m === 'hold' ? 'Magenta spots appear once it runs' : 'Only for the pipe tracks'}); }
 let lastDraw = 0;
 function draw(d, st) {
   const o = C.out, now = performance.now();
@@ -3398,7 +3415,7 @@ function overlay(g, ox, oy, pw, ph, sc) {
   text(C.state, mx, oy + ph - 16 * sc, L.found || C.phase === 'pass' || C.landing ? (HL.why && holding() ? '#ffb340' : '#fff') : '#ffb340');
   g.restore();
 }
-C.hud = (g, ox, oy, pw, ph, sc) => { if (C.on && C.last) overlay(g, ox, oy, pw, ph, sc); };
+C.hud = (g, ox, oy, pw, ph, sc) => { if (!C.on || !C.last) return; overlay(g, ox, oy, pw, ph, sc); const c = $('aimask'), h = 90 * sc, w = h * c.width / c.height; if (ph < 400 * sc) return; g.save(); g.shadowBlur = 0; g.imageSmoothingEnabled = false; g.drawImage(c, ox + 18 * sc, oy + ph - 66 * sc - h, w, h); g.strokeStyle = '#5b6a70'; g.lineWidth = 1; g.strokeRect(ox + 18 * sc, oy + ph - 66 * sc - h, w, h); g.restore(); };      // with the small picture, where there is room
 
 // ---- commands from an LLM through live_telemetry.py (/api/copilot), status back. Mode and target only; "Steer for real" and SB stay the pilot's.
 let cmdDone = 0, lastStatus = 0;
@@ -3855,6 +3872,17 @@ X.fly = dt => {
   const T = hyp(...a), U = a.map(v => v / T), y0 = Math.atan2(S.F[0], S.F[2]), y1 = y0 + S.wy * D2R * 0.04, H = [Math.sin(y1), 0, Math.cos(y1)], F = norm(H.map((v, i) => v - U[i] * dot(H, U))), Ry = U[2] * F[0] - U[0] * F[2], w = cl(7 * wrap(yaw - y1) / D2R, 420), ax = V[0] * S.U[0] + V[1] * S.U[1] + V[2] * S.U[2];
   let s = w / 200; for (let i = 0; i < 4; i++) s = w / (200 + 470 * s * s);
   return {ail: cl(Math.atan2(-Ry, U[1]) / D2R / 55, 1) * 100, ele: cl(-Math.asin(cl(F[1], 1)) / D2R / 55, 1) * 100, rud: cl(s, 1) * 100, thr: 200 * gasFor(S, C, T / 9.81 / Math.max(0.5, 1 - ax / (C.axial * Math.sqrt(T / 9.81)))) - 100}; };
+X.tint = () => COL[color()];
+// what the line pilot goes by, drawn from where the quad is: the pipes of its map in grey, the next opening in magenta, the one after it thinner, its line in blue. The same camera as in render(), but nothing here comes from the picture
+X.sketch = c => {
+  const W = 320, H = 180, S = X.S, g = c.getContext('2d'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g.fillStyle = '#16181c'; g.fillRect(0, 0, W, H); if (!S || !gow()) return;
+  const ct = Math.cos(CAM.tilt * D2R), st = Math.sin(CAM.tilt * D2R), F = S.F.map((v, i) => v * ct + S.U[i] * st), U = S.U.map((v, i) => v * ct - S.F[i] * st), e = [S.x, S.y + 0.03, S.z], k = W / 2 / Math.tan(CAM.fov / 2 * D2R), N = 0.05, at = p => { const d = [p[0] - e[0], p[1] - e[1], p[2] - e[2]]; return [dot(d, S.R), dot(d, U), dot(d, F)]; }, px = q => [W / 2 + q[0] / q[2] * k, H / 2 - q[1] / q[2] * k];
+  const seg = (a, b, col, r, least) => { let p = at(a), q = at(b); if (p[2] < N && q[2] < N) return; const cut = (u, v) => { const t = (N - u[2]) / (v[2] - u[2]); return u.map((x, i) => x + t * (v[i] - x)); }; if (p[2] < N) p = cut(p, q); else if (q[2] < N) q = cut(q, p); g.strokeStyle = col; g.lineWidth = Math.max(least, Math.min(24, 4 * r * k / (p[2] + q[2]))); g.beginPath(); g.moveTo(...px(p)); g.lineTo(...px(q)); g.stroke(); };
+  g.lineCap = 'round'; const R = ROOM, room = '#49525b'; for (let i = -3; i <= 3; i++) { seg([i, 0, -R], [i, 0, R], room, 0, 1); seg([-R, 0, i], [R, 0, i], room, 0, 1); }          // the room: floor in metres, walls at 0, 1, 2 m and the ceiling
+  for (const y of [0, 1, 2, TOP]) for (const [a, b] of [[[-R, -R], [R, -R]], [[R, -R], [R, R]], [[R, R], [-R, R]], [[-R, R], [-R, -R]]]) { seg([a[0], y, a[1]], [b[0], y, b[1]], room, 0, 1); if (!y) for (let i = 0; i < 4; i++) { const x = a[0] + (b[0] - a[0]) * i / 4, z = a[1] + (b[1] - a[1]) * i / 4; seg([x, 0, z], [x, TOP, z], room, 0, 1); } }
+  const far = p => { const q = at(p[0].map((v, i) => (v + p[1][i]) / 2)); return hyp(...q); }; for (const [d, p] of SOL.pipes.map(p => [far(p), p]).sort((a, b) => b[0] - a[0])) { const v = Math.round(190 - 110 * Math.min(1, d / 4)); seg(p[0], p[1], `rgb(${v},${v + 6},${v + 10})`, SOL.r, 1.5); }
+  const L = X.line, m = gates.length; if (L) { const n = L.P.length, from = L.X[(S.next + m - 1) % m], to = L.X[(S.next + 1) % m], len = ((to - from) % n + n) % n || n; for (let i = 0; i < len; i += 3) seg(L.P[Math.round(from + i) % n], L.P[Math.round(from + Math.min(i + 3, len)) % n], '#3fb4ff', 0, 2); }
+  for (const [j, col, w] of [[1, '#ff5cf080', 1.5], [0, '#ff5cf0', 3]]) { const q = gates[(S.next + j) % m], o = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [q.x + a * q.w * q.u[0] + b * q.h * q.v[0], q.y + a * q.w * q.u[1] + b * q.h * q.v[1], q.z + a * q.w * q.u[2] + b * q.h * q.v[2]]); o.forEach((p, i) => seg(p, o[(i + 1) % 4], col, 0, w)); } };
 const TUNE = X.TUNE = {lead: 0.13, d: 9, p: 34}; X.gow = gow; X.SIZES = LINES;
 X.tele = telemetry; X.cube = cube; X.mode = () => tube() || indoor() ? 'angle' : opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
 $('gpractise').onclick = () => { if (coach.on) { coach.stop(); again(); reset(true); } else coach.start(); }; $('gpforget').onclick = coach.forget; $('gpfast').onchange = () => { coach.fast = $('gpfast').checked; }; window.addEventListener('resize', drawCoach);
@@ -3953,7 +3981,7 @@ const CLIP = window.CLIP = (() => {
     const ar = v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) / 2; if (v.videoWidth) g.drawImage(v, x, y, w, h);
     for (const id of ['vov', 'aiov']) { const c = $(id), a = c.clientWidth, b = c.clientHeight; if (!a || !b || !c.width) continue; const pw = Math.min(a, b * ar), ph = pw / ar, k = c.width / a, q = c.height / b; g.drawImage(c, (a - pw) / 2 * k, (b - ph) / 2 * q, pw * k, ph * q, x, y, w, h); }
     // gate vision
-    const m = $('aimask'); glass(16, H - 166, 200, 150, $('aimode').value === 'hold' ? 'What it holds on to' : 'Gate vision'); if (ai && m.width) { g.imageSmoothingEnabled = false; const s = Math.min(200 / m.width, 150 / m.height); g.drawImage(m, 16 + (200 - m.width * s) / 2, H - 166 + (150 - m.height * s) / 2, m.width * s, m.height * s); g.imageSmoothingEnabled = true; }
+    const m = $('aimask'); glass(16, H - 166, 200, 150, {hold: 'What it holds on to', line: 'The map it flies by', object: 'What it follows', marker: 'Marker vision'}[$('aimode').value] || 'Gate vision'); if (m.width) { g.imageSmoothingEnabled = false; const s = Math.min(200 / m.width, 150 / m.height); g.drawImage(m, 16 + (200 - m.width * s) / 2, H - 166 + (150 - m.height * s) / 2, m.width * s, m.height * s); g.imageSmoothingEnabled = true; }
     // the way flown in the last 20 seconds, seen from above, north is up
     if (d.lat != null && d.lat) { const p = [d.lon * 111320 * Math.cos(d.lat * Math.PI / 180), d.lat * 111320, now], l = trail[trail.length - 1]; if (l && Math.hypot(p[0] - l[0], p[1] - l[1]) > 15) trail = []; if (!l || now - l[2] > 90) trail.push(p); while (trail.length && now - trail[0][2] > 20000) trail.shift(); }
     glass(228, H - 166, 150, 150, 'Flight path'); if (trail.length > 1) { const xs = trail.map(p => p[0]), ys = trail.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, k = 126 / Math.max(10, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), at = p => [303 + (p[0] - cx) * k, H - 91 - (p[1] - cy) * k]; g.strokeStyle = '#3fb4ff'; g.lineWidth = 2.5; g.beginPath(); trail.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p))); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(...at(trail[trail.length - 1]), 4, 0, 7); g.fill(); label('10 m', 234, H - 22, '#a3afb2', 11); g.fillStyle = '#a3afb2'; g.fillRect(264, H - 27, 10 * k, 2); }

@@ -242,6 +242,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
+| [`sees_test.py`](../site-tools/sees_test.py) | the small picture *What the AI sees* moves on every kind of course, in every mode, AI on and off, with a camera, on a laptop and a phone; on the pipe tracks its map lies on the camera picture (3 % of an opening's width) |
 | [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |
@@ -3316,7 +3317,17 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Gates of any colour:** tick **find gates of any colour** instead of choosing one. A small network then looks for the shape ([how, and how to train it on Liftoff](34-ai-pilot.md#the-gate-eye)).
 
-**Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
+**What the AI sees:** the small picture in the AI panel runs in every mode, also while the AI is off, and in full screen in the corner (a click puts it away). It shows what the AI works with right now:
+
+| Mode | The small picture |
+|---|---|
+| Fly through gates, coloured marker | the camera picture, dark; magenta is everything that counts as the target colour |
+| Trained network | only the 64 × 48 points the network gets |
+| Follow an object | the picture with the box around the object |
+| Hold position | the picture with the spots it holds on to |
+| [RaceGOW tracks](#racegow-tracks) | its map, drawn from where the quad is: pipes grey, the next opening magenta, its line blue. This pilot does not look at the camera picture |
+
+**Fine tuning** (below the bars; stays open once opened): straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s) (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
 
@@ -3332,7 +3343,7 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 
 1. **Play**, course **Room: hold the position** (or choose **Hold position** in the AI panel). Take off yourself, then hand over with SB or key **B**. **Watch the AI** does it all alone.
 2. With a real picture: **Camera**, **Hold position**, **Start**. Nothing is steered yet: the cross shows where the remembered middle is now, the arrow where the AI would tilt, *away from the place* the distance in centimetres.
-3. Set **distance to the wall** roughly (*What the AI sees, fine tuning*). It turns angles into metres.
+3. Set **distance to the wall** roughly (*Fine tuning*). It turns angles into metres.
 4. **Steer for real** and SB: only after the [three tests](34-ai-pilot.md#hold-position-on-the-whoop).
 
 | Rule | |
@@ -3374,7 +3385,7 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
 - **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
-- **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
+- **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *Fine tuning*.
 
 The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
@@ -3419,7 +3430,7 @@ Fly them: [track 1](https://subraumkontinuum.github.io/fpv-5inch-build/demo/grou
 
 - **The way:** the next opening has a light blue frame, the dots lead there (**route** switches them off). An opening counts only in order and from the right side. Some "openings" are places in the air, for example around a pole.
 - **Opening:** size of one section, from pipe to pipe: 61 cm is the smallest RaceGOW allows, 76 cm is made of 28 inch pipes. Smaller is a shorter lap, but tighter.
-- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
+- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The small picture in the AI panel shows this map from where the quad is. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
 - **Tested:** nine times three minutes (three tracks, three sizes), 159 laps, no contact with a pipe.
 
 **A track of your own, or the next one of the season:** **Open a track file** below the lap times takes the JSON export of the [RaceGOW track visualizer](https://racegow.geddyv.lt/) and of the editor [TinyLaps](https://tinylaps.kwayzu.com/). The page reads pipes, openings and flight path, works out the line, and the AI flies it. The file stays in this browser. The TinyLaps reader follows a description of the format; if a file does not open, please [send it](https://github.com/subraumkontinuum/fpv-5inch-build/issues).
@@ -3918,7 +3929,7 @@ Gate size and picture shape, the guess of the night before, hardly matter. Only 
 
 In the page it flies slalom, hills, oval and race with 133 ms in all without touching a gate, about as fast as the old one. The page takes it by itself for Liftoff; in the built-in simulator set **AI delay** to try it. For sticks later than 100 ms the next network should be told the measured delay instead of guessing it.
 
-**Measured in Liftoff from now on:** *What the AI sees, fine tuning* → **quad follows the sticks after … ms** (also in the black window; needs some yaw), and gates taken, touched and missed plus lap times below the picture.
+**Measured in Liftoff from now on:** *Fine tuning* → **quad follows the sticks after … ms** (also in the black window; needs some yaw), and gates taken, touched and missed plus lap times below the picture.
 
 **Stages.** Each one ends with a number, and the next one starts only when it is reached.
 
@@ -3955,7 +3966,7 @@ In the page it flies slalom, hills, oval and race with 133 ms in all without tou
 | Liftoff telemetry → page | **fast lane** `/stream`: every new value, up to 60/s (was 5/s); attitude, sticks, flight line over the video and the HUD follow it | ≈ 1 screen frame |
 | Cards, charts, map, recording | 5/s | (on purpose: steady charts and recordings) |
 
-The page shows both rates in the AI panel under *What the AI sees* (*looks/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
+The page shows both rates in the AI panel under *Fine tuning* (*looks/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
 
 ### Test plan in a simulator
 
@@ -3987,7 +3998,7 @@ They are written by [`site-tools/liftoff_tracks.py`](../site-tools/liftoff_track
 | # | Test | How | Passed when |
 |---|---|---|---|
 | T1 | Picture | **Game window** → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
-| T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in *What the AI sees* |
+| T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in the small picture |
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
 | T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
 | T5 | All sticks | **Throttle too**, 12 km/h, max 30 %, *ai-straight*, then *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
@@ -4209,7 +4220,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 
 **The whoop network** (`train.py`, the table above) is the second track: small gates, fisheye, for the Meteor75 later. `python train.py --envs 16 --steps 20e6 --device cuda`, `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. The page recognises which of the two networks it gets.
 
-**In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
+**In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (the small picture in the AI panel shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
 
 ### Lessons learned
 

@@ -126,6 +126,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
+| [`sees_test.py`](../site-tools/sees_test.py) | the small picture *What the AI sees* moves on every kind of course, in every mode, AI on and off, with a camera, on a laptop and a phone; on the pipe tracks its map lies on the camera picture (3 % of an opening's width) |
 | [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |

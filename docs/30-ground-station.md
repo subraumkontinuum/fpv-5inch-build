@@ -156,7 +156,17 @@ The panel next to the picture. It watches the FPV picture up to 30 times a secon
 
 **Gates of any colour:** tick **find gates of any colour** instead of choosing one. A small network then looks for the shape ([how, and how to train it on Liftoff](34-ai-pilot.md#the-gate-eye)).
 
-**Fine tuning** (open *What the AI sees*): the small picture shows everything that counts as target colour, in magenta. Straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
+**What the AI sees:** the small picture in the AI panel runs in every mode, also while the AI is off, and in full screen in the corner (a click puts it away). It shows what the AI works with right now:
+
+| Mode | The small picture |
+|---|---|
+| Fly through gates, coloured marker | the camera picture, dark; magenta is everything that counts as the target colour |
+| Trained network | only the 64 × 48 points the network gets |
+| Follow an object | the picture with the box around the object |
+| Hold position | the picture with the spots it holds on to |
+| [RaceGOW tracks](#racegow-tracks) | its map, drawn from where the quad is: pipes grey, the next opening magenta, its line blue. This pilot does not look at the camera picture |
+
+**Fine tuning** (below the bars; stays open once opened): straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s) (game paused or minimised), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
 
@@ -172,7 +182,7 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 
 1. **Play**, course **Room: hold the position** (or choose **Hold position** in the AI panel). Take off yourself, then hand over with SB or key **B**. **Watch the AI** does it all alone.
 2. With a real picture: **Camera**, **Hold position**, **Start**. Nothing is steered yet: the cross shows where the remembered middle is now, the arrow where the AI would tilt, *away from the place* the distance in centimetres.
-3. Set **distance to the wall** roughly (*What the AI sees, fine tuning*). It turns angles into metres.
+3. Set **distance to the wall** roughly (*Fine tuning*). It turns angles into metres.
 4. **Steer for real** and SB: only after the [three tests](34-ai-pilot.md#hold-position-on-the-whoop).
 
 | Rule | |
@@ -214,7 +224,7 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **AI delay** (66 to 200 ms): the AI's sticks arrive later, as with a game in another window. From 66 ms on it takes the network that learned this ([why](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - **Lap times** for you and for the AI, best clean run per course and craft. The **ghost** flies that run next to you: race the AI's best lap, or your own.
 - **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
-- **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
+- **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *Fine tuning*.
 
 The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
@@ -259,7 +269,7 @@ Fly them: [track 1](https://subraumkontinuum.github.io/fpv-5inch-build/demo/grou
 
 - **The way:** the next opening has a light blue frame, the dots lead there (**route** switches them off). An opening counts only in order and from the right side. Some "openings" are places in the air, for example around a pole.
 - **Opening:** size of one section, from pipe to pipe: 61 cm is the smallest RaceGOW allows, 76 cm is made of 28 inch pipes. Smaller is a shorter lap, but tighter.
-- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
+- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The small picture in the AI panel shows this map from where the quad is. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
 - **Tested:** nine times three minutes (three tracks, three sizes), 159 laps, no contact with a pipe.
 
 **A track of your own, or the next one of the season:** **Open a track file** below the lap times takes the JSON export of the [RaceGOW track visualizer](https://racegow.geddyv.lt/) and of the editor [TinyLaps](https://tinylaps.kwayzu.com/). The page reads pipes, openings and flight path, works out the line, and the AI flies it. The file stays in this browser. The TinyLaps reader follows a description of the format; if a file does not open, please [send it](https://github.com/subraumkontinuum/fpv-5inch-build/issues).

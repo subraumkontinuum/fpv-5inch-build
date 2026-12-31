@@ -98,7 +98,7 @@ Gate size and picture shape, the guess of the night before, hardly matter. Only 
 
 In the page it flies slalom, hills, oval and race with 133 ms in all without touching a gate, about as fast as the old one. The page takes it by itself for Liftoff; in the built-in simulator set **AI delay** to try it. For sticks later than 100 ms the next network should be told the measured delay instead of guessing it.
 
-**Measured in Liftoff from now on:** *What the AI sees, fine tuning* → **quad follows the sticks after … ms** (also in the black window; needs some yaw), and gates taken, touched and missed plus lap times below the picture.
+**Measured in Liftoff from now on:** *Fine tuning* → **quad follows the sticks after … ms** (also in the black window; needs some yaw), and gates taken, touched and missed plus lap times below the picture.
 
 **Stages.** Each one ends with a number, and the next one starts only when it is reached.
 
@@ -135,7 +135,7 @@ In the page it flies slalom, hills, oval and race with 133 ms in all without tou
 | Liftoff telemetry → page | **fast lane** `/stream`: every new value, up to 60/s (was 5/s); attitude, sticks, flight line over the video and the HUD follow it | ≈ 1 screen frame |
 | Cards, charts, map, recording | 5/s | (on purpose: steady charts and recordings) |
 
-The page shows both rates in the AI panel under *What the AI sees* (*looks/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
+The page shows both rates in the AI panel under *Fine tuning* (*looks/s* and *telemetry …/s*). Checked in [`site-tools/api_test.py`](../site-tools/api_test.py) with 100 packets a second: 59 values/s in the page, the copilot at the video's frame rate.
 
 ## Test plan in a simulator
 
@@ -167,7 +167,7 @@ They are written by [`site-tools/liftoff_tracks.py`](../site-tools/liftoff_track
 | # | Test | How | Passed when |
 |---|---|---|---|
 | T1 | Picture | **Game window** → Liftoff, flight line and HUD over the game | picture at ≥ 30 fps, horizon line sits on the game horizon |
-| T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in *What the AI sees* |
+| T2 | Seeing | **Fly through gates**, **Find gate**, steering **off**, fly *ai-straight* by hand | brackets sit on the gate in ≥ 90 % of the time it is in view, nothing else magenta in the small picture |
 | T3 | Bridge | `--vjoy-show`, then Liftoff on vJoy, fly a lap by hand through the bridge | sticks feel the same as without the bridge, SB passes through |
 | T4 | Steering along (without *Throttle too*) | Steering **on**, max 15 %, SB down, slow straight passes | copilot corrects towards the gate centre; any stick of yours takes over at once; SB up = off |
 | T5 | All sticks | **Throttle too**, 12 km/h, max 30 %, *ai-straight*, then *ai-slalom* | more gates per lap than by hand at the same throttle, no pulls into the floor or walls |
@@ -389,7 +389,7 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 
 **The whoop network** (`train.py`, the table above) is the second track: small gates, fisheye, for the Meteor75 later. `python train.py --envs 16 --steps 20e6 --device cuda`, `python evaluate.py runs/gates/best.zip`, `python export_onnx.py runs/gates/best.zip`. The page recognises which of the two networks it gets.
 
-**In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (*What the AI sees* shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
+**In the page:** AI pilot **trained network**. The page builds the 64 × 48 mask from the gate colour (the small picture in the AI panel shows it), runs the network about 30 times a second (onnxruntime-web, loaded once from the internet) and steers through the same paths and limits as the copilot. The network for the built-in simulator flies with all sticks, so the page lets it steer only in simulators (built-in, Liftoff), never a real quad. *Gates per lap* tells the counter when a lap starts again; the built-in simulator sets it by itself.
 
 ## Lessons learned
 

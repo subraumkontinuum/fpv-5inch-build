@@ -60,7 +60,7 @@ async def main(a):
         r = await q.evaluate("""() => { const e = document.getElementById('gcourse'); e.value = 'gow-1'; e.onchange(); const g = GAME.gates[0], n = GAME.passed, put = (s, v) => { Object.assign(GAME.S, {x: g.x + s * g.n[0], y: g.y, z: g.z + s * g.n[2], vx: v * g.n[0], vy: 0, vz: v * g.n[2], T: 9.81, state: 'fly', next: 0}); };
           put(0.3, -2); GAME.skip(0.3); const wrong = GAME.passed - n; put(-0.3, 2); GAME.skip(0.3); return [wrong, GAME.passed - n, GAME.crashes]; }""")
         check(r[:2] == [0, 1], f'an opening counts only from the right side: {r}')
-        await q.evaluate("GAME.reset(true)"); await q.keyboard.press('b'); await q.evaluate("GAME.skip(2)"); on = await q.evaluate("[GAME.bridge.active, GAME.S.state]"); await q.keyboard.down('ArrowRight'); await q.wait_for_timeout(400); held = await q.evaluate("GAME.bridge.blocked"); await q.keyboard.up('ArrowRight'); await q.keyboard.press('b'); await q.wait_for_timeout(300)
+        await q.evaluate("GAME.reset(true)"); await q.keyboard.press('b'); await q.evaluate("GAME.skip(2)"); on = await q.evaluate("[GAME.bridge.active, GAME.S.state]"); await q.keyboard.down('ArrowRight'); await q.wait_for_function("GAME.bridge.blocked.includes('ail')", timeout=20000); held = await q.evaluate("GAME.bridge.blocked"); await q.keyboard.up('ArrowRight'); await q.keyboard.press('b'); await q.wait_for_function("!GAME.bridge.active", timeout=20000)          # the machines of GitHub draw few pictures a second: wait for it, not for a time
         check(on == [True, 'fly'] and 'ail' in held and not await q.evaluate("GAME.bridge.active"), f'key B hands over, a stick takes back at once ({held}), B ends it')
 
         # ---- track files: the same track written as visualizer and as TinyLaps file

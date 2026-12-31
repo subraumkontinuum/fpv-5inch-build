@@ -4,6 +4,7 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **What the AI sees** is now always in view and moves in every mode, with the AI on or off, on every course and in full screen. Before it was folded away, and stood still on the RaceGOW tracks; there it now shows the map the pilot flies by ([how](docs/30-ground-station.md#ai-control)) |
 | 2026-12-31 | **Update tab:** radio files onto the SD card and settings into a quad straight from the browser, with backup, comparison after writing, log, one click back and a warning when the repo has something newer ([how](docs/30-ground-station.md#update-radio-and-quads-from-the-browser)). Versions in `config/releases.yml` |
 | 2026-12-31 | **The radio speaks for every switch** in both directions, and gives a **crash alarm**, "not armed", "failsafe active" and "signal low" ([list](docs/15-radio.md#every-switch-says-what-it-does)) |
 | 2026-12-31 | **RaceGOW tracks 1, 2 and 7** in the built-in simulator, openings of 61, 71 or 76 cm, with a line pilot (it knows the track and its place, no camera) as ghost; other tracks open as a file from the RaceGOW visualizer or TinyLaps ([how](docs/30-ground-station.md#racegow-tracks)) |
