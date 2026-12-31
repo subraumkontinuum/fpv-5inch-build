@@ -14,7 +14,7 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 
 | Part | What you get |
 |---|---|
-| **Build** | parts with prices, wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
+| **Build** | parts with prices, [frame assembly with drawings and photos](docs/38-manta-assembly.md), wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) with battery callouts, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
 | **Ground station** | [one browser page](docs/30-ground-station.md): flight display, predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
@@ -115,7 +115,7 @@ In order, with everything that is open: [plan](docs/26-roadmap.md).
 ## Use this for your own quad
 
 1. [Tools](docs/01-tools-and-materials.md) and [regulations](docs/02-regulations.md) first: registration, insurance, competence certificate.
-2. **Build** along the six docs, parts → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox](docs/03-velox-parts.md) or [Argus](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
+2. **Build** along the six docs, parts → [frame](docs/38-manta-assembly.md) → wiring → Betaflight → first flight → troubleshooting → lessons: [Velox](docs/03-velox-parts.md) or [Argus](docs/09-argus-parts.md). Pad names differ between flight controllers; do not paste a CLI backup blindly.
 3. **Start tamed:** [taming the beast](docs/06-velox-taming-the-beast.md), then the [taming dial](docs/15-radio.md#step-7-the-taming-dial-s1).
 4. **Radio:** copy the [EdgeTX files](config/edgetx/README.md) to the SD card, try the [manoeuvres](docs/31-scripted-manoeuvres.md) in the simulator first.
 5. **Before every flight:** the [checklist](docs/19-preflight-checklist.md).
@@ -128,7 +128,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 |---|---|
 | **Start** | [35 The whole loop (poster)](docs/35-system-map.md) · [37 Test results](docs/37-test-results.md) · [All docs on one page](docs/all-in-one.md) |
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
-| **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) · [32 Flight log](docs/32-velox-flight-log-2026-12-27.md) |
+| **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [38 Frame assembly](docs/38-manta-assembly.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) · [32 Flight log](docs/32-velox-flight-log-2026-12-27.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
 | **2b · Meteor75 Pro II** | [33 Setup, flying, charging](docs/33-meteor75-pro-ii.md) · [36 Flight log](docs/36-meteor75-flight-log-2026-12-29.md) |
 | **3 · Shared radio and video** | [15 Radio (Pocket)](docs/15-radio.md) · [16 Taming dial (radio)](docs/16-tuning-betaflight-vs-radio.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |

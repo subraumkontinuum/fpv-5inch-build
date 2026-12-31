@@ -4,6 +4,7 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **Assembly guide for the Manta frame** with own drawings (layer by layer, nine steps), photos of the Velox build and a table of which screw goes where ([guide](docs/38-manta-assembly.md)). The old screw table came from the previous kit version and is gone |
 | 2026-12-31 | **Poster of the whole project:** [the whole loop](docs/35-system-map.md), from the stick to the motor and back through picture, browser and AI, as a line map with links and as a PDF in A2. Replaces the old overview picture |
 | 2026-12-31 | **[Test results](docs/37-test-results.md):** every comparison with charts on one page, all numbers in `data/results.yml`; the faults found on the way in [lessons learned](docs/34-ai-pilot.md#lessons-learned) |
 | 2026-12-31 | **Gate memory:** the page remembers where the gates stand and flies on without seeing them, leans against the wind and notices a wrong gate size. 58 of 60 flights over unknown courses clean, with wind, a broken picture and late sticks; before 32 ([numbers](docs/34-ai-pilot.md#gate-memory)) |

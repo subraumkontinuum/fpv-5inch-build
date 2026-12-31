@@ -65,7 +65,7 @@ The Argus is **built by hand from parts**: Manta 5 SE V2 DC frame, Argus ECO F72
 |---|---|
 | 1 | **Parts check:** lay out all parts, compare with the [specs table](#specs-and-comparison), photograph them for this repo |
 | 2 | **FC on USB first:** read target and version, save `diff all`, `serial`, `resource` as the stock baseline ([Betaflight, step 2](11-argus-betaflight.md#2-read-the-fc-before-soldering)) |
-| 3 | **Frame:** assemble arms and plates, threadlocker on the frame screws ([screw list](01-tools-and-materials.md#frame-hardware-kit)) |
+| 3 | **Frame:** assemble arms and plates, threadlocker on the frame screws ([step by step with pictures](38-manta-assembly.md)) |
 | 4 | **Motors and stack:** mount the motors, solder the motor wires to the ESC, XT60 lead with capacitor, then the FC on its harness |
 | 5 | **Peripherals:** receiver (CRSF), GPS (and compass, if fitted), VTX control (**IRC Tramp**), camera and VTX power at the right BEC voltage; fill in the [wiring](10-argus-wiring.md) tables |
 | 6 | **Smoke stopper** on the first power-up, then Betaflight: ports, modes, VTX table, motor direction |

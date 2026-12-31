@@ -51,24 +51,13 @@ Both quads use the **Manta 5 SE V2 DC** frame, so the hardware is the same. Spar
 
 ### Frame hardware kit
 
-As listed by a dealer for the Manta 5 SE DC frame kit ([source](https://rcdrone.top/products/axisflying-deadcat-manta-5-se-dc-frame-for-diy-fpv-dji-o4-pro)); check against your own bag:
-
-| Screw | Qty | Used for |
-|---|---|---|
-| M2 × 6 | 4 | M2 parts (VTX, camera mount); see the kit manual |
-| M2 × 10 | 4 | M2 parts; see the kit manual |
-| M3 × 6 (incl. countersunk) | 8 | bottom plate to aluminium parts; top plate to standoffs |
-| M3 × 9 | 8 | see the kit manual; check motor screw length (below) |
-| M3 × 10 | 12 | used with washers; see the kit manual |
-| M3 × 12 | 8 | middle plate, rear of the aluminium camera plates, printed buzzer part |
-| M3 × 16 | 2 | bottom plate to aluminium standoffs |
-| M3 × 28 | 4 | flight controller stack (with soft-mount grommets and nuts) |
+Counts are in the [parts list](03-velox-parts.md#what-is-in-the-kit), and [which screw goes where](38-manta-assembly.md#which-screw-goes-where) stands in the assembly guide with drawings and photos.
 
 ### Motor screws: the one length that matters
 
 The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** into the motor base; any longer and it touches the windings and burns the motor.
 
-1. Screw it in by hand without the motor first: it should stick out of the arm by 3–4 mm, not more.
+1. Screw it in by hand without the motor first, with the foot pad under the arm: it should stick out by 3–4 mm, not more. The kit's M3 × 12 are too long without the pad ([why](38-manta-assembly.md#4-motors-and-foot-pads)).
 2. Turn the motor by hand after tightening: it must spin freely, without scraping.
 3. **Medium (blue) threadlocker** on motor screws, which sit in metal. None on plastic, none on prop nuts.
 
@@ -78,7 +67,7 @@ The arms are **6 mm** thick. A motor screw may only reach about **3–4 mm** int
 |---|---|---|---|
 | Prop nuts | **M5 nyloc** (lock nut) | 8 mm nut driver or prop wrench | replace when the nylon ring no longer grips |
 | Stack nuts | M3 (nylon or aluminium) | 5.5 mm nut driver or fingers | only snug, the soft mounts must still damp |
-| Stack | M3 × 28 + rubber grommets | 2.0 / 2.5 mm hex | FC arrow to the front; if mounted turned, set the board alignment in Betaflight |
+| Stack | M3 × 30 countersunk (kit) + rubber grommets | 2.0 / 2.5 mm hex | FC arrow to the front; if mounted turned, set the board alignment in Betaflight |
 
 ### Hex sizes
 

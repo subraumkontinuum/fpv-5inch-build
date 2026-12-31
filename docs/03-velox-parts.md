@@ -71,6 +71,8 @@ From the Axisflying manual in the kit:
 | Arms | 6 mm |
 | Weight | 172 g + 5 g printed parts |
 
+How it goes together, with drawings and photos: [assembling the frame](38-manta-assembly.md).
+
 ### What is in the kit
 
 | Carbon and frame parts | Qty | Printed and small parts | Qty |
@@ -168,4 +170,4 @@ Battery and frame are now real numbers, so the 27 g sit in the quad itself: wire
 
 ---
 
-<sub>← [Regulations (Germany/EU)](02-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: wiring](04-velox-wiring.md) →</sub>
+<sub>← [Regulations (Germany/EU)](02-regulations.md) · [Overview](../README.md#how-this-repo-is-organised) · [Assembling the frame: Manta 5 SE V2 DC](38-manta-assembly.md) →</sub>

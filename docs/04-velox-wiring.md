@@ -113,4 +113,4 @@ Check the print next to the pads on your board before soldering. In the Betaflig
 
 ---
 
-<sub>← [Velox 5in: parts](03-velox-parts.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: Betaflight configuration](05-velox-betaflight.md) →</sub>
+<sub>← [Assembling the frame: Manta 5 SE V2 DC](38-manta-assembly.md) · [Overview](../README.md#how-this-repo-is-organised) · [Velox 5in: Betaflight configuration](05-velox-betaflight.md) →</sub>
