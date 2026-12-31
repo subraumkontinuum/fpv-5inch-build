@@ -26,7 +26,7 @@ The dial works **also in flight** and announces its value on every 5 % change an
 The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a binding phrase. The point is **fewer clicks on the radio, so fewer mistakes**: every setting comes from a checked file instead of dozens of menu entries. It does not replace care: the files still have to be checked carefully on every quad before the first flight (step 5 below and the checklist at the end of this section).
 
 1. **Pocket on, USB-C to the PC, choose "USB Storage (SD)".** The only choice on the radio.
-2. **On the PC:** back up the `MODELS/` folder, copy `model10.yml` (Velox), `model11.yml` (Argus) and `model12.yml` (Sim) into it, eject the drive, unplug.
+2. **On the PC:** ground station page in Chrome or Edge, tab [**Update**](30-ground-station.md#update-radio-and-quads-from-the-browser): **Choose SD card**, **Flash**, eject the drive, unplug. It keeps the old files first. By hand: back up `MODELS/`, then copy `model10.yml` (Velox), `model11.yml` (Argus), `model12.yml` (Sim), `model13.yml` (Meteor75), `SCRIPTS/TELEMETRY/mnvr.lua` and the files in `SOUNDS/en` onto the card.
 3. **On the radio, once:** MDL → model list → `Velox 5in`.
 4. **Bind without menus, with a binding phrase:** flash the Pocket's internal module and both RP3 receivers with the ExpressLRS Configurator, all with the **same binding phrase** (e.g. `subraum-fpv`), **LBT** and the same major version. Radio and quad then connect by themselves on power-up: no bind button, no Lua script, for both quads.
 5. **Check without the radio menu:** quad on USB, Betaflight Receiver tab, props off. Move sticks, switches and the dial S1: throttle down ≈ 1000 µs in every dial position.
@@ -168,6 +168,8 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 
 ## Step 6: Telemetry, alarms and callouts
 
+*With the ready-made models everything in this step is already set. The easiest way to get them, and every newer version, is the tab [Update](30-ground-station.md#update-radio-and-quads-from-the-browser) of the ground station page: choose the card, **Flash**.*
+
 **MDL → Telemetry → Discover new sensors** (quad on, linked). Betaflight sends, among others: `RxBt` (quad battery), `Curr`, `Capa`, `RQly` (link quality), `RSSI`, `Sats`, `GPS`, `FM` (flight mode).
 
 **MDL → Logical switches:**
@@ -201,7 +203,30 @@ The battery warning can only work when the voltage of the quad reaches the radio
 
 The start page of the script (**TELE** key) shows it too: **TELE OK 4.3V 100%** or a blinking **NO TELEMETRY**.
 
-"Telemetry okay" and "no telemetry" are two sound files of our own, `telok.wav` and `telnok.wav`, in the [Pocket package](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest). Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+"Telemetry okay" and "no telemetry" are sound files of our own, `telok.wav` and `telnok.wav`; the [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser) brings them onto the card. Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+
+### Every switch says what it does
+
+| Switch | You hear |
+|---|---|
+| **SA** arm | "armed", dial value, flight mode · "disarmed" |
+| **SB** mode | "angle mode" · "acro mode" and a vibration · "angle mode, auto" ([more](#flight-mode-callouts)) |
+| **SC** | "turtle mode on" · "turtle mode off" · "buzzer active" · "buzzer off" |
+| **SD** | 5 inch: "rescue mode active", "off" · Meteor75: "buzzer active", "off" |
+| **SE** (Argus) | "position hold on", "off" and a vibration |
+| **S1** dial | the value, every 5 % |
+
+And without a switch, from the radio's own measurements and from what the quad reports:
+
+| You hear | When |
+|---|---|
+| **"crash alarm"** and a vibration, every 4 s | the quad was armed and has switched itself off, or it lies upside down for more than 2 s. Not in turtle mode. SA off ends it |
+| **"not armed"** | SA is on, but after 3 s the quad still has not armed: throttle not down, not level, no GPS fix ... |
+| **"failsafe active"** | the quad reports failsafe |
+| **"signal low"** and the link quality | below 70 %, every 5 s |
+| **"battery low"** / **"please land"** and the voltage | 3.6 / 3.5 V per cell |
+
+A switch flipped through its middle position stays silent there. The three alarms from the quad come from `mnvr.lua`, so the script has to stand on the model's first telemetry screen (in the ready-made models it does). *Crash alarm needs telemetry: with a broken link the radio says "telemetry lost" instead.*
 
 ### Flight mode callouts
 
@@ -213,7 +238,7 @@ The ready-made models say the flight mode, so it cannot be mixed up. They say it
 | 1500 (middle) | "angle mode" | **"acro mode"** and a vibration |
 | 2000 | "angle mode, auto" | "angle mode, auto" |
 
-"Auto" means: in this position manoeuvres and the AI may steer. The other switches: "turtle mode on", "buzzer active", "rescue mode active". Flipping quickly through the middle stays silent there. The `Sim` model says no flight mode: the game decides that, not the radio.
+"Auto" means: in this position manoeuvres and the AI may steer. Flipping quickly through the middle stays silent there. The `Sim` model says no flight mode: the game decides that, not the radio.
 
 **Cross-check with the quad:** the callout follows the switch. The quad itself reports the mode it is really in (telemetry sensor `FM`), and `mnvr.lua` compares the two. If they differ for 3 s, for example because the Velox model is selected while the Meteor75 flies, the radio says "switch warning" and the real mode, vibrates, and repeats it every 5 s.
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the download packages for a GitHub release into dist/.
 
-  python site-tools/make_release.py [--sounds DIR]     (DIR: SOUNDS/en with plland, batwrn, telok, telnok.wav; they are not in git)
+  python site-tools/make_release.py     (needs espeak-ng for the voice files, which are not in git)
   gh release create vYYYY.MM.DD dist/*.zip --title ... --notes ...
 
 fpv-ground-station.zip   page, Python tool, AI bridge, MCP server, app files, Liftoff config
-pocket-sd-card.zip       copy onto the Pocket's SD card: MODELS, SCRIPTS/TELEMETRY/mnvr.lua (+ SOUNDS if given)
+pocket-sd-card.zip       copy onto the Pocket's SD card: MODELS, SCRIPTS/TELEMETRY/mnvr.lua SOUNDS
 betaflight-configs.zip   CLI files for Velox, Argus, Meteor75 and the shared base
 """
 import argparse, zipfile
@@ -39,8 +39,10 @@ def pack(name, files):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--sounds', help='folder with the generated callout WAVs (SOUNDS/en)')
-    a = ap.parse_args()
+    ap.parse_args(); import sounds, tempfile, update_package
+    voice = sounds.files(); up = Path(tempfile.mkdtemp()); update_package.build(up)
+    if not voice:
+        print('espeak-ng is missing: packages without voice files')
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
     gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'requirements.txt', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
@@ -50,13 +52,14 @@ def main():
     gs += [('fpv-ground-station/TelemetryConfiguration.json', ROOT / 'config/liftoff/TelemetryConfiguration.json'),
            ('fpv-ground-station/README.txt', GS_README)]
     gs += [(f'fpv-ground-station/{n.name}', n) for n in sorted((ROOT / 'ai/models').glob('*.onnx'))]
+    gs += [(f'fpv-ground-station/update/{f.relative_to(up).as_posix()}', f) for f in sorted(up.rglob('*')) if f.is_file()]          # the Update tab without internet
     pack('fpv-ground-station.zip', gs)
     e = ROOT / 'config/edgetx'
     sd = [(f'MODELS/{p.name}', p) for p in sorted((e / 'MODELS').glob('*.yml'))]
     sd += [('SCRIPTS/TELEMETRY/mnvr.lua', e / 'SCRIPTS/TELEMETRY/mnvr.lua')]
-    if a.sounds:
-        sd += [(f'SOUNDS/en/{p.name}', p) for p in sorted(Path(a.sounds).glob('*.wav'))]
-    sd += [('README.txt', 'Copy MODELS, SCRIPTS (and SOUNDS) onto the Pocket SD card. Back up the card first.\n'
+    sd += [(f'SOUNDS/en/{k}', up / 'radio/SOUNDS/en' / k) for k in voice]
+    sd += [('README.txt', 'Easier: tab "Update" of the ground station page (choose the card, Flash, with backup and way back).\n'
+                          'By hand: copy MODELS, SCRIPTS and SOUNDS onto the Pocket SD card. Back up the card first.\n'
                           'Guide: config/edgetx/README.md in the repo.\n')]
     pack('pocket-sd-card.zip', sd)
     cfg = [(str(p.relative_to(ROOT / 'config')), p) for d in ('velox-5in', 'argus-5in', 'meteor75-pro-ii', 'shared')

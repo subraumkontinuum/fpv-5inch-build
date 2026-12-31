@@ -114,6 +114,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 - The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)).
 - Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - Training on the homelab GPU: everything so far was learned on two CPU cores.
+- The Update tab with the real Pocket and a real quad: so far only with stand-ins inside the browser.
 - RaceGOW by camera only, and the gyro display with a real quad on the cable (tested with a stand-in that speaks Betaflight's protocol).
 - The simulators have no propwash; wind only as an even push with gusts.
 
@@ -124,6 +125,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
+| [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
 | [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |

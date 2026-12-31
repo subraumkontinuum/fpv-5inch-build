@@ -1,0 +1,27 @@
+# The settings the Update tab of the ground station page compares with a quad and writes into it. One entry per quad, found by the board name Betaflight reports.
+# files = our CLI files in the order they are pasted; later ones win. "careful": only ticked by itself when the quad already flies that way. "extra": only when you tick it.
+# Personal calibration (acc trims, current and voltage scale of the 5 inch quads) is not in these files and never touched.
+- id: meteor75-pro-ii
+  name: Meteor75 Pro II
+  boards: [BETAFPVG473_V2]
+  guide: 33-meteor75-pro-ii
+  groups:
+    - {name: Setup, file: meteor75-pro-ii/setup.txt}
+- id: velox-5in
+  name: Velox 5in
+  boards: [TMOTORVELOXF7SE]
+  guide: 05-velox-betaflight
+  groups:
+    - {name: Base, file: shared/base-both-quads.txt}
+    - {name: OSD layout, file: shared/osd-layout.txt}
+    - {name: Taming on the radio, file: shared/radio-taming-unlock.txt, careful: 'Full power in Betaflight: only with the taming dial in the radio model'}
+    - {name: Buzzer, file: velox-5in/buzzer.txt, extra: 'Only with the JHE42B buzzer fitted'}
+- id: argus-5in
+  name: Argus 5in
+  boards: [SPEDIXF722]
+  guide: 11-argus-betaflight
+  groups:
+    - {name: Base, file: shared/base-both-quads.txt}
+    - {name: OSD layout, file: shared/osd-layout.txt}
+    - {name: Hold button, file: argus-5in/hold-modes.txt, extra: 'Only after the hover test; needs Betaflight 2026.12 with Position Hold'}
+    - {name: Taming on the radio, file: shared/radio-taming-unlock.txt, careful: 'Full power in Betaflight: only with the taming dial in the radio model'}

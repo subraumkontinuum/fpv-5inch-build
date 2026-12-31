@@ -581,7 +581,7 @@ logicalSw:
     andsw: NONE
   22:
     func: FUNC_OR
-    def: SC1,SD2
+    def: L30,SD2
     delay: 0
     duration: 0
     andsw: NONE
@@ -621,6 +621,18 @@ logicalSw:
     delay: 80
     duration: 0
     andsw: NONE
+  29:
+    func: FUNC_AND
+    def: SC1,NONE
+    delay: 2
+    duration: 0
+    andsw: NONE
+  30:
+    func: FUNC_AND
+    def: SC2,NONE
+    delay: 2
+    duration: 0
+    andsw: NONE
 customFn:
   0:
     swtch: "!L3"
@@ -644,8 +656,8 @@ customFn:
     def: plland,10
   5:
     swtch: L2
-    func: PLAY_VALUE
-    def: tele(2),5
+    func: PLAY_TRACK
+    def: siglow,5
   6:
     swtch: L3
     func: PLAY_TRACK
@@ -699,30 +711,46 @@ customFn:
     func: PLAY_TRACK
     def: auto,1x
   19:
-    swtch: SC1
+    swtch: L30
     func: PLAY_TRACK
     def: "turton,!1x"
   20:
-    swtch: SC2
+    swtch: "!L30"
+    func: PLAY_TRACK
+    def: "turtof,!1x"
+  21:
+    swtch: L31
     func: PLAY_TRACK
     def: "buzact,!1x"
-  21:
+  22:
+    swtch: "!L31"
+    func: PLAY_TRACK
+    def: "buzoff,!1x"
+  23:
     swtch: SD2
     func: PLAY_TRACK
     def: "rscmon,!1x"
-  22:
+  24:
+    swtch: "!SD2"
+    func: PLAY_TRACK
+    def: "rscmof,!1x"
+  25:
+    swtch: L2
+    func: PLAY_VALUE
+    def: tele(2),5
+  26:
     swtch: L27
     func: PLAY_TRACK
     def: telok,1x
-  23:
+  27:
     swtch: L27
     func: PLAY_VALUE
     def: tele(10),1x
-  24:
+  28:
     swtch: L29
     func: PLAY_TRACK
     def: telnok,10
-  25:
+  29:
     swtch: L29
     func: HAPTIC
     def: 2,10

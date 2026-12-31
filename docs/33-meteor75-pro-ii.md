@@ -14,7 +14,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 2. Battery in, seated like last time. The radio says **"telemetry okay"** and the voltage; without it the battery warning cannot work ([callouts](15-radio.md#does-telemetry-arrive)). Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
 3. Arm with throttle down and listen: "armed", the dial value, **"angle mode"**. Do not touch it yet: the first arming takes a second longer, the gyro is zeroed.
 4. Take off and land in Angle. **SA off before you touch the quad:** it arms in any position, even in the hand.
-5. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
+5. After a crash the radio says **"crash alarm"**: SA off first, then go there. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
 
 ## Angle and Acro
 

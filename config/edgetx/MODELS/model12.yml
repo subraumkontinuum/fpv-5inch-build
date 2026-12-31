@@ -512,8 +512,8 @@ customFn:
     def: plland,10
   5:
     swtch: L2
-    func: PLAY_VALUE
-    def: tele(2),5
+    func: PLAY_TRACK
+    def: siglow,5
   9:
     swtch: L20
     func: PLAY_TRACK

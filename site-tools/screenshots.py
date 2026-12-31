@@ -226,11 +226,12 @@ async def main(a):
 async def game(a):
     """The built-in simulator: the trained network on the race track (picture and animation), practising, phone."""
     import http.server, threading
-    html = (ROOT / 'tools/live_telemetry.html').read_bytes()
+    import update_package
+    html = (ROOT / 'tools/live_telemetry.html').read_bytes(); up = Path(tempfile.mkdtemp()); update_package.build(up)
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            path = self.path.split('?')[0]; body = html if path == '/' else (ROOT / 'ai/models' / path[1:]).read_bytes() if path in ('/policy.onnx', '/policy-cube.onnx', '/policy-acro.onnx', '/policy-late.onnx') else None
+            path = self.path.split('?')[0]; body = html if path == '/' else (up / path[8:]).read_bytes() if path.startswith('/update/') and (up / path[8:]).is_file() else (ROOT / 'ai/models' / path[1:]).read_bytes() if path in ('/policy.onnx', '/policy-cube.onnx', '/policy-acro.onnx', '/policy-late.onnx') else None
             self.send_response(200 if body else 404); self.send_header('Content-Type', 'text/html; charset=utf-8' if self.path[1:2] in ('', '?') else 'application/octet-stream'); self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -271,6 +272,15 @@ async def game(a):
             ims = [f for f, _ in frames]; dur = [max(40, int(b_[1] - a_[1])) for a_, b_ in zip(frames, frames[1:])] + [120]; f = OUT / name
             ims[0].save(f, save_all=True, append_images=ims[1:], duration=dur, loop=0, quality=62, method=6); print('animation', len(ims), 'pictures', f.stat().st_size // 1024, 'KB', await pg.evaluate('[GAME.passed, GAME.hits]'))
 
+        # the Update tab: a card with older files and a whoop as it comes from the factory, both stand-ins inside the browser
+        if a.only in (None, 'update'):
+            from update_test import CARD, OLD13, QUAD
+            pg = await (await b.new_context(viewport={'width': 1400, 'height': 900})).new_page(); await pg.route(lambda u: 'unpkg' in u, lambda r: r.fulfill(path=str(leaf / r.request.url.split('/dist/')[1])) if leaf else r.continue_()); await pg.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name': '2026.12.2'}, headers={'Access-Control-Allow-Origin': '*'}))
+            await pg.goto(f'http://localhost:{srv.server_address[1]}/'); await pg.wait_for_timeout(600); await pg.click('#updtab'); await pg.evaluate(CARD, [OLD13, 'card']); await pg.evaluate("async () => { await __put('MODELS/model12.yml', 'header:\\n   name: \"Sim\"\\n'); await __put('FPV5INCH/installed.json', JSON.stringify({version: '2026.12.29', date: '2026-12-29 18-05-00'})); await UPDATE.load(); await UPDATE.use(__card); }")
+            await pg.evaluate(QUAD, ['BETAFPVG473_V2', '2026.6.1', {'failsafe_procedure': 'DROP', 'failsafe_delay': '10', 'gyro_cal_on_first_arm': 'OFF', 'vbat_max_cell_voltage': '440', 'vbat_warning_cell_voltage': '350', 'vbat_min_cell_voltage': '330', 'ibata_scale': '750', 'blackbox_sample_rate': '1/4', 'craft_name': 'METEOR'}, {'0': '0 0 1575 2100 0 0', '1': '1 1 900 1300 0 0', '2': '35 2 1300 1700 0 0', '3': '13 2 1825 2100 0 0', '4': '13 3 1625 2100 0 0', '5': '1 1 1700 2100 0 0', '6': '28 1 1300 1700 0 0'}, ['AIRMODE', 'LED_STRIP', 'GPS']]); await pg.evaluate("async () => { Object.assign(__quad.saved.beacon, {RX_LOST: true, RX_SET: true}); __quad.now = structuredClone(__quad.saved); await UPDATE.useQuad(__port); }")
+            await pg.evaluate("document.getElementById('urmsg').lastElementChild.remove()") if 'No internet' in await pg.inner_text('#urmsg') else None; await (await pg.query_selector('#t_upd .grid2')).screenshot(path=str(OUT / 'ground-station-update.png')); print('update', await pg.inner_text('#urstate'), await pg.inner_text('#uqstate')); await pg.context.close()
+            if a.only == 'update':
+                await b.close(); return
         # hold position: the pilot takes off with the keyboard and hands over
         pg = await page({'course': 'room'}, viewport={'width': 1500, 'height': 940}); await pg.keyboard.down('w'); await until(pg, 'GAME.S.y > 0.75', 30); await pg.keyboard.up('w'); await pg.keyboard.press('b'); await pg.evaluate("document.getElementById('aitune').open = true")
         await until(pg, 'GAME.stay && GAME.stay.t > 12 && Math.abs(COP.out.ail) + Math.abs(COP.out.ele) > 4', 90); await pg.screenshot(path=str(OUT / 'ground-station-hold.png')); print('hold', await pg.evaluate('[COP.state, GAME.stay.max]')); await pg.context.close()
@@ -307,9 +317,9 @@ if __name__ == '__main__':
     ap.add_argument('--diff', default=str(ROOT / 'config/velox-5in/betaflight-4.5.1-diff.txt'))
     ap.add_argument('--batteries', help='JSON list of battery-log entries for the Batteries tab screenshot')
     ap.add_argument('--ort', help='folder with onnxruntime-web dist (else loaded from jsdelivr)')
-    ap.add_argument('--only', choices=['page', 'game', 'hold', 'racegow'], help='only the live page and its tools, only the built-in simulator, or only its room or pipe track')
+    ap.add_argument('--only', choices=['page', 'game', 'hold', 'racegow', 'update'], help='only the live page and its tools, only the built-in simulator, or only its room or pipe track')
     a = ap.parse_args()
-    if a.only not in ('game', 'hold', 'racegow'):
+    if a.only not in ('game', 'hold', 'racegow', 'update'):
         asyncio.run(main(a))
     if a.only != 'page':
         asyncio.run(game(a))

@@ -4,9 +4,11 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **Update tab:** radio files onto the SD card and settings into a quad straight from the browser, with backup, comparison after writing, log, one click back and a warning when the repo has something newer ([how](docs/30-ground-station.md#update-radio-and-quads-from-the-browser)). Versions in `config/releases.yml` |
+| 2026-12-31 | **The radio speaks for every switch** in both directions, and gives a **crash alarm**, "not armed", "failsafe active" and "signal low" ([list](docs/15-radio.md#every-switch-says-what-it-does)) |
 | 2026-12-31 | **RaceGOW tracks 1, 2 and 7** in the built-in simulator, openings of 61, 71 or 76 cm, with a line pilot (it knows the track and its place, no camera) as ghost; other tracks open as a file from the RaceGOW visualizer or TinyLaps ([how](docs/30-ground-station.md#racegow-tracks)) |
 | 2026-12-31 | **Gyro display:** the quad in 3D and its turn rates; over USB straight from Betaflight about 90 times a second, over the radio from the angles ([how](docs/30-ground-station.md#gyro-and-3d-view)) |
-| 2026-12-31 | **The radio says whether telemetry arrives:** "telemetry okay" and the voltage when the battery goes in and after landing, "no telemetry" when the battery warning cannot work ([callouts](docs/15-radio.md#does-telemetry-arrive)). Copy MODELS, SCRIPTS and SOUNDS onto the Pocket again |
+| 2026-12-31 | **The radio says whether telemetry arrives:** "telemetry okay" and the voltage when the battery goes in and after landing, "no telemetry" when the battery warning cannot work ([callouts](docs/15-radio.md#does-telemetry-arrive)). |
 | 2026-12-31 | **[AI drones compared](docs/39-projects-compared.md):** ten projects, nine questions, a ranking by technology |
 | 2026-12-31 | Fixed: pitch of a real quad was upside down in the page (horizon, flight line, 3D). Betaflight counts nose down as plus, the page nose up. The simulators were always right |
 | 2026-12-31 | **Assembly guide for the Manta frame** with own drawings (layer by layer, nine steps), photos of the Velox build and a table of which screw goes where ([guide](docs/38-manta-assembly.md)). The old screw table came from the previous kit version and is gone |

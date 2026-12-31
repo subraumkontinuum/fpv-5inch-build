@@ -353,12 +353,48 @@ local function modeCheck(now, sb)
   local v = getValue('FM')
   local fm = type(v) == 'string' and string.match(v, '^%u+') or ''
   local want = acroMid and sb > -512 and sb <= 512 and 'acrmod.wav' or 'angmod.wav'
-  if SAY[fm] == nil or SAY[fm] == want then fmOk = now
+  if SAY[fm] == nil or SAY[fm] == want then
+    fmOk = now
+    if string.sub(msg, 1, 10) == 'QUAD IS IN' then msg = '' end
   elseif now - fmOk > 300 then
     fmOk = now + 200
     playFile('SYSTEM/swalert.wav'); playFile(SAY[fm])   -- "switch warning, acro mode"
     if playHaptic then playHaptic(40, 0) end
     if state == 'idle' then msg = 'QUAD IS IN ' .. fm end
+  end
+end
+
+-- What the switches cannot know, from the quad's own words (sensor FM; behind the mode stands * = disarmed, ! = will not arm, ? = no GPS fix):
+--   "not armed"    SA is on, but after 3 s the quad still has not armed
+--   "crash alarm"  it was armed and has switched itself off, or it lies upside down for 2 s (not in turtle mode)
+--   "failsafe active"
+-- again every 4 s until SA is off, the quad is upright again or the link is back
+local ckT, onT, tiltT, sayT, flying = 0, 0, 0, -1000, false
+local function alarm(now, file, text)
+  if now - sayT < 400 then return end
+  sayT = now
+  playFile(file)
+  if playHaptic then playHaptic(60, 0) end
+  if state == 'idle' then msg = text end
+end
+local function craftCheck(now)
+  if now - ckT < 20 then return end
+  ckT = now
+  if (getValue('sa') or 0) < 512 then
+    onT, tiltT, sayT, flying = now, now, -1000, false
+    if msg == 'NOT ARMED' or msg == 'CRASH ALARM' or msg == 'FAILSAFE' then msg = '' end
+    return
+  end
+  local fm, q = getValue('FM'), getValue('RQly')
+  if type(fm) ~= 'string' or #fm == 0 or type(q) ~= 'number' or q <= 0 then onT, tiltT = now, now return end   -- no telemetry: nothing to judge
+  local r = getValue('Roll')
+  if type(r) ~= 'number' or math.abs(r) < 1.9 or math.abs(getValue('sc') or 0) < 512 then tiltT = now end       -- 109 degrees; SC middle = turtle
+  if string.sub(fm, 1, 4) == '!FS!' then alarm(now, 'fsact.wav', 'FAILSAFE')
+  elseif string.find(fm, '[!%*%?]$') or string.sub(fm, 1, 1) == '!' or fm == 'WAIT' then
+    if flying then alarm(now, 'crash.wav', 'CRASH ALARM') elseif now - onT > 300 then alarm(now, 'notarm.wav', 'NOT ARMED') end
+  else
+    flying = true
+    if now - tiltT > 200 then alarm(now, 'crash.wav', 'CRASH ALARM') end
   end
 end
 
@@ -369,6 +405,7 @@ local function step()
   local wasUp = lastSB ~= nil and lastSB <= -512
   pcIO(now, sb)
   modeCheck(now, sb)
+  craftCheck(now)
   local pc = now - pcSeen < 100
 
   if state == 'run' then
@@ -425,6 +462,7 @@ local function background()
   step()
 end
 
+local shown, shownT = '', 0
 local function run(event)
   step()
   if state == 'idle' then
@@ -456,6 +494,7 @@ local function run(event)
     lcd.drawText(1, 42, string.format('REC %.1f s', #rec * 0.05), BLINK)
   else
     local v, q = getValue('RxBt'), getValue('RQly')   -- nothing to report: does telemetry arrive?
+    if msg ~= shown then shown, shownT = msg, getTime() elseif msg ~= '' and getTime() - shownT > 500 then msg, shown = '', '' end   -- a message stays for 5 s
     if msg ~= '' then lcd.drawText(1, 42, msg)
     elseif type(v) == 'number' and v > 1 and type(q) == 'number' and q > 0 then lcd.drawText(1, 42, string.format('TELE OK %.1fV %d%%', v, q))
     else lcd.drawText(1, 42, 'NO TELEMETRY', BLINK) end

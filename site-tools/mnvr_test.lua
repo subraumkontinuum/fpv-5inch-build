@@ -163,6 +163,25 @@ want(modes('Velox 5in', -1024, 'RTH', 8) == 0 and modes('Velox 5in', -1024, '!FS
 
 -- the start page says whether telemetry arrives
 print('--- telemetry line')
-local function shows(v, q) vals.FM, vals.sb = nil, -1024; s.init(); vals.RxBt, vals.RQly = v, q; tick(3); return table.concat(drawn, '|') end
+local function shows(v, q) vals.FM, vals.sb = nil, -1024; s.init(); vals.RxBt, vals.RQly = v, q; tick(200); local all = ''; for _, t in ipairs(drawn) do all = all .. '|' .. tostring(t) end return all end
 want(shows(4.3, 100):find('TELE OK 4.3V 100%%', 1) ~= nil, 'battery and link there: TELE OK 4.3V 100%')
 want(shows(0, 100):find('NO TELEMETRY') ~= nil and shows(nil, nil):find('NO TELEMETRY') ~= nil, 'link without a voltage, or nothing at all: NO TELEMETRY')
+
+-- crash alarm, not armed, failsafe: from what the quad reports while SA is on
+print('--- crash alarm')
+model.getInfo = function() return { name = 'Meteor75' } end
+local function run(fm, secs, sa, sc, roll)
+  vals.sa, vals.sc, vals.sb, vals.FM, vals.RQly, vals.Roll = sa or 1024, sc or -1024, -1024, fm, 100, roll or 0; log = {}; tick(math.floor(secs * 100 / 3))
+  local n = { crash = 0, notarm = 0, fsact = 0 }
+  for _, l in ipairs(log) do for k in pairs(n) do if l:find(k .. '.wav', 1, true) then n[k] = n[k] + 1 end end end
+  return n
+end
+local function none(n) return n.crash + n.notarm + n.fsact == 0 end
+s.init(); want(none(run('ANGL*', 5, -1024)) and none(run('ANGL*', 2)) and none(run('ANGL', 20)), 'armed within 3 s and flying: silent')
+local c = run('ANGL!', 9); want(c.crash == 3 and c.notarm == 0, 'the quad switches itself off in flight: crash alarm, again every 4 s')
+want(none(run('ANGL!', 5, -1024)), 'SA off: silent')
+c = run('ANGL!', 8); want(c.notarm == 2 and c.crash == 0, 'SA on but the quad does not arm: not armed')
+run('ANGL*', 1, -1024); run('ACRO', 3); want(none(run('ACRO', 1.5, nil, nil, 3.0)), 'a flip: silent')
+run('ACRO', 1); want(run('ACRO', 5, nil, nil, -2.6).crash == 1, 'upside down for more than 2 s: crash alarm')
+want(none(run('ACRO', 5, nil, 0, -2.6)), 'turtle mode: silent'); want(run('!FS!', 5).fsact >= 1, 'failsafe: failsafe active')
+run('ANGL*', 1, -1024); vals.RQly = 0; want(none((function() vals.sa, vals.FM, vals.RQly = 1024, 'ANGL*', 0; log = {}; tick(400); local n = { crash = 0, notarm = 0, fsact = 0 }; for _, l in ipairs(log) do for k in pairs(n) do if l:find(k .. '.wav', 1, true) then n[k] = n[k] + 1 end end end return n end)()), 'no link: silent, EdgeTX says telemetry lost')

@@ -37,7 +37,7 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 
 | Place | What is there |
 |---|---|
-| **Top line** | the tabs; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
 | **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
 | **Lights and values** below the window | lamps for data, armed, flight mode and GPS, armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
@@ -326,6 +326,47 @@ and open **http://localhost:8080**. The tool turns the sim data into the same va
 - The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
 - The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, open an issue.
 - Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
+
+## Update: radio and quads from the browser
+
+![Update tab: left the radio with a newer version ready, right a whoop with three settings that differ](images/ground-station-update.png)
+
+The tab **Update** brings the files of this repo onto the radio and its settings into a quad, without EdgeTX Companion and without pasting into a command line. Chrome or Edge on a PC. The files come from the [website](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html), which is built from the repo; without internet the ones in the downloaded package count. *The picture shows a stand-in for card and quad.*
+
+### Radio
+
+1. Radio on, USB cable in, on the radio **USB Storage (SD)**. Windows shows a new drive.
+2. **Choose SD card:** pick the drive itself, not a folder in it, and allow changes. The page says which version is on it and what is new.
+3. **Flash.**
+4. Eject the drive in Windows, then pull the cable. A new model does not show up? Switch the radio off and on.
+
+Next time the page still knows the card: one click, or none if the browser may always use it.
+
+| What happens | |
+|---|---|
+| **Before** | all files are loaded and checked against their checksum; only then the first one is written. The old ones are kept on the card in `FPV5INCH/backup` (the last twelve states) |
+| **Written** | models 10 to 13, `mnvr.lua`, our voice files. Radio settings, other models and the standard voice pack are not touched |
+| **Kept** | trims, receiver number and the unlocked hold button of our models. An own model on one of our numbers moves to a free number |
+| **After** | every file is read back and compared. If one fails, all old files go back by themselves |
+| **Written down** | version, date and result in `FPV5INCH/installed.json` and `log.txt` on the card, and in the list on the tab |
+| **Go back** | one click to any kept state, also to the one before the first flash |
+
+### Quad
+
+1. **Props off.** Quad on the USB cable, Betaflight App closed.
+2. **Check the quad:** the page finds out which quad it is (by its board), reads all settings and shows only those that differ from ours, with the reason. Nothing is changed; the quad restarts once.
+3. Untick what you want to keep, then **Write settings**. A complete backup goes into your downloads first. If Betaflight refuses a line, nothing is saved. After the restart everything is read again and compared.
+4. Before flying: check the switches in the Modes tab and the motors once, props still off.
+
+**Put back** in the list below writes the old values again. *Taming on the radio* (full power in Betaflight) is only ticked by itself when the quad already flies that way. Personal calibration, like level trims, is never touched. Which files belong to which quad stands in [`config/quads.yml`](../config/quads.yml).
+
+**Not here: the firmware itself.** The tab says which Betaflight is on the quad and whether a newer one exists. Flashing it stays with the Betaflight App: it builds the right one for the board, and a wrong one leaves the quad dead until it is rescued ([guide](21-firmware-update.md)).
+
+### Newer than installed
+
+Every change of the radio files or settings gets a version and a line that says what is new, in [`config/releases.yml`](../config/releases.yml); a test refuses a change without one. When the repo is ahead of what was last installed from this browser, a dot appears on the tab and **UPDATE** lights up on the main page.
+
+**Tested** ([`update_test.py`](../site-tools/update_test.py)) with a stand-in card and a stand-in quad: wrong folder, damaged download, full card in the middle, interrupted update, going back byte for byte; refused setting, unknown board, two rate profiles. Not yet with the real Pocket and a real quad.
 
 ## More tools in the same page
 

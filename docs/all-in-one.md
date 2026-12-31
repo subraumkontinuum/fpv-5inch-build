@@ -230,6 +230,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 - The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)).
 - Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - Training on the homelab GPU: everything so far was learned on two CPU cores.
+- The Update tab with the real Pocket and a real quad: so far only with stand-ins inside the browser.
 - RaceGOW by camera only, and the gyro display with a real quad on the cable (tested with a stand-in that speaks Betaflight's protocol).
 - The simulators have no propwash; wind only as an even push with gusts.
 
@@ -240,6 +241,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
+| [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
 | [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |
@@ -1750,7 +1752,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 2. Battery in, seated like last time. The radio says **"telemetry okay"** and the voltage; without it the battery warning cannot work ([callouts](15-radio.md#does-telemetry-arrive)). Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
 3. Arm with throttle down and listen: "armed", the dial value, **"angle mode"**. Do not touch it yet: the first arming takes a second longer, the gyro is zeroed.
 4. Take off and land in Angle. **SA off before you touch the quad:** it arms in any position, even in the hand.
-5. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
+5. After a crash the radio says **"crash alarm"**: SA off first, then go there. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
 
 ### Angle and Acro
 
@@ -1967,7 +1969,7 @@ The dial works **also in flight** and announces its value on every 5 % change an
 The ready-made models from [`config/edgetx/`](../config/edgetx/README.md) and a binding phrase. The point is **fewer clicks on the radio, so fewer mistakes**: every setting comes from a checked file instead of dozens of menu entries. It does not replace care: the files still have to be checked carefully on every quad before the first flight (step 5 below and the checklist at the end of this section).
 
 1. **Pocket on, USB-C to the PC, choose "USB Storage (SD)".** The only choice on the radio.
-2. **On the PC:** back up the `MODELS/` folder, copy `model10.yml` (Velox), `model11.yml` (Argus) and `model12.yml` (Sim) into it, eject the drive, unplug.
+2. **On the PC:** ground station page in Chrome or Edge, tab [**Update**](30-ground-station.md#update-radio-and-quads-from-the-browser): **Choose SD card**, **Flash**, eject the drive, unplug. It keeps the old files first. By hand: back up `MODELS/`, then copy `model10.yml` (Velox), `model11.yml` (Argus), `model12.yml` (Sim), `model13.yml` (Meteor75), `SCRIPTS/TELEMETRY/mnvr.lua` and the files in `SOUNDS/en` onto the card.
 3. **On the radio, once:** MDL → model list → `Velox 5in`.
 4. **Bind without menus, with a binding phrase:** flash the Pocket's internal module and both RP3 receivers with the ExpressLRS Configurator, all with the **same binding phrase** (e.g. `subraum-fpv`), **LBT** and the same major version. Radio and quad then connect by themselves on power-up: no bind button, no Lua script, for both quads.
 5. **Check without the radio menu:** quad on USB, Betaflight Receiver tab, props off. Move sticks, switches and the dial S1: throttle down ≈ 1000 µs in every dial position.
@@ -2109,6 +2111,8 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 
 ### Step 6: Telemetry, alarms and callouts
 
+*With the ready-made models everything in this step is already set. The easiest way to get them, and every newer version, is the tab [Update](30-ground-station.md#update-radio-and-quads-from-the-browser) of the ground station page: choose the card, **Flash**.*
+
 **MDL → Telemetry → Discover new sensors** (quad on, linked). Betaflight sends, among others: `RxBt` (quad battery), `Curr`, `Capa`, `RQly` (link quality), `RSSI`, `Sats`, `GPS`, `FM` (flight mode).
 
 **MDL → Logical switches:**
@@ -2142,7 +2146,30 @@ The battery warning can only work when the voltage of the quad reaches the radio
 
 The start page of the script (**TELE** key) shows it too: **TELE OK 4.3V 100%** or a blinking **NO TELEMETRY**.
 
-"Telemetry okay" and "no telemetry" are two sound files of our own, `telok.wav` and `telnok.wav`, in the [Pocket package](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest). Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+"Telemetry okay" and "no telemetry" are sound files of our own, `telok.wav` and `telnok.wav`; the [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser) brings them onto the card. Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+
+#### Every switch says what it does
+
+| Switch | You hear |
+|---|---|
+| **SA** arm | "armed", dial value, flight mode · "disarmed" |
+| **SB** mode | "angle mode" · "acro mode" and a vibration · "angle mode, auto" ([more](#flight-mode-callouts)) |
+| **SC** | "turtle mode on" · "turtle mode off" · "buzzer active" · "buzzer off" |
+| **SD** | 5 inch: "rescue mode active", "off" · Meteor75: "buzzer active", "off" |
+| **SE** (Argus) | "position hold on", "off" and a vibration |
+| **S1** dial | the value, every 5 % |
+
+And without a switch, from the radio's own measurements and from what the quad reports:
+
+| You hear | When |
+|---|---|
+| **"crash alarm"** and a vibration, every 4 s | the quad was armed and has switched itself off, or it lies upside down for more than 2 s. Not in turtle mode. SA off ends it |
+| **"not armed"** | SA is on, but after 3 s the quad still has not armed: throttle not down, not level, no GPS fix ... |
+| **"failsafe active"** | the quad reports failsafe |
+| **"signal low"** and the link quality | below 70 %, every 5 s |
+| **"battery low"** / **"please land"** and the voltage | 3.6 / 3.5 V per cell |
+
+A switch flipped through its middle position stays silent there. The three alarms from the quad come from `mnvr.lua`, so the script has to stand on the model's first telemetry screen (in the ready-made models it does). *Crash alarm needs telemetry: with a broken link the radio says "telemetry lost" instead.*
 
 #### Flight mode callouts
 
@@ -2154,7 +2181,7 @@ The ready-made models say the flight mode, so it cannot be mixed up. They say it
 | 1500 (middle) | "angle mode" | **"acro mode"** and a vibration |
 | 2000 | "angle mode, auto" | "angle mode, auto" |
 
-"Auto" means: in this position manoeuvres and the AI may steer. The other switches: "turtle mode on", "buzzer active", "rescue mode active". Flipping quickly through the middle stays silent there. The `Sim` model says no flight mode: the game decides that, not the radio.
+"Auto" means: in this position manoeuvres and the AI may steer. Flipping quickly through the middle stays silent there. The `Sim` model says no flight mode: the game decides that, not the radio.
 
 **Cross-check with the quad:** the callout follows the switch. The quad itself reports the mode it is really in (telemetry sensor `FM`), and `mnvr.lua` compares the two. If they differ for 3 s, for example because the Velox model is selected while the Meteor75 flies, the radio says "switch warning" and the real mode, vibrates, and repeats it every 5 s.
 
@@ -3170,7 +3197,7 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 
 | Place | What is there |
 |---|---|
-| **Top line** | the tabs; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
 | **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
 | **Lights and values** below the window | lamps for data, armed, flight mode and GPS, armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
@@ -3459,6 +3486,47 @@ and open **http://localhost:8080**. The tool turns the sim data into the same va
 - The radio is a joystick for the sim then, so the radio script's stick line is not available; the sticks on the page come from Liftoff.
 - The field order and units come from community write-ups, not from an official spec. The quaternion order (X,Y,Z,W or W,X,Y,Z) is detected automatically from the first second on the ground. If something looks mirrored or scaled, open an issue.
 - Telemetry only flows for the drone Liftoff is simulating, not in replays or when spectating.
+
+### Update: radio and quads from the browser
+
+![Update tab: left the radio with a newer version ready, right a whoop with three settings that differ](images/ground-station-update.png)
+
+The tab **Update** brings the files of this repo onto the radio and its settings into a quad, without EdgeTX Companion and without pasting into a command line. Chrome or Edge on a PC. The files come from the [website](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html), which is built from the repo; without internet the ones in the downloaded package count. *The picture shows a stand-in for card and quad.*
+
+#### Radio
+
+1. Radio on, USB cable in, on the radio **USB Storage (SD)**. Windows shows a new drive.
+2. **Choose SD card:** pick the drive itself, not a folder in it, and allow changes. The page says which version is on it and what is new.
+3. **Flash.**
+4. Eject the drive in Windows, then pull the cable. A new model does not show up? Switch the radio off and on.
+
+Next time the page still knows the card: one click, or none if the browser may always use it.
+
+| What happens | |
+|---|---|
+| **Before** | all files are loaded and checked against their checksum; only then the first one is written. The old ones are kept on the card in `FPV5INCH/backup` (the last twelve states) |
+| **Written** | models 10 to 13, `mnvr.lua`, our voice files. Radio settings, other models and the standard voice pack are not touched |
+| **Kept** | trims, receiver number and the unlocked hold button of our models. An own model on one of our numbers moves to a free number |
+| **After** | every file is read back and compared. If one fails, all old files go back by themselves |
+| **Written down** | version, date and result in `FPV5INCH/installed.json` and `log.txt` on the card, and in the list on the tab |
+| **Go back** | one click to any kept state, also to the one before the first flash |
+
+#### Quad
+
+1. **Props off.** Quad on the USB cable, Betaflight App closed.
+2. **Check the quad:** the page finds out which quad it is (by its board), reads all settings and shows only those that differ from ours, with the reason. Nothing is changed; the quad restarts once.
+3. Untick what you want to keep, then **Write settings**. A complete backup goes into your downloads first. If Betaflight refuses a line, nothing is saved. After the restart everything is read again and compared.
+4. Before flying: check the switches in the Modes tab and the motors once, props still off.
+
+**Put back** in the list below writes the old values again. *Taming on the radio* (full power in Betaflight) is only ticked by itself when the quad already flies that way. Personal calibration, like level trims, is never touched. Which files belong to which quad stands in [`config/quads.yml`](../config/quads.yml).
+
+**Not here: the firmware itself.** The tab says which Betaflight is on the quad and whether a newer one exists. Flashing it stays with the Betaflight App: it builds the right one for the board, and a wrong one leaves the quad dead until it is rescued ([guide](21-firmware-update.md)).
+
+#### Newer than installed
+
+Every change of the radio files or settings gets a version and a line that says what is new, in [`config/releases.yml`](../config/releases.yml); a test refuses a change without one. When the repo is ahead of what was last installed from this browser, a dot appears on the tab and **UPDATE** lights up on the main page.
+
+**Tested** ([`update_test.py`](../site-tools/update_test.py)) with a stand-in card and a stand-in quad: wrong folder, damaged download, full card in the middle, interrupted update, going back byte for byte; refused setting, unknown board, two rate profiles. Not yet with the real Pocket and a real quad.
 
 ### More tools in the same page
 
@@ -4729,6 +4797,8 @@ flowchart LR
 - [ ] Order Gemfan 1811 spares
 - [ ] Copy the new radio models and `mnvr.lua`, hear every flight mode once ([callouts](15-radio.md#flight-mode-callouts))
 - [ ] First Acro: simulator, then outdoors over grass
+- [ ] **Update tab, first time for real:** radio on USB Storage, choose the card, Flash; battery in and listen: "telemetry okay" and the voltage
+- [ ] Update tab with the Meteor75 on USB, props off: *Check the quad*, look at the differences before writing
 - [ ] Manoeuvres on the whoop: one from the radio, one from the page
 
 ### 2. AI on the Meteor75

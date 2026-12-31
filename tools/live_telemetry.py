@@ -345,6 +345,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             body, ctype = f.read_bytes(), 'application/octet-stream'
+        elif self.path.startswith('/update/'):           # radio files and quad settings for the Update tab, if the package came with them (the page asks the website first)
+            up = PAGE.with_name('update').resolve()
+            f = (up / self.path.split('?')[0][8:]).resolve()
+            if up not in f.parents or not f.is_file():
+                self.send_error(404)
+                return
+            body, ctype = f.read_bytes(), 'application/octet-stream'
         else:
             body, ctype = PAGE.read_bytes(), 'text/html; charset=utf-8'
         self.reply(body, ctype)

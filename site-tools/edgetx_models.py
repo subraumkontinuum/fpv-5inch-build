@@ -14,10 +14,11 @@ Telemetry: sensors from config/edgetx/telemetry-sensors.yml (as discovered on th
 alarms: RxBt < 21.0 V for 2 s (sensor 10) and RQly < 70 (sensor 2), spoken.
 Flight mode callouts (standard English voice files): "angle mode" / "acro mode" whenever SB moves, when the model is loaded, again
 right after "armed", and when turtle or rescue goes off again. L22 = 0.4 s after arming, L23 = turtle or rescue on, L24-L26 = SB up /
-middle / down (0.2 s delay, so flipping through the middle stays silent). SB down adds "auto": manoeuvres and the AI may steer there.
+middle / down, L30 and L31 = SC middle / down (0.2 s delay, so flipping through the middle stays silent). SB down adds "auto": manoeuvres and the AI may steer there.
 Telemetry check: L27 = link up, battery voltage plausible (over 15 V for 6S, 2.5 V for 1S), disarmed, for 1 s: "telemetry okay" and the voltage. So it is
 heard when the battery goes in and after every landing. L29 = link up but no voltage from the quad for 8 s: "no telemetry", then the battery alarm cannot work.
-Two spoken files of our own (telok.wav, telnok.wav, in the package); without them the voltage alone is spoken, which says the same.
+Every switch that is used speaks in both directions: turtle on / off, beeper on / off, rescue on / off, hold on / off. A weak link says "signal low" and the link quality.
+Spoken files of our own come from site-tools/sounds.py (telok.wav, telnok.wav, ..., in the package, never in the repo); without them the voltage alone is spoken, which says the same.
 What the quad itself reports (sensor FM) is compared in mnvr.lua. The Sim model says no mode: the game decides that.
 """
 from pathlib import Path
@@ -140,7 +141,7 @@ def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210, middle='
     andsw: NONE
   22:
     func: {'FUNC_OR' if sd == 'rscmon' else 'FUNC_AND'}
-    def: SC1,{'SD2' if sd == 'rscmon' else 'NONE'}
+    def: L30,{'SD2' if sd == 'rscmon' else 'NONE'}
     delay: 0
     duration: 0
     andsw: NONE
@@ -154,10 +155,12 @@ def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210, middle='
     calls = [('SA2', 'PLAY_VALUE', 'gv(0),1x'), ('SA0', 'PLAY_TRACK', '"disarm,!1x"')]
     if middle:
         calls += [('L24', 'PLAY_TRACK', 'angmod,1x'), ('L25', 'PLAY_TRACK', middle + ',1x'), ('L26', 'PLAY_TRACK', 'angmod,1x'), ('L26', 'PLAY_TRACK', 'auto,1x'),
-                  ('SC1', 'PLAY_TRACK', '"turton,!1x"'), ('SC2', 'PLAY_TRACK', '"buzact,!1x"'), ('SD2', 'PLAY_TRACK', f'"{sd},!1x"')]
+                  ('L30', 'PLAY_TRACK', '"turton,!1x"'), ('"!L30"', 'PLAY_TRACK', '"turtof,!1x"'), ('L31', 'PLAY_TRACK', '"buzact,!1x"'), ('"!L31"', 'PLAY_TRACK', '"buzoff,!1x"'),
+                  ('SD2', 'PLAY_TRACK', f'"{sd},!1x"'), ('"!SD2"', 'PLAY_TRACK', f'"{dict(rscmon="rscmof", buzact="buzoff")[sd]},!1x"')]
         if middle == 'acrmod':
             calls += [('L25', 'HAPTIC', '3,1x')]              # Acro is also felt
     if rf:
+        calls += [('L2', 'PLAY_VALUE', 'tele(2),5')]
         calls += [('L27', 'PLAY_TRACK', 'telok,1x'), ('L27', 'PLAY_VALUE', 'tele(10),1x'), ('L29', 'PLAY_TRACK', 'telnok,10'), ('L29', 'HAPTIC', '2,10')]
     lsw_tele = f'''  26:
     func: FUNC_AND
@@ -178,6 +181,13 @@ def model(name, dial_w, dial_o, rf=True, hold=True, warn=216, land=210, middle='
     duration: 0
     andsw: NONE
 ''' if rf else ''
+    lsw_sc = '' if not middle else ''.join(f'''  {k}:
+    func: FUNC_AND
+    def: {sw},NONE
+    delay: 2
+    duration: 0
+    andsw: NONE
+''' for k, sw in ((29, 'SC1'), (30, 'SC2')))                  # flipping SC through the middle stays silent
     cfn_mode = ''.join(f'''  {k}:
     swtch: {sw}
     func: {fn}
@@ -369,7 +379,7 @@ expoData:
     delay: 0
     duration: 0
     andsw: NONE
-{lsw_mode}{lsw_tele}customFn:
+{lsw_mode}{lsw_tele}{lsw_sc}customFn:
   0:
     swtch: {dial_cond}
     func: ADJUST_GVAR
@@ -392,8 +402,8 @@ expoData:
     def: plland,10
   5:
     swtch: L2
-    func: PLAY_VALUE
-    def: tele(2),5
+    func: PLAY_TRACK
+    def: siglow,5
 {cfn_hold}  9:
     swtch: L20
     func: PLAY_TRACK

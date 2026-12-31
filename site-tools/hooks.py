@@ -19,6 +19,11 @@ def on_pre_build(config):
         (ROOT / "docs" / "demo" / name).write_bytes((ROOT / "tools" / name).read_bytes())
     for net in (ROOT / "ai" / "models").glob("*.onnx"):     # trained gate networks (Angle, Acro), loaded by the page's "trained network"
         (ROOT / "docs" / "demo" / net.name).write_bytes(net.read_bytes())
+    # the Update tab installs from here: radio files and quad settings with versions; the voice files are made now (espeak-ng) and are not in the repo
+    import sys
+    sys.path.insert(0, str(ROOT / "site-tools"))
+    import update_package
+    update_package.build(ROOT / "docs" / "demo" / "update")
     build_all_in_one(config)
 
 

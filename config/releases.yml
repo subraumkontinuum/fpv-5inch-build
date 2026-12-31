@@ -1,0 +1,38 @@
+# Versions of the radio files and of the settings for each quad, newest first. The Update tab of the ground station page shows them, warns when something newer is here than on
+# the radio or the quad, and says what is new. "hash" is worked out from the files: when a file changes, site-tools/update_package.py --check fails until there is a new entry.
+# New entry: change the files, then  python site-tools/update_package.py --new radio "what is new"   (or a quad's id from quads.yml)
+radio:
+  - version: 2026.12.31
+    hash: '0d067cb091b3'
+    changes:
+      - Every switch that is used speaks in both directions (turtle, beeper, rescue on and off)
+      - '"Telemetry okay" with the voltage when the battery goes in and after landing, "no telemetry" when the battery warning cannot work'
+      - Crash alarm, "not armed" and "failsafe active", from what the quad itself reports
+      - '"Signal low" before the link quality'
+      - The start page of the script shows whether telemetry arrives
+  - version: 2026.12.29
+    changes:
+      - The radio says the flight mode at start, on every move of SB and after arming
+      - Model for the Meteor75 with its own battery warnings
+  - version: 2026.12.27
+    changes:
+      - First models for Velox, Argus and the simulator
+      - 31 manoeuvres as a script
+meteor75-pro-ii:
+  - version: 2026.12.29
+    hash: 'dfd990b8f5db'
+    changes:
+      - Angle and Acro on SB, air mode only in Acro
+      - Gyro zeroed at the first arming
+      - Battery limits 3.5 and 3.3 V, current scale 490
+velox-5in:
+  - version: 2026.12.27
+    hash: '98720c3721eb'
+    changes:
+      - Very tame base, taming on the radio
+      - OSD layout 2
+argus-5in:
+  - version: 2026.12.27
+    hash: '1ba076d8ad72'
+    changes:
+      - Same base as the Velox, prepared until the parts are here

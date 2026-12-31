@@ -16,8 +16,9 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 |---|---|
 | **Build** | parts with prices, [frame assembly with drawings and photos](docs/38-manta-assembly.md), wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) that say the flight mode, whether telemetry arrives and when the battery is low, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
+| **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) that say every switch, whether telemetry arrives, when the battery is low, and give a crash alarm, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
 | **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
+| **Update tab** | [radio and quads from the browser](docs/30-ground-station.md#update-radio-and-quads-from-the-browser): choose the SD card, Flash; compare and write a quad's settings over USB. With backup, log, way back and a warning when the repo has something newer |
 | **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube and three [RaceGOW tracks](docs/30-ground-station.md#racegow-tracks) for the whoop, your own track as a file, two craft, lap times and a ghost to race |
 | **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, remembers where the gates stand, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
 | **Numbers** | [all test results with charts](docs/37-test-results.md), [this and nine other AI drone projects compared](docs/39-projects-compared.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
@@ -148,7 +149,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 
 ```
 docs/                 the guide, also the website
-config/               shared/ base setup, OSD, blackbox · velox-5in/ · argus-5in/ · meteor75-pro-ii/
+config/               releases.yml: versions of radio files and quad settings · quads.yml · shared/ base setup, OSD, blackbox · velox-5in/ · argus-5in/ · meteor75-pro-ii/
                       edgetx/ Pocket models and manoeuvre script · liftoff/ telemetry file
 data/                 hangar.yml: numbers of every aircraft · results.yml: numbers of every test · projects.yml: points of other projects; tables and charts are written from them
 hardware/             wiring diagrams (HTML) and pad photos

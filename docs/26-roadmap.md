@@ -43,6 +43,8 @@ flowchart LR
 - [ ] Order Gemfan 1811 spares
 - [ ] Copy the new radio models and `mnvr.lua`, hear every flight mode once ([callouts](15-radio.md#flight-mode-callouts))
 - [ ] First Acro: simulator, then outdoors over grass
+- [ ] **Update tab, first time for real:** radio on USB Storage, choose the card, Flash; battery in and listen: "telemetry okay" and the voltage
+- [ ] Update tab with the Meteor75 on USB, props off: *Check the quad*, look at the differences before writing
 - [ ] Manoeuvres on the whoop: one from the radio, one from the page
 
 ## 2. AI on the Meteor75
