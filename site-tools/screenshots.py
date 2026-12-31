@@ -106,7 +106,8 @@ FAKE_RADIO = r"""
     const s = (performance.now() - t0) / 1000;
     const v = (23.6 - s * 0.05).toFixed(2), a = (11 + Math.sin(s * 3)).toFixed(1), mah = Math.round(340 + s * 3);
     const lat = (50.0 + 0.00003 * Math.sin(s / 2)).toFixed(7), lon = (10.0 + 0.00004 * Math.cos(s / 2)).toFixed(7);
-    const pitch = (-3 + Math.sin(s)).toFixed(1), roll = (2 * Math.cos(s * 1.3)).toFixed(1);
+    const pitch = (3 - Math.sin(s)).toFixed(1),                    // as Betaflight sends it: nose down is plus
+       roll = (2 * Math.cos(s * 1.3)).toFixed(1);
     const T = `T,${v},${a},${mah},72,98,-55,-58,9,25,100,${lat},${lon},11,13,45,${(6 + Math.sin(s / 3) * 0.5).toFixed(1)},0.2,${pitch},${roll},45,ANGL\n`;
     const el = Math.round(Math.min(1550, 200 + s * 40));
     const M = `M,run,2,20,${el},1550,1,running SQUARE\n`;
@@ -161,6 +162,10 @@ async def main(a):
         await pg.wait_for_timeout(5000)
         await pg.screenshot(path=str(OUT / 'live-telemetry-mobile.png'))
         print('mobile', errs)
+        # gyro over USB: a stand-in for Betaflight answers the page's questions
+        from tracks_test import MOCK
+        pg, errs = await page(1600, 960, 2); await pg.evaluate("DECK.show('gyro', true)"); await pg.evaluate(MOCK, 16.384); await pg.wait_for_timeout(11000)
+        await (await pg.query_selector('#d_mid')).screenshot(path=str(OUT / 'ground-station-gyro.png')); print('gyro', errs, await pg.text_content('#gyinfo'))
         # tools
         pg, errs = await page(1400, 900)
         if a.bbl:
@@ -284,6 +289,9 @@ async def game(a):
         # the cube: the network after a few laps
         pg = await page({'course': 'cube-spin'}, viewport={'width': 1500, 'height': 940}); await until(pg, "document.getElementById('aipolinfo').textContent.includes('cube')"); await pg.click('#ghand')
         await until(pg, 'GAME.laps.length >= 6 && GAME.S.next === 0 && GAME.S.since > 0.6', 90); await pg.screenshot(path=str(OUT / 'ground-station-cube.png')); await film(pg, 'ai-cube-flying.webp', 5000); await pg.context.close()
+        # a RaceGOW track: the line pilot after a lap, with the gyro display open
+        pg = await page({'course': 'gow-2'}, viewport={'width': 1500, 'height': 940}); await pg.evaluate("DECK.show('gyro', true); GAME.watch(true); 1"); await until(pg, 'GAME.laps.length >= 3 && GAME.S.next === 1 && GAME.S.t - GAME.S.lap.t0 < 0.5', 120)
+        await pg.screenshot(path=str(OUT / 'ground-station-racegow.png')); print('racegow', await pg.evaluate('GAME.laps.map(l => l.t.toFixed(2) + (l.clean ? "" : "!"))')); await film(pg, 'racegow-flying.webp', 9000); await pg.context.close()
         # full-screen head-up display over the simulator
         pg = await page({'course': 'race', 'pilot': 'policy'}, viewport={'width': 1440, 'height': 810}); await until(pg, "document.getElementById('aipolinfo').textContent.includes('loaded')"); await pg.click('#ghand'); await pg.click('#hudbtn')
         await until(pg, 'GAME.passed >= 3 && COP.count.last && COP.count.last.size > 0.14 && COP.count.last.size < 0.4', 60); await pg.screenshot(path=str(OUT / 'ground-station-hud.png')); print('hud'); await pg.context.close()
@@ -299,9 +307,9 @@ if __name__ == '__main__':
     ap.add_argument('--diff', default=str(ROOT / 'config/velox-5in/betaflight-4.5.1-diff.txt'))
     ap.add_argument('--batteries', help='JSON list of battery-log entries for the Batteries tab screenshot')
     ap.add_argument('--ort', help='folder with onnxruntime-web dist (else loaded from jsdelivr)')
-    ap.add_argument('--only', choices=['page', 'game', 'hold'], help='only the live page and its tools, only the built-in simulator, or only its room')
+    ap.add_argument('--only', choices=['page', 'game', 'hold', 'racegow'], help='only the live page and its tools, only the built-in simulator, or only its room or pipe track')
     a = ap.parse_args()
-    if a.only not in ('game', 'hold'):
+    if a.only not in ('game', 'hold', 'racegow'):
         asyncio.run(main(a))
     if a.only != 'page':
         asyncio.run(game(a))

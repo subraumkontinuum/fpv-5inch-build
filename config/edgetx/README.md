@@ -49,6 +49,6 @@ Without the files the radio still speaks the voltage and vibrates.
 
 **Status 2026-12-29:** all four models and the current `mnvr.lua` are on the Pocket; both battery callouts heard with the Meteor75, sticks and switches reach the ground station.
 
-**New since then, not on the Pocket yet:** [flight mode callouts](../../docs/15-radio.md#flight-mode-callouts) and their cross-check in `mnvr.lua`; copy the four models and `mnvr.lua` again.
+**New since then, not on the Pocket yet:** [flight mode callouts](../../docs/15-radio.md#flight-mode-callouts) with their cross-check, and ["telemetry okay" / "no telemetry"](../../docs/15-radio.md#does-telemetry-arrive). Copy the four models, `mnvr.lua` and the sound files `telok.wav` and `telnok.wav` (`SOUNDS/en`, in the Pocket package) again.
 
 **First test 2026-12-27:** all three models and `mnvr.lua` loaded without warnings. Manoeuvre screen runs (TELE), arming callout once, SA/SD set to 2POS. Two fixes came from this first real test: no `table` library on black-and-white radios, and play functions must be written as `param,repeat`. Checked with the Velox: taming dial in the Betaflight Receiver tab, telemetry arrives on the Pocket (MDL → Telemetry: RxBt, Curr, Capa, Bat%, RQly live), so the battery warnings work. Still to check: manoeuvres in the simulator.

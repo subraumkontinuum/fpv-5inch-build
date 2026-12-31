@@ -115,7 +115,7 @@ async def main(a):
                 # the picture goes: it lets go and stays out until SB is flipped again
                 await q.evaluate("fly(2, {sb: 1})"); r = await q.evaluate("(() => { const real = GAME.holdPic = COP.holder.look; COP.holder.look = (pic, ...x) => { for (const m of pic) for (let i = 0; i < m.g.length; i++) m.g[i] = 90 + 12 * Math.random(); return real(pic, ...x); }; return fly(1.2, {sb: 1}); })()")
                 check(r['why'] != '' and r['out']['ail'] == 0 and r['out']['ele'] == 0, f"no picture: {r['say']}"); r = await q.evaluate("(() => { COP.holder.look = GAME.holdPic; return fly(1, {sb: 1}); })()"); check(r['why'] != '' and r['out']['ail'] == 0, 'the picture is back: still out until the pilot hands over again')
-                await q.evaluate("fly(0.3, {sb: -1})"); r = await q.evaluate("fly(2, {sb: 1})"); check(r['act'] and not r['why'], f"SB again: {r['say']}")
+                await q.evaluate("GAME.S.vx = GAME.S.vz = 0; fly(0.3, {sb: -1})"); r = await q.evaluate("fly(2, {sb: 1})"); check(r['act'] and not r['why'], f"SB again, after the pilot has stopped it: {r['say']}")
             check(not q.errs, f'no page errors {q.errs[:3]}'); await q.context.close()
         # just watching (a phone): takes off, holds, lands; and the way in and out of the room through the AI panel
         q = await page("{course: 'oval'}"); await q.evaluate('window.__pad = false'); await q.select_option('#aimode', 'hold'); await q.wait_for_timeout(200); check(await q.evaluate("GAME.opt.course === 'room' && document.body.classList.contains('indoor')"), 'choosing "Hold position" goes into the room')

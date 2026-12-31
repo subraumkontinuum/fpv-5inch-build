@@ -13,6 +13,8 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
 | Can the page hold a whoop in place by the picture? | in the simulator within 39 cm, with a light draught ([chart](#lap-times-and-hold-position)) |
+| How fast is a lap on a real race track? | RaceGOW track 1 in 6.8 s, when the pilot knows the track and its place ([table](#racegow-tracks)); by camera alone it has not been flown yet |
+| How far are others? | ten projects with points and a ranking: [AI drones compared](39-projects-compared.md) |
 | Did the simulator fly like the quads? | the whoop did not: it hovers at 20 % throttle, not at the guessed 35 % ([table](#the-flight-model)) |
 | How late is the picture? | 59 ms from the camera to the browser ([table](#delays)) |
 
@@ -59,6 +61,20 @@ Where a strong colour is possible, the colour stays the better choice. The eye i
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)
 
+## RaceGOW tracks
+
+![The three tracks in 3D with the line through them, coloured by speed](images/racegow-tracks.png)
+
+The line pilot in the built-in simulator, Meteor75, three minutes on each track and in each size. **159 laps, no contact, no crash.** It knows the track and its own place, so this shows what the quad can do there, not what the AI can see.
+
+| Track | Openings of 61 cm | 71 cm | 76 cm |
+|---|---|---|---|
+| **1**, 12 openings | best lap 6.75 s, three in a row 20.50 s | 7.30 s, 22.22 s | 7.64 s, 23.17 s |
+| **2**, 14 openings | 7.74 s, 23.37 s | 8.37 s, 25.31 s | 8.69 s, 26.23 s |
+| **7**, 22 openings | 16.90 s, 50.98 s | 19.04 s, 57.21 s | 20.03 s, 60.13 s |
+
+Faster lines were tried too: with a fifth more speed in the bends it began to touch pipes on track 2. More about the tracks: [ground station](30-ground-station.md#racegow-tracks).
+
 ## The flight model
 
 | | Meteor75: guess | Meteor75: measured | Velox: guess | Velox: measured |
@@ -98,6 +114,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 - The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)).
 - Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - Training on the homelab GPU: everything so far was learned on two CPU cores.
+- RaceGOW by camera only, and the gyro display with a real quad on the cable (tested with a stand-in that speaks Betaflight's protocol).
 - The simulators have no propwash; wind only as an even push with gusts.
 
 ## Measure it again
@@ -107,6 +124,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
+| [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |
 | [`gamesim_test.py`](../site-tools/gamesim_test.py) | the training world flies like the page |
@@ -117,4 +135,4 @@ They run on GitHub with every change ([results](https://github.com/subraumkontin
 
 ---
 
-<sub>← [The whole loop: every part on one poster](35-system-map.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tools and materials](01-tools-and-materials.md) →</sub>
+<sub>← [The whole loop: every part on one poster](35-system-map.md) · [Overview](../README.md#how-this-repo-is-organised) · [AI drones compared](39-projects-compared.md) →</sub>

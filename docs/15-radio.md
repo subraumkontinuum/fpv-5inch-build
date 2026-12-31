@@ -188,6 +188,21 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 | L01 | Play value | RxBt, repeat every 10 s |
 | L02 | Play track | "telemetry low" / haptic |
 
+### Does telemetry arrive?
+
+The battery warning can only work when the voltage of the quad reaches the radio. The ready-made models check that and say it:
+
+| You hear | When | Means |
+|---|---|---|
+| **"telemetry okay"**, then the voltage | one second after the battery goes in, and after every landing | link and battery sensor are there, the voltage is plausible (over 15 V on 6S, over 2.5 V on 1S): the battery warning works |
+| **"no telemetry"** and a vibration, every 10 s | the link is up for 8 s, but no voltage comes from the quad | the battery warning **cannot** work: do not take off. Betaflight: *Telemetry* on, right voltage meter |
+| nothing at all | no link, or the quad runs on USB only | wait, or put the battery in |
+| "telemetry lost" | the link breaks off in flight | said by EdgeTX itself |
+
+The start page of the script (**TELE** key) shows it too: **TELE OK 4.3V 100%** or a blinking **NO TELEMETRY**.
+
+"Telemetry okay" and "no telemetry" are two sound files of our own, `telok.wav` and `telnok.wav`, in the [Pocket package](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest). Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+
 ### Flight mode callouts
 
 The ready-made models say the flight mode, so it cannot be mixed up. They say it when the model is loaded, every time SB moves, once more right after arming, and when turtle mode or GPS Rescue goes off again:
@@ -322,6 +337,7 @@ Live telemetry and map on the PC: [ground station](30-ground-station.md). 31 scr
 - [ ] Channel monitor: throttle down = −100 in every dial position, in every model
 - [ ] Betaflight Receiver and Modes tabs checked on each quad
 - [ ] Failsafe test done (radio off → RXLOSS)
+- [ ] Battery in: "telemetry okay" and a plausible voltage
 - [ ] Voice: armed/disarmed, flight mode, dial value, battery and link alarms heard
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC

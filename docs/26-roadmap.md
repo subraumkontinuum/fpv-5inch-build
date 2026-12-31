@@ -56,7 +56,9 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
-- [ ] RaceGOW track 1 in the simulator, first to fly it by hand, then for the AI. Needs the layout: export it as JSON from the [track visualizer](https://racegow.geddyv.lt/track-visualizer/1/)
+- [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](30-ground-station.md#racegow-tracks))
+- [ ] RaceGOW by camera only: train a network with the line pilot as its teacher, like the cube (homelab, `ai/cubesim.py` as the pattern)
+- [ ] Tracks 3 to 6: export them from the [track visualizer](https://racegow.geddyv.lt/) or TinyLaps and open them in the simulator
 - [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
 
 ## 3. Liftoff with the copilot

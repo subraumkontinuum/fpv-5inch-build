@@ -43,7 +43,7 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
 | **Autopilot panel**, right | everything of the [AI](#ai-control): on top in amber the next thing to do, below it a light for each condition, the two switches that let it steer, its sticks |
 | **Flight display**, bottom left | as in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind |
-| **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
+| **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Gyro** ([below](#gyro-and-3d-view)), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
 | **Right display** | keys **Sticks**, **Manoeuvres**, **Camera** (source, tilt, FOV), **Recording**, **Connection** |
 
 Colours: magenta = the AI and what it predicts, blue = the pilot and what can be pressed. In a window narrower than 1320 px the displays share one with all keys; on a phone everything stands in one column. The page remembers which key was pressed last. What the source cannot give is left out.
@@ -53,6 +53,28 @@ Colours: magenta = the AI and what it predicts, blue = the pilot and what can be
 *Test data and a test picture as video; the map (satellite or street map) shows no tiles here.*
 
 ![The same page on a phone: picture, lights and values, then the autopilot panel](images/live-telemetry-mobile.png)
+
+### Gyro and 3D view
+
+![The quad in 3D from behind, next to it angle and turn rate of roll, pitch and yaw as curves; the values come from Betaflight over USB](images/ground-station-gyro.png)
+
+The key **Gyro** shows the quad in 3D, like the Setup tab of the Betaflight App, and the turn rates of the last 10 seconds. *Test data from a stand-in for the quad.* What it can show depends on the way the data comes in:
+
+| Source | Angles | Gyro | How often |
+|---|---|---|---|
+| **Quad on the USB cable** (**Quad by USB**) | from Betaflight | the real gyro | about 90 times a second |
+| **Radio** (telemetry over ELRS) | from Betaflight | not sent; the turn rates are worked out from the angles | a few times a second |
+| **Built-in simulator, Liftoff** | from the simulator | from the simulator | with every update |
+
+So in the air the 3D view works over the radio, but the raw gyro does not come through ELRS telemetry. For that there is the blackbox, or the cable on the bench.
+
+**With the cable:** quad on USB, Betaflight App closed (only one program can have the port), Chrome or Edge, **Quad by USB**, choose the flight controller. The page only asks (version, name, angles, gyro, voltage) and never sends a setting. The motors stay off, but with a battery in the quad can still be armed by the radio: **props off**.
+
+**What to look for**
+
+- Tilt the quad by hand: the model must follow in the same direction. If not, the board alignment in Betaflight is wrong. Do not fly.
+- Quad still on the table: all three curves near 0. A steady offset is the wandering gyro zero that makes the whoop [drift](36-meteor75-flight-log-2026-12-29.md#why-it-drifts); let it warm up, then calibrate.
+- **Heading to 0** makes the way it points now "ahead".
 
 ## Flight path prediction
 
@@ -194,7 +216,7 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
-The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
+The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
 **Battery:** the pack empties while you fly and sags when you push (key **Battery** below the picture, volts per cell next to the speed). **Restart** puts in a fresh one. **Three laps in a row** is the best sum of three clean laps on the round courses, the way [RaceGOW](https://racegow.kwayzu.com/) scores.
 
@@ -218,6 +240,31 @@ Open it directly: [cube](https://subraumkontinuum.github.io/fpv-5inch-build/demo
 - **To beat:** type in a lap time, the page shows how far you and the AI are from it. Times count in hundredths here.
 - **The AI** has its own network and always flies Angle here. It gets full sticks instead of 30 %, because the turns need it; this exists only in this simulator. Your stick still takes over at once.
 - Touching a pipe slowly bounces you off and the lap does not count; fast is a crash and you start again from the floor.
+
+### RaceGOW tracks
+
+![The line pilot on track 2: pink pipes in a room, light blue dots show the way](images/ground-station-racegow.png)
+
+[RaceGOW](https://racegow.kwayzu.com/) is whoop racing at home: everybody builds the same track from 3/4 inch pipe in the living room, the best three laps in a row count. Three tracks of season 6 stand in the simulator, in a room, for the Meteor75:
+
+![The three tracks in 3D with the line through them, coloured by speed](images/racegow-tracks.png)
+
+| Course | Layout by | Openings a lap | AI, openings of 76 cm | AI, 61 cm |
+|---|---|---|---|---|
+| **RaceGOW 6, track 1** | RaceGOW | 12 | 7.6 s | 6.8 s |
+| **RaceGOW 6, track 2** | Sabj, sponsored by BetaFPV | 14 | 8.7 s | 7.7 s |
+| **RaceGOW 6, track 7** | AyyyKayyy, sponsored by weBLEEDfpv | 22 | 20.0 s | 16.9 s |
+
+Fly them: [track 1](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-1), [track 2](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-2), [track 7](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-7) (add `&watch` to only watch).
+
+- **The way:** the next opening has a light blue frame, the dots lead there (**route** switches them off). An opening counts only in order and from the right side. Some "openings" are places in the air, for example around a pole.
+- **Opening:** size of one section, from pipe to pipe: 61 cm is the smallest RaceGOW allows, 76 cm is made of 28 inch pipes. Smaller is a shorter lap, but tighter.
+- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
+- **Tested:** nine times three minutes (three tracks, three sizes), 159 laps, no contact with a pipe.
+
+**A track of your own, or the next one of the season:** **Open a track file** below the lap times takes the JSON export of the [RaceGOW track visualizer](https://racegow.geddyv.lt/) and of the editor [TinyLaps](https://tinylaps.kwayzu.com/). The page reads pipes, openings and flight path, works out the line, and the AI flies it. The file stays in this browser. The TinyLaps reader follows a description of the format; if a file does not open, please [send it](https://github.com/subraumkontinuum/fpv-5inch-build/issues).
+
+*Layouts belong to their designers. Track 1 and 2 come from GeddyV's visualizer (found through [DanLeonti's VelociDrone version](https://github.com/DanLeonti/velocidrone-racegow6-track2)), track 7 from the copy in [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator). Only positions were taken, no code.*
 
 ### The AI practises
 

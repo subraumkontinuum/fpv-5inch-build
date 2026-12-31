@@ -73,3 +73,11 @@ flight_model:                   # tools/flight_model.py, blackbox logs of the re
   meteor: {hover_before: 35, hover: 20, thrust_to_weight_before: 4.5, thrust_to_weight: 6, highest_in_logs: 4.8, up_ms: 40, down_ms: 37, sag_hover_v: 0.08, sag_4g_v: 0.6}
   velox: {hover_before: 18, hover: 18, thrust_to_weight_before: 10, thrust_to_weight: 9, highest_in_logs: 4.0, up_ms: 24, down_ms: 16, sag_hover_v: 0.05, sag_4g_v: 0.4}
   punches_v: [[3.11, 3.12], [3.27, 3.26], [3.12, 3.18]]                  # lowest cell voltage in the log, in the model
+
+racegow:                        # built-in simulator, line pilot (knows track and place), Meteor75, three minutes each; [size of a section in m, laps, best lap s, best three in a row s]
+  date: 2026-12-31
+  what: RaceGOW season 6. No lap with contact, no crash
+  rows:
+    - {track: 1, openings: 12, flights: [[0.61, 25, 6.75, 20.50], [0.71, 23, 7.30, 22.22], [0.76, 22, 7.64, 23.17]]}
+    - {track: 2, openings: 14, flights: [[0.61, 22, 7.74, 23.37], [0.71, 20, 8.37, 25.31], [0.76, 20, 8.69, 26.23]]}
+    - {track: 7, openings: 22, flights: [[0.61, 10, 16.90, 50.98], [0.71, 9, 19.04, 57.21], [0.76, 8, 20.03, 60.13]]}

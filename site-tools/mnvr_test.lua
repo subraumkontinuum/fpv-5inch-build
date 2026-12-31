@@ -160,3 +160,9 @@ want(modes('Meteor75', 0, 'AIR*', 8) == 0 and modes('Meteor75', -1024, 'ANGL', 8
 local n, l = modes('Velox 5in', 0, 'ACRO', 4); want(n == 1 and l:find('acrmod'), 'Velox model on a quad in Acro: warns and says acro mode')
 want(modes('Velox 5in', 0, 'AIR', 14) == 3, 'again every 5 s'); want(modes('Meteor75', 0, 'ANGL', 2) == 0, 'no warning in the first 3 s')
 want(modes('Velox 5in', -1024, 'RTH', 8) == 0 and modes('Velox 5in', -1024, '!FS!', 8) == 0 and modes('Velox 5in', -1024, nil, 8) == 0, 'rescue, failsafe, no telemetry: silent')
+
+-- the start page says whether telemetry arrives
+print('--- telemetry line')
+local function shows(v, q) vals.FM, vals.sb = nil, -1024; s.init(); vals.RxBt, vals.RQly = v, q; tick(3); return table.concat(drawn, '|') end
+want(shows(4.3, 100):find('TELE OK 4.3V 100%%', 1) ~= nil, 'battery and link there: TELE OK 4.3V 100%')
+want(shows(0, 100):find('NO TELEMETRY') ~= nil and shows(nil, nil):find('NO TELEMETRY') ~= nil, 'link without a voltage, or nothing at all: NO TELEMETRY')

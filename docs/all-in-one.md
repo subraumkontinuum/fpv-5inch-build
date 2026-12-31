@@ -4,6 +4,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 
 - [35 The whole loop: every part on one poster](#the-whole-loop-every-part-on-one-poster)
 - [37 Test results: what is measured, with pictures](#test-results-what-is-measured-with-pictures)
+- [39 AI drones compared](#ai-drones-compared)
 - [01 Tools and materials](#tools-and-materials)
 - [02 Regulations (Germany/EU)](#regulations-germanyeu)
 - [03 Velox 5in: parts](#velox-5in-parts)
@@ -93,7 +94,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 |---|---|---|---|
 | Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](34-ai-pilot.md#the-gate-eye) |
 | Remembers | where the gates stand, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
-| Decides | rules, a trained network or hold position; an LLM may give orders | `gs-copilot`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
+| Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
 | Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules-all-stages) |
 | Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge), [real quad](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio) |
 
@@ -128,6 +129,8 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
 | Can the page hold a whoop in place by the picture? | in the simulator within 39 cm, with a light draught ([chart](#lap-times-and-hold-position)) |
+| How fast is a lap on a real race track? | RaceGOW track 1 in 6.8 s, when the pilot knows the track and its place ([table](#racegow-tracks)); by camera alone it has not been flown yet |
+| How far are others? | ten projects with points and a ranking: [AI drones compared](39-projects-compared.md) |
 | Did the simulator fly like the quads? | the whoop did not: it hovers at 20 % throttle, not at the guessed 35 % ([table](#the-flight-model)) |
 | How late is the picture? | 59 ms from the camera to the browser ([table](#delays)) |
 
@@ -174,6 +177,20 @@ Where a strong colour is possible, the colour stays the better choice. The eye i
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)
 
+### RaceGOW tracks
+
+![The three tracks in 3D with the line through them, coloured by speed](images/racegow-tracks.png)
+
+The line pilot in the built-in simulator, Meteor75, three minutes on each track and in each size. **159 laps, no contact, no crash.** It knows the track and its own place, so this shows what the quad can do there, not what the AI can see.
+
+| Track | Openings of 61 cm | 71 cm | 76 cm |
+|---|---|---|---|
+| **1**, 12 openings | best lap 6.75 s, three in a row 20.50 s | 7.30 s, 22.22 s | 7.64 s, 23.17 s |
+| **2**, 14 openings | 7.74 s, 23.37 s | 8.37 s, 25.31 s | 8.69 s, 26.23 s |
+| **7**, 22 openings | 16.90 s, 50.98 s | 19.04 s, 57.21 s | 20.03 s, 60.13 s |
+
+Faster lines were tried too: with a fifth more speed in the bends it began to touch pipes on track 2. More about the tracks: [ground station](30-ground-station.md#racegow-tracks).
+
 ### The flight model
 
 | | Meteor75: guess | Meteor75: measured | Velox: guess | Velox: measured |
@@ -213,6 +230,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 - The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)).
 - Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
 - Training on the homelab GPU: everything so far was learned on two CPU cores.
+- RaceGOW by camera only, and the gyro display with a real quad on the cable (tested with a stand-in that speaks Betaflight's protocol).
 - The simulators have no propwash; wind only as an even push with gusts.
 
 ### Measure it again
@@ -222,6 +240,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
+| [`tracks_test.py`](../site-tools/tracks_test.py) | RaceGOW tracks in two sizes, track files, taking over; gyro over USB with a stand-in for Betaflight |
 | [`hold_test.py`](../site-tools/hold_test.py) | hold position with draught, delay and noise |
 | [`closed_loop_test.py`](../site-tools/closed_loop_test.py) | picture, steering and throttle as a loop against a stand-in for Liftoff |
 | [`gamesim_test.py`](../site-tools/gamesim_test.py) | the training world flies like the page |
@@ -232,6 +251,79 @@ They run on GitHub with every change ([results](https://github.com/subraumkontin
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](37-test-results.md)</sub>
+
+---
+
+## AI drones compared
+
+Who else lets an AI fly an FPV drone, and how far is their technology? Ten projects, nine questions, points for each answer. The points are **our own judgement** from what the projects write about themselves, not a measurement and not a race.
+
+![Ranking of ten projects by technology: for each a row of filled, half and empty circles and a bar with its points](images/projects-ranking.png)
+
+**What it shows:** the two university teams are a class of their own: camera, computer and network fly on the drone, and both have beaten human champions. Among the small projects those are ahead that have already **flown for real**. This project has the parts (networks, gate memory, a simulator measured on the real quads), but its AI has not flown a real quad yet. That step alone is worth four points and would lift it to about third place. After that come a position without the simulator's help and computing on board.
+
+### The questions
+
+"Flies for real" counts double, because everything else only shows its worth there. Yes = 2 points, partly = 1, no = 0. Where a project does not say, it gets 0 and a question mark, and the pale part of the bar shows what it could be.
+
+| Question | Meaning |
+|---|---|
+| flies for real (×2) | the AI has flown a real drone by itself |
+| camera only | nothing but the picture and what the drone measures itself; markers on the wall or a position from outside cost a point |
+| learned to fly | a network gives the stick or motor commands and learned that in a simulator |
+| learned to see | a network finds the gates or the place; half for colour, optical flow or comparing pictures |
+| knows where it is | keeps an estimate of its own movement and place, also with nothing in the picture |
+| races gates | full: real gates at racing speed; half: gates in a simulator; empty: hovering |
+| measured simulator | full: fitted to measurements of the real drone; half: a simulator with assumed values |
+| on board | everything is computed on the drone; half: part of it |
+| open | full: the code is public; half: the paper is public, or the code has no licence |
+
+### The points
+
+● yes, ◐ partly, ○ no, ? not said
+
+<!-- table: site-tools/diagrams/projects.py -->
+| | Project | flies for real | camera only | learned to fly | learned to see | knows where it is | races gates | measured simulator | on board | open | points | |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
+| 1 | [Swift](https://pmc.ncbi.nlm.nih.gov/articles/PMC10468397/) | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | 19 | beat three human champions in 2022 |
+| 2 | [MonoRace](https://arxiv.org/abs/2601.15222) | ● | ● | ● | ● | ● | ● | ◐ | ● | ◐ | 18 | won A2RL 2025, up to 100 km/h, one camera |
+| 3 | [AilotFPV](https://www.ailotfpv.com/) | ● | ● | ● | ◐ | ? | ● | ● | ◐ | ○ | 14 to 16 | a computer beside the course flies the drone |
+| 4 | [groundbrain](https://github.com/starman-tech/groundbrain) | ● | ● | ○ | ◐ | ● | ○ | ● | ○ | ● | 13 | 67 recorded flights: take-off, hold, landing |
+| 5 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | ○ | ● | ● | ● | ● | ◐ | ◐ | ○ | ● | 12 | 1.4 % failed races in 14,336 flights |
+| 6 | [tAInyPilot](https://www.youtube.com/@saqoosha) | ● | ● | ● | ? | ? | ● | ◐ | ? | ○ | 11 to 17 | an AI whoop that races its owner; known from his videos |
+| 7 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | ● | ◐ | ● | ○ | ◐ | ○ | ◐ | ◐ | ◐ | 11 | network inside Betaflight, markers on the wall |
+| 8 | **this project** | ○ | ◐ | ● | ● | ◐ | ◐ | ● | ○ | ● | 11 | flies in simulators; speed and position still come from their telemetry |
+| 9 | [vision-autopilot](https://github.com/premshyam/vision-autopilot) | ◐ | ● | ○ | ◐ | ◐ | ○ | ◐ | ○ | ● | 9 | holds of 30 s, throttle and yaw by hand |
+| 10 | [Subtick Labs](https://subticklabs.tech/) | ● | ? | ? | ◐ | ? | ◐ | ? | ● | ○ | 8 to 16 | a company, little about the technology |
+<!-- end of table -->
+
+Read on 2026-12-31 from the linked pages (some of them as stored copies a few weeks old). Not in the ranking, because their pages could not be read again that day: [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) and [haltere](https://github.com/skulitom/haltere); both fly in Liftoff. tAInyPilot has no page about its technology, so its row rests on the videos and has the most question marks. Know better? [Tell us](https://github.com/subraumkontinuum/fpv-5inch-build/issues), the numbers stand in [`data/projects.yml`](../data/projects.yml), one line per project.
+
+### What each one does best
+
+| Project | Worth copying |
+|---|---|
+| **Swift** | a little flight data from the real drone makes the simulator real enough for a network to beat champions |
+| **MonoRace** | one camera is enough when the network that finds the gates and a model of the drone work together; the small flying network runs on the flight controller itself |
+| **AilotFPV** | measures its drones first (thrust at speed, motors, battery sag), then trains |
+| **groundbrain** | a stock whoop, nothing added, a normal PC: remembers the picture of the floor and plays back the commands that are still on their way |
+| **autonomous-fpv-drone-racing** | most crashes came from flying at the wrong gate; a filter that knows which one is next took them from 10.7 % to 1.4 % |
+| **tAInyPilot** | a very small input (64 × 48 gate mask) is enough to race a whoop through a cube |
+| **air75_raptor** | the network runs inside Betaflight on a whoop's own flight controller |
+| **vision-autopilot** | the same quad as here; the pilot keeps throttle and yaw while the software learns to hold |
+
+What this project took over from them stands in [similar projects](34-ai-pilot.md#similar-projects); no code was copied.
+
+### The next points for this project
+
+| Step | Points | Where it stands |
+|---|---|---|
+| Hold position on the real Meteor75, then a gate | up to 4 | works in the simulator with the real picture delay, [test plan](34-ai-pilot.md) and safety rules are ready, first test without props |
+| Position without the simulator's telemetry | 1 to 2 | the picture alone holds the place already; the [gate memory](34-ai-pilot.md#gate-memory) still gets its speed from the game |
+| Computing on board | 1 to 2 | not planned for the whoop (35 g); possible on the Argus |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](39-projects-compared.md)</sub>
 
 ---
 
@@ -1655,7 +1747,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 ### Every flight
 
 1. **Switches:** AUX 1 to 4 all on **1000**, all four levers the same way ([which way is up?](15-radio.md#switches-target-layout-every-model)). Dial fully left.
-2. Battery in, seated like last time. Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
+2. Battery in, seated like last time. The radio says **"telemetry okay"** and the voltage; without it the battery warning cannot work ([callouts](15-radio.md#does-telemetry-arrive)). Quad on the floor, leave it **still for 30–60 s** (the gyro warms up).
 3. Arm with throttle down and listen: "armed", the dial value, **"angle mode"**. Do not touch it yet: the first arming takes a second longer, the gyro is zeroed.
 4. Take off and land in Angle. **SA off before you touch the quad:** it arms in any position, even in the hand.
 5. "Battery low" (3.6 V): land. After two packs save and erase the blackbox.
@@ -2037,6 +2129,21 @@ If a channel is reversed: fix it in **MDL → Outputs → Invert** for that chan
 | L01 | Play value | RxBt, repeat every 10 s |
 | L02 | Play track | "telemetry low" / haptic |
 
+#### Does telemetry arrive?
+
+The battery warning can only work when the voltage of the quad reaches the radio. The ready-made models check that and say it:
+
+| You hear | When | Means |
+|---|---|---|
+| **"telemetry okay"**, then the voltage | one second after the battery goes in, and after every landing | link and battery sensor are there, the voltage is plausible (over 15 V on 6S, over 2.5 V on 1S): the battery warning works |
+| **"no telemetry"** and a vibration, every 10 s | the link is up for 8 s, but no voltage comes from the quad | the battery warning **cannot** work: do not take off. Betaflight: *Telemetry* on, right voltage meter |
+| nothing at all | no link, or the quad runs on USB only | wait, or put the battery in |
+| "telemetry lost" | the link breaks off in flight | said by EdgeTX itself |
+
+The start page of the script (**TELE** key) shows it too: **TELE OK 4.3V 100%** or a blinking **NO TELEMETRY**.
+
+"Telemetry okay" and "no telemetry" are two sound files of our own, `telok.wav` and `telnok.wav`, in the [Pocket package](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest). Without them the radio only says the voltage, which tells the same. Built as L27 to L29; an own model gets the same with: L27 = L17 AND L28, delay 1 s, only disarmed (SA up); L28 = RxBt over the plausible voltage; L29 = L17 AND NOT L16, delay 8 s; special functions *Play track* and *Play value RxBt* on L27, *Play track* every 10 s on L29.
+
 #### Flight mode callouts
 
 The ready-made models say the flight mode, so it cannot be mixed up. They say it when the model is loaded, every time SB moves, once more right after arming, and when turtle mode or GPS Rescue goes off again:
@@ -2171,6 +2278,7 @@ Live telemetry and map on the PC: [ground station](30-ground-station.md). 31 scr
 - [ ] Channel monitor: throttle down = −100 in every dial position, in every model
 - [ ] Betaflight Receiver and Modes tabs checked on each quad
 - [ ] Failsafe test done (radio off → RXLOSS)
+- [ ] Battery in: "telemetry okay" and a plausible voltage
 - [ ] Voice: armed/disarmed, flight mode, dial value, battery and link alarms heard
 - [ ] **Backup:** radio on, USB, **USB Storage (SD)**, copy `MODELS/` and `RADIO/radio.yml` to the PC (and into [`config/edgetx/`](../config/edgetx/) of this repo)
 - [ ] Optional: open the backup in **EdgeTX Companion** to edit and simulate on the PC
@@ -2851,7 +2959,7 @@ Velox: radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 
 1. Spot checked (dipul), nobody around, **spotter** next to you, light wind.
 2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
 3. Props tight, "R" props front right and rear left (props out).
-4. Battery in, quad level and still (gyro calibration).
+4. Battery in, quad level and still (gyro calibration). The radio says **"telemetry okay"** and the voltage; "no telemetry" = do not fly, the battery warning cannot work.
 5. Picture on the Skydroid or in the Quest, OSD shows **ANGL**, link quality 100 and a plausible voltage.
 6. Wait for **8+ satellites** (1–3 min), 5–10 m distance.
 
@@ -3068,7 +3176,7 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
 | **Autopilot panel**, right | everything of the [AI](#ai-control): on top in amber the next thing to do, below it a light for each condition, the two switches that let it steer, its sticks |
 | **Flight display**, bottom left | as in an aircraft: horizon with roll scale, speed tape (km/h) left, height tape with vertical speed right, heading tape, flight path vector, flight line, home arrow and wind |
-| **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
+| **Middle display** | keys **Map** (track, home, predicted path, limits circle), **Gyro** ([below](#gyro-and-3d-view)), **Path** (predicted flight path), **Speed**, **Trends** (last 2 minutes) |
 | **Right display** | keys **Sticks**, **Manoeuvres**, **Camera** (source, tilt, FOV), **Recording**, **Connection** |
 
 Colours: magenta = the AI and what it predicts, blue = the pilot and what can be pressed. In a window narrower than 1320 px the displays share one with all keys; on a phone everything stands in one column. The page remembers which key was pressed last. What the source cannot give is left out.
@@ -3078,6 +3186,28 @@ Colours: magenta = the AI and what it predicts, blue = the pilot and what can be
 *Test data and a test picture as video; the map (satellite or street map) shows no tiles here.*
 
 ![The same page on a phone: picture, lights and values, then the autopilot panel](images/live-telemetry-mobile.png)
+
+#### Gyro and 3D view
+
+![The quad in 3D from behind, next to it angle and turn rate of roll, pitch and yaw as curves; the values come from Betaflight over USB](images/ground-station-gyro.png)
+
+The key **Gyro** shows the quad in 3D, like the Setup tab of the Betaflight App, and the turn rates of the last 10 seconds. *Test data from a stand-in for the quad.* What it can show depends on the way the data comes in:
+
+| Source | Angles | Gyro | How often |
+|---|---|---|---|
+| **Quad on the USB cable** (**Quad by USB**) | from Betaflight | the real gyro | about 90 times a second |
+| **Radio** (telemetry over ELRS) | from Betaflight | not sent; the turn rates are worked out from the angles | a few times a second |
+| **Built-in simulator, Liftoff** | from the simulator | from the simulator | with every update |
+
+So in the air the 3D view works over the radio, but the raw gyro does not come through ELRS telemetry. For that there is the blackbox, or the cable on the bench.
+
+**With the cable:** quad on USB, Betaflight App closed (only one program can have the port), Chrome or Edge, **Quad by USB**, choose the flight controller. The page only asks (version, name, angles, gyro, voltage) and never sends a setting. The motors stay off, but with a battery in the quad can still be armed by the radio: **props off**.
+
+**What to look for**
+
+- Tilt the quad by hand: the model must follow in the same direction. If not, the board alignment in Betaflight is wrong. Do not fly.
+- Quad still on the table: all three curves near 0. A steady offset is the wandering gyro zero that makes the whoop [drift](36-meteor75-flight-log-2026-12-29.md#why-it-drifts); let it warm up, then calibrate.
+- **Heading to 0** makes the way it points now "ahead".
 
 ### Flight path prediction
 
@@ -3219,7 +3349,7 @@ The same rules as with the vJoy bridge: the AI steers at most 30 %, a stick you 
 - **Trouble:** wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, or both.
 - **Harder for the AI:** pink or blue gates, evening light, overcast, more speed under *What the AI sees*.
 
-The AI gets only the picture and the telemetry, not the gate positions. Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
+The AI gets only the picture and the telemetry, not the gate positions. (The [pipe tracks](#racegow-tracks) are the exception.) Its sticks stay in the page: nothing goes to vJoy or a radio, and *Steer for real* is switched off again when you leave the game. The flight model has thrust, motor lag and battery from the real quads ([how](34-ai-pilot.md#the-flight-model)), props that grip less the faster they move along their axis, drag, gravity and contact with gates and ground. No propwash, so it is for practice and for testing the AI, not for tuning the quad.
 
 **Battery:** the pack empties while you fly and sags when you push (key **Battery** below the picture, volts per cell next to the speed). **Restart** puts in a fresh one. **Three laps in a row** is the best sum of three clean laps on the round courses, the way [RaceGOW](https://racegow.kwayzu.com/) scores.
 
@@ -3243,6 +3373,31 @@ Open it directly: [cube](https://subraumkontinuum.github.io/fpv-5inch-build/demo
 - **To beat:** type in a lap time, the page shows how far you and the AI are from it. Times count in hundredths here.
 - **The AI** has its own network and always flies Angle here. It gets full sticks instead of 30 %, because the turns need it; this exists only in this simulator. Your stick still takes over at once.
 - Touching a pipe slowly bounces you off and the lap does not count; fast is a crash and you start again from the floor.
+
+#### RaceGOW tracks
+
+![The line pilot on track 2: pink pipes in a room, light blue dots show the way](images/ground-station-racegow.png)
+
+[RaceGOW](https://racegow.kwayzu.com/) is whoop racing at home: everybody builds the same track from 3/4 inch pipe in the living room, the best three laps in a row count. Three tracks of season 6 stand in the simulator, in a room, for the Meteor75:
+
+![The three tracks in 3D with the line through them, coloured by speed](images/racegow-tracks.png)
+
+| Course | Layout by | Openings a lap | AI, openings of 76 cm | AI, 61 cm |
+|---|---|---|---|---|
+| **RaceGOW 6, track 1** | RaceGOW | 12 | 7.6 s | 6.8 s |
+| **RaceGOW 6, track 2** | Sabj, sponsored by BetaFPV | 14 | 8.7 s | 7.7 s |
+| **RaceGOW 6, track 7** | AyyyKayyy, sponsored by weBLEEDfpv | 22 | 20.0 s | 16.9 s |
+
+Fly them: [track 1](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-1), [track 2](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-2), [track 7](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-7) (add `&watch` to only watch).
+
+- **The way:** the next opening has a light blue frame, the dots lead there (**route** switches them off). An opening counts only in order and from the right side. Some "openings" are places in the air, for example around a pole.
+- **Opening:** size of one section, from pipe to pipe: 61 cm is the smallest RaceGOW allows, 76 cm is made of 28 inch pipes. Smaller is a shorter lap, but tighter.
+- **The AI here is another one:** it does **not** look at the picture. It knows the track and its own place to the centimetre, which only a simulator can tell, and follows a line. The line is worked out in the page: as few and as wide bends as possible, about 23 cm from the middle of the quad to every pipe. It is a ghost to race and the teacher for a network that flies by camera ([planned](26-roadmap.md)).
+- **Tested:** nine times three minutes (three tracks, three sizes), 159 laps, no contact with a pipe.
+
+**A track of your own, or the next one of the season:** **Open a track file** below the lap times takes the JSON export of the [RaceGOW track visualizer](https://racegow.geddyv.lt/) and of the editor [TinyLaps](https://tinylaps.kwayzu.com/). The page reads pipes, openings and flight path, works out the line, and the AI flies it. The file stays in this browser. The TinyLaps reader follows a description of the format; if a file does not open, please [send it](https://github.com/subraumkontinuum/fpv-5inch-build/issues).
+
+*Layouts belong to their designers. Track 1 and 2 come from GeddyV's visualizer (found through [DanLeonti's VelociDrone version](https://github.com/DanLeonti/velocidrone-racegow6-track2)), track 7 from the copy in [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator). Only positions were taken, no code.*
 
 #### The AI practises
 
@@ -3892,7 +4047,7 @@ Best times and practised values start again with this model: they belonged to ot
 
 #### Similar projects
 
-Looked through on 2026-12-30 for ideas. No code was taken over.
+Looked through on 2026-12-30 for ideas. No code was taken over. How far each one's technology is, with points and a ranking: [AI drones compared](39-projects-compared.md).
 
 | Project | What it does | What we take from it |
 |---|---|---|
@@ -3904,7 +4059,7 @@ Looked through on 2026-12-30 for ideas. No code was taken over.
 | [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry, for the [gate eye](#the-gate-eye) |
 | [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
 | [AilotFPV](https://www.ailotfpv.com/) | two drone racers, one of them MultiGP world champion 2024; an AI trained in a simulator made from real flight data, flown on real drones | the [measured flight model](#the-flight-model), three laps in a row as the score |
-| [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | a real course with public times to compare with, instead of a gate of our own (planned) |
+| [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | real courses with public times to compare with: tracks 1, 2 and 7 stand [in the simulator](30-ground-station.md#racegow-tracks) |
 | [Setpoint](https://github.com/ayougo-bit/setpoint), [LazyTune](https://github.com/availmedia/LazyTune) | tuning advice from blackbox logs in the browser | to check our [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) against |
 
 ### Stage 5: mini simulator and training
@@ -4009,10 +4164,13 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | The Acro network crashed on the oval, twice in the same place | the lean against the wind is a tilt, its sticks are turn rates | no lean for the Acro network |
 | A wrong gate size made every distance wrong | the game does not tell the size | compare the way flown with the way seen: five metres closer has to look like five metres closer |
 | The simulated whoop hovered at 35 % throttle | a guess; the logs say 20 % | measure the flight model in the quads' own logs |
+| Pitch of a real quad was upside down in the page | Betaflight counts nose down as plus, the page nose up; only simulators had been compared | read it in Betaflight's source, turned round where the radio data comes in, a test for it. The check with the real quad: tilt it by hand and look at the [3D view](30-ground-station.md#gyro-and-3d-view) |
+| The line through a RaceGOW track left out an opening | the first curve did not go round the pole, so the loop shrank to nothing when it was smoothed | start from a flight path that goes round it, and check in every round that all openings come in order |
 | A test failed only on GitHub | it waited a fixed time; the slow machine managed 4 tries instead of 10 | turn the simulator's clock by hand instead of waiting |
 
 - **Test on courses it was not built on.** Several of the faults above showed up only when fresh ones came; on the old ones the pilot already looked perfect. All comparisons with pictures: [test results](37-test-results.md).
 - **Rules with a memory lose fewer flights than the network.** The network is faster; both together come next.
+- **Knowing the place makes it easy.** The line pilot of the [RaceGOW tracks](30-ground-station.md#racegow-tracks) worked almost at once, without training: 159 laps without a touch. The hard part of flying by camera is knowing where you are, not the steering.
 - **Drawn pictures are enough for a start:** the gate eye learned from invented scenes only and flies in two simulators it never saw.
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
 - **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 22.3 s against 26.3 s, with the [gate memory](#gate-memory)).
@@ -4584,7 +4742,9 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
-- [ ] RaceGOW track 1 in the simulator, first to fly it by hand, then for the AI. Needs the layout: export it as JSON from the [track visualizer](https://racegow.geddyv.lt/track-visualizer/1/)
+- [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](30-ground-station.md#racegow-tracks))
+- [ ] RaceGOW by camera only: train a network with the line pilot as its teacher, like the cube (homelab, `ai/cubesim.py` as the pattern)
+- [ ] Tracks 3 to 6: export them from the [track visualizer](https://racegow.geddyv.lt/) or TinyLaps and open them in the simulator
 - [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
 
 ### 3. Liftoff with the copilot

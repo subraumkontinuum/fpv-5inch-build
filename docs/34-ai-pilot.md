@@ -295,7 +295,7 @@ Best times and practised values start again with this model: they belonged to ot
 
 ### Similar projects
 
-Looked through on 2026-12-30 for ideas. No code was taken over.
+Looked through on 2026-12-30 for ideas. No code was taken over. How far each one's technology is, with points and a ranking: [AI drones compared](39-projects-compared.md).
 
 | Project | What it does | What we take from it |
 |---|---|---|
@@ -307,7 +307,7 @@ Looked through on 2026-12-30 for ideas. No code was taken over.
 | [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry, for the [gate eye](#the-gate-eye) |
 | [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
 | [AilotFPV](https://www.ailotfpv.com/) | two drone racers, one of them MultiGP world champion 2024; an AI trained in a simulator made from real flight data, flown on real drones | the [measured flight model](#the-flight-model), three laps in a row as the score |
-| [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | a real course with public times to compare with, instead of a gate of our own (planned) |
+| [RaceGOW](https://racegow.kwayzu.com/) | whoop race at home: 20 pipes, gates of 61 cm and more, best three laps in a row | real courses with public times to compare with: tracks 1, 2 and 7 stand [in the simulator](30-ground-station.md#racegow-tracks) |
 | [Setpoint](https://github.com/ayougo-bit/setpoint), [LazyTune](https://github.com/availmedia/LazyTune) | tuning advice from blackbox logs in the browser | to check our [tuning report](31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) against |
 
 ## Stage 5: mini simulator and training
@@ -412,10 +412,13 @@ Strata (CT 103) uses both GPUs. If less than 4 GB are free the script says so: s
 | The Acro network crashed on the oval, twice in the same place | the lean against the wind is a tilt, its sticks are turn rates | no lean for the Acro network |
 | A wrong gate size made every distance wrong | the game does not tell the size | compare the way flown with the way seen: five metres closer has to look like five metres closer |
 | The simulated whoop hovered at 35 % throttle | a guess; the logs say 20 % | measure the flight model in the quads' own logs |
+| Pitch of a real quad was upside down in the page | Betaflight counts nose down as plus, the page nose up; only simulators had been compared | read it in Betaflight's source, turned round where the radio data comes in, a test for it. The check with the real quad: tilt it by hand and look at the [3D view](30-ground-station.md#gyro-and-3d-view) |
+| The line through a RaceGOW track left out an opening | the first curve did not go round the pole, so the loop shrank to nothing when it was smoothed | start from a flight path that goes round it, and check in every round that all openings come in order |
 | A test failed only on GitHub | it waited a fixed time; the slow machine managed 4 tries instead of 10 | turn the simulator's clock by hand instead of waiting |
 
 - **Test on courses it was not built on.** Several of the faults above showed up only when fresh ones came; on the old ones the pilot already looked perfect. All comparisons with pictures: [test results](37-test-results.md).
 - **Rules with a memory lose fewer flights than the network.** The network is faster; both together come next.
+- **Knowing the place makes it easy.** The line pilot of the [RaceGOW tracks](30-ground-station.md#racegow-tracks) worked almost at once, without training: 159 laps without a touch. The hard part of flying by camera is knowing where you are, not the steering.
 - **Drawn pictures are enough for a start:** the gate eye learned from invented scenes only and flies in two simulators it never saw.
 - **Copying a teacher is cheap:** half an hour on two CPU cores was enough for all five courses. Learning alone brought hardly anything in ten minutes; whether it does on a GPU is open.
 - **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28°, that is why it gets faster there (oval 22.3 s against 26.3 s, with the [gate memory](#gate-memory)).

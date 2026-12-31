@@ -16,11 +16,11 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 |---|---|
 | **Build** | parts with prices, [frame assembly with drawings and photos](docs/38-manta-assembly.md), wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
-| **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) with battery callouts, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
-| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
-| **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube for the whoop, two craft, lap times and a ghost to race |
+| **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) that say the flight mode, whether telemetry arrives and when the battery is low, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
+| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, blackbox analysis, config check, battery logbook. Data from the Pocket over USB or from Liftoff |
+| **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube and three [RaceGOW tracks](docs/30-ground-station.md#racegow-tracks) for the whoop, your own track as a file, two craft, lap times and a ghost to race |
 | **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, remembers where the gates stand, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
-| **Numbers** | [all test results with charts](docs/37-test-results.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
+| **Numbers** | [all test results with charts](docs/37-test-results.md), [this and nine other AI drone projects compared](docs/39-projects-compared.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
 | **Video** | [analog 5.8 GHz](docs/17-video.md) on laptop, phone and [Meta Quest 2](docs/18-mixed-reality-quest.md), 59 ms from camera to browser |
 
 ### The whole loop on one poster
@@ -58,6 +58,14 @@ Practised after ten to twelve tries; every run learns differently. In Acro the A
 **The cube.** Saqoosha's tube cube in its real size, for the Meteor75 indoors: 61 cm wide, in on one side and out on the next. The network flies it lap after lap without touching a pipe, **1.6 s** a lap ([try it](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=cube-spin), [how](docs/30-ground-station.md#the-cube)). Next: build it for real ([parts](docs/34-ai-pilot.md#building-the-real-cube)) and let the whoop fly.
 
 ![The network flies through the cube](docs/images/ai-cube-flying.webp)
+
+**RaceGOW at home.** Three tracks of the living-room race for whoops, to fly by hand or against a ghost that knows the line; other tracks open as a file ([try track 2](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play&course=gow-2), [how](docs/30-ground-station.md#racegow-tracks)).
+
+![RaceGOW tracks 1, 2 and 7 in 3D with the line through them](docs/images/racegow-tracks.png)
+
+![The line pilot flies track 2, seen from the whoop](docs/images/racegow-flying.webp)
+
+**Where does this stand among others?** [Ten AI drone projects compared](docs/39-projects-compared.md): two university teams far ahead, this one in the middle until its AI has flown the real whoop.
 
 Next: the first steering test on the real whoop with its props off, gates in Liftoff, longer training on the homelab GPU ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
 
@@ -126,7 +134,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 
 | Part | Docs |
 |---|---|
-| **Start** | [35 The whole loop (poster)](docs/35-system-map.md) · [37 Test results](docs/37-test-results.md) · [All docs on one page](docs/all-in-one.md) |
+| **Start** | [35 The whole loop (poster)](docs/35-system-map.md) · [37 Test results](docs/37-test-results.md) · [39 AI drones compared](docs/39-projects-compared.md) · [All docs on one page](docs/all-in-one.md) |
 | **0 · Before you start** | [01 Tools, materials, screws](docs/01-tools-and-materials.md) · [02 Regulations](docs/02-regulations.md) |
 | **1 · Velox 5in** | [03 Parts](docs/03-velox-parts.md) · [38 Frame assembly](docs/38-manta-assembly.md) · [04 Wiring](docs/04-velox-wiring.md) · [05 Betaflight](docs/05-velox-betaflight.md) · [06 Taming the beast](docs/06-velox-taming-the-beast.md) · [07 Troubleshooting](docs/07-velox-troubleshooting.md) · [08 Lessons learned](docs/08-velox-lessons-learned.md) · [32 Flight log](docs/32-velox-flight-log-2026-12-27.md) |
 | **2 · Argus 5in** | [09 Parts](docs/09-argus-parts.md) · [10 Wiring](docs/10-argus-wiring.md) · [11 Betaflight](docs/11-argus-betaflight.md) · [12 First flight](docs/12-argus-first-flight.md) · [13 Troubleshooting](docs/13-argus-troubleshooting.md) · [14 Lessons learned](docs/14-argus-lessons-learned.md) |
@@ -142,7 +150,7 @@ The docs follow the project from the workbench to the air. The same on the [webs
 docs/                 the guide, also the website
 config/               shared/ base setup, OSD, blackbox · velox-5in/ · argus-5in/ · meteor75-pro-ii/
                       edgetx/ Pocket models and manoeuvre script · liftoff/ telemetry file
-data/                 hangar.yml: numbers of every aircraft · results.yml: numbers of every test; tables and charts are written from them
+data/                 hangar.yml: numbers of every aircraft · results.yml: numbers of every test · projects.yml: points of other projects; tables and charts are written from them
 hardware/             wiring diagrams (HTML) and pad photos
 tools/                ground station and PC tools
 ai/                   training simulators, learning, the trained network
@@ -187,6 +195,8 @@ Questions about the build or errors in the docs: open an [issue](https://github.
 
 - **[groundbrain](https://github.com/starman-tech/groundbrain)** and **[vision-autopilot](https://github.com/premshyam/vision-autopilot)** for the idea of holding a whoop in place from its analog picture ([more projects](docs/34-ai-pilot.md#similar-projects)).
 - **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)** for the idea of the AI pilot: a small network that sees only the gates and learned to fly in a simulator. Thank you for the inspiration and the kind words! The code here is written from scratch, not taken from his project.
+
+- **[RaceGOW](https://racegow.kwayzu.com/)** and the designers of its tracks (Sabj, AyyyKayyy), **GeddyV** for the [track visualizer](https://racegow.geddyv.lt/), [DanLeonti](https://github.com/DanLeonti/velocidrone-racegow6-track2) and [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator) for publishing the layouts.
 
 ## Related projects
 

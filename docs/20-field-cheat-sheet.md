@@ -49,7 +49,7 @@ Velox: radio timer 3:30 (reminder), OSD alarm at 4:00 armed time. Expect ≈ 12 
 1. Spot checked (dipul), nobody around, **spotter** next to you, light wind.
 2. Radio on, **correct model**, **SA up, SC up**. Only one quad powered.
 3. Props tight, "R" props front right and rear left (props out).
-4. Battery in, quad level and still (gyro calibration).
+4. Battery in, quad level and still (gyro calibration). The radio says **"telemetry okay"** and the voltage; "no telemetry" = do not fly, the battery warning cannot work.
 5. Picture on the Skydroid or in the Quest, OSD shows **ANGL**, link quality 100 and a plausible voltage.
 6. Wait for **8+ satellites** (1–3 min), 5–10 m distance.
 

@@ -519,6 +519,24 @@ logicalSw:
     delay: 2
     duration: 0
     andsw: "!L22"
+  26:
+    func: FUNC_AND
+    def: L17,L28
+    delay: 10
+    duration: 0
+    andsw: SA0
+  27:
+    func: FUNC_VPOS
+    def: tele(10),150
+    delay: 0
+    duration: 0
+    andsw: NONE
+  28:
+    func: FUNC_AND
+    def: L17,!L16
+    delay: 80
+    duration: 0
+    andsw: NONE
 customFn:
   0:
     swtch: ON
@@ -596,6 +614,22 @@ customFn:
     swtch: SD2
     func: PLAY_TRACK
     def: "rscmon,!1x"
+  22:
+    swtch: L27
+    func: PLAY_TRACK
+    def: telok,1x
+  23:
+    swtch: L27
+    func: PLAY_VALUE
+    def: tele(10),1x
+  24:
+    swtch: L29
+    func: PLAY_TRACK
+    def: telnok,10
+  25:
+    swtch: L29
+    func: HAPTIC
+    def: 2,10
 screens:
   0:
     type: SCRIPT

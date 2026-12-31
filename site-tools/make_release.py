@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the download packages for a GitHub release into dist/.
 
-  python site-tools/make_release.py [--sounds DIR]     (DIR: SOUNDS/en with plland.wav, batwrn.wav; they are not in git)
+  python site-tools/make_release.py [--sounds DIR]     (DIR: SOUNDS/en with plland, batwrn, telok, telnok.wav; they are not in git)
   gh release create vYYYY.MM.DD dist/*.zip --title ... --notes ...
 
 fpv-ground-station.zip   page, Python tool, AI bridge, MCP server, app files, Liftoff config

@@ -74,9 +74,9 @@ def parse(ftype, p):
             u['vspd'] = struct.unpack('>h', p[2:4])[0] / 100
     elif ftype == 0x07 and len(p) >= 2:                    # vario
         u['vspd'] = struct.unpack('>h', p[:2])[0] / 100
-    elif ftype == 0x1E and len(p) >= 6:                    # attitude, rad * 10000
+    elif ftype == 0x1E and len(p) >= 6:                    # attitude, rad * 10000; Betaflight: nose down is plus, here nose up
         pi, ro, ya = struct.unpack('>hhh', p[:6])
-        u.update(pitch=round(math.degrees(pi / 1e4), 1), roll=round(math.degrees(ro / 1e4), 1),
+        u.update(pitch=-round(math.degrees(pi / 1e4), 1), roll=round(math.degrees(ro / 1e4), 1),
                  yaw=round(math.degrees(ya / 1e4), 1))
     elif ftype == 0x21:                                    # flight mode text
         u['mode'] = p.split(b'\0')[0].decode('ascii', 'replace')
@@ -107,6 +107,8 @@ def parse_line(line):
     if f[0] == 'T' and len(f) >= len(TFIELDS) + 1:
         u = {k: (v.strip() or None) if k == 'mode' else (num(v) if v else None) for k, v in zip(TFIELDS, f[1:])}
         u = {k: v for k, v in u.items() if v is not None}
+        if u.get('pitch'):
+            u['pitch'] = -u['pitch']                          # Betaflight: nose down is plus, here nose up
         with lock:
             state.update(u)
             state['frames'] += 1

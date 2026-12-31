@@ -45,5 +45,7 @@ jobs:
         run: python site-tools/memory_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Gate eye (pictures from the game window label themselves, gates without a colour)
         run: python site-tools/gate_eye_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+      - name: RaceGOW tracks, track files, gyro over USB
+        run: python site-tools/tracks_test.py --leaflet /tmp/npm/leaflet/package/dist
       - name: Hold position (room with draught, late noisy picture, camera and radio path)
         run: python site-tools/hold_test.py --leaflet /tmp/npm/leaflet/package/dist

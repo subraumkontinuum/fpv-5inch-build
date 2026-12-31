@@ -455,7 +455,10 @@ local function run(event)
   elseif state == 'rec' then
     lcd.drawText(1, 42, string.format('REC %.1f s', #rec * 0.05), BLINK)
   else
-    lcd.drawText(1, 42, msg)
+    local v, q = getValue('RxBt'), getValue('RQly')   -- nothing to report: does telemetry arrive?
+    if msg ~= '' then lcd.drawText(1, 42, msg)
+    elseif type(v) == 'number' and v > 1 and type(q) == 'number' and q > 0 then lcd.drawText(1, 42, string.format('TELE OK %.1fV %d%%', v, q))
+    else lcd.drawText(1, 42, 'NO TELEMETRY', BLINK) end
     lcd.drawText(1, 54, 'SB down=start  up=stop', SMLSIZE)
   end
   -- battery warnings from the model's logical switches: L01 = 21.0 V, L20 = 21.6 V

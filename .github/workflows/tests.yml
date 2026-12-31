@@ -48,5 +48,7 @@ jobs:
           python -W ignore site-tools/gamesim_test.py
       - name: Aircraft tables match data/hangar.yml
         run: python site-tools/hangar_tables.py --check
+      - name: Points of the compared projects match data/projects.yml
+        run: python site-tools/diagrams/projects.py --check
       - name: Docs build and links
         run: mkdocs build --strict && python site-tools/check_links.py

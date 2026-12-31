@@ -4,6 +4,11 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | **RaceGOW tracks 1, 2 and 7** in the built-in simulator, openings of 61, 71 or 76 cm, with a line pilot (it knows the track and its place, no camera) as ghost; other tracks open as a file from the RaceGOW visualizer or TinyLaps ([how](docs/30-ground-station.md#racegow-tracks)) |
+| 2026-12-31 | **Gyro display:** the quad in 3D and its turn rates; over USB straight from Betaflight about 90 times a second, over the radio from the angles ([how](docs/30-ground-station.md#gyro-and-3d-view)) |
+| 2026-12-31 | **The radio says whether telemetry arrives:** "telemetry okay" and the voltage when the battery goes in and after landing, "no telemetry" when the battery warning cannot work ([callouts](docs/15-radio.md#does-telemetry-arrive)). Copy MODELS, SCRIPTS and SOUNDS onto the Pocket again |
+| 2026-12-31 | **[AI drones compared](docs/39-projects-compared.md):** ten projects, nine questions, a ranking by technology |
+| 2026-12-31 | Fixed: pitch of a real quad was upside down in the page (horizon, flight line, 3D). Betaflight counts nose down as plus, the page nose up. The simulators were always right |
 | 2026-12-31 | **Assembly guide for the Manta frame** with own drawings (layer by layer, nine steps), photos of the Velox build and a table of which screw goes where ([guide](docs/38-manta-assembly.md)). The old screw table came from the previous kit version and is gone |
 | 2026-12-31 | **Poster of the whole project:** [the whole loop](docs/35-system-map.md), from the stick to the motor and back through picture, browser and AI, as a line map with links and as a PDF in A2. Replaces the old overview picture |
 | 2026-12-31 | **[Test results](docs/37-test-results.md):** every comparison with charts on one page, all numbers in `data/results.yml`; the faults found on the way in [lessons learned](docs/34-ai-pilot.md#lessons-learned) |

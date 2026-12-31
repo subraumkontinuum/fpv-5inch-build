@@ -1,0 +1,23 @@
+# AI drone projects compared by technology. site-tools/diagrams/projects.py draws docs/images/projects-ranking.png from it, docs/39-projects-compared.md explains it.
+# Points: 2 = yes, 1 = partly, 0 = no, null = the project does not say (counts as 0, drawn as "?"). "real" counts double. Read on 2026-12-31 from the pages under "source".
+criteria:
+  - [real, flies for real, 'the AI has flown a real drone by itself (counts double)']
+  - [eyes, camera only, 'needs nothing but the picture and what the drone measures itself: no markers, no position from outside']
+  - [fly, learned to fly, 'a network gives the stick or motor commands; it learned that in a simulator']
+  - [see, learned to see, 'a network finds the gates or the place in the picture; 1 = colour, optical flow or picture comparison']
+  - [memory, knows where it is, 'keeps an estimate of its own movement and place, also when nothing is in the picture']
+  - [gates, races gates, '2 = real gates at racing speed, 1 = gates in a simulator, 0 = hovering']
+  - [sim, measured simulator, '2 = its simulator is fitted to measurements of the real drone, 1 = simulator with assumed values']
+  - [board, on board, 'everything is computed on the drone; 1 = part of it']
+  - [open, open, '2 = code public, 1 = paper public, or code without a licence']
+projects:
+  - {name: Swift, who: University of Zurich, real: 2, eyes: 2, fly: 2, see: 2, memory: 2, gates: 2, sim: 2, board: 2, open: 1, source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10468397/', note: 'beat three human champions in 2022'}
+  - {name: MonoRace, who: TU Delft, real: 2, eyes: 2, fly: 2, see: 2, memory: 2, gates: 2, sim: 1, board: 2, open: 1, source: 'https://arxiv.org/abs/2601.15222', note: 'won A2RL 2025, up to 100 km/h, one camera'}
+  - {name: AilotFPV, who: two drone racers, real: 2, eyes: 2, fly: 2, see: 1, memory: null, gates: 2, sim: 2, board: 1, open: 0, source: 'https://www.ailotfpv.com/', note: 'a computer beside the course flies the drone'}
+  - {name: groundbrain, who: 'Air75, one person', real: 2, eyes: 2, fly: 0, see: 1, memory: 2, gates: 0, sim: 2, board: 0, open: 2, source: 'https://github.com/starman-tech/groundbrain', note: '67 recorded flights: take-off, hold, landing'}
+  - {name: autonomous-fpv-drone-racing, who: simulator only, real: 0, eyes: 2, fly: 2, see: 2, memory: 2, gates: 1, sim: 1, board: 0, open: 2, source: 'https://github.com/raghav-rathi/autonomous-fpv-drone-racing', note: '1.4 % failed races in 14,336 flights'}
+  - {name: tAInyPilot, who: Saqoosha, real: 2, eyes: 2, fly: 2, see: null, memory: null, gates: 2, sim: 1, board: null, open: 0, source: 'https://www.youtube.com/@saqoosha', note: 'an AI whoop that races its owner; known from his videos'}
+  - {name: air75_raptor, who: Air75 II, real: 2, eyes: 1, fly: 2, see: 0, memory: 1, gates: 0, sim: 1, board: 1, open: 1, source: 'https://github.com/Bhakti-A/air75_raptor', note: 'network inside Betaflight, markers on the wall'}
+  - {name: this project, who: 'Meteor75 and Velox', real: 0, eyes: 1, fly: 2, see: 2, memory: 1, gates: 1, sim: 2, board: 0, open: 2, source: '', note: 'flies in simulators; speed and position still come from their telemetry'}
+  - {name: vision-autopilot, who: Meteor75 Pro II, real: 1, eyes: 2, fly: 0, see: 1, memory: 1, gates: 0, sim: 1, board: 0, open: 2, source: 'https://github.com/premshyam/vision-autopilot', note: 'holds of 30 s, throttle and yaw by hand'}
+  - {name: Subtick Labs, who: AI Grand Prix finalists, real: 2, eyes: null, fly: null, see: 1, memory: null, gates: 1, sim: null, board: 2, open: 0, source: 'https://subticklabs.tech/', note: 'a company, little about the technology'}
