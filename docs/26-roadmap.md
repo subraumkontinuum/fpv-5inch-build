@@ -24,7 +24,7 @@ flowchart LR
 
 | | Session | Where | Time | Done when |
 |---|---|---|---|---|
-| **1** | **Next (2026-12-30):** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
+| **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
 | 4 | [Liftoff with the gate memory](#3-liftoff-with-the-copilot): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
@@ -54,7 +54,8 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
-- [ ] Hold position, test 2: props off. Test 3: five times 20 s
+- [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
+- [ ] **Place from the picture, not from the simulator:** corners of the gates (the [gate eye](34-ai-pilot.md#the-gate-eye) finds them), their known size, and a filter that flies the sent sticks ahead and learns thrust and delay by itself ([who does it](39-projects-compared.md)). First in the built-in simulator with its telemetry switched off
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). In simulators only: the whoop does not know its position yet
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
@@ -85,6 +86,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [ ] Race the result against the practised AI in the page, then T6 in Liftoff
 - [x] Thrust, motor lag and battery sag from the logs of the real quads ([flight model](34-ai-pilot.md#the-flight-model), 2026-12-30)
 - [ ] Wind, propwash and video noise in the training before a network flies for real
+- [ ] The network sees the next two gates, the nearer one marked in the mask
 
 ## 5. The cube
 
@@ -126,6 +128,7 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 - [ ] First [stream from the Mini 3 Pro](40-object-detection.md#the-camera-of-a-dji-drone) to the page, delay measured; VisDrone on the graphics card, looks a second noted
 - [ ] Detection: click an object, the [AI](34-ai-pilot.md) follows it; GPS position per detection
 - [ ] Second 5.8 GHz receiver: object detection on the laptop while flying with the Quest
+- [ ] AI that learns from your own laps in the page, to race against (idea from [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot))
 - [ ] Page: compare two sessions side by side; map of a blackbox GPS track, coloured by height or speed
 - [ ] GitHub release with the three ZIPs
 
@@ -140,6 +143,8 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 | 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge (T1, T3); AI stages 1, 2, 3, 5 and 6 built; tests on every push |
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
 | 2026-12-29 | Meteor75 set up and [flown](36-meteor75-flight-log-2026-12-29.md); Pocket connected to the page ([driver fix](30-ground-station.md#windows-driver-for-the-pocket)), sticks live; video delay measured: 59 ms |
+| 2026-12-30 | Network for late sticks, [gate memory](34-ai-pilot.md#gate-memory), gate eye, flight model from the real logs, hold position in the simulator |
+| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared |
 
 ---
 

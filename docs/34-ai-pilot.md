@@ -298,15 +298,19 @@ Best times and practised values start again with this model: they belonged to ot
 
 ### Similar projects
 
-Looked through on 2026-12-30 for ideas. No code was taken over. How far each one's technology is, with points and a ranking: [AI drones compared](39-projects-compared.md).
+Looked through for ideas, last on 2026-12-31. No code was taken over. How far each one's technology is, with points and a ranking: [AI drones compared](39-projects-compared.md).
 
 | Project | What it does | What we take from it |
 |---|---|---|
-| [groundbrain](https://github.com/starman-tech/groundbrain) | a stock Air75 flown by a PC from its analog picture: take-off, hold, landing | remembered picture, commands flown ahead, gyro zeroed before arming (already here) |
-| [vision-autopilot](https://github.com/premshyam/vision-autopilot) | the same on a Meteor75 Pro II, in progress | 6° limit, watching first, the warning about the [1:4 telemetry ratio](15-radio.md#step-4-expresslrs-and-binding) |
+| [groundbrain](https://github.com/starman-tech/groundbrain) | a stock Air75 flown by a PC from its analog picture: take-off, hold, landing. 69 starts, 30 holds of 20 s and more | remembered picture, commands flown ahead, gyro zeroed before arming (already here) |
+| [vision-autopilot](https://github.com/premshyam/vision-autopilot) | the same on a Meteor75 Pro II; since 2026-12-30 with throttle, holds of 138 and 115 s | 6° limit, watching first, the warning about the [1:4 telemetry ratio](15-radio.md#step-4-expresslrs-and-binding). **Next:** check the motors before a test: one of theirs was slow to start in every fourth arming |
+| [autonomous-drone](https://github.com/benjaminrisbey/autonomous-drone) | an Air65 that shall fly RaceGOW tracks from its analog picture; in the simulator so far | **Next:** a filter that takes the place from gate corners and learns thrust, drag and delay in flight; a network that sees the next *two* gates |
+| [IO-dronez](https://github.com/harveymoon/IO-dronez) | the same idea, after tAInyPilot: corners, filter, network, 100 stick commands a second | it lands by itself when it loses the gates |
+| [Sulimo](https://github.com/AIofSauron/sulimo) | fifth in the AI Grand Prix 2026, everything on board, no learned pilot | how to compare simulator and real flight side by side |
+| [Deep Whoop Racing](https://github.com/AAPPHH/tinywhoop_bc_racing) | gate masks like here, trained with 2 billion steps | mark the *next* gate in the mask in another colour than the rest |
 | [air75_raptor](https://github.com/Bhakti-A/air75_raptor) | a network inside Betaflight on an Air75, position from markers on the wall | markers as a later option; no own firmware here |
 | [autonomous-fpv-drone-racing](https://github.com/raghav-rathi/autonomous-fpv-drone-racing) | network and a filter that knows where the next gate is; most crashes came from the wrong gate | the [gate memory](#gate-memory) |
-| [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | flies Liftoff races from the track file | VSync off; a teacher that knows the track (stage 4 of the plan) |
+| [EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot) | a school project: beats every bot in Liftoff on two tracks, knows the track from its file | VSync off; a teacher that knows the track (stage 4 of the plan). **Idea:** an AI that learns from your own laps in the browser |
 | [haltere](https://github.com/skulitom/haltere) | a network wired like a fruit fly's brain flies Liftoff | gate pictures that label themselves from telemetry, for the [gate eye](#the-gate-eye) |
 | [Subtick Labs](https://subticklabs.tech/) | finalists of the AI Grand Prix | flight clip, thinking between pictures |
 | [AilotFPV](https://www.ailotfpv.com/) | two drone racers, one of them MultiGP world champion 2024; an AI trained in a simulator made from real flight data, flown on real drones | the [measured flight model](#the-flight-model), three laps in a row as the score |

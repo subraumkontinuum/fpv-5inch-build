@@ -35,13 +35,17 @@
 <path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(2237 1380) rotate(-90)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1620 580 L2204.0 580.0 Q2230 580 2230.0 606.0 L2230 648" fill="none" stroke="#F4F7F9" stroke-width="15" stroke-linecap="butt"/>
 <path d="M1620 580 L2204.0 580.0 Q2230 580 2230.0 606.0 L2230 648" fill="none" stroke="#EE7410" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1960 925 L2230 925" fill="none" stroke="#EE7410" stroke-width="8" stroke-linejoin="round" stroke-dasharray="11 7"/>
+<path d="M2230 985 L2040 985" fill="none" stroke="#F4F7F9" stroke-width="13" stroke-linecap="butt"/>
+<path d="M2230 985 L2040 985" fill="none" stroke="#EE7410" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M2230 736 L2230 1165" fill="none" stroke="#F4F7F9" stroke-width="15" stroke-linecap="butt"/>
 <path d="M2230 736 L2230 1165" fill="none" stroke="#EE7410" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M2230 800 L226.0 800.0 Q200 800 181.6 781.6 L168.4 768.4 Q150 750 150.0 724.0 L150 580" fill="none" stroke="#F4F7F9" stroke-width="15" stroke-linecap="butt"/>
 <path d="M2230 800 L226.0 800.0 Q200 800 181.6 781.6 L168.4 768.4 Q150 750 150.0 724.0 L150 580" fill="none" stroke="#EE7410" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(1770 580) rotate(0)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(2080 580) rotate(0)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(2230 980) rotate(90)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(2230 1070) rotate(90)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(2140 985) rotate(180)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(1500 800) rotate(180)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-4 -4.2 L2.6 0 L-4 4.2" transform="translate(800 800) rotate(180)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1310 580 L1310.0 363.0 Q1310 337 1284.0 337.0 L978 337" fill="none" stroke="#F4F7F9" stroke-width="15" stroke-linecap="butt"/>
@@ -276,6 +280,19 @@
 <text x="1750" y="1040" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">replay, CSV, GPX,</text>
 <text x="1750" y="1057" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">flight clip</text>
 </a>
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/40-object-detection/#the-camera-of-a-dji-drone" target="_top">
+<rect x="1949" y="914" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5" stroke-dasharray="4.4 3.6"/>
+<text x="1938" y="914.0" font-size="19" font-weight="700" fill="#17212B" text-anchor="end">DJI drone</text>
+<text x="1938" y="932.0" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">streams over the phone</text>
+<text x="1938" y="949.0" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">and Wi-Fi (RTMP)</text>
+</a>
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/40-object-detection/" target="_top">
+<rect x="2029" y="974" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
+<rect x="2035.5" y="980.5" width="9" height="9" rx="4.5" fill="#17212B"/>
+<text x="2040" y="1022" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Finds and counts</text>
+<text x="2040" y="1040" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">cars and people, live</text>
+<text x="2040" y="1057" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">and in your own videos</text>
+</a>
 <a href="https://subraumkontinuum.github.io/fpv-5inch-build/30-ground-station/#fpv-video-on-the-same-page" target="_top">
 <rect x="2213" y="1154" width="34" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="2219.5" y="1160.5" width="21" height="9" rx="4.5" fill="#17212B"/>
@@ -311,15 +328,15 @@
 <rect x="1689" y="1319" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1695.5" y="1325.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1700" y="1272" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Built-in simulator</text>
-<text x="1700" y="1290" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">five courses, unknown ones, a room, the cube;</text>
+<text x="1700" y="1290" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">five courses, RaceGOW tracks, a room, the cube;</text>
 <text x="1700" y="1307" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">wind, a broken picture, late sticks</text>
 </a>
 <a href="https://subraumkontinuum.github.io/fpv-5inch-build/31-scripted-manoeuvres/#tuning-report-from-the-blackbox" target="_top">
 <rect x="1169" y="1589" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1175.5" y="1595.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1180" y="1637" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Reading the logs</text>
-<text x="1180" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">Blackbox tab,</text>
-<text x="1180" y="1672" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">tuning report</text>
+<text x="1180" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">all flights in the</text>
+<text x="1180" y="1672" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">Blackbox tab</text>
 </a>
 <a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-flight-model" target="_top">
 <rect x="1399" y="1589" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>

@@ -17,12 +17,12 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 | **Build** | parts with prices, [frame assembly with drawings and photos](docs/38-manta-assembly.md), wiring, Betaflight setup, troubleshooting and lessons learned for each quad |
 | **Fly safely** | a very tame base setup, a stepless [taming dial](docs/16-tuning-betaflight-vs-radio.md) on the radio (50 → 100 %), [checklist](docs/19-preflight-checklist.md) and [field cheat sheet](docs/20-field-cheat-sheet.md) |
 | **Radio** | ready-made [EdgeTX models](config/edgetx/README.md) that say every switch, whether telemetry arrives, when the battery is low, and give a crash alarm, and [31 manoeuvres](docs/31-scripted-manoeuvres.md) as a Lua script: tuning tests, figures, training |
-| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, [blackbox analysis with all flights so far](docs/30-ground-station.md#more-tools-in-the-same-page), config check, battery logbook. Data from the Pocket over USB or from Liftoff |
+| **Ground station** | [one browser page](docs/30-ground-station.md): flight display, the quad in 3D with its [live gyro](docs/30-ground-station.md#gyro-and-3d-view), predicted flight line over the video, map, HUD, recording and replay, [blackbox analysis with all flights so far](docs/30-ground-station.md#all-flights-in-one-list), config check, battery logbook. Data from the Pocket over USB or from Liftoff |
 | **Update tab** | [radio and quads from the browser](docs/30-ground-station.md#update-radio-and-quads-from-the-browser): choose the SD card, Flash; compare and write a quad's settings over USB. With backup, log, way back and a warning when the repo has something newer |
 | **Built-in simulator** | [in the same page](docs/30-ground-station.md#built-in-simulator): five courses, a cube and three [RaceGOW tracks](docs/30-ground-station.md#racegow-tracks) for the whoop, your own track as a file, two craft, lap times and a ghost to race |
 | **DJI camera, object detection** | [the live picture of a DJI drone](docs/40-object-detection.md) in the same page, cars and people found and followed in any picture at one click, [videos counted](docs/40-object-detection.md#video-analysis) with statistics |
 | **AI control** | [an AI that steers](docs/34-ai-pilot.md): follows a gate, a colour or an object you mark, remembers where the gates stand, gets faster by practising, or flies as a trained network. An LLM can give it orders over an API |
-| **Numbers** | [all test results with charts](docs/37-test-results.md), [this and nine other AI drone projects compared](docs/39-projects-compared.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
+| **Numbers** | [all test results with charts](docs/37-test-results.md), [this and sixteen other AI drone projects compared](docs/39-projects-compared.md), [tuning report](docs/31-scripted-manoeuvres.md#tuning-report-from-the-blackbox) from the blackbox, flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md), [noise and filters](docs/25-noise-and-filters.md) |
 | **Video** | [analog 5.8 GHz](docs/17-video.md) on laptop, phone and [Meta Quest 2](docs/18-mixed-reality-quest.md), 59 ms from camera to browser |
 
 ### The whole loop on one poster
@@ -67,7 +67,7 @@ Practised after ten to twelve tries; every run learns differently. In Acro the A
 
 ![The line pilot flies track 2, seen from the whoop](docs/images/racegow-flying.webp)
 
-**Where does this stand among others?** [Ten AI drone projects compared](docs/39-projects-compared.md): two university teams far ahead, this one in the middle until its AI has flown the real whoop.
+**Where does this stand among others?** [Seventeen AI drone projects compared](docs/39-projects-compared.md): ahead are those whose AI has flown for real. This one is 13th until it has done that too; around the AI it offers more than the others.
 
 Next: the first steering test on the real whoop with its props off, gates in Liftoff, longer training on the homelab GPU ([stages and safety rules](docs/34-ai-pilot.md), [lessons learned](docs/34-ai-pilot.md#lessons-learned), [train it yourself](docs/34-ai-pilot.md#training-on-the-homelab)).
 
@@ -114,15 +114,15 @@ All of them share the radio, one switch layout, the [base configuration](config/
 | Wiring | ![Velox wiring schematic](docs/images/velox-wiring-schematic.png) | ![Argus wiring schematic, planned](docs/images/argus-wiring-schematic.png) |
 | Connection list | [wiring-diagram.html](hardware/velox-5in/wiring-diagram.html) | [wiring-diagram.html](hardware/argus-5in/wiring-diagram.html) (planned) |
 
-## Status (2026-12-29)
+## Status (2026-12-31)
 
 | | Now | Next |
 |---|---|---|
 | **Velox 5in** | flying, tamed, always in Angle; hover test done, current sensor calibrated | field day: GPS Rescue, tuning report |
 | **Meteor75 Pro II** | arrived, set up and flown on the same day; Acro on a switch ([first pictures and numbers](docs/33-meteor75-pro-ii.md)) | check that the drift is gone, then Acro |
 | **Argus 5in** | parts arriving | build on Betaflight 2026.12 with a hold button |
-| **Ground station** | connected to the real Pocket, sticks live, video at 59 ms | telemetry of the whoop in flight |
-| **AI** | flies every course of the built-in simulator and holds a whoop in place from its camera picture; Liftoff connected. **Not flown on a real quad yet** | hold position: watch only, then props off |
+| **Ground station** | connected to the real Pocket, sticks live, video at 59 ms; radio and quads updated from the page; object detection and video analysis | telemetry of the whoop in flight, first stream from the DJI drone, first real update |
+| **AI** | flies every course of the built-in simulator and holds a whoop in place from its camera picture; Liftoff connected. **Not flown on a real quad yet** | hold position: watch only, then props off, then hover |
 
 In order, with everything that is open: [plan](docs/26-roadmap.md).
 
@@ -172,6 +172,8 @@ site-tools/           website, tests, generators, screenshots
 | [live_telemetry.html](tools/live_telemetry.html) | the ground station page, also alone in Chrome or Edge |
 | [live_telemetry.py](tools/live_telemetry.py) | serves the page with data from the Pocket or Liftoff (`--liftoff`), writes a CSV log, `--vjoy` lets the AI steer Liftoff |
 | [Setup Liftoff AI.bat](tools/setup_liftoff.ps1), Install Liftoff tracks.bat, Record Liftoff.bat, [Low latency video.bat](tools/low_latency_video.ps1), Check COM ports.bat | Windows, by double-click: set up Liftoff and the AI · tracks with orange gates for the AI · record the Liftoff quad for training · FPV picture alone without a buffer · why a port does not open |
+| [Ground station.bat](docs/40-object-detection.md#the-camera-of-a-dji-drone) | double-click: the page with the DJI stream, needs only Python |
+| [detect.py](tools/detect.py), [get_models.py](tools/get_models.py), [rtmp_server.py](tools/rtmp_server.py) | [object detection](docs/40-object-detection.md#command-line) without the page: receiver, files, RTSP, YouTube; picture for the Quest · fetch the models · take a stream |
 | [ai/homelab.sh](ai/README.md) | trains the AI network: sets up, trains, measures, exports; run it again to continue |
 | [ai_bridge.py](tools/ai_bridge.py), [mcp_server.py](tools/mcp_server.py) | Pocket + AI → virtual joystick; [LLM access](docs/34-ai-pilot.md#stage-6-an-llm-on-top) over MCP |
 | [tuning_report.py](tools/tuning_report.py), [bbl_summary.py](tools/bbl_summary.py), [flight_model.py](tools/flight_model.py) | step and frequency response, hover point, voltages and current from a blackbox log; thrust, motor lag and battery sag for the simulators |
@@ -190,7 +192,7 @@ site-tools/           website, tests, generators, screenshots
 | 2026-12-28 | First hover log analysed, current sensor calibrated; ground station with flight line, HUD, replay and Liftoff; Meteor75 Pro II chosen as the third quad; AI copilot, vJoy bridge, radio path and LLM access; tests on every push |
 | 2026-12-29 | Built-in simulator in the page; the AI flies its five courses, practises on its own, and trained networks for Angle, Acro and the cube fly too. **Meteor75 arrives and flies the same day**, the Pocket talks to the page, video delay measured |
 | 2026-12-30 | After the first AI flights in Liftoff: a network for late sticks, a memory for the gates, a flight model measured in the quads' own logs. The page holds a whoop in place from its camera picture (simulator) |
-| 2026-12-31 | RaceGOW tracks, live gyro, radio and quads updated from the browser; the camera of the DJI drone and [object detection](docs/40-object-detection.md) move into this repo, every blackbox flight in one list |
+| 2026-12-31 | RaceGOW tracks, live gyro, radio and quads updated from the browser; the camera of the DJI drone and [object detection](docs/40-object-detection.md) move into this repo, every blackbox flight in one list; [seventeen projects compared](docs/39-projects-compared.md) |
 
 Every change: [changelog](CHANGELOG.md).
 
@@ -202,7 +204,6 @@ Questions about the build or errors in the docs: open an [issue](https://github.
 
 - **[groundbrain](https://github.com/starman-tech/groundbrain)** and **[vision-autopilot](https://github.com/premshyam/vision-autopilot)** for the idea of holding a whoop in place from its analog picture ([more projects](docs/34-ai-pilot.md#similar-projects)).
 - **[Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha)** for the idea of the AI pilot: a small network that sees only the gates and learned to fly in a simulator. Thank you for the inspiration and the kind words! The code here is written from scratch, not taken from his project.
-
 - **[RaceGOW](https://racegow.kwayzu.com/)** and the designers of its tracks (Sabj, AyyyKayyy), **GeddyV** for the [track visualizer](https://racegow.geddyv.lt/), [DanLeonti](https://github.com/DanLeonti/velocidrone-racegow6-track2) and [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator) for publishing the layouts.
 
 ## Safety

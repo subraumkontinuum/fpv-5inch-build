@@ -14,7 +14,7 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
 | Can the page hold a whoop in place by the picture? | in the simulator within 39 cm, with a light draught ([chart](#lap-times-and-hold-position)) |
 | How fast is a lap on a real race track? | RaceGOW track 1 in 6.8 s, when the pilot knows the track and its place ([table](#racegow-tracks)); by camera alone it has not been flown yet |
-| How far are others? | ten projects with points and a ranking: [AI drones compared](39-projects-compared.md) |
+| How far are others? | seventeen projects with points and a ranking: [AI drones compared](39-projects-compared.md) |
 | Did the simulator fly like the quads? | the whoop did not: it hovers at 20 % throttle, not at the guessed 35 % ([table](#the-flight-model)) |
 | How late is the picture? | 59 ms from the camera to the browser ([table](#delays)) |
 

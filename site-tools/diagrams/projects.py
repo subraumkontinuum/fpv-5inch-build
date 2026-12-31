@@ -15,16 +15,16 @@ P = sorted(D['projects'], key=lambda p: (-points(p), -more(p), p['name'] == 'thi
 
 def table():
     page = ROOT / 'docs/39-projects-compared.md'; s = page.read_text(encoding='utf-8'); sign = {2: '●', 1: '◐', 0: '○', None: '?'}
-    rows = ['| | Project | ' + ' | '.join(c[1] for c in D['criteria']) + ' | points | |', '|---|---|' + ':-:|' * len(KEYS) + '---|---|']
+    rows = ['| | Project | Points | | The nine answers |', '|---|---|---|---|---|']
     for i, p in enumerate(P):
         name = f"[{p['name']}]({p['source']})" if p['source'] else f"**{p['name']}**"
-        rows.append(f"| {i + 1} | {name} | " + ' | '.join(sign[p[k]] for k in KEYS) + f" | {points(p)}" + (f" to {points(p) + more(p)}" if more(p) else '') + f" | {p['note']} |")
+        rows.append(f"| {i + 1} | {name} | {points(p)}" + (f" to {points(p) + more(p)}" if more(p) else '') + f" | {p['note']} | `{''.join(sign[p[k]] for k in KEYS)}` |")
     new = re.sub(r'(<!-- table: site-tools/diagrams/projects.py -->\n).*?(<!-- end of table -->)', lambda m: m[1] + '\n'.join(rows) + '\n' + m[2], s, flags=re.S); return page, s, new
 
 
 def draw():
     import results as R                                               # fonts and colours of the other charts
-    plt = R.plt; fig, ax = plt.subplots(figsize=(12.4, 7.0)); n = len(P); x0 = len(KEYS) + 0.4; scale = 5.2 / TOP
+    plt = R.plt; n = len(P); fig, ax = plt.subplots(figsize=(12.4, 7.0 * (n + 2.95) / 12.95)); x0 = len(KEYS) + 0.4; scale = 5.2 / TOP
     for i, p in enumerate(P):
         me = p['name'] == 'this project'; col = R.NEW if me else R.OLD
         ax.text(-0.95, i - 0.13, p['name'], ha='right', va='center', fontsize=14, color=R.NEW if me else R.INK); ax.text(-0.95, i + 0.25, p['who'], ha='right', va='center', fontsize=11, color=R.SOFT)
