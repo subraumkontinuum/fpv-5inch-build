@@ -4,6 +4,7 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2027-01-01 | **More stick for the AI, only in the built-in simulator:** *AI sticks: up to 60 %*. Twice the tilt, 17 instead of 25 s for an unknown course. Real quads and Liftoff stay at 30 %: the page cuts every command off there, and a new test checks it ([numbers](docs/43-ai-technology.md#what-limits-it-now)) |
 | 2027-01-01 | **The AI copes with an FPV lens:** the bent picture of a real FPV camera brought the filter down, 0 of 64 flights. Now it finds out in flight how its camera sits and how much the lens bends, and flies 60 of 64. New in the simulator: *AI is told: with FPV lens* ([how](docs/43-ai-technology.md#a-lens-that-bends-lines)) |
 | 2027-01-01 | **Flying technology researched:** new papers, Betaflight, EdgeTX and ExpressLRS sources, five ideas tried in the simulator; what limits the AI now and what would help the real whoop most ([results](docs/43-ai-technology.md#what-limits-it-now)). Corrected: the radio script takes a command every 50 ms, the page sends 30 a second |
 | 2027-01-01 | **Shorter and sorted:** README from 3,100 to 2,000 words; AI control is a manual of 2,100 words instead of 10,000, the technology behind it has [its own page](docs/43-ai-technology.md), and so have the [built-in simulator](docs/41-simulator.md), [Liftoff](docs/42-liftoff.md) and the [tools](tools/README.md); taming dial 1,500 words instead of 3,200. The two lists of other projects are [one](docs/39-projects-compared.md#worth-copying) |

@@ -101,3 +101,5 @@ what_limits_it:                 # tried on 2027-01-01, unknown courses
   stick: {percent: [30, 60], seconds: [24.4, 16.6], clean: [8, 8], of: 8}
   planner: {percent: [30, 60], seconds: [23.0, 14.0], clean: [12, 6], of: [16, 8]}
   attitude_every_s: {period: [1, 0.25, 0.1, never], clean: [19, 19, 15, 16], of: 24}
+  stick_60:                     # site-tools/memory_test.py --compare --stick 60 --kmh 30 and the same like the whoop; 12 courses each, [clean, seconds]
+    {told: [[11, 17.0], [8, 19.0]], whoop: [[12, 17.6], [9, 19.1]], fpv_lens: [[12, 16.8], [10, 19.0]], meteor: [[12, 18.9], [6, 22.2]]}

@@ -132,7 +132,7 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Does it help to remember the gates? | yes: 58 of 60 flights without a mistake instead of 32 ([chart](#gate-memory)) |
 | Can the AI fly without being told where it is? | yes, in the simulator: 60 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](43-ai-technology.md#own-place-from-the-picture)) |
 | Does it cope with the bent picture of an FPV lens? | now it does: 60 of 64 flights, before 0 of 64. It finds out in flight how its camera sits and how much the lens bends ([how](43-ai-technology.md#a-lens-that-bends-lines)) |
-| What holds its speed back? | the 30 % stick limit, not its skill ([tried](43-ai-technology.md#what-limits-it-now)) |
+| What holds its speed back? | the 30 % stick limit, not its skill: with 60 %, only in the simulator, 17 instead of 25 s a course ([tried](43-ai-technology.md#what-limits-it-now)) |
 | What throws a trained network off? | late sticks, hardly anything else ([chart](#late-sticks)) |
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
@@ -239,7 +239,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 
 | Test | What it proves |
 |---|---|
-| [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
+| [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--stick 60`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
 | [`place_test.py`](../site-tools/place_test.py) `--compare --seeds 21-32` | flying without a position: the table; `--wrong 1` with wrong assumptions about the quad, `--sense lens` with a bent picture, `--sense full` with a position, `--draw` for the picture |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
@@ -3695,7 +3695,7 @@ A small FPV simulator inside the [ground station page](30-ground-station.md), bu
 | **Gamepad** | the left stick commands climb, button A hands over |
 | **Keyboard** | W S height, A D turn, arrows tilt, **R** restart, **F** full screen |
 
-The AI steers at most 30 %, and a stick you move is yours at once. **After a crash** you start behind the last gate you passed; the lap clock goes on. In Acro a stick is a turn rate and nothing levels by itself; with the keyboard the arrows turn slower there.
+The AI steers at most 30 % (60 % if you allow it below), and a stick you move is yours at once. **After a crash** you start behind the last gate you passed; the lap clock goes on. In Acro a stick is a turn rate and nothing levels by itself; with the keyboard the arrows turn slower there.
 
 ### Settings
 
@@ -3708,6 +3708,7 @@ The AI steers at most 30 %, and a stick you move is yours at once. **After a cra
 | **AI delay** | 66 to 200 ms: the AI's sticks arrive later, as with a game in another window ([why](43-ai-technology.md#late-sticks)) |
 | **Trouble** | wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, a noisy **analog picture**, or all of it |
 | **AI is told** | *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates ([how](43-ai-technology.md#own-place-from-the-picture)). *With FPV lens* its picture is bent as well, like the one of a real FPV camera. The displays keep showing the truth |
+| **AI sticks** | *up to 30 %*, as on every real quad, or *up to 60 %*: the rules pilot leans twice as far and flies at up to 30 km/h, **17 s** for an unknown course. With 30 % it takes 34 s, or 25 s at the same speed setting. The oval, both practised: 17.1 instead of 26.3 s. With wind, late sticks and a broken picture it then touches more gates ([numbers](43-ai-technology.md#what-limits-it-now)). Only here: real quads and Liftoff stay at 30 %. The trained networks learned with 30 % and keep to it. Best times and practised values are kept apart |
 | **Ghost** | flies the best clean run next to you, yours or the AI's |
 
 **Faster:** *Fine tuning* → *speed* up to 30 km/h. With the gate memory the AI then needs 25 instead of 34 s for an unknown course and loses no more flights.
@@ -4093,7 +4094,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 
 ### Safety rules
 
-- The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. (Full sticks exist only on the pipe courses of the built-in simulator.)
+- The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. The page, the bridge to Liftoff and the script in the radio each cut it off there. Only inside the built-in simulator it may have more: 60 % if you [choose it](41-simulator.md#settings), full sticks on the pipe courses.
 - **Throttle is the pilot's** on a real quad. In a simulator the AI may fly it too; moving the throttle stick or SB up takes it back.
 - An axis you move more than 25 % is yours alone until it is back in the middle for 0.5 s. No command for 0.3 s = no steering.
 - Trained networks never steer a real quad.
@@ -4127,7 +4128,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 - **Angle mode** (Liftoff: LEVEL). The copilot gives tilt commands; in Acro the same stick is a turn rate. Only the built-in simulator has an Acro pilot.
 - **Remember the gates:** where the position is known, the page keeps a [map of every gate](43-ai-technology.md#gate-memory) and flies on when one leaves the picture. In Liftoff set **gate size** once (outer edge; our tracks 4 m).
 - **Find gates of any colour:** a small network looks for the [shape](43-ai-technology.md#the-gate-eye) instead.
-- **Fine tuning:** straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
+- **Fine tuning:** straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 % (in the built-in simulator 60 % on request).
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
 
@@ -4456,9 +4457,20 @@ Researched and tried out on 2027-01-01, all in the simulator, on courses that we
 |---|---|---|
 | **A lens like an FPV camera** | 0 of 64 flights, with the new filter 60 of 64 | [built in](#a-lens-that-bends-lines) |
 | **Speed** 30 instead of 12 km/h | told everything: 24.8 s instead of 34 s a course, 32 of 32 clean. Like the whoop: 28 of 32 instead of 30 | move the slider *speed* up; 12 stays the start, because it also counts for Liftoff and real quads |
-| **More stick:** 60 % instead of 30 % | 16.6 s instead of 24.4 s, 8 of 8 clean, with the same rules | the limit of 30 % is what holds it back, not its skill. It stays: it is there for safety |
+| **More stick:** 60 % instead of 30 % | 17 s instead of 25 s, with the same rules (table below) | the limit of 30 % is what holds it back, not its skill. [To choose](41-simulator.md#settings) in the built-in simulator; real quads and Liftoff stay at 30 %, it is there for safety |
 | **Planning ahead:** 360 short flights in the head for every picture, the best one wins (after [this paper](https://arxiv.org/abs/2603.07199)) | at 30 %: 23.0 s instead of 24.4 s, but 12 of 16 clean instead of 16. At 60 %: 14.0 s instead of 16.6 s, 6 of 8 instead of 8 | only worth it with more stick; not built in |
 | **Attitude over the radio** four or ten times a second, or never, instead of once | 19, 15 and 16 of 24 clean instead of 19 | the telemetry ratio can stay as it is |
+
+**With 60 % stick,** 30 km/h, 12 new courses each, clean flights and mean time:
+
+| | Nothing in the way | Wind, picture breaks off, sticks 133 ms late |
+|---|---|---|
+| told everything | 11 of 12, 17.0 s | 8 of 12, 19.0 s |
+| like the whoop | 12 of 12, 17.6 s | 9 of 12, 19.1 s |
+| with FPV lens | 12 of 12, 16.8 s | 10 of 12, 19.0 s |
+| Meteor75, like the whoop | 12 of 12, 18.9 s | 6 of 12, 22.2 s |
+
+Nearly every lost flight touched a frame: twice as fast leaves half the time to correct.
 
 What others have that would help the real whoop most, none of it tried here:
 
@@ -4522,7 +4534,7 @@ How much longer training brings is open: the 30 % stick limit caps the speed at 
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept.
 - **Rules with a memory lose fewer flights than the network;** the network is faster.
 - **Knowing the place makes it easy.** The line pilot of the [RaceGOW tracks](41-simulator.md#racegow-tracks) worked almost at once: 159 laps without a touch. The hard part of flying by camera is knowing where you are.
-- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28° (oval 22.3 s against 26.3 s).
+- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28° (oval 22.3 s against 26.3 s). With 60 % in the built-in simulator it is 33° in both.
 - **Still only a simulator:** no propwash, and wind only as an even push with gusts.
 
 

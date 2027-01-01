@@ -224,9 +224,20 @@ Researched and tried out on 2027-01-01, all in the simulator, on courses that we
 |---|---|---|
 | **A lens like an FPV camera** | 0 of 64 flights, with the new filter 60 of 64 | [built in](#a-lens-that-bends-lines) |
 | **Speed** 30 instead of 12 km/h | told everything: 24.8 s instead of 34 s a course, 32 of 32 clean. Like the whoop: 28 of 32 instead of 30 | move the slider *speed* up; 12 stays the start, because it also counts for Liftoff and real quads |
-| **More stick:** 60 % instead of 30 % | 16.6 s instead of 24.4 s, 8 of 8 clean, with the same rules | the limit of 30 % is what holds it back, not its skill. It stays: it is there for safety |
+| **More stick:** 60 % instead of 30 % | 17 s instead of 25 s, with the same rules (table below) | the limit of 30 % is what holds it back, not its skill. [To choose](41-simulator.md#settings) in the built-in simulator; real quads and Liftoff stay at 30 %, it is there for safety |
 | **Planning ahead:** 360 short flights in the head for every picture, the best one wins (after [this paper](https://arxiv.org/abs/2603.07199)) | at 30 %: 23.0 s instead of 24.4 s, but 12 of 16 clean instead of 16. At 60 %: 14.0 s instead of 16.6 s, 6 of 8 instead of 8 | only worth it with more stick; not built in |
 | **Attitude over the radio** four or ten times a second, or never, instead of once | 19, 15 and 16 of 24 clean instead of 19 | the telemetry ratio can stay as it is |
+
+**With 60 % stick,** 30 km/h, 12 new courses each, clean flights and mean time:
+
+| | Nothing in the way | Wind, picture breaks off, sticks 133 ms late |
+|---|---|---|
+| told everything | 11 of 12, 17.0 s | 8 of 12, 19.0 s |
+| like the whoop | 12 of 12, 17.6 s | 9 of 12, 19.1 s |
+| with FPV lens | 12 of 12, 16.8 s | 10 of 12, 19.0 s |
+| Meteor75, like the whoop | 12 of 12, 18.9 s | 6 of 12, 22.2 s |
+
+Nearly every lost flight touched a frame: twice as fast leaves half the time to correct.
 
 What others have that would help the real whoop most, none of it tried here:
 
@@ -290,7 +301,7 @@ How much longer training brings is open: the 30 % stick limit caps the speed at 
 - **Good numbers in training prove little.** Every network has to fly in the page before it is kept.
 - **Rules with a memory lose fewer flights than the network;** the network is faster.
 - **Knowing the place makes it easy.** The line pilot of the [RaceGOW tracks](41-simulator.md#racegow-tracks) worked almost at once: 159 laps without a touch. The hard part of flying by camera is knowing where you are.
-- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28° (oval 22.3 s against 26.3 s).
+- **The limits set the speed:** in Angle 30 % stick means about 16° of tilt, so about 20 km/h is the end. In Acro the rules pilot may lean up to 28° (oval 22.3 s against 26.3 s). With 60 % in the built-in simulator it is 33° in both.
 - **Still only a simulator:** no propwash, and wind only as an even push with gusts.
 
 ---

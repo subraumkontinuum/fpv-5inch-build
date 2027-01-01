@@ -8,7 +8,7 @@ radio as A lines over Web Serial; a policy.onnx runs in the page and gives the s
   python site-tools/page_test.py [--leaflet DIR] [--ort DIR]     (DIR: unpacked npm package 'dist' folders)
 Needs: pip install playwright pillow numpy onnxruntime && playwright install chromium
 """
-import argparse, asyncio, math, sys, tempfile
+import argparse, asyncio, math, re, sys, tempfile
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -144,6 +144,10 @@ async def main(a):
         await pg.select_option('#aimode', 'gate'); await pg.click('#aion'); await pg.check('#aisend'); await pg.wait_for_timeout(1200)
         lines = [l for l in await pg.evaluate("window.__tx.join('').split('\\n')") if l.startswith('A,')]
         check(len(lines) >= 5 and all(len(l.split(',')) == 4 for l in lines), f'A lines to the radio: {len(lines)}, e.g. {lines[-1] if lines else None}')
+        # a real quad gets 30 % at most, even if the slider and the answer of the last simulator flight say more
+        await pg.evaluate("() => { const e = document.getElementById('aimax'); e.max = 100; e.value = 100; COP.bridge = {max: 60}; document.getElementById('aigain').value = 20; document.getElementById('aispd').value = 40; window.__tx.length = 0; }"); await pg.wait_for_timeout(1200)
+        big = [max(abs(int(v)) for v in l.split(',')[1:4]) for l in await pg.evaluate("window.__tx.join('').split('\\n')") if re.fullmatch(r'A,-?\d+,-?\d+,-?\d+', l)]
+        check(len(big) >= 5 and max(big) == 30, f'the radio never gets more than 30 %: {len(big)} lines, most {max(big) if big else None}')
         if a.ort:
             await pg.click('#aion'); await pg.uncheck('#aisend')
             await pg.select_option('#aimode', 'policy')

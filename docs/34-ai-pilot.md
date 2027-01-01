@@ -13,7 +13,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 
 ## Safety rules
 
-- The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. (Full sticks exist only on the pipe courses of the built-in simulator.)
+- The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. The page, the bridge to Liftoff and the script in the radio each cut it off there. Only inside the built-in simulator it may have more: 60 % if you [choose it](41-simulator.md#settings), full sticks on the pipe courses.
 - **Throttle is the pilot's** on a real quad. In a simulator the AI may fly it too; moving the throttle stick or SB up takes it back.
 - An axis you move more than 25 % is yours alone until it is back in the middle for 0.5 s. No command for 0.3 s = no steering.
 - Trained networks never steer a real quad.
@@ -47,7 +47,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 - **Angle mode** (Liftoff: LEVEL). The copilot gives tilt commands; in Acro the same stick is a turn rate. Only the built-in simulator has an Acro pilot.
 - **Remember the gates:** where the position is known, the page keeps a [map of every gate](43-ai-technology.md#gate-memory) and flies on when one leaves the picture. In Liftoff set **gate size** once (outer edge; our tracks 4 m).
 - **Find gates of any colour:** a small network looks for the [shape](43-ai-technology.md#the-gate-eye) instead.
-- **Fine tuning:** straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 %.
+- **Fine tuning:** straw or signs in magenta too? Lower **tolerance**. **Speed** 5 to 40 km/h, **max steering** up to 30 % (in the built-in simulator 60 % on request).
 
 **It lets go by itself** when the picture stands still for a second (**Hold position**: 0.3 s), without telemetry, or when you move a stick. The page may lie behind the game window: a timer of its own keeps the AI running.
 

@@ -20,7 +20,7 @@ A small FPV simulator inside the [ground station page](30-ground-station.md), bu
 | **Gamepad** | the left stick commands climb, button A hands over |
 | **Keyboard** | W S height, A D turn, arrows tilt, **R** restart, **F** full screen |
 
-The AI steers at most 30 %, and a stick you move is yours at once. **After a crash** you start behind the last gate you passed; the lap clock goes on. In Acro a stick is a turn rate and nothing levels by itself; with the keyboard the arrows turn slower there.
+The AI steers at most 30 % (60 % if you allow it below), and a stick you move is yours at once. **After a crash** you start behind the last gate you passed; the lap clock goes on. In Acro a stick is a turn rate and nothing levels by itself; with the keyboard the arrows turn slower there.
 
 ## Settings
 
@@ -33,6 +33,7 @@ The AI steers at most 30 %, and a stick you move is yours at once. **After a cra
 | **AI delay** | 66 to 200 ms: the AI's sticks arrive later, as with a game in another window ([why](43-ai-technology.md#late-sticks)) |
 | **Trouble** | wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, a noisy **analog picture**, or all of it |
 | **AI is told** | *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates ([how](43-ai-technology.md#own-place-from-the-picture)). *With FPV lens* its picture is bent as well, like the one of a real FPV camera. The displays keep showing the truth |
+| **AI sticks** | *up to 30 %*, as on every real quad, or *up to 60 %*: the rules pilot leans twice as far and flies at up to 30 km/h, **17 s** for an unknown course. With 30 % it takes 34 s, or 25 s at the same speed setting. The oval, both practised: 17.1 instead of 26.3 s. With wind, late sticks and a broken picture it then touches more gates ([numbers](43-ai-technology.md#what-limits-it-now)). Only here: real quads and Liftoff stay at 30 %. The trained networks learned with 30 % and keep to it. Best times and practised values are kept apart |
 | **Ghost** | flies the best clean run next to you, yours or the AI's |
 
 **Faster:** *Fine tuning* → *speed* up to 30 km/h. With the gate memory the AI then needs 25 instead of 34 s for an unknown course and loses no more flights.

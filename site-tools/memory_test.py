@@ -3,7 +3,7 @@
 
 Every number is another course (course "Unknown course" of the built-in simulator). The clock is turned by hand, so the result does not depend on the machine.
   python site-tools/memory_test.py [--leaflet DIR] [--ort DIR]                     the check: a few courses, clean and in time
-  python site-tools/memory_test.py --compare [--seeds 21-32] [--pilot gate|policy] [--kmh 12]    with and without memory, all kinds of trouble
+  python site-tools/memory_test.py --compare [--seeds 21-32] [--pilot gate|policy] [--kmh 12] [--stick 60]    with and without memory, all kinds of trouble
   python site-tools/memory_test.py --draw docs/images/ai-gate-memory.png           one course from above, both ways
 """
 import argparse, asyncio, http.server, json, sys, threading
@@ -58,10 +58,10 @@ async def main(a):
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); two = asyncio.Semaphore(2)
 
-        async def fly(seed, trouble='none', lag='0', memory=True, pilot='gate', craft='velox', kmh=12):
+        async def fly(seed, trouble='none', lag='0', memory=True, pilot='gate', craft='velox', kmh=12, stick=a.stick):
             async with two:
                 c = await b.new_context(viewport={'width': 1100, 'height': 700}); q = await c.new_page(); errs = []; q.on('pageerror', lambda e: errs.append(str(e)[:200]))
-                await q.add_init_script(INIT % (seed * 31 + 5, json.dumps({'course': 'wild', 'seed': seed, 'trouble': trouble, 'lag': lag, 'craft': craft, 'pilot': pilot})))
+                await q.add_init_script(INIT % (seed * 31 + 5, json.dumps({'course': 'wild', 'seed': seed, 'trouble': trouble, 'lag': lag, 'craft': craft, 'pilot': pilot, 'stick': stick})))
                 if a.leaflet:
                     await q.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
                 if a.ort:
@@ -71,7 +71,7 @@ async def main(a):
                     await q.wait_for_function("document.getElementById('aipolinfo').textContent.includes('loaded')", timeout=60000)
                 if a.eye:
                     await q.evaluate("document.getElementById('aieye').click()"); await q.wait_for_function("document.getElementById('aieyen').textContent === 'ready'", timeout=60000)
-                r = await q.evaluate(FLY, [60, kmh, pilot != 'gate' or a.eye, memory]); r['errs'] = errs; await c.close(); return r
+                r = await q.evaluate(FLY, [60, kmh, pilot != 'gate' or a.eye, memory]); r['errs'] = errs; r['left'] = await q.evaluate("(() => { const s = () => [document.getElementById('aimax').value, document.getElementById('aimax').max, GAME.bridge.max], a = s(); GAME.stop(); return [a, s().slice(0, 2)]; })()"); await c.close(); return r
 
         def line(R):
             t = [r['time'] for r in R if r['clean']]; return f"{sum(r['clean'] for r in R)} of {len(R)} clean, {sum(r['gates'] for r in R)} of {sum(r['n'] for r in R)} gates" + (f", {sum(t) / len(t):.1f} s" if t else '')
@@ -88,11 +88,13 @@ async def main(a):
             R = await asyncio.gather(*[fly(s) for s in (1, 5, 21)]); check(all(r['clean'] for r in R), f'three unknown courses: {line(R)}')
             check(all(r['known'] >= r['n'] - 1 and r['off'] < 0.45 for r in R), f"knows where the gates stand: {sum(r['known'] for r in R)} of {sum(r['n'] for r in R)} to within 1 m, half of them to {max(r['off'] for r in R) * 100:.0f} cm")
             W = await asyncio.gather(*[fly(s, 'both', '133') for s in (1, 5, 21, 22)]); check(sum(r['clean'] for r in W) >= 3, f'the same with wind, picture breaking off and 133 ms late: {line(W)}')
-            check(not any(r['errs'] for r in R + W), f"no page errors {[r['errs'] for r in R + W if r['errs']][:2]}"); print('ALL OK' if not FAIL else f'{len(FAIL)} FAILED')
+            F = await asyncio.gather(*[fly(s, kmh=30, stick='60') for s in (1, 5, 21, 22)]); t = [r['time'] for r in F if r['clean']]; check(len(t) >= 3 and sum(t) / len(t) < 20, f'60 % stick, only in the simulator: {line(F)}')
+            check(all(r['left'] == [['60', '60', 60], ['30', '30']] for r in F) and all(r['left'][0] == ['30', '30', 30] for r in R), 'outside of it the limit is 30 % again')
+            check(not any(r['errs'] for r in R + W + F), f"no page errors {[r['errs'] for r in R + W + F if r['errs']][:2]}"); print('ALL OK' if not FAIL else f'{len(FAIL)} FAILED')
         await b.close()
     srv.shutdown(); return bool(FAIL)
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('--leaflet'); ap.add_argument('--ort'); ap.add_argument('--compare', action='store_true'); ap.add_argument('--draw'); ap.add_argument('--rows', help='only these, e.g. "nothing,all of it"'); ap.add_argument('--eye', action='store_true', help='find the gates with the gate eye instead of their colour'); ap.add_argument('--seeds', default='21-32'); ap.add_argument('--pilot', default='gate'); ap.add_argument('--craft', default='velox'); ap.add_argument('--kmh', type=float, default=12)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('--leaflet'); ap.add_argument('--ort'); ap.add_argument('--compare', action='store_true'); ap.add_argument('--draw'); ap.add_argument('--rows', help='only these, e.g. "nothing,all of it"'); ap.add_argument('--eye', action='store_true', help='find the gates with the gate eye instead of their colour'); ap.add_argument('--seeds', default='21-32'); ap.add_argument('--pilot', default='gate'); ap.add_argument('--craft', default='velox'); ap.add_argument('--kmh', type=float, default=12); ap.add_argument('--stick', default='30', help='30 or 60 percent')
     sys.exit(asyncio.run(main(ap.parse_args())))
