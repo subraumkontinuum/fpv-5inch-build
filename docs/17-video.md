@@ -62,4 +62,4 @@ Tested: the Skydroid plugged into a **Meta Quest 2** works with the official **M
 
 ---
 
-<sub>← [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) · [Overview](../README.md#how-this-repo-is-organised) · [Mixed-reality FPV with a Meta Quest](18-mixed-reality-quest.md) →</sub>
+<sub>← [Scripted manoeuvres from the radio](31-scripted-manoeuvres.md) · [Overview](../README.md#how-this-repo-is-organised) · [Mixed-reality FPV with a Meta Quest](18-mixed-reality-quest.md) →</sub>

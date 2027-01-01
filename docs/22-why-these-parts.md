@@ -106,4 +106,4 @@ M10 chip (many satellite systems at once, faster fix) plus a QMC5883 compass. Th
 
 ---
 
-<sub>← [DJI camera, object detection and video analysis](40-object-detection.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>
+<sub>← [How the AI sees, remembers and learns](43-ai-technology.md) · [Overview](../README.md#how-this-repo-is-organised) · [Signal flow](23-signal-flow.md) →</sub>

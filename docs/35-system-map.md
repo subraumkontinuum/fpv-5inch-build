@@ -22,7 +22,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 | EdgeTX mixer | one model per quad, the dial, the gate for manoeuvres and the AI | [`config/edgetx`](../config/edgetx/README.md), written by [`edgetx_models.py`](../site-tools/edgetx_models.py) | [radio](15-radio.md) |
 | ELRS transmitter → receiver | 250 packets a second on 2.4 GHz | | [ExpressLRS](15-radio.md#step-4-expresslrs-and-binding) |
 | Flight controller | Betaflight compares what is wanted with the gyro and drives four motors | [`config/`](../config) per quad | [signal flow](23-signal-flow.md#control-path-step-by-step) |
-| ESC, motors, props | the slowest step: 24 ms on the Velox, 40 ms on the whoop until they have changed speed | | [flight model](34-ai-pilot.md#the-flight-model) |
+| ESC, motors, props | the slowest step: 24 ms on the Velox, 40 ms on the whoop until they have changed speed | | [flight model](43-ai-technology.md#the-flight-model) |
 
 ## Follow a picture (orange)
 
@@ -46,20 +46,20 @@ From the stick to the motor, back through the picture, and through the AI: what 
 
 | Station | What happens | Script in the page | More |
 |---|---|---|---|
-| Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](34-ai-pilot.md#the-gate-eye) |
+| Sees | finds a colour, a marked object, or gates of any colour | `gs-copilot` | [gate eye](43-ai-technology.md#the-gate-eye) |
 | Names | cars, people and more, each with a number; for the pilot's eyes, the AI does not use it yet (on the poster: *Finds and counts*) | `gs-detect`, `gs-dji` | [object detection](40-object-detection.md) |
-| Remembers | where the gates stand and where it is itself, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-place`, `gs-hold` | [gate memory](34-ai-pilot.md#gate-memory), [own place](34-ai-pilot.md#own-place-from-the-picture), [hold position](34-ai-pilot.md#hold-position-on-the-whoop) |
-| Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#stage-6-an-llm-on-top) |
-| Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules-all-stages) |
-| Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](34-ai-pilot.md#stage-2-liftoff-with-the-vjoy-bridge), [real quad](34-ai-pilot.md#stage-3-the-real-quad-through-the-radio) |
+| Remembers | where the gates stand and where it is itself, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-place`, `gs-hold` | [gate memory](43-ai-technology.md#gate-memory), [own place](43-ai-technology.md#own-place-from-the-picture), [hold position](34-ai-pilot.md#three-tests-before-the-first-real-flight) |
+| Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#an-llm-on-top) |
+| Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules) |
+| Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](42-liftoff.md#setup), [real quad](34-ai-pilot.md#on-a-real-quad) |
 
 ## Follow what it learns (grey)
 
 | Station | What happens | Files | More |
 |---|---|---|---|
 | Blackbox → reading the logs | every flight is recorded on board | [`tuning_report.py`](../tools/tuning_report.py), Blackbox tab | [flight logs](36-meteor75-flight-log-2026-12-29.md) |
-| Flight model | thrust, motor lag and battery sag out of the logs | [`flight_model.py`](../tools/flight_model.py) | [numbers](34-ai-pilot.md#the-flight-model) |
-| Training | networks copy a teacher in simulators built from that model | [`ai/`](../ai/README.md) | [training](34-ai-pilot.md#stage-5-mini-simulator-and-training) |
+| Flight model | thrust, motor lag and battery sag out of the logs | [`flight_model.py`](../tools/flight_model.py) | [numbers](43-ai-technology.md#the-flight-model) |
+| Training | networks copy a teacher in simulators built from that model | [`ai/`](../ai/README.md) | [training](43-ai-technology.md#the-networks) |
 | Networks | Angle, Acro, cube, late sticks, gate eye | [`ai/models`](../ai/models) | [what they can do](37-test-results.md) |
 
 The poster is drawn by [`site-tools/diagrams/system_map.py`](../site-tools/diagrams/system_map.py); change it there.

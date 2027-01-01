@@ -73,4 +73,4 @@ That gives 4 kHz logging (up to 2 kHz visible) and stores the raw gyro on every 
 
 ---
 
-<sub>← [Flight math](24-flight-math.md) · [Overview](../README.md#how-this-repo-is-organised) · [Plan and open items](26-roadmap.md) →</sub>
+<sub>← [Flight math](24-flight-math.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](27-manuals.md) →</sub>

@@ -26,7 +26,7 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 
 - **The radio says it:** "angle mode" or "acro mode" (with a vibration) on every SB move and again after arming; "switch warning" when the quad reports another mode than the switch ([callouts](15-radio.md#flight-mode-callouts)).
 - **Way back: SB to Angle.** It levels at once and needs a little height for it; the throttle stays with you.
-- First Acro in the [built-in simulator](30-ground-station.md#built-in-simulator) (Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
+- First Acro in the [built-in simulator](41-simulator.md) (Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
 - The dial also lowers the Acro rates: fully left = 60 % of them. Throttle then ends at ≈ 1500 (50 %); hover needs 19 %.
 - Do not record macros on this quad: SB middle would record in Acro, the replay flies in Angle.
 

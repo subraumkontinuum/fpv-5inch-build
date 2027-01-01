@@ -4,7 +4,7 @@
 The simulator only tells it what the Meteor75's radio link brings: the sticks that were sent, volts, and its attitude once a second, late and a little wrong.
 The clock is turned by hand. Every number is another course; those used while building the filter were 1 to 12.
   python site-tools/place_test.py [--leaflet DIR] [--ort DIR]                      the check: a few courses, also with everything assumed about the quad wrong
-  python site-tools/place_test.py --compare [--seeds 21-32] [--wrong 1] [--craft meteor] [--rows "wind,all of it"]      the table of docs/34-ai-pilot.md
+  python site-tools/place_test.py --compare [--seeds 21-32] [--wrong 1] [--craft meteor] [--rows "wind,all of it"]      the table of docs/43-ai-technology.md
   python site-tools/place_test.py --draw docs/images/ai-own-place.png --seeds 21           one flight from above
 """
 import argparse, asyncio, http.server, json, statistics, sys, threading
@@ -97,7 +97,7 @@ async def main(a):
         if a.draw:
             draw(a.draw, await fly(int(a.seeds.split('-')[0]), 'analog', wrong=1))
         elif a.compare:
-            lo, hi = (a.seeds.split('-') * 2)[:2]; seeds = range(int(lo), int(hi) + 1); total = 0; print(f'{len(seeds)} courses, {a.craft}, {a.kmh:g} km/h, told: {a.sense}, assumptions wrong x {a.wrong:g}')
+            lo, hi = (a.seeds.split('-') * 2)[:2]; seeds = range(int(lo), int(hi) + 1); print(f'{len(seeds)} courses, {a.craft}, {a.kmh:g} km/h, told: {a.sense}, assumptions wrong x {a.wrong:g}')
             for name, trouble, lag in ROWS:
                 if a.rows and name not in a.rows.split(','):
                     continue

@@ -3,8 +3,8 @@
 1 0 obj
 <</Creator (Chromium)
 /Producer (Skia/PDF m158)
-/CreationDate (D:20261231193429+00'00')
-/ModDate (D:20261231193429+00'00')>>
+/CreationDate (D:20270101053244+00'00')
+/ModDate (D:20270101053244+00'00')>>
 endobj
 3 0 obj
 <</ca 1
@@ -256,7 +256,7 @@ endobj
 /Rect [1233.34399 954.69513 1362.43066 1017.83533]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-flight-model)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-flight-model)>>>>
 endobj
 32 0 obj
 <</Type /Annot
@@ -366,7 +366,7 @@ endobj
 /Rect [493.90253 239.10657 588.61273 279.09534]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-2-liftoff-with-the-vjoy-bridge)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/42-liftoff/#setup)>>>>
 endobj
 43 0 obj
 <</Type /Annot
@@ -376,7 +376,7 @@ endobj
 /Rect [801.88623 119.140259 1022.17523 175.96643]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/30-ground-station/#liftoff-simulator)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/42-liftoff/)>>>>
 endobj
 44 0 obj
 <</Type /Annot
@@ -386,7 +386,7 @@ endobj
 /Rect [618.77972 265.06421 686.12927 326.80127]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-6-an-llm-on-top)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#an-llm-on-top)>>>>
 endobj
 45 0 obj
 <</Type /Annot
@@ -456,7 +456,7 @@ endobj
 /Rect [1323.84497 364.68536 1426.27234 427.8255]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-gate-eye)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-gate-eye)>>>>
 endobj
 52 0 obj
 <</Type /Annot
@@ -466,7 +466,7 @@ endobj
 /Rect [1127.40894 364.68536 1257.89856 427.8255]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#gate-memory)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#gate-memory)>>>>
 endobj
 53 0 obj
 <</Type /Annot
@@ -486,7 +486,7 @@ endobj
 /Rect [786.45197 364.68536 869.23572 427.8255]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules-all-stages)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules)>>>>
 endobj
 55 0 obj
 <</Type /Annot
@@ -496,7 +496,7 @@ endobj
 /Rect [1096.54041 248.92834 1288.76709 312.06848]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/30-ground-station/#built-in-simulator)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/41-simulator/)>>>>
 endobj
 56 0 obj
 <</Type /Annot
@@ -516,7 +516,7 @@ endobj
 /Rect [930.97284 16.0113525 1047.4314 77.748291]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-flight-model)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-flight-model)>>>>
 endobj
 58 0 obj
 <</Type /Annot
@@ -526,7 +526,7 @@ endobj
 /Rect [1097.24194 16.0113525 1203.87866 77.748291]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-5-mini-simulator-and-training)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-networks)>>>>
 endobj
 59 0 obj
 <</Type /Annot
@@ -536,7 +536,7 @@ endobj
 /Rect [1265.61572 16.0113525 1344.19019 77.748291]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-network-for-the-built-in-simulator)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-networks)>>>>
 endobj
 60 0 obj
 <</Type /Annot
@@ -546,7 +546,7 @@ endobj
 /Rect [65.250923 743.52637 145.930038 824.20544]
 /A <</Type /Action
 /S /URI
-/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules-all-stages)>>>>
+/URI (https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules)>>>>
 endobj
 61 0 obj
 <</Filter /FlateDecode
@@ -1050,9 +1050,9 @@ xref
 0 72
 0000000000 65535 f 
 0000000015 00000 n 
-0000084889 00000 n 
+0000084759 00000 n 
 0000000155 00000 n 
-0000096447 00000 n 
+0000096317 00000 n 
 0000000192 00000 n 
 0000000269 00000 n 
 0000000345 00000 n 
@@ -1060,7 +1060,7 @@ xref
 0000000506 00000 n 
 0000000583 00000 n 
 0000000660 00000 n 
-0000107872 00000 n 
+0000107742 00000 n 
 0000000745 00000 n 
 0000000824 00000 n 
 0000000901 00000 n 
@@ -1080,50 +1080,50 @@ xref
 0000002862 00000 n 
 0000003088 00000 n 
 0000003311 00000 n 
-0000003548 00000 n 
-0000003797 00000 n 
-0000004047 00000 n 
-0000004273 00000 n 
-0000004489 00000 n 
-0000004715 00000 n 
-0000004950 00000 n 
-0000005202 00000 n 
-0000005418 00000 n 
-0000005646 00000 n 
-0000005868 00000 n 
-0000006122 00000 n 
-0000006365 00000 n 
-0000006604 00000 n 
-0000006851 00000 n 
-0000007098 00000 n 
-0000007356 00000 n 
-0000007608 00000 n 
-0000007835 00000 n 
-0000008085 00000 n 
-0000008316 00000 n 
-0000008546 00000 n 
-0000008763 00000 n 
-0000009003 00000 n 
-0000009247 00000 n 
-0000009508 00000 n 
-0000009743 00000 n 
-0000009999 00000 n 
-0000010258 00000 n 
-0000010500 00000 n 
-0000085581 00000 n 
-0000085637 00000 n 
-0000085686 00000 n 
-0000095125 00000 n 
-0000095338 00000 n 
-0000095935 00000 n 
-0000096603 00000 n 
-0000106510 00000 n 
-0000106725 00000 n 
-0000107358 00000 n 
+0000003553 00000 n 
+0000003802 00000 n 
+0000004052 00000 n 
+0000004278 00000 n 
+0000004494 00000 n 
+0000004720 00000 n 
+0000004955 00000 n 
+0000005207 00000 n 
+0000005423 00000 n 
+0000005651 00000 n 
+0000005873 00000 n 
+0000006095 00000 n 
+0000006313 00000 n 
+0000006544 00000 n 
+0000006791 00000 n 
+0000007038 00000 n 
+0000007296 00000 n 
+0000007548 00000 n 
+0000007775 00000 n 
+0000008025 00000 n 
+0000008261 00000 n 
+0000008496 00000 n 
+0000008713 00000 n 
+0000008942 00000 n 
+0000009162 00000 n 
+0000009423 00000 n 
+0000009663 00000 n 
+0000009901 00000 n 
+0000010139 00000 n 
+0000010370 00000 n 
+0000085451 00000 n 
+0000085507 00000 n 
+0000085556 00000 n 
+0000094995 00000 n 
+0000095208 00000 n 
+0000095805 00000 n 
+0000096473 00000 n 
+0000106380 00000 n 
+0000106595 00000 n 
+0000107228 00000 n 
 trailer
 <</Size 72
 /Root 63 0 R
 /Info 1 0 R>>
 startxref
-108031
+107901
 %%EOF

@@ -9,14 +9,14 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Question | Answer |
 |---|---|
 | Does it help to remember the gates? | yes: 58 of 60 flights without a mistake instead of 32 ([chart](#gate-memory)) |
-| Can the AI fly without being told where it is? | yes, in the simulator: 59 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](34-ai-pilot.md#own-place-from-the-picture)) |
+| Can the AI fly without being told where it is? | yes, in the simulator: 59 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](43-ai-technology.md#own-place-from-the-picture)) |
 | What throws a trained network off? | late sticks, hardly anything else ([chart](#late-sticks)) |
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
 | Can the page hold a whoop in place by the picture? | in the simulator within 39 cm, with a light draught ([chart](#lap-times-and-hold-position)) |
 | How fast is a lap on a real race track? | RaceGOW track 1 in 6.8 s, when the pilot knows the track and its place ([table](#racegow-tracks)); by camera alone it has not been flown yet |
 | How far are others? | seventeen projects with points and a ranking: [AI drones compared](39-projects-compared.md) |
-| Did the simulator fly like the quads? | the whoop did not: it hovers at 20 % throttle, not at the guessed 35 % ([table](#the-flight-model)) |
+| Did the simulator fly like the quads? | the whoop did not: it hovers at 20 % throttle, not at the guessed 35 % ([more](#the-flight-model)) |
 | How late is the picture? | 59 ms from the camera to the browser ([table](#delays)) |
 
 ## Gate memory
@@ -74,18 +74,11 @@ The line pilot in the built-in simulator, Meteor75, three minutes on each track 
 | **2**, 14 openings | 7.74 s, 23.37 s | 8.37 s, 25.31 s | 8.69 s, 26.23 s |
 | **7**, 22 openings | 16.90 s, 50.98 s | 19.04 s, 57.21 s | 20.03 s, 60.13 s |
 
-Faster lines were tried too: with a fifth more speed in the bends it began to touch pipes on track 2. More about the tracks: [ground station](30-ground-station.md#racegow-tracks).
+Faster lines were tried too: with a fifth more speed in the bends it began to touch pipes on track 2. More about the tracks: [simulator](41-simulator.md#racegow-tracks).
 
 ## The flight model
 
-| | Meteor75: guess | Meteor75: measured | Velox: guess | Velox: measured |
-|---|---|---|---|---|
-| Hover throttle | 35 % | **20 %** | 18 % | **18 %** |
-| Full thrust to weight | 4.5 | **≈ 6** | 10 | **≈ 9** |
-| Motors speed up / slow down | 35 ms | **40 / 37 ms** | 50 ms | **24 / 16 ms** |
-| Sag per cell, hover / four times the weight | none | **0.08 / 0.6 V** | none | **0.05 / 0.4 V** |
-
-Check: three hard throttle punches of the whoop flown again in the model end within 0.06 V of the log. Above about five weights (Velox: four) the model is extended, not measured ([how](34-ai-pilot.md#the-flight-model)).
+Since 2026-12-30 both quads in the simulator come from their own blackbox logs. The whoop hovers at **20 %** throttle instead of the guessed 35 % and pulls about 6 times its weight instead of 4.5; the Velox was close already. Three hard throttle punches of the whoop flown again in the model end within 0.06 V of the log. [Table and limits](43-ai-technology.md#the-flight-model).
 
 ## Delays
 
@@ -108,12 +101,12 @@ Together 0.1 to 0.17 s on the real whoop. The longest avoidable part is the wait
 
 ## What went wrong on the way
 
-The faults behind these numbers, each with its cause and what helped, are in [lessons learned](34-ai-pilot.md#lessons-learned).
+The faults behind these numbers, each with its cause and what helped, are in [lessons learned](43-ai-technology.md#lessons-learned).
 
 ## Not proven yet
 
-- The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)).
-- Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)).
+- The AI on a real quad: first watching only, then with the props off ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)).
+- Gate memory and gate eye in the real Liftoff: 5 runs per track ([plan](42-liftoff.md#until-it-flies-cleanly)).
 - Training on the homelab GPU: everything so far was learned on two CPU cores.
 - The Update tab with the real Pocket and a real quad: so far only with stand-ins inside the browser.
 - RaceGOW by camera only, and the gyro display with a real quad on the cable (tested with a stand-in that speaks Betaflight's protocol).

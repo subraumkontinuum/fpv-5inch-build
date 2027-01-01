@@ -101,7 +101,7 @@ The display key **Detection** (bottom right) has the settings:
 | **Take it along** | table and list as CSV, events as JSONL, the whole analysis as JSON (opens again here), **Video with boxes** |
 | **Analysed before** | all analyses stay in this browser |
 
-**find objects while playing** does the same live, without counting the whole video. **Play in the front window** runs a video in a loop like a camera, so everything on the Live tab can be tried with it. The same example is in the course list of the [built-in simulator](30-ground-station.md#built-in-simulator) under *Real flights, video*.
+**find objects while playing** does the same live, without counting the whole video. **Play in the front window** runs a video in a loop like a camera, so everything on the Live tab can be tried with it. The same example is in the course list of the [built-in simulator](41-simulator.md) under *Real flights, video*.
 
 ### How it counts
 
@@ -193,4 +193,4 @@ New on top: the DJI picture in the page, analysis of whole videos with statistic
 
 ---
 
-<sub>← [AI control: from copilot to a whoop that races by itself](34-ai-pilot.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
+<sub>← [Liftoff: telemetry, picture and the AI](42-liftoff.md) · [Overview](../README.md#how-this-repo-is-organised) · [AI control: let the page fly](34-ai-pilot.md) →</sub>

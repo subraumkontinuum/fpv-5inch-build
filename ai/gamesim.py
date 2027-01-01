@@ -21,7 +21,7 @@ LATE, BACK, FILM = False, 8, 6                                     # late pictur
 CAP = 0.3
 TELE = torch.tensor([1 / 45, 1 / 45, 1 / 3, 1 / 8, 1 / 4, 1 / 5])
 D2R = math.pi / 180
-# Measured in the blackbox logs of the real quads (docs/34-ai-pilot.md#the-flight-model): thrust in weights at full throttle and 4 V per cell without sag, exponent, idle share,
+# Measured in the blackbox logs of the real quads (docs/43-ai-technology.md#the-flight-model): thrust in weights at full throttle and 4 V per cell without sag, exponent, idle share,
 # volts per cell lost in a hover (grows with thrust^1.5), seconds the motors need to speed up and to slow down. Not measured: climbing speed at which the props of a hover pull no more
 # (from their pitch; few samples of the Velox agree), drag, drag at speed, radius. Last: resting volts per cell (changes from flight to flight)
 CRAFT = {'velox': (19.3, 2.04, 0.08, 0.05, 0.024, 0.016, 20.0, 0.25, 0.05, 0.16, 4.0), 'meteor': (11.3, 1.82, 0.085, 0.076, 0.04, 0.037, 10.0, 0.5, 0.06, 0.06, 4.0)}

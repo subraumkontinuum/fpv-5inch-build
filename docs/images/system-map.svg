@@ -164,7 +164,7 @@
 <text x="1580" y="379" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">DShot in, motor speed back;</text>
 <text x="1580" y="396" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">4 × 70 A, whoop 4 × 12 A</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-flight-model" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-flight-model" target="_top">
 <rect x="1839" y="313" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1845.5" y="319.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1850" y="266" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Motors and props</text>
@@ -240,20 +240,20 @@
 <text x="792" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">live_telemetry.py or</text>
 <text x="792" y="1142" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">the browser itself</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-2-liftoff-with-the-vjoy-bridge" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/42-liftoff/#setup" target="_top">
 <rect x="803" y="1319" width="34" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="809.5" y="1325.5" width="21" height="9" rx="4.5" fill="#17212B"/>
 <text x="792" y="1319.0" font-size="19" font-weight="700" fill="#17212B" text-anchor="end">vJoy</text>
 <text x="792" y="1337.0" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">a joystick made</text>
 <text x="792" y="1354.0" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">of software</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/30-ground-station/#liftoff-simulator" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/42-liftoff/" target="_top">
 <rect x="1289" y="1449" width="22" height="32" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1295.5" y="1455.5" width="9" height="19" rx="4.5" fill="#17212B"/>
 <text x="1300" y="1507" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Liftoff</text>
 <text x="1300" y="1525" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">own tracks with orange gates; sends place and attitude</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-6-an-llm-on-top" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#an-llm-on-top" target="_top">
 <rect x="919" y="1234" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5" stroke-dasharray="4.4 3.6"/>
 <text x="930" y="1282" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">LLM</text>
 <text x="930" y="1300" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">orders over MCP,</text>
@@ -300,13 +300,13 @@
 <text x="2202" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">camera, game</text>
 <text x="2202" y="1142" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="end">or simulator</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-gate-eye" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-gate-eye" target="_top">
 <rect x="1949" y="1154" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <text x="1960" y="1107" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Sees</text>
 <text x="1960" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">a colour, a marked object,</text>
 <text x="1960" y="1142" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">gates of any colour</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#gate-memory" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#gate-memory" target="_top">
 <rect x="1689" y="1154" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <text x="1700" y="1107" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Remembers</text>
 <text x="1700" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">where it is and where the gates</text>
@@ -318,13 +318,13 @@
 <text x="1440" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">rules, trained networks,</text>
 <text x="1440" y="1142" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">hold position</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules-all-stages" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules" target="_top">
 <rect x="1169" y="1154" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <text x="1180" y="1107" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Limits</text>
 <text x="1180" y="1125" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">at most 30 % stick,</text>
 <text x="1180" y="1142" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">your stick or SB wins</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/30-ground-station/#built-in-simulator" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/41-simulator/" target="_top">
 <rect x="1689" y="1319" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1695.5" y="1325.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1700" y="1272" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Built-in simulator</text>
@@ -338,21 +338,21 @@
 <text x="1180" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">all flights in the</text>
 <text x="1180" y="1672" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">Blackbox tab</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-flight-model" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-flight-model" target="_top">
 <rect x="1399" y="1589" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1405.5" y="1595.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1410" y="1637" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Flight model</text>
 <text x="1410" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">thrust, motor lag, battery sag</text>
 <text x="1410" y="1672" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">from 24 minutes of real flight</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#stage-5-mini-simulator-and-training" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-networks" target="_top">
 <rect x="1629" y="1589" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <rect x="1635.5" y="1595.5" width="9" height="9" rx="4.5" fill="#17212B"/>
 <text x="1640" y="1637" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Training</text>
 <text x="1640" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">copies a teacher in three</text>
 <text x="1640" y="1672" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">simulators, then on its own</text>
 </a>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#the-network-for-the-built-in-simulator" target="_top">
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/43-ai-technology/#the-networks" target="_top">
 <rect x="1849" y="1589" width="22" height="22" rx="11" fill="#fff" stroke="#17212B" stroke-width="4.5"/>
 <text x="1860" y="1637" font-size="19" font-weight="700" fill="#17212B" text-anchor="middle">Networks</text>
 <text x="1860" y="1655" font-size="14.5" font-weight="500" fill="#51606E" text-anchor="middle">Angle, Acro, cube,</text>
@@ -363,7 +363,7 @@
 <text x="1990" y="1643" font-size="15" font-weight="500" fill="#51606E" text-anchor="start">next on the homelab GPU.</text>
 <text x="2040" y="1447" font-size="15" font-weight="500" fill="#17212B" text-anchor="middle">game window</text>
 <text x="700" y="1496" font-size="15" font-weight="500" fill="#17212B" text-anchor="start">place, attitude, sticks over UDP</text>
-<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules-all-stages" target="_top"><circle cx="150" cy="580" r="54" fill="#1564D6" stroke="#F4F7F9" stroke-width="7"/>
+<a href="https://subraumkontinuum.github.io/fpv-5inch-build/34-ai-pilot/#safety-rules" target="_top"><circle cx="150" cy="580" r="54" fill="#1564D6" stroke="#F4F7F9" stroke-width="7"/>
 <text x="150" y="589" font-size="29" font-weight="700" fill="#fff" text-anchor="middle">Pilot</text>
 </a>
 <text x="88" y="480" font-size="16" font-weight="700" fill="#17212B" text-anchor="middle">hands</text>

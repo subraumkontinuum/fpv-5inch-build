@@ -46,4 +46,4 @@ Missing links are marked "to add". If you have the official PDF link for one of 
 
 ---
 
-<sub>← [Plan and open items](26-roadmap.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](28-glossary.md) →</sub>
+<sub>← [Gyro noise and filters](25-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Glossary](28-glossary.md) →</sub>

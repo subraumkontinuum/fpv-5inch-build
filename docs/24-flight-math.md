@@ -88,7 +88,7 @@ Real quads reach about 60–70 % of that because of drag and prop slip:
 
 ![Flight math: top speed per dial position and flight time by style](images/flight-math.png)
 
-With the [taming dial](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
+With the [taming dial](16-tuning-betaflight-vs-radio.md) the throttle limits it further. Thrust drops with the square of the throttle; top speed drops roughly in line with it:
 
 | Dial S1 | Throttle | Top speed (rough) |
 |---|---|---|

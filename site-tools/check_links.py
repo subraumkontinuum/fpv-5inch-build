@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relative links and pictures in README.md, ai/README.md and docs/*.md point to files that exist, and #anchors to headings that exist (CI)."""
+"""Relative links and pictures in the READMEs, CHANGELOG.md and docs/*.md point to files that exist, and #anchors to headings that exist (CI)."""
 import re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ def anchors(f):
 
 
 bad, seen = [], {}
-for f in [ROOT / 'README.md', ROOT / 'ai/README.md'] + sorted((ROOT / 'docs').glob('*.md')):
+for f in [ROOT / x for x in ('README.md', 'CHANGELOG.md', 'ai/README.md', 'tools/README.md', 'config/edgetx/README.md')] + sorted((ROOT / 'docs').glob('*.md')):
     if f.name in ('all-in-one.md', 'index.md'):              # generated from the others
         continue
     text = f.read_text(encoding='utf-8')

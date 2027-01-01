@@ -9,15 +9,15 @@ flowchart LR
   P[Pocket on the page ✓] --> X[AI on the Meteor75<br>props off]
   X --> S[AI on the Meteor75<br>indoors]
   M[Meteor75: drift gone] --> S
-  L[Liftoff: tests T2, T4, T5] --> S
-  L --> N[Trained network in Liftoff<br>test T6]
+  L[Liftoff: tests 2, 4, 5] --> S
+  L --> N[Trained network in Liftoff<br>test 6]
   H[Homelab training] --> N
   S --> C[Real cube]
   N --> C
   P --> V[Velox field day]
   B[Velox bench jobs] --> V
   V --> A[Argus first flight]
-  P --> K[LLM over MCP<br>test T7]
+  P --> K[LLM over MCP<br>test 7]
 ```
 
 ## Next sessions
@@ -27,7 +27,7 @@ flowchart LR
 | **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
-| 4 | [Liftoff with the gate memory](#3-liftoff-with-the-copilot): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
+| 4 | [Liftoff with the gate memory](#3-liftoff): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
 | 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
@@ -49,51 +49,51 @@ flowchart LR
 
 ## 2. AI on the Meteor75
 
-Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules-all-stages)).
+Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules)).
 
 - [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
-- [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#hold-position-on-the-whoop)); a flight clip of 30 s in front of a shelf helps
+- [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
-- [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](34-ai-pilot.md#own-place-from-the-picture))
+- [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](43-ai-technology.md#own-place-from-the-picture))
 - [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
 - [ ] For that the page needs: lens of the real camera measured (it bends lines), filter in watching mode with the Pocket's sticks
-- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](34-ai-pilot.md#gate-memory)). For the whoop it needs the next point
+- [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](43-ai-technology.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season
-- [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](30-ground-station.md#racegow-tracks))
+- [x] RaceGOW tracks 1, 2 and 7 in the simulator, to fly by hand and with a line pilot that knows the track; other tracks as a file (2026-12-31, [how](41-simulator.md#racegow-tracks))
 - [ ] RaceGOW by camera only: train a network with the line pilot as its teacher, like the cube (homelab, `ai/cubesim.py` as the pattern)
 - [ ] Tracks 3 to 6: export them from the [track visualizer](https://racegow.geddyv.lt/) or TinyLaps and open them in the simulator
 - [ ] Indoors at 15 %, one gate, slow; then 30 %, then two gates
 
-## 3. Liftoff with the copilot
+## 3. Liftoff
 
-Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](34-ai-pilot.md#test-plan-in-a-simulator).
+Set up since 2026-12-28 (`Setup Liftoff AI.bat`; tests 1 and 3 passed). [All tests](42-liftoff.md#tests-in-this-order).
 
 - [x] Ready-made tracks load in the game, gates are orange (2026-12-29)
-- [x] First AI flight: takes the gates, not cleanly yet ([notes](34-ai-pilot.md#first-ai-flight-in-liftoff-2026-12-29))
-- [ ] **The network flies Liftoff cleanly**, in stages with a number each ([plan](34-ai-pilot.md#plan-the-network-flies-liftoff-cleanly)):
+- [x] First AI flight: takes the gates, not cleanly yet ([notes](42-liftoff.md#when-something-does-not-work))
+- [ ] **The network flies Liftoff cleanly**, in stages with a number each ([plan](42-liftoff.md#until-it-flies-cleanly)):
   - [x] 0 late sticks are what the network cannot take (measured in the simulator): a network that can, delay and gates measured in Liftoff, flight clip (2026-12-30)
   - [ ] 1 in the game: VSync off, 1080p window, 5 runs per track, at least 95 % of the gates, no crash
   - [ ] only if 1 misses: 2 measure with `Record Liftoff.bat`, 3 twin and one night of training, 4 a teacher in the game
-- [ ] T2 seeing (steering off), T4 steering at 15 %, T5 all sticks at 30 %
+- [ ] Test 2 seeing (steering off), 4 steering at 15 %, 5 all sticks at 30 %
 - [ ] Manoeuvres with the fixed models, one started from the page; **Auto-tune from flight** for the flight line
-- [x] Gate eye: a network that finds gates of any colour, trained on drawn pictures; the page saves pictures of the game that label themselves (2026-12-30, [how](34-ai-pilot.md#the-gate-eye))
+- [x] Gate eye: a network that finds gates of any colour, trained on drawn pictures; the page saves pictures of the game that label themselves (2026-12-30, [how](43-ai-technology.md#the-gate-eye))
 - [ ] Gate eye with real pictures: fly 5 minutes on *ai-oval* and *ai-slalom* with **save pictures for training** on, then label and train. After that a track with the game's own gates
 - [ ] Liftoff: Micro Drones: does it send the same telemetry?
 
 ## 4. Homelab training
 
-- [ ] CT `whoop-ai` with the GPU, `./homelab.sh` ([how](34-ai-pilot.md#training-on-the-homelab)); the same with `--mode acro` (today 28.7 s on the oval) and `--world cube`
-- [ ] Race the result against the practised AI in the page, then T6 in Liftoff
-- [x] Thrust, motor lag and battery sag from the logs of the real quads ([flight model](34-ai-pilot.md#the-flight-model), 2026-12-30)
+- [ ] CT `whoop-ai` with the GPU, `./homelab.sh` ([how](43-ai-technology.md#training-on-the-homelab)); the same with `--mode acro` (today 28.7 s on the oval) and `--world cube`
+- [ ] Race the result against the practised AI in the page, then test 6 in Liftoff
+- [x] Thrust, motor lag and battery sag from the logs of the real quads ([flight model](43-ai-technology.md#the-flight-model), 2026-12-30)
 - [ ] Wind, propwash and video noise in the training before a network flies for real
 - [ ] The network sees the next two gates, the nearer one marked in the mask
 
 ## 5. The cube
 
 - [ ] Ask Saqoosha for his route and lap time, enter it as **to beat**
-- [ ] [Build it](34-ai-pilot.md#building-the-real-cube), fly it by hand, match the simulator, train again
+- [ ] [Build it](41-simulator.md#building-the-real-cube), fly it by hand, match the simulator, train again
 - [ ] Know from picture and gyro which side was passed (the simulator tells it now)
 
 ## 6. Velox
@@ -124,8 +124,8 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 
 ## 8. Later and ideas
 
-- [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#stage-6-an-llm-on-top), test T7
-- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](34-ai-pilot.md#the-gate-eye) instead of colour
+- [ ] LLM: Hermes Agent with Strata on the [MCP server](34-ai-pilot.md#an-llm-on-top), test 7
+- [ ] AI stage 4: own ELRS module on the PC with the Pocket as safety switch; the [gate eye](43-ai-technology.md#the-gate-eye) instead of colour
 - [ ] Quest 2: latency, range, first hover with a spotter ([phases](18-mixed-reality-quest.md#test-plan-step-by-step)); receiver mount for the head strap; simulator in the headset
 - [ ] First [stream from the Mini 3 Pro](40-object-detection.md#the-camera-of-a-dji-drone) to the page, delay measured; VisDrone on the graphics card, looks a second noted
 - [ ] Detection: click an object, the [AI](34-ai-pilot.md) follows it; GPS position per detection
@@ -138,16 +138,17 @@ Set up since 2026-12-28 (`Setup Liftoff AI.bat`; T1 and T3 passed). [Test plan](
 
 | When | What |
 |---|---|
-| 2026-12-22 | Velox built, wired and set up |
-| 2026-12-24 | First flights, tamed the same day |
+| 2026-11-29 | Velox: motors, ESC, flight controller and camera soldered |
+| 2026-12-22 | Velox wired and set up |
+| 2026-12-24 | First flights far too wild, tamed the same day. Published as this repo |
 | 2026-12-26 | One radio concept for all quads, flight math, weights; Skydroid picture in the Quest 2; [object detection](40-object-detection.md) |
 | 2026-12-27 | Velox [hover test](32-velox-flight-log-2026-12-27.md), current sensor calibrated, base configuration and backup; radio models with dial, callouts and battery warnings; ground station with blackbox, config check, battery log; docs website |
-| 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge (T1, T3); AI stages 1, 2, 3, 5 and 6 built; tests on every push |
+| 2026-12-28 | Flight line, HUD, sessions, replay; Liftoff with the vJoy bridge; AI stages 1, 2, 3, 5 and 6 built; tests on every push |
 | 2026-12-29 | Gate flying rebuilt, built-in simulator, practising AI, own networks for Angle, Acro and the cube |
 | 2026-12-29 | Meteor75 set up and [flown](36-meteor75-flight-log-2026-12-29.md); Pocket connected to the page ([driver fix](30-ground-station.md#windows-driver-for-the-pocket)), sticks live; video delay measured: 59 ms |
-| 2026-12-30 | Network for late sticks, [gate memory](34-ai-pilot.md#gate-memory), gate eye, flight model from the real logs, hold position in the simulator |
-| 2026-12-31 | [RaceGOW tracks](30-ground-station.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared; the AI flies [without a position](34-ai-pilot.md#own-place-from-the-picture) |
+| 2026-12-30 | Network for late sticks, [gate memory](43-ai-technology.md#gate-memory), gate eye, flight model from the real logs, hold position in the simulator |
+| 2026-12-31 | [RaceGOW tracks](41-simulator.md#racegow-tracks), live gyro, [Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser), [DJI camera, object detection, video analysis](40-object-detection.md), all flights in one list, seventeen projects compared; the AI flies [without a position](43-ai-technology.md#own-place-from-the-picture) |
 
 ---
 
-<sub>← [Gyro noise and filters](25-noise-and-filters.md) · [Overview](../README.md#how-this-repo-is-organised) · [Manuals and datasheets](27-manuals.md) →</sub>
+<sub>← [AI drones compared](39-projects-compared.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tools and materials](01-tools-and-materials.md) →</sub>

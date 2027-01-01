@@ -2,7 +2,7 @@
 
 The Pocket controls every quad via ExpressLRS 2.4 GHz. This page sets it up from scratch, step by step, with the two 5" quads as the example: radio, one model per quad, switches, telemetry alarms and the taming dial. Radio and receivers run **LBT firmware** (EU); LBT and FCC do not bind to each other.
 
-Why the taming lives on the radio, and the alternatives: [Tuning: Betaflight or radio](16-tuning-betaflight-vs-radio.md).
+How the dial works, and the ways not taken: [taming dial](16-tuning-betaflight-vs-radio.md).
 
 **Time:** about 1–2 hours the first time. Props **off** on every quad for the whole session.
 
@@ -248,7 +248,7 @@ Test: with the quad on the bench, pull the voltage alarm up to 25 V for a moment
 
 ## Step 7: The taming dial (S1)
 
-The dial on the Pocket (S1) sets throttle and stick travel stepless, from very tame (left) to full (right). It works in flight too and announces its value. Concept and alternatives: [tuning, way C](16-tuning-betaflight-vs-radio.md#way-c-the-taming-dial-chosen).
+The dial on the Pocket (S1) sets throttle and stick travel stepless, from very tame (left) to full (right). It works in flight too and announces its value. Concept and alternatives: [tuning, way C](16-tuning-betaflight-vs-radio.md).
 
 ![Taming dial](images/taming-dial.png)
 
@@ -371,4 +371,4 @@ Before the first flight with the dial: hover with the dial **fully left**, it mu
 
 ---
 
-<sub>← [Meteor75 flight log 2026-12-29: first day](36-meteor75-flight-log-2026-12-29.md) · [Overview](../README.md#how-this-repo-is-organised) · [Tuning: in Betaflight or on the radio?](16-tuning-betaflight-vs-radio.md) →</sub>
+<sub>← [Meteor75 flight log 2026-12-29: first day](36-meteor75-flight-log-2026-12-29.md) · [Overview](../README.md#how-this-repo-is-organised) · [Taming dial: slower or faster with one turn](16-tuning-betaflight-vs-radio.md) →</sub>

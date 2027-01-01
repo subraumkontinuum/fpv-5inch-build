@@ -14,7 +14,7 @@ Two networks that fly through gates and see only a 64 × 48 gate mask (inspired 
 | `gamesim.py` | the page's simulator for training, many quads at once in torch; `python gamesim.py` shows its speed and the teacher |
 | `learn.py` | copies the teacher, then learns on its own (PPO); measures on all five courses, and on hard flights, writes `runs/<name>/policy.onnx` (Acro: `policy-acro.onnx`) and `progress.csv` |
 
-**To find gates of any colour** ([how it works](../docs/34-ai-pilot.md#the-gate-eye)):
+**To find gates of any colour** ([how it works](../docs/43-ai-technology.md#the-gate-eye)):
 
 ```bash
 python gate_eye.py train --name eye1                                          # from drawn pictures alone
