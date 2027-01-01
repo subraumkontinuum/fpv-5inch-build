@@ -59,7 +59,7 @@ All of them share the radio, one switch layout, the [base configuration](config/
 | **Trained network** | learned from a teacher in a simulator, half an hour on two CPU cores | 28.8 s | 28.7 s |
 
 - **It remembers the gates.** With wind, a broken and a late picture 58 of 60 flights over unknown courses were clean; without the memory 32 ([numbers](docs/43-ai-technology.md#gate-memory)).
-- **It finds its own place.** The whoop has no GPS and no height sensor, so the page works out where it is from the sticks that were sent and the gates in the picture: 2 cm exact at the gate, 114 of 120 flights clean ([numbers](docs/43-ai-technology.md#own-place-from-the-picture)).
+- **It finds its own place.** The whoop has no GPS and no height sensor, so the page works out where it is from the sticks that were sent and the gates in the picture: 114 of 120 flights clean. It also finds out how its camera sits and how much the lens bends lines ([numbers](docs/43-ai-technology.md#own-place-from-the-picture)).
 
 ![One flight from above: where it really flew and where the filter believed it was](docs/images/ai-own-place.png)
 

@@ -32,8 +32,10 @@ The AI steers at most 30 %, and a stick you move is yours at once. **After a cra
 | **Gates**, **light** | orange, pink, blue; day, evening, overcast |
 | **AI delay** | 66 to 200 ms: the AI's sticks arrive later, as with a game in another window ([why](43-ai-technology.md#late-sticks)) |
 | **Trouble** | wind (4 m/s with gusts), a picture that breaks off for 0.3 to 1 s, a noisy **analog picture**, or all of it |
-| **AI is told** | *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates ([how](43-ai-technology.md#own-place-from-the-picture)). The displays keep showing the truth |
+| **AI is told** | *everything* (place, height, speed), or *like the whoop*: only sticks, volts, and its attitude once a second. Then it works out its own place from the gates ([how](43-ai-technology.md#own-place-from-the-picture)). *With FPV lens* its picture is bent as well, like the one of a real FPV camera. The displays keep showing the truth |
 | **Ghost** | flies the best clean run next to you, yours or the AI's |
+
+**Faster:** *Fine tuning* → *speed* up to 30 km/h. With the gate memory the AI then needs 25 instead of 34 s for an unknown course and loses no more flights.
 
 **Lap times** count per course and craft, for you and for the AI. **Three laps in a row** is the best sum of three clean laps, the way [RaceGOW](https://racegow.kwayzu.com/) scores. The **battery** empties while you fly and sags when you push; **Restart** puts in a fresh one.
 

@@ -102,7 +102,7 @@ Before test 3 arm ten times without props and look in the blackbox whether all f
 
 ## On a real quad
 
-Radio on USB (USB-VCP = LUA), **Steer for real** ticked: the page or `live_telemetry.py` sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 15 times a second. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10). The Pocket talks to the page since 2026-12-29; the first test with props off is [next](26-roadmap.md#2-ai-on-the-meteor75).
+Radio on USB (USB-VCP = LUA), **Steer for real** ticked: the page or `live_telemetry.py` sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 30 times a second, and the radio reads the newest one every 50 ms. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10). The Pocket talks to the page since 2026-12-29; the first test with props off is [next](26-roadmap.md#2-ai-on-the-meteor75).
 
 ## An LLM on top
 

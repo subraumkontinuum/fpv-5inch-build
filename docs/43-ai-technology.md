@@ -7,7 +7,7 @@ What is behind the [AI control](34-ai-pilot.md), with the numbers. Everything wa
 | [Finding a gate](#finding-a-gate-by-its-colour) | a frame of one colour in the picture | 3 to 5 ms a picture |
 | [Gate eye](#the-gate-eye) | gates of any colour, a small network | 79 of 80 gates on unknown courses |
 | [Gate memory](#gate-memory) | keeps a map, leans against the wind | 58 of 60 flights clean instead of 32 |
-| [Own place](#own-place-from-the-picture) | flies without being told where it is | 114 of 120 flights clean |
+| [Own place](#own-place-from-the-picture) | flies without being told where it is, and finds out what its own camera is like | 114 of 120 flights clean, 60 of 64 with a bent lens |
 | [Networks](#the-networks) | fly by themselves, learned in a simulator | all five courses without a touch |
 | [Late sticks](#late-sticks) | a network that reckons with delay | 0 % lost at 99 ms instead of 24 to 36 % |
 | [Flight model](#the-flight-model) | simulators fly like our quads | battery voltage within 0.06 V of the real flights |
@@ -57,46 +57,63 @@ The trained network gets the remembered gates drawn into its small picture. That
 
 ## Own place from the picture
 
-![One flight from above: where it really flew, where the filter believed it was, and where the sent sticks alone would put it. Right: the noisy picture it gets and the frames it expects in it](images/ai-own-place.png)
+![One flight from above: where it really flew, where the filter believed it was, and where the sent sticks alone would put it. Right: the noisy, bent picture it gets and the frames it expects in it](images/ai-own-place.png)
 
 The whoop has no GPS and no height sensor, and its attitude arrives about once a second. So the page works out **where the quad is, how fast and how high** from what is left: the sticks that were sent and the gates in the picture (script `gs-place`; the idea comes from [IO-dronez and autonomous-drone](39-projects-compared.md#worth-copying), the code is written from scratch).
 
 1. **Fly ahead:** a model of the quad ([measured](#the-flight-model)) flies the sent sticks, from one picture to the next.
 2. **Compare:** for every gate it knows, it looks along 40 spots of the frame how far the real edge lies beside the expected one, and pulls its guess there. A gate that is cut off or half covered still helps.
-3. **Learn on the way:** how strong the quad is, how it is trimmed, which way the air pushes. New gates join the map by themselves; the [gate memory](#gate-memory) flies by that map.
+3. **Learn on the way:** how strong the quad is, how it is trimmed, which way the air pushes, and its own camera: tilt, field of view and how much the lens bends lines. New gates join the map by themselves; the [gate memory](#gate-memory) flies by that map.
 
-**Try it:** built-in simulator, *AI is told*: **like the whoop**, and *trouble*: **analog picture**. The small picture *What the AI sees* shows in blue where it expects the frames.
+**Try it:** built-in simulator, *AI is told*: **with FPV lens**, and *trouble*: **analog picture**. The small picture *What the AI sees* shows in blue where it expects the frames; *Fine tuning* says what it found out about its camera.
 
 **Clean flights** on courses that were not used while building it, ten gates each, 12 km/h, up to 60 s:
 
 | | Told everything | **Like the whoop** | Like the whoop, and everything it assumes about the quad is wrong |
 |---|---|---|---|
-| nothing in the way | 11 of 12 | **11 of 12** | 9 of 12 |
-| picture breaks off | 11 of 12 | **11 of 12** | 10 of 12 |
+| nothing in the way | 11 of 12 | **11 of 12** | 11 of 12 |
+| picture breaks off | 11 of 12 | **11 of 12** | 11 of 12 |
 | wind | 12 of 12 | **11 of 12** | 11 of 12 |
-| sticks 133 ms late | 11 of 12 | **11 of 12** | 10 of 12 |
-| all of it | 12 of 12 | **11 of 12** | 9 of 12 |
-| together | 57 of 60 | **55 of 60** | 49 of 60 |
-| the 60 flights of the gate memory's table | 58 of 60 | **59 of 60** | |
+| sticks 133 ms late | 11 of 12 | **12 of 12** | 11 of 12 |
+| all of it | 12 of 12 | **9 of 12** | 10 of 12 |
+| together | 57 of 60 | **54 of 60** | 54 of 60 |
+| the 60 flights of the gate memory's table | 58 of 60 | **60 of 60** | |
 | noisy analog picture | 10 of 12 | **11 of 12** | 11 of 12 |
-| analog picture and all of it | 8 of 12 | **10 of 12** | 7 of 12 |
+| analog picture and all of it | 8 of 12 | **9 of 12** | 10 of 12 |
 
 The mark was set before the first flight: at least 48 of 60, otherwise it would have been thrown out again. "Wrong" means another mistake in every flight: thrust up to 15 %, drag 40 %, response 25 %, delay 30 ms, camera 2° of tilt and 4° of field of view. Differences of one or two flights are chance.
 
 - **Without the filter** and without a position the AI does not even take off.
-- **How exact:** 2 cm beside the truth at the gate, 5 cm from 3 to 6 m away, 12 cm from 6 to 12 m (half of the time better than that; 95 %: 9, 23 and 52 cm). With wrong assumptions three to four times as much, and then it trusts itself too much: only about half of the errors stay within the ± that the page shows, instead of 9 out of 10.
-- **Its map may be off, the gates are hit all the same.** In the picture above the lens was assumed wrong on purpose, so the map got too big, 3 m at the end. The gates are on the same map, so that does not matter.
+- **How exact:** 4 cm beside the truth at the gate, 10 cm from 3 to 6 m away (half of the time better than that; 95 %: 12 and 28 cm). Before it had to find out its camera as well, it was 2 and 5 cm; for an opening of 2.2 m both is enough.
+- **Its map may be off, the gates are hit all the same.** In the picture above the lens is bent and everything was assumed wrong on purpose; over the whole course its map is 1.2 m off at most, the sent sticks alone 6.3 m. The gates are on the same map, so that does not matter.
 - **Also flown:** Meteor75 8 of 8, Acro 6 of 6, handed over in flight 6 of 6, three minutes of laps on the oval and the race track, both trained networks. Lap times as with a position (race track 62.9 s, with position 63.4 s). It takes about 3 ms a picture.
 - **What goes wrong:** where two parts of a course cross, it sometimes takes the wrong gate next (course 26 of the table, with a position too). Without a plan nobody can know the order.
 
 | Learned while building it | |
 |---|---|
 | **A gate turned left looks like one turned right.** Beyond about 8 m the picture cannot tell. The first version settled for one side, was wrong half of the time and pulled its own place along: 0 of 8 flights | both sides are laid over the picture until one clearly fits better; until then the gate is flown at straight |
+| **With the bent picture of an FPV lens the first version flew 0 of 64.** It reckoned with a straight lens, as the simulator has; the middle of the picture looks 1.5 times as big through the bent one | the camera is part of what it estimates (see below) |
 | Telemetry was thrown away when it disagreed too much, which is just when it is needed | the attitude always counts |
 | A gate that moves by a few centimetres on the map while the quad flies through it was never "passed" | remembered on which side of the gate the quad was before |
 | The first test with a noisy picture was perfect, because the noise never reached the picture | the test now asks the page whether it knows the setting |
 
-**Not on the real quad yet, and not switched on there.** What is different in the room: a lens that bends lines, pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
+**Not on the real quad yet, and not switched on there.** What is different in the room: pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
+
+### A lens that bends lines
+
+FPV cameras bend straight lines; games do not. Choose *AI is told*: **with FPV lens**, and the AI gets a picture like that (halfway between a straight lens and a fisheye). Nobody tells it. Camera angle and field of view are wrong by up to 2° and 4° on top, like everything else it assumes:
+
+| 16 unknown courses each, every assumption wrong | Filter of 2026-12-31 | **Now** |
+|---|---|---|
+| nothing in the way | 0 of 16 | **16 of 16** |
+| wind, picture breaks off, sticks 133 ms late | 0 of 16 | **16 of 16** |
+| noisy analog picture | 0 of 16 | **16 of 16** |
+| all of it | 0 of 16 | **12 of 16** |
+
+- **It finds the bend within about ten seconds of flight,** to a few hundredths: 0.30, 0.50 and 0.77 where 0.3, 0.5 and 0.8 were right (0 = straight, 1 = fisheye). The tilt stays rough, because a tilted camera and a tilted quad look alike; for flying only the sum counts.
+- **It keeps what it found out** for the next flight, until tilt or field of view are changed in the page.
+- **First guess:** straight for a game, 0.6 for an FPV camera.
+- The idea comes from [MonoRace](https://arxiv.org/abs/2601.15222), which corrects its camera from flight data afterwards, and [SkyDreamer](https://arxiv.org/abs/2510.14783), whose network works it out while flying.
 
 ## The gate eye
 
@@ -198,6 +215,24 @@ A network can only be as good as the world it learned in. Until 2026-12-30 the w
 - **Thrust at speed:** props moving along their own axis grip less. This comes from the pitch of the props; the few fast climbs of the Velox agree (18 % less at about 3 m/s). For the whoop it is an estimate.
 - **Left out:** motor torque (the flight controller holds the nose, the model has turn rates), propwash, drag from measurements (the logs hold no speed).
 - **All four networks still fly every course without a touch** with the new model. They had trained with other weights and thrusts in every flight, which paid off here. In training these numbers now vary by up to 80 %, most where nothing was measured.
+
+## What limits it now
+
+Researched and tried out on 2027-01-01, all in the simulator, on courses that were new to the AI:
+
+| Tried | Result | So |
+|---|---|---|
+| **A lens like an FPV camera** | 0 of 64 flights, with the new filter 60 of 64 | [built in](#a-lens-that-bends-lines) |
+| **Speed** 30 instead of 12 km/h | told everything: 24.8 s instead of 34 s a course, 32 of 32 clean. Like the whoop: 28 of 32 instead of 30 | move the slider *speed* up; 12 stays the start, because it also counts for Liftoff and real quads |
+| **More stick:** 60 % instead of 30 % | 16.6 s instead of 24.4 s, 8 of 8 clean, with the same rules | the limit of 30 % is what holds it back, not its skill. It stays: it is there for safety |
+| **Planning ahead:** 360 short flights in the head for every picture, the best one wins (after [this paper](https://arxiv.org/abs/2603.07199)) | at 30 %: 23.0 s instead of 24.4 s, but 12 of 16 clean instead of 16. At 60 %: 14.0 s instead of 16.6 s, 6 of 8 instead of 8 | only worth it with more stick; not built in |
+| **Attitude over the radio** four or ten times a second, or never, instead of once | 19, 15 and 16 of 24 clean instead of 19 | the telemetry ratio can stay as it is |
+
+What others have that would help the real whoop most, none of it tried here:
+
+- **A flow sensor** of 1.5 g under the whoop ([MTF-02P](https://micoair.com/optical_range_sensor_mtf-02p/): camera and distance to the floor). Since [Betaflight 2026.12](https://betaflight.com/docs/wiki/release/Betaflight-2026-12-Release-Notes) the quad holds its position with flow alone, without GPS and baro, by itself and without the way through the PC. The board has [two free serial ports](https://betafpv.com/products/matrix-1s-5in1-ii-brushless-flight-controller). Open: Betaflight's driver was checked with the bigger MTF-01, and the whoop runs 2026.6.1.
+- **Commands past the script.** EdgeTX runs our script every 50 ms. The Pocket's ELRS module can take sticks wirelessly as a trainer input (made for head trackers, needs ELRS 4 on the radio): an ESP32 at the PC could send them, 25 ms sooner on average. But radio and module hold the last value for a whole second when the sender dies, our script for 0.3 s. So the ESP32 would have to send zero by itself.
+- **Learning by gradient:** in a simulator that can be differentiated a network learns from its mistakes directly instead of by trying, in minutes instead of hours ([example](https://arxiv.org/abs/2410.15979), [with gates](https://arxiv.org/abs/2603.08019)). Interesting once more stick is allowed; with 30 % there is little left to learn.
 
 ## Delays in the chain
 

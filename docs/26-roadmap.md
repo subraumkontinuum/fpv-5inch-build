@@ -57,7 +57,9 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
 - [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](43-ai-technology.md#own-place-from-the-picture))
 - [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
-- [ ] For that the page needs: lens of the real camera measured (it bends lines), filter in watching mode with the Pocket's sticks
+- [x] The lens of the real camera bends lines: the filter finds out by itself how much (2027-01-01, [numbers](43-ai-technology.md#a-lens-that-bends-lines))
+- [ ] For that the page needs: filter in watching mode with the Pocket's sticks
+- [ ] Option: a flow sensor of 1.5 g, so that Betaflight 2026.12 holds the position by itself ([why](43-ai-technology.md#what-limits-it-now)). First check with the real board: serial port, weight, firmware
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](43-ai-technology.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
 - [ ] Build one gate: tubes or a hula hoop with pink corners (tape or 3D-printed). Better right away in the size of [RaceGOW](https://racegow.kwayzu.com/): pipes 61 to 71 cm from centre to centre. 20 of them make every track of the season

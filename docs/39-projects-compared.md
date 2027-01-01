@@ -62,7 +62,7 @@ Ideas only, no code was taken over.
 | Project | What it does best | Here |
 |---|---|---|
 | **Swift** | a little flight data from the real drone makes the simulator real enough for a network to beat champions | plan for [Liftoff](42-liftoff.md#until-it-flies-cleanly), stage 3 |
-| **MonoRace** | one camera is enough when the network that finds the gates and a model of the drone work together; the small flying network runs on the flight controller itself | |
+| **MonoRace** | one camera is enough when the network that finds the gates and a model of the drone work together; the small flying network runs on the flight controller itself | the [camera found out in flight](43-ai-technology.md#a-lens-that-bends-lines) |
 | **Sulimo** | the same program flies in the simulator and on the drone; every start is a dry run without props unless somebody types otherwise | the page only watches until *Steer for real* is ticked |
 | **tAInyPilot** | one analog camera and a computer beside the course are enough to race a whoop through real gates | the whole idea: [gate masks](43-ai-technology.md#the-networks), the [cube](41-simulator.md#the-cube) |
 | **AilotFPV** | measures its drones first (thrust at speed, motors, battery sag), then trains. Its AI flew track 1 of RaceGOW 6 on a real drone, three laps in 8.94 s | the [measured flight model](43-ai-technology.md#the-flight-model), three laps in a row as the score |

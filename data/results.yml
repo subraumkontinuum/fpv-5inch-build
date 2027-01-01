@@ -64,7 +64,7 @@ delays:                         # milliseconds, Meteor75 and Skydroid
   - {name: camera to browser,                    low: 47, mid: 59, high: 78, how: measured on the real chain}
   - {name: AI looks and decides,                 low: 3, high: 5, how: measured in the page}
   - {name: the same with the gate eye,           low: 17, high: 19, how: measured in the page}
-  - {name: waiting for the next line to the radio, low: 0, high: 66, how: 15 lines a second}
+  - {name: waiting for the script in the radio, low: 0, high: 50, how: EdgeTX runs it every 50 ms}
   - {name: radio link,                           low: 0, high: 4, how: 250 packets a second}
   - {name: motors change speed,                  low: 24, high: 40, how: measured in the blackbox logs}
 
@@ -81,3 +81,23 @@ racegow:                        # built-in simulator, line pilot (knows track an
     - {track: 1, openings: 12, flights: [[0.61, 25, 6.75, 20.50], [0.71, 23, 7.30, 22.22], [0.76, 22, 7.64, 23.17]]}
     - {track: 2, openings: 14, flights: [[0.61, 22, 7.74, 23.37], [0.71, 20, 8.37, 25.31], [0.76, 20, 8.69, 26.23]]}
     - {track: 7, openings: 22, flights: [[0.61, 10, 16.90, 50.98], [0.71, 9, 19.04, 57.21], [0.76, 8, 20.03, 60.13]]}
+
+own_place:                      # site-tools/place_test.py --compare; clean flights without a position. wrong = every assumption about quad and camera is wrong
+  date: 2027-01-01
+  flights: 12
+  rows:
+    - {name: nothing in the way,    told: 11, whoop: 11, wrong: 11}
+    - {name: picture breaks off,    told: 11, whoop: 11, wrong: 11}
+    - {name: wind 4 m/s with gusts, told: 12, whoop: 11, wrong: 11}
+    - {name: sticks 133 ms late,    told: 11, whoop: 12, wrong: 11}
+    - {name: all of it,             told: 12, whoop: 9,  wrong: 10}
+    - {name: analog picture,        told: 10, whoop: 11, wrong: 11}
+    - {name: 'analog, all of it',   told: 8,  whoop: 9,  wrong: 10}
+  gate_memory_courses: {of: 60, clean: 60}         # --seeds 201-212
+  fpv_lens: {of: 64, before: 0, now: 60, rows: [16, 16, 16, 12]}      # --sense lens --wrong 1 --seeds 413-428: nothing, all of it, analog, both
+
+what_limits_it:                 # tried on 2027-01-01, unknown courses
+  speed: {kmh: [12, 30], seconds: [34.1, 24.8], clean_told: [14, 32], of_told: [16, 32], clean_whoop: [30, 28], of_whoop: [32, 32]}
+  stick: {percent: [30, 60], seconds: [24.4, 16.6], clean: [8, 8], of: 8}
+  planner: {percent: [30, 60], seconds: [23.0, 14.0], clean: [12, 6], of: [16, 8]}
+  attitude_every_s: {period: [1, 0.25, 0.1, never], clean: [19, 19, 15, 16], of: 24}

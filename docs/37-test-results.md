@@ -9,7 +9,9 @@ Every comparison of this project in one place. All numbers are in [`data/results
 | Question | Answer |
 |---|---|
 | Does it help to remember the gates? | yes: 58 of 60 flights without a mistake instead of 32 ([chart](#gate-memory)) |
-| Can the AI fly without being told where it is? | yes, in the simulator: 59 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](43-ai-technology.md#own-place-from-the-picture)) |
+| Can the AI fly without being told where it is? | yes, in the simulator: 60 of 60 flights without a mistake on the same courses; without the filter it does not take off ([how](43-ai-technology.md#own-place-from-the-picture)) |
+| Does it cope with the bent picture of an FPV lens? | now it does: 60 of 64 flights, before 0 of 64. It finds out in flight how its camera sits and how much the lens bends ([how](43-ai-technology.md#a-lens-that-bends-lines)) |
+| What holds its speed back? | the 30 % stick limit, not its skill ([tried](43-ai-technology.md#what-limits-it-now)) |
 | What throws a trained network off? | late sticks, hardly anything else ([chart](#late-sticks)) |
 | Rules or network? | rules with memory lose the fewest flights; the network is faster on unknown courses ([chart](#gate-memory)) |
 | Can it find gates without a colour? | yes, after learning from drawn pictures only; with wind and a broken picture it is still weak ([table](#the-gate-eye)) |
@@ -86,11 +88,11 @@ Since 2026-12-30 both quads in the simulator come from their own blackbox logs. 
 |---|---|---|
 | Camera to browser | **59 ms** (47 to 78) | measured with a flashing square, 20 flashes |
 | AI looks and decides | 3 to 5 ms, gate eye 17 to 19 ms | measured in the page |
-| Waiting for the next line to the radio | up to 66 ms | about 15 lines a second |
+| Waiting for the script in the radio | up to 50 ms, 25 on average | the page sends 30 lines a second, EdgeTX runs the script every 50 ms |
 | Radio link | up to 4 ms | 250 packets a second |
 | Motors change speed | 24 to 40 ms | blackbox logs |
 
-Together 0.1 to 0.17 s on the real whoop. The longest avoidable part is the wait for the radio line.
+Together 0.1 to 0.17 s on the real whoop. The longest avoidable part is the wait for the script in the radio.
 
 ## Flown on real quads
 
@@ -117,7 +119,7 @@ The faults behind these numbers, each with its cause and what helped, are in [le
 | Test | What it proves |
 |---|---|
 | [`memory_test.py`](../site-tools/memory_test.py) `--compare --seeds 201-212` | the table behind the gate memory chart; `--kmh 20`, `--craft meteor`, `--pilot policy`, `--eye` for the others, `--draw` for the course from above |
-| [`place_test.py`](../site-tools/place_test.py) `--compare --seeds 21-32` | flying without a position: the table; `--wrong 1` with wrong assumptions about the quad, `--sense full` with a position, `--draw` for the picture |
+| [`place_test.py`](../site-tools/place_test.py) `--compare --seeds 21-32` | flying without a position: the table; `--wrong 1` with wrong assumptions about the quad, `--sense lens` with a bent picture, `--sense full` with a position, `--draw` for the picture |
 | [`gate_eye_test.py`](../site-tools/gate_eye_test.py) | page → pictures → labels; grey gates |
 | [`game_test.py`](../site-tools/game_test.py) | you, the AI and all networks on every course; practising |
 | [`update_test.py`](../site-tools/update_test.py) | radio files and quad settings: written, compared, taken back, and nothing broken when something goes wrong |
