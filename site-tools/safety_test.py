@@ -92,9 +92,9 @@ def second_lock():
     def no(body):
         try: L.to_radio(body); return False
         except ValueError: return True
-    check(no({'ail': 5, 'by': 'policy'}) and no({'ail': 5, 'by': 'object'}) and no({'ail': 5, 'by': 'marker', 'nobody': False}) and not got, 'a network, or following without the check for people: nothing is sent')
-    L.to_radio({'ail': 80, 'ele': -99, 'rud': 12.4, 'thr': 50, 'by': 'gate'}); L.to_radio({'ail': 4, 'by': 'object', 'nobody': True}); check(got == ['A,30,-30,12\n', 'A,4,0,0\n'], f'30 % at most and never throttle: {got}')
-    check(no({'ail': float('nan'), 'by': 'gate'}), 'a stick that is not a number: refused')
+    T = {'tested': True}; check(no({'ail': 5, 'by': 'policy', **T}) and no({'ail': 5, 'by': 'watch', **T}) and no({'ail': 5, 'by': 'object', **T}) and no({'ail': 5, 'by': 'gate', **T}) and no({'ail': 5, 'by': 'marker', 'nobody': False, **T}) and not got, 'a network, riding along, or flying without the check for people: nothing is sent'); check(no({'ail': 5, 'by': 'hold'}) and not got, 'a radio that was never tested: nothing is sent'); L.to_radio({'by': 'stop'}); check(got == ['A,0,0,0\n'], 'letting go always works'); got.clear()
+    L.to_radio({'ail': 80, 'ele': -99, 'rud': 12.4, 'thr': 50, 'by': 'gate', 'nobody': True, **T}); L.to_radio({'ail': 4, 'by': 'object', 'nobody': True, **T}); check(got == ['A,30,-30,12\n', 'A,4,0,0\n'], f'30 % at most and never throttle: {got}')
+    check(no({'ail': float('nan'), 'by': 'gate', 'nobody': True, **T}), 'a stick that is not a number: refused')
 
 
 async def real_radio(a, tmp):
@@ -119,7 +119,7 @@ async def real_radio(a, tmp):
                 b = await pw.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', f'--use-file-for-fake-video-capture={video}']); pg = await b.new_page(viewport={'width': 1440, 'height': 1600}); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
                 if a.leaflet: await pg.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
                 if a.ort: await pg.route('https://cdn.jsdelivr.net/npm/onnxruntime-web@*/dist/**', lambda r: r.fulfill(path=str(Path(a.ort) / r.request.url.split('/dist/')[1])))
-                await pg.goto('http://127.0.0.1:8137/'); await pg.wait_for_timeout(1500); await pg.click('#vbtn'); await pg.wait_for_timeout(2000); return b, pg
+                await pg.add_init_script("localStorage.setItem('bench', JSON.stringify({t: Date.now(), ok: true})); localStorage.setItem('profile', 'meteor')"); await pg.goto('http://127.0.0.1:8137/'); await pg.wait_for_timeout(1500); await pg.click('#vbtn'); await pg.wait_for_timeout(2000); return b, pg
             state = lambda pg: pg.evaluate("[COP.on, COP.state, COP.barred(), document.getElementById('aichain').innerText.replace(/\\s+/g, ' ')]")
             b, pg = await page(tmp / 'car.y4m')
             async def mark():
@@ -135,11 +135,20 @@ async def real_radio(a, tmp):
             await pg.evaluate("__who = 'person'"); await pg.wait_for_timeout(1200); lines(); await pg.wait_for_timeout(1000); st = await state(pg); L = lines()
             check(not st[0] and 'person' in st[1] and 'does not follow people' in st[3] and not L, f'a person comes into the box: stopped, nothing goes to the radio, the panel says why ({st[1]})')
             await pg.click('#aion'); await pg.wait_for_timeout(500); check(not (await state(pg))[0], 'Start alone does not bring it back: the object has to be marked again')
-            await mark(); await pg.wait_for_timeout(800); st = await state(pg); check(not st[0] and not lines(), 'marked again with the person still there: stops again')
+            await mark(); await pg.wait_for_timeout(1800); st = await state(pg); check(not st[0] and not any(any(l) for l in lines()), 'marked again with the person still there: stops again')
             await pg.evaluate("__who = 'nobody'"); await pg.evaluate("document.getElementById('aimode').value = 'marker'; document.getElementById('aimode').onchange(); COP.hsv = [0, 0.8, 0.78]; COP.setOn(true)"); await pg.wait_for_timeout(1200); st = await state(pg); L = lines(); check(st[0] and len(L) > 5, f'coloured marker, nobody near it: it steers ({len(L)} lines)')
             await pg.evaluate("__who = 'person'"); await pg.wait_for_timeout(1000); st = await state(pg); check(not st[0], 'somebody wears or carries the marker: stopped')
-            # a detection that hangs: the last "nobody" is too old after 2 s
-            await pg.evaluate("__who = 'nobody'"); await mark(); await pg.wait_for_timeout(1500); await pg.evaluate("() => { DETECT.look = () => new Promise(() => {}); }"); await pg.wait_for_timeout(2600); lines(); await pg.wait_for_timeout(800); check(not lines() and (await state(pg))[0], 'the detection hangs: after 2 s nothing goes to the radio any more')
+            # through gates: anybody in the picture counts
+            await pg.evaluate("() => { __who = 'nobody'; document.getElementById('aimode').value = 'gate'; document.getElementById('aimode').onchange(); COP.hsv = [0, 0.8, 0.78]; COP.setOn(true); }"); await pg.wait_for_timeout(1600); st = await state(pg); check(st[0] and st[2] == '', f'flying through gates, nobody in the picture: it may steer ({st[1]})')
+            await pg.evaluate("__who = 'person'"); await pg.wait_for_timeout(1200); st = await state(pg); check(not st[0] and 'somebody' in st[1], f'somebody comes into the picture: stopped ({st[1]})')
+            # a picture in which nobody could be seen is no proof that nobody is there. Noise and darkness are laid over the camera
+            for name, css in (('too dark', 'brightness(0.12)'), ('too noisy', None)):
+                await pg.evaluate("() => { __who = 'nobody'; const D = CanvasRenderingContext2D.prototype; if (D.__di) D.drawImage = D.__di; }"); await mark(); await pg.wait_for_timeout(1500)
+                await pg.evaluate("css => { const D = CanvasRenderingContext2D.prototype; D.__di = D.__di || D.drawImage; D.drawImage = function (v, ...a) { if (v !== document.getElementById('vid') || this.canvas.id) return D.__di.call(this, v, ...a); if (css) { const f = this.filter; this.filter = css; D.__di.call(this, v, ...a); this.filter = f; } else { D.__di.call(this, v, ...a); if (this.canvas.width >= 600) { const q = this.getImageData(0, 0, this.canvas.width, this.canvas.height), d = q.data; for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 300; d[i] += n; d[i + 1] += n; d[i + 2] += n; } this.putImageData(q, 0, 0); } } }; }", css)
+                await pg.wait_for_timeout(3200); lines(); await pg.wait_for_timeout(700); st = await state(pg); check(name in st[2] and not any(any(l) for l in lines()), f'picture {name}: nothing goes to the radio ({st[2]})')
+            await pg.evaluate("() => { const D = CanvasRenderingContext2D.prototype; D.drawImage = D.__di; }")
+            # a detection that hangs: the last "nobody" is too old after 2.5 s
+            await pg.evaluate("__who = 'nobody'"); await mark(); await pg.wait_for_timeout(1500); await pg.evaluate("() => { DETECT.look = () => new Promise(() => {}); }"); await pg.wait_for_timeout(3200); lines(); await pg.wait_for_timeout(800); check(not lines() and (await state(pg))[0], 'the detection hangs: after 2.5 s nothing goes to the radio any more')
             await pg.evaluate("COP.setOn(false)")
             if a.ort:                                               # trained networks: the one for the whoop (12 inputs, was not blocked before) and one of the simulator
                 for f in (ONNX, ROOT / 'ai/models/policy-late.onnx'):

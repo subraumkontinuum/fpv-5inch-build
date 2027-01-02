@@ -1,6 +1,6 @@
 # How the AI sees, remembers and learns
 
-What is behind the [AI control](34-ai-pilot.md), with the numbers. Everything was measured in simulators; on the real quad only the [delay](#delays-in-the-chain) and the [flight model](#the-flight-model) come from real flights.
+What is behind the [AI control](34-ai-pilot.md), with the numbers. Everything was measured in simulators; on the real quad only the [delay](#delays-in-the-chain), the [flight model](#the-flight-model) and the [stick curve](#what-a-stick-does) come from real flights.
 
 | Part | What it does | Number |
 |---|---|---|
@@ -97,7 +97,7 @@ The mark was set before the first flight: at least 48 of 60, otherwise it would 
 | A gate that moves by a few centimetres on the map while the quad flies through it was never "passed" | remembered on which side of the gate the quad was before |
 | The first test with a noisy picture was perfect, because the noise never reached the picture | the test now asks the page whether it knows the setting |
 
-**Not on the real quad yet, and not switched on there.** What is different in the room: pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
+**On the real quad it may watch, not steer** ([below](#riding-along)). What is different in the room: pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
 
 ### A lens that bends lines
 
@@ -114,6 +114,28 @@ FPV cameras bend straight lines; games do not. Choose *AI is told*: **with FPV l
 - **It keeps what it found out** for the next flight, until tilt or field of view are changed in the page.
 - **First guess:** straight for a game, 0.6 for an FPV camera.
 - The idea comes from [MonoRace](https://arxiv.org/abs/2601.15222), which corrects its camera from flight data afterwards, and [SkyDreamer](https://arxiv.org/abs/2510.14783), whose network works it out while flying.
+
+### Riding along
+
+Mode [Ride along](34-ai-pilot.md#ride-along): the pilot flies, the filter watches. New for the real whoop:
+
+- **Any size of frame.** It counts in frames, not in metres: a frame is always 2.9 wide inside, and gravity grows with it. So everything learned on the big gates holds for 70 cm.
+- **The sticks as they leave the radio** (CH1 to CH4, 20 times a second instead of 5), bent by [Betaflight's own curve](#what-a-stick-does).
+- **Only one frame:** after looking away it finds back to its place, and something of the same colour on the shelf cannot carry it off: no quad flies 5 m in a second.
+
+Flown by a stand-in pilot with unsteady hands in the simulator's room, one minute each, picture late, noisy and bent, attitude once a second:
+
+| | Beside the truth, half of the time | Sure of its place | While it is sure, 95 % | 1 s from the sticks alone |
+|---|---|---|---|---|
+| everything as assumed | 4 to 11 cm | 74 to 78 % of the time | 9 to 44 cm | 6 to 11 cm off |
+| thrust 15 % and tilt 12 % weaker, more delay, camera set wrong | 4 to 13 cm | 73 to 79 % | 18 to 32 cm | 10 to 21 cm off |
+| light draught and badly trimmed | 5 to 58 cm | 49 to 80 % | 8 to 54 cm | 13 to 56 cm off |
+
+- **It knows when it does not know.** Behind the frame it is soon metres off, in a draught up to 6 m, until it sees the frame again. But then it says so: *sure* means within 50 cm by its own reckoning. Steering may later only be allowed while it is sure.
+- **The only frame is never thrown away.** When the picture did not fit for a moment, the filter took the frame off its map, and too close to see it whole it could not learn it again: lost for up to 8 s in 5 of 15 rides. Now it doubts its own place instead: 0 of 12.
+- In the draught the stand-in pilot himself hits the frame or the wall in most rides. So for the first real ride: windows closed, quad trimmed.
+
+The same ride also runs over the way of the real quad, as camera picture and radio lines, and out of the recorded file ([`ride_test.py`](../site-tools/ride_test.py)). The next step is the real frame.
 
 ## The gate eye
 
@@ -215,6 +237,20 @@ A network can only be as good as the world it learned in. Until 2026-12-30 the w
 - **Thrust at speed:** props moving along their own axis grip less. This comes from the pitch of the props; the few fast climbs of the Velox agree (18 % less at about 3 m/s). For the whoop it is an estimate.
 - **Left out:** motor torque (the flight controller holds the nose, the model has turn rates), propwash, drag from measurements (the logs hold no speed).
 - **All four networks still fly every course without a touch** with the new model. They had trained with other weights and thrusts in every flight, which paid off here. In training these numbers now vary by up to 80 %, most where nothing was measured.
+
+### What a stick does
+
+Betaflight bends the sticks: in Angle mode the tilt follows the **rate curve** (`angle_limit` × rate / highest rate), and the throttle goes through `thr_mid` and `thr_hover`. The simulator and the first version of this page took a stick for its share of the tilt. Laid over 9 minutes of real flights of the Meteor75 ([`tools/stick_curve.py`](../tools/stick_curve.py)):
+
+| | Betaflight's curve | Straight line |
+|---|---|---|
+| tilt beside the measured one | **0.3 to 1.2°** | 2.1 to 3.4° |
+| turn rate | right to 2 % | |
+| 30 % stick | **4.0°** | 10.5° |
+
+- **For [Hold position](34-ai-pilot.md#hold-position) this was a mistake that only a real flight would have shown:** it would have asked for 6° and got 1.6°, far too little to stop a whoop. Now the page bends its wish back into the right stick, and the 30 % limit stays: so 4° is what it has.
+- The simulator's **room** uses the same curves, 35° and the 30 % limit; Hold position was tested again there.
+- The gate courses outdoors and Liftoff keep the straight line; networks and lap times come from there.
 
 ## What limits it now
 

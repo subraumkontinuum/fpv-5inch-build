@@ -60,7 +60,7 @@ Where a strong colour is possible, the colour stays the better choice. The eye i
 ![Left: lap times on the oval. Right: hold position, how far the whoop is away](images/results-laps-hold.png)
 
 - **Practising beats the network** since the gate memory: the rules pilot tries, keeps what was faster and clean, and ends at 26.3 s in Angle and 22.3 s in Acro after 10 to 12 tries. It depends on luck.
-- **Hold position** has a clear end: a strong draught pushed the whoop out after 37 s, and the page let go.
+- **Hold position** has a clear end: flown with the real Meteor75's 4° of tilt (30 % stick), a strong draught pushed it out after 13 s, and the page let go. In a light one it drifts up to 1 m ([numbers](34-ai-pilot.md#hold-position)).
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)
 

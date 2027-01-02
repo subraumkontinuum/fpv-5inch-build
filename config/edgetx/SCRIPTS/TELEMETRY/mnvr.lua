@@ -13,7 +13,8 @@
 --
 -- PC link (optional, radio SYS -> Hardware -> USB-VCP = LUA, tools/live_telemetry.py):
 --   radio -> PC, 5 per second:  T,<telemetry fields>  M,<state>,<sel>,<size>,<elapsed>,<total>,<sb>,<msg>
---                               K,<ail>,<ele>,<thr>,<rud>,<dial>,<sa>,<sb>,<sc>,<sd> (sticks %, dial GV1 %, switches -1/0/1)
+--               20 per second:  K,<ail>,<ele>,<thr>,<rud>,<dial>,<sa>,<sb>,<sc>,<sd>,<ch1>,<ch2>,<ch3>,<ch4>
+--                               (sticks %, dial GV1 %, switches -1/0/1, then what the radio sends: CH1 to CH4 in %, with dial, manoeuvre and AI)
 --   PC -> radio:  H (heartbeat, every 0.2 s)  S,<n>,<size> (start)  R (record macro)  X (stop)
 --                 A,<ail>,<ele>,<rud> (AI copilot, % stick, at most AIMAX; only while SB is down and no manoeuvre
 --                 runs; zero when no A line came for 0.3 s; added through the same L15 gate, so any stick ends it)
@@ -87,7 +88,7 @@ local rec, recLast = {}, 0
 local lastSB = nil
 local cmd = { 0, 0, 0 }
 local pcSeen, fromPC, recPC = -1000, false, false
-local lastTx, ids, idsT = 0, {}, -1000
+local lastTx, lastK, ids, idsT = 0, 0, {}, -1000
 local SENS = { 'RxBt', 'Curr', 'Capa', 'Bat%', 'RQly', '1RSS', '2RSS', 'RSNR', 'TPWR', 'TQly',
                'GPS', 'Sats', 'GSpd', 'Hdg', 'Alt', 'VSpd', 'Ptch', 'Roll', 'Yaw', 'FM' }
 
@@ -276,8 +277,8 @@ local function pos(k) local v = gv0(k) return v > 512 and 1 or (v < -512 and -1 
 local function pct(k) return math.floor(gv0(k) * 100 / 1024 + 0.5) end
 local function sticksLine()
   local dial = model.getGlobalVariable and model.getGlobalVariable(0, 0) or 0
-  return string.format('K,%d,%d,%d,%d,%d,%d,%d,%d,%d\n', pct('ail'), pct('ele'), pct('thr'), pct('rud'), dial or 0,
-    pos('sa'), pos('sb'), pos('sc'), pos('sd'))
+  return string.format('K,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n', pct('ail'), pct('ele'), pct('thr'), pct('rud'), dial or 0,
+    pos('sa'), pos('sb'), pos('sc'), pos('sd'), pct('ch1'), pct('ch2'), pct('ch3'), pct('ch4'))
 end
 
 local function telemetryLine()
@@ -339,8 +340,8 @@ local function pcIO(now, sb)
     local sbp = sb > 512 and 1 or (sb > -512 and 0 or -1)
     serialWrite(telemetryLine())
     serialWrite(string.format('M,%s,%d,%d,%d,%d,%d,%s\n', state, sel, size, e, total or 0, sbp, (string.gsub(msg, ',', ' '))))
-    serialWrite(sticksLine())
   end
+  if now - lastK >= 5 then lastK = now; serialWrite(sticksLine()) end      -- the page follows the quad with these
 end
 
 -- The model says the flight mode of the SB position. This compares it with the mode the quad reports (sensor FM) and

@@ -82,7 +82,7 @@ async def main(a):
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
             if serial:
-                await pg.add_init_script(FAKE_SERIAL)
+                await pg.add_init_script(FAKE_SERIAL); await pg.add_init_script("localStorage.setItem('bench', JSON.stringify({t: Date.now(), ok: true})); localStorage.setItem('profile', 'meteor')")          # the radio test is passed
             if a.leaflet:
                 await pg.route('https://unpkg.com/leaflet@1.9.4/dist/**', lambda r: r.fulfill(path=str(Path(a.leaflet) / r.request.url.split('/dist/')[1])))
             if a.ort:
@@ -139,11 +139,11 @@ async def main(a):
 
         # 3: output to the radio over Web Serial (A lines), and the policy.onnx
         b, pg, errs = await page(tmp / 'gate.y4m', serial=True)
-        await pg.click('#usbbtn'); await pg.click('#vbtn'); await pg.wait_for_timeout(2000)
+        await pg.click('#usbbtn'); await pg.click('#vbtn'); await pg.wait_for_timeout(2000); await pg.evaluate("() => { DETECT.fit = async () => {}; DETECT.names = ['person', 'car']; DETECT.look = async () => ({dets: [], ms: 5}); }")          # the detection is a stand-in: nobody there
         await pg.evaluate("COP.hsv = [327, 0.76, 1]; document.getElementById('aion').disabled = false")
-        await pg.select_option('#aimode', 'gate'); await pg.click('#aion'); await pg.check('#aisend'); await pg.wait_for_timeout(1200)
+        await pg.select_option('#aimode', 'gate'); await pg.click('#aion'); await pg.check('#aisend'); await pg.wait_for_timeout(2500)
         lines = [l for l in await pg.evaluate("window.__tx.join('').split('\\n')") if l.startswith('A,')]
-        check(len(lines) >= 5 and all(len(l.split(',')) == 4 for l in lines), f'A lines to the radio: {len(lines)}, e.g. {lines[-1] if lines else None}')
+        check(len(lines) >= 5 and any(l != 'A,0,0,0' for l in lines) and all(len(l.split(',')) == 4 for l in lines), f'A lines to the radio: {len(lines)}, e.g. {lines[-1] if lines else None}')
         # a real quad gets 30 % at most, even if the slider and the answer of the last simulator flight say more
         await pg.evaluate("() => { const e = document.getElementById('aimax'); e.max = 100; e.value = 100; COP.bridge = {max: 60}; document.getElementById('aigain').value = 20; document.getElementById('aispd').value = 40; window.__tx.length = 0; }"); await pg.wait_for_timeout(1200)
         big = [max(abs(int(v)) for v in l.split(',')[1:4]) for l in await pg.evaluate("window.__tx.join('').split('\\n')") if re.fullmatch(r'A,-?\d+,-?\d+,-?\d+', l)]

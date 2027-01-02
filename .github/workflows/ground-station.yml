@@ -1,6 +1,6 @@
 name: Ground station
 
-# The page in a headless browser: takes up to an hour, so only when the page, the AI or their tests change
+# The page in a headless browser, in parts side by side: one after the other it would take an hour. Only when the page, the AI or their tests change
 on:
   push:
     paths: ['tools/**', 'ai/**', 'site-tools/**', '!site-tools/diagrams/**', 'config/edgetx/**', '.github/workflows/ground-station.yml']
@@ -16,8 +16,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ground-station:
+  test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # copilot, radio output, control API and MCP server, foreign web pages, networks and people against a real radio, the radio test with broken radios, SD card and quad as stand-ins, DJI stream, detection
+          - name: Page and safety net
+            more: true
+            tests: page_test api_test safety_test bench_test update_test detect_test
+          # closed loop, courses it has never seen, room with draught, RaceGOW tracks and gyro over USB
+          - name: Flying by the picture
+            tests: closed_loop_test memory_test hold_test tracks_test
+          # no position from the simulator, wrong assumptions, analog picture
+          - name: Own place
+            tests: place_test
+          - name: Ride along
+            tests: ride_test
+          # pictures that label themselves, gates without a colour; the small picture moves in every setup
+          - name: Gate eye and picture
+            tests: gate_eye_test sees_test
+          - name: Simulator, pilot
+            tests: game_test
+            args: --part hand
+          # rules and trained networks on all courses
+          - name: Simulator, AI flights 1/3
+            tests: game_test
+            args: --part fly:1/3
+          - name: Simulator, AI flights 2/3
+            tests: game_test
+            args: --part fly:2/3
+          - name: Simulator, AI flights 3/3
+            tests: game_test
+            args: --part fly:3/3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +59,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Is the page built from its parts?
+        run: python site-tools/build_page.py --check
       - name: Install
         run: |
           pip install playwright pillow numpy onnxruntime mcp
@@ -33,34 +68,19 @@ jobs:
           mkdir -p /tmp/npm && cd /tmp/npm
           npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 >/dev/null
           mkdir leaflet ort && tar xzf leaflet-1.9.4.tgz -C leaflet && tar xzf onnxruntime-web-1.31.1.tgz -C ort
-      - name: Page in a headless browser (copilot, radio output, policy.onnx)
-        run: python site-tools/page_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: Control API and MCP server
-        run: python site-tools/api_test.py --leaflet /tmp/npm/leaflet/package/dist
-      - name: Safety net (foreign web pages, devices without the key, networks and people against a real radio)
+      - name: Install what video, speech and detection need
+        if: matrix.more
         run: |
-          pip install pyserial opencv-python-headless
-          python site-tools/safety_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: The page flies through gates (closed loop)
-        run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
-      - name: Gate memory (courses it has never seen, wind, broken and late picture)
-        run: python site-tools/memory_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: Own place from the picture (no position from the simulator, wrong assumptions, analog picture)
-        run: python site-tools/place_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: Gate eye (pictures from the game window label themselves, gates without a colour)
-        run: python site-tools/gate_eye_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: Update tab (SD card and quad as stand-ins)
-        run: sudo apt-get install -y -qq espeak-ng && pip install pyyaml && python site-tools/update_test.py --leaflet /tmp/npm/leaflet/package/dist
-      - name: DJI stream, object detection, video analysis, list of flights
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          pip install pyserial pyyaml opencv-python-headless
+          python tools/get_models.py
+      - name: Test
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install opencv-python-headless && python tools/get_models.py
-          python site-tools/detect_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: What the AI sees (the small picture moves in every setup)
-        run: python site-tools/sees_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
-      - name: RaceGOW tracks, track files, gyro over USB
-        run: python site-tools/tracks_test.py --leaflet /tmp/npm/leaflet/package/dist
-      - name: Hold position (room with draught, late noisy picture, camera and radio path)
-        run: python site-tools/hold_test.py --leaflet /tmp/npm/leaflet/package/dist
-      # the longest one (25 minutes and more) comes last, so that anything else shows up early
-      - name: Built-in simulator (pilot, handover, practising, rules and trained network on all courses)
-        run: python site-tools/game_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
+          failed=""
+          for t in ${{ matrix.tests }}; do
+            echo "::group::$t"
+            ort=""; grep -q -- "'--ort'" site-tools/$t.py && ort="--ort /tmp/npm/ort/package/dist"
+            python site-tools/$t.py --leaflet /tmp/npm/leaflet/package/dist $ort ${{ matrix.args }} || failed="$failed $t"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }

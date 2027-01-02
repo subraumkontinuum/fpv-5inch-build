@@ -2,6 +2,10 @@
 # the radio or the quad, and says what is new. "hash" is worked out from the files: when a file changes, site-tools/update_package.py --check fails until there is a new entry.
 # New entry: change the files, then  python site-tools/update_package.py --new radio "what is new"   (or a quad's id from quads.yml)
 radio:
+  - version: 2027.01.02
+    hash: '39448808eb78'
+    changes:
+      - "Stick lines 20 times a second, with what really leaves the radio (CH1 to CH4): needed by Ride along and by the radio test of the page"
   - version: 2026.12.31
     hash: '0d067cb091b3'
     changes:

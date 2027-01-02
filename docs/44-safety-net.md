@@ -24,9 +24,14 @@ Every lock of this project in one place: what it does, where it sits, which test
 | **Throttle is yours.** The line to the radio has no field for it | page, Python, radio | [`safety_test.py`](../site-tools/safety_test.py) |
 | **30 % stick at most**, cut off three times. More exists only in the built-in simulator | page, Python, radio | [`page_test.py`](../site-tools/page_test.py), [`safety_test.py`](../site-tools/safety_test.py) |
 | No command for **0.3 s** = no steering. Picture stands still for 1 s (Hold position 0.3 s) = no steering | radio, page | [`mnvr_test.lua`](../site-tools/mnvr_test.lua), [`hold_test.py`](../site-tools/hold_test.py) |
+| **No stick before the radio test:** SB, sticks, 30 % and silence have to stop the AI, measured at the radio's own output. Again after 30 days | page, Python | [`bench_test.py`](../site-tools/bench_test.py), with eight broken radios |
+| **Ride along cannot steer**, not even with *Steer for real* ticked and SB down | page, Python | [`ride_test.py`](../site-tools/ride_test.py) |
 | **Hold position:** at most 6° of tilt, no yaw, lets go when it does not recognise the place | page | [`hold_test.py`](../site-tools/hold_test.py) |
 | **Trained networks steer in simulators only**, whatever file is loaded. With a real radio they only show what they would do | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
-| **It does not follow people.** Before and while it follows an object or a marker, the [object detection](40-object-detection.md) looks whether a person is in or at the box. Yes: it stops, the object has to be marked again. No fresh answer for 2 s: nothing is steered | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+| **It does not follow people.** Before and while it follows an object or a marker, the [object detection](40-object-detection.md) looks whether a person is in or at the box. Yes: it stops, the object has to be marked again | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+
+| **No gate flying with people:** somebody in the picture, at least 12 % as tall as it → it stops, **Start** again when nobody is there | page, Python | the same |
+| **No check, no steering:** no fresh answer for 2.5 s, too dark, too noisy, no detection model | page, Python | the same |
 
 ### Who may give commands
 
@@ -52,16 +57,32 @@ An LLM can press Start. *Steer for real* and SB stay yours; while both are on, i
 
 ## What it does not catch
 
-- **People next to the box.** The check covers what is followed, not the way there. Flying through gates looks for nobody at all.
-- **People the detection does not see:** far away, from above, in the dark, in a noisy analog picture, half hidden. Tried with one sharp photo (four people, four found), not with the whoop's camera. People inside a car are never seen: **follow toy cars, not traffic.**
-- **30 % is not harmless.** On the Meteor75 it is about 10° of tilt, after two seconds that is 3 to 4 m/s.
+- **People the camera does not see:** beside the quad, behind it, coming around the corner.
+- **People the detection does not see.** In sharp pictures it misses 1 or 2 of 100, in noisy ones more ([table](#how-well-it-sees-people)); far away, from above and half hidden more still. Not tried with the whoop's own camera. People inside a car are never seen: **follow toy cars, not traffic.**
+- **Following an object** looks at the box, not at the way there. **Hold position** looks for nobody: it stays where it is.
+- **30 % is not harmless.** On the Meteor75 it is about 4° of tilt ([measured](43-ai-technology.md#what-a-stick-does)); after two seconds that is more than 1 m/s.
 - **The key is sent without encryption.** Fine in your own Wi-Fi, never on a public one and never through the internet. Whoever has it can read the position of the quad.
 - **A foreign picture.** While the DJI stream is on, another device in the Wi-Fi could send its own picture instead. The newest sender wins; the page shows its address.
 - **A program with a shell on this PC** can pretend to be the page. Let an LLM agent run on another machine or in a container.
 
+### How well it sees people
+
+The first version would have missed most people in a noisy analog picture and said "nobody there". Measured on 128 labelled photos ([COCO](https://github.com/ultralytics/assets/releases), 153 people at least 12 % as tall as the picture), made soft, noisy and moving like the picture of a whoop:
+
+| Picture | First version | **Now** |
+|---|---|---|
+| soft, no noise | 98 of 100 | **98 of 100** |
+| light noise | 64 | **92** |
+| strong noise | 17 | **88** |
+| dark, light noise | 0 to 3 | **77**; darker than that it refuses |
+
+It now looks at two pictures each time: four in a row laid over each other, which takes the noise away, and the newest one, softened, for when things move. And it measures noise and light itself: too much or too little of it, and it says so instead of "nobody". The price: in 5 to 7 of 67 pictures without people it sees one. A coat on a hook can stop it. For gate flying, where it looks at the whole picture, it has to be a little surer: 97, 88, 86 and 73 of 100.
+
+The network has learned from photos like these, so expect a little less in your room. That is why the test with [somebody in front of the whoop](26-roadmap.md#2-ai-on-the-meteor75) comes first.
+
 ## What only the pilot can do
 
-1. Props off for everything on the bench. The [three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight) before the AI steers for the first time.
+1. Props off for everything on the bench, the battery out for the [radio test](34-ai-pilot.md#the-radio-test). The [three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight) before the AI steers for the first time.
 2. Look around: nobody in the way, height and room, the quad in sight.
 3. Hand on SB as long as the AI steers. In doubt SB up, then SA.
 4. Keep to the [rules](02-regulations.md): VTX at 25 mW, 5" quads far from people.
@@ -90,6 +111,9 @@ Nothing here is forgotten or still to come.
 |---|---|
 | *looking whether a person is in the box* | wait, the first time it loads the model (10 MB) |
 | *no check for people: …* | the reason stands behind it: no internet, no model file, or a model that does not know people. Choose **COCO** under [detection](40-object-detection.md#detection-in-the-live-picture) |
+| *too dark*, *the picture is too noisy* | more light; fly closer, other channel or antenna. It does not steer blind |
+| *first the radio test, it takes a minute* | press **Test**, battery out of the quad ([what it does](34-ai-pilot.md#the-radio-test)) |
+| *stopped: somebody is in the picture* | leave the picture, **Start** again. Nobody there? Something looks like a person: move it, or turn the quad |
 | *the check for people takes too long* | Chrome with the graphics card; close other programs |
 | *stopped: a person is in the box* | mark the object again when nobody is near it, draw the box tighter |
 | *trained networks steer in simulators only* | choose **Fly through gates** |

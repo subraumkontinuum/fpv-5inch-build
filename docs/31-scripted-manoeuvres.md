@@ -204,7 +204,7 @@ flowchart LR
 | L14 | GV7 > 0 and sticks centred |
 | L15 | SB down and L14, **no duration** (an EdgeTX duration keeps a switch on for at least that long) |
 | Mixes | CH1, CH2, CH4 each get an `ADD` line "Mnvr" with weight GV4/5/6, active on L15; the stick line stays |
-| PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) `M,state,sel,size,elapsed,total,sb,msg` and `K,ail,ele,thr,rud,dial,sa,sb,sc,sd` (sticks in %, dial GV1 in %, switches −1/0/1). PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
+| PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) `M,state,sel,size,elapsed,total,sb,msg`; 20×/s `K,ail,ele,thr,rud,dial,sa,sb,sc,sd,ch1,ch2,ch3,ch4` (the last four: what the radio sends, in %; sticks in %, dial GV1 in %, switches −1/0/1). PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
 
 Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); the script is plain Lua and can be read and changed in any editor.
 

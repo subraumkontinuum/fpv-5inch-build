@@ -242,6 +242,7 @@ First look: [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fp
 | "Failed to open serial port", no mark | Another program holds it: Betaflight App, EdgeTX Companion, slicers (Cura and PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, another tab of this page. Close them, also in the tray, replug the radio. Use Chrome or Edge, not Opera, Vivaldi or Brave |
 | Pocket not in the list | Choose **USB Serial (VCP)** on the radio (Joystick and Storage have no port); try another cable. The quad on USB looks almost the same (also 0483:5740): unplug it |
 | Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen |
+| *Ride along* says "five times a second", or the radio test wants a newer script | `mnvr.lua` is older than 2027-01-02: [Update tab](#update-radio-and-quads-from-the-browser) |
 | SB arrives, sticks and other switches stand still | old `mnvr.lua` on the radio: copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac`, restart |
 | "no flight values" | the quad is off or not bound |
 
@@ -270,7 +271,7 @@ Undo: uninstall the device in the Device Manager with *remove driver*, replug. T
 | [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log; without a source only the page |
 | `tools/Ground station.bat` | double-click: the page with the DJI stream ready, needs only Python |
 | [`tools/rtmp_server.py`](../tools/rtmp_server.py), [`tools/detect.py`](../tools/detect.py) | [DJI stream and object detection](40-object-detection.md#files) |
-| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
+| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page, one single file. It is built from [`tools/page/`](../tools/page): change a part there, then `python site-tools/build_page.py` |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
 

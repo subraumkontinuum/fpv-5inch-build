@@ -123,10 +123,11 @@ def parse_line(line):
                     state['track_n'] += 1
                     del state['track'][:-2000]
     elif f[0] == 'K' and len(f) >= 10:
-        v = [num(x) for x in f[1:10]]
+        v = [num(x) for x in f[1:14]]
         with lock:
             state['sticks'] = {'ail': v[0], 'ele': v[1], 'thr': v[2], 'rud': v[3], 'dial': v[4],
-                               'sa': v[5], 'sb': v[6], 'sc': v[7], 'sd': v[8], 't': time.time()}
+                               'sa': v[5], 'sb': v[6], 'sc': v[7], 'sd': v[8], 't': time.time(),
+                               'out': v[9:13] if len(v) == 13 and None not in v[9:13] else None}       # CH1 to CH4 as they leave the radio
     elif f[0] == 'M' and len(f) >= 8:
         with lock:
             state['mnvr'] = {'state': f[1], 'sel': num(f[2]), 'size': num(f[3]), 'elapsed': num(f[4]),
@@ -234,8 +235,12 @@ def to_radio(body):
     by = body.get('by')
     if by == 'policy':
         raise ValueError('a trained network steers in simulators only')
-    if by in ('object', 'marker') and body.get('nobody') is not True:
-        raise ValueError('no steering without the check that nobody is in the box')
+    if by == 'watch':
+        raise ValueError('riding along only watches')
+    if by in ('object', 'marker', 'gate') and body.get('nobody') is not True:
+        raise ValueError('no steering without the check that nobody is there')
+    if by != 'stop' and body.get('tested') is not True:
+        raise ValueError('first the radio test in the page')
     ail, ele, rud = (max(-AIMAX, min(AIMAX, int(round(float(body.get(k) or 0))))) for k in ('ail', 'ele', 'rud'))
     ok = send('A,%d,%d,%d\n' % (ail, ele, rud))                        # mnvr.lua adds it while SB is down. Never throttle
     return {'ok': ok, 'bridge': {'active': ok, 'rud': rud, 'ele': ele, 'why': 'sent to the radio (SB down to steer)'}}

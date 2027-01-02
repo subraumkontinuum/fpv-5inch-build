@@ -182,7 +182,7 @@ Where a strong colour is possible, the colour stays the better choice. The eye i
 ![Left: lap times on the oval. Right: hold position, how far the whoop is away](images/results-laps-hold.png)
 
 - **Practising beats the network** since the gate memory: the rules pilot tries, keeps what was faster and clean, and ends at 26.3 s in Angle and 22.3 s in Acro after 10 to 12 tries. It depends on luck.
-- **Hold position** has a clear end: a strong draught pushed the whoop out after 37 s, and the page let go.
+- **Hold position** has a clear end: flown with the real Meteor75's 4° of tilt (30 % stick), a strong draught pushed it out after 13 s, and the page let go. In a light one it drifts up to 1 m ([numbers](34-ai-pilot.md#hold-position)).
 
 ![Practising: lap time over the tries](images/ground-station-practise.png)
 
@@ -394,9 +394,9 @@ flowchart LR
 
 | | Session | Where | Time | Done when |
 |---|---|---|---|---|
-| **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
+| **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off. Then the [radio test](34-ai-pilot.md#the-radio-test), battery out | desk | 20 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed"; eight green lines |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
-| 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
+| 3 | [Ride along](34-ai-pilot.md#ride-along) through one cardboard frame, recorded | room | 1 h | "Good ride", and the file to look at |
 | 4 | [Liftoff with the gate memory](#3-liftoff): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
@@ -423,14 +423,16 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 
 - [x] Three gaps in the safety net closed: foreign web pages, networks on a real quad, people in the box (2027-01-02, [what it is](44-safety-net.md))
 - [ ] **Does the detection see people in the whoop's own picture?** Somebody stands 2, 5 and 10 m in front of the whoop on the table, props off, draw a box around them with *Steer for real* on: it has to stop each time. Until then only toy cars, and nobody in the room
-- [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
+- [ ] **[Radio test](34-ai-pilot.md#the-radio-test)** with the real Pocket, battery out; then the **Camera test** with the Skydroid picture, props off, SA up
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
 - [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](43-ai-technology.md#own-place-from-the-picture))
-- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
+- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand with [Ride along](34-ai-pilot.md#ride-along), **Record this ride**, and look at the file together. Only then steering
 - [x] The lens of the real camera bends lines: the filter finds out by itself how much (2027-01-01, [numbers](43-ai-technology.md#a-lens-that-bends-lines))
-- [ ] For that the page needs: filter in watching mode with the Pocket's sticks
+- [x] For that the page needed: the filter in watching mode with the Pocket's sticks, and a recorder (2027-01-02, [numbers](43-ai-technology.md#riding-along))
+- [x] Sticks bent like Betaflight does, checked in the real logs: 30 % stick is 4° of tilt, not 10° ([what a stick does](43-ai-technology.md#what-a-stick-does))
+- [x] The check for people sees them in noisy and dark pictures too, or says that it cannot ([numbers](44-safety-net.md#how-well-it-sees-people))
 - [ ] Option: a flow sensor of 1.5 g, so that Betaflight 2026.12 holds the position by itself ([why](43-ai-technology.md#what-limits-it-now)). First check with the real board: serial port, weight, firmware
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](43-ai-technology.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
@@ -2000,7 +2002,7 @@ All with **props off**. Done on this quad on 2026-12-29; for a new one or after 
 |---|---|---|
 | Modes | ARM on SA; Angle / Acro / Angle on SB; turtle SC middle, beeper SC 2000 and SD | same layout as the 5" quads, plus Acro. On the factory modes one end of SB is Acro: do not fly on them |
 | Air mode | only in Acro | tame take-off and landing in Angle, control at zero throttle in Acro |
-| Angle limit | 35° | calm indoors |
+| Angle limit | 35° | calm indoors. Full stick only: the rate curve bends it, half stick is about 10°, 30 % about 4° ([measured](43-ai-technology.md#what-a-stick-does)) |
 | Telemetry | on (factory: off) | without it no battery callout on the radio |
 | Failsafe | `DROP` after 1 s | no GPS: motors off |
 | Battery | warning 3.50 V, minimum 3.30 V, max 4.40 V | the pack sags little in hover, 3.5 V is already nearly empty |
@@ -2855,7 +2857,7 @@ flowchart LR
 | L14 | GV7 > 0 and sticks centred |
 | L15 | SB down and L14, **no duration** (an EdgeTX duration keeps a switch on for at least that long) |
 | Mixes | CH1, CH2, CH4 each get an `ADD` line "Mnvr" with weight GV4/5/6, active on L15; the stick line stays |
-| PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) `M,state,sel,size,elapsed,total,sb,msg` and `K,ail,ele,thr,rud,dial,sa,sb,sc,sd` (sticks in %, dial GV1 in %, switches −1/0/1). PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
+| PC link | USB-VCP = LUA. Radio → PC 5×/s: `T,…` telemetry (20 sensors, empty = not discovered) `M,state,sel,size,elapsed,total,sb,msg`; 20×/s `K,ail,ele,thr,rud,dial,sa,sb,sc,sd,ch1,ch2,ch3,ch4` (the last four: what the radio sends, in %; sticks in %, dial GV1 in %, switches −1/0/1). PC → radio: `H` heartbeat, `S,n,size` start, `R` record, `X` stop |
 
 Everything is written by [`site-tools/edgetx_models.py`](../site-tools/edgetx_models.py); the script is plain Lua and can be read and changed in any editor.
 
@@ -3637,6 +3639,7 @@ First look: [`tools/Check COM ports.bat`](https://github.com/subraumkontinuum/fp
 | "Failed to open serial port", no mark | Another program holds it: Betaflight App, EdgeTX Companion, slicers (Cura and PrusaSlicer scan all ports), Arduino IDE, an old `live_telemetry.py`, another tab of this page. Close them, also in the tray, replug the radio. Use Chrome or Edge, not Opera, Vivaldi or Brave |
 | Pocket not in the list | Choose **USB Serial (VCP)** on the radio (Joystick and Storage have no port); try another cable. The quad on USB looks almost the same (also 0483:5740): unplug it |
 | Port opens, no data | USB-VCP on the radio = LUA or Telemetry Mirror; with LUA the model needs the manoeuvre script on a telemetry screen |
+| *Ride along* says "five times a second", or the radio test wants a newer script | `mnvr.lua` is older than 2027-01-02: [Update tab](#update-radio-and-quads-from-the-browser) |
 | SB arrives, sticks and other switches stand still | old `mnvr.lua` on the radio: copy the current one to `SCRIPTS/TELEMETRY/`, delete `mnvr.luac`, restart |
 | "no flight values" | the quad is off or not bound |
 
@@ -3665,7 +3668,7 @@ Undo: uninstall the device in the Device Manager with *remove driver*, replug. T
 | [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log; without a source only the page |
 | `tools/Ground station.bat` | double-click: the page with the DJI stream ready, needs only Python |
 | [`tools/rtmp_server.py`](../tools/rtmp_server.py), [`tools/detect.py`](../tools/detect.py) | [DJI stream and object detection](40-object-detection.md#files) |
-| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page: change layout or colours here without touching the Python |
+| [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page, one single file. It is built from [`tools/page/`](../tools/page): change a part there, then `python site-tools/build_page.py` |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |
 | [`tools/fpv_view.py`](../tools/fpv_view.py) | FPV picture alone in an OpenCV window (snapshots) |
 
@@ -3705,7 +3708,7 @@ The AI steers at most 30 % (60 % if you allow it below), and a stick you move is
 | Setting | Choices |
 |---|---|
 | **AI pilot** | *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](43-ai-technology.md#the-networks)). It needs the internet once |
-| **Course** | four in a row, slalom, up and down, oval, race track; **unknown course**: ten gates, thrown differently every time; **room** to [hold the position](34-ai-pilot.md#hold-position), a whoop 2 m in front of a shelf with draught, trim error and a noisy picture 166 ms late; [cube](#the-cube); [RaceGOW tracks](#racegow-tracks) |
+| **Course** | four in a row, slalom, up and down, oval, race track; **unknown course**: ten gates, thrown differently every time; **room** to fly through one frame while the AI [rides along](34-ai-pilot.md#ride-along), or to [hold the position](34-ai-pilot.md#hold-position), a whoop 2 m in front of a shelf with draught, trim error and a noisy picture 166 ms late; [cube](#the-cube); [RaceGOW tracks](#racegow-tracks) |
 | **Craft**, **flight mode** | Velox or Meteor75, Angle or Acro. Thrust, motor lag and battery sag were [measured in their own flights](43-ai-technology.md#the-flight-model) |
 | **Gates**, **light** | orange, pink, blue; day, evening, overcast |
 | **AI delay** | 66 to 200 ms: the AI's sticks arrive later, as with a game in another window ([why](43-ai-technology.md#late-sticks)) |
@@ -4091,6 +4094,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 | **Copilot** (rules) | flies through gates, after a colour or after an object you mark; gets faster by [practising](41-simulator.md#the-ai-practises) | everywhere |
 | **Hold position** (rules) | keeps the quad in place from the picture alone | simulator; real quad after [three tests](#three-tests-before-the-first-real-flight) |
 | **Trained network** | learned to fly from a teacher, sees only the gate colour | simulators only |
+| **Ride along** | watches while you fly and says where it believes to be; cannot steer | simulator and real quad ([how](#ride-along)) |
 | **LLM** | gives orders (follow this, fly that manoeuvre, stop), never touches the sticks | [over MCP](#an-llm-on-top) |
 
 **Goal:** the Meteor75 flies laps through gates on its own, and the pilot can take over at any moment. The idea comes from [Saqoosha (tAInyPilot)](https://www.youtube.com/@saqoosha), whose AI whoop races a human.
@@ -4100,7 +4104,8 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 - The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. The page, the bridge to Liftoff and the script in the radio each cut it off there. Only inside the built-in simulator it may have more: 60 % if you [choose it](41-simulator.md#settings), full sticks on the pipe courses.
 - **Throttle is the pilot's** on a real quad. In a simulator the AI may fly it too; moving the throttle stick or SB up takes it back.
 - An axis you move more than 25 % is yours alone until it is back in the middle for 0.5 s. No command for 0.3 s = no steering.
-- Trained networks never steer a real quad, and the AI does not follow people: on a real picture it looks first, and all the time, whether a person is in the box.
+- No stick goes to a real quad before the [radio test](#the-radio-test) was passed.
+- Trained networks never steer a real quad. The AI does not follow people, and it does not fly gates while somebody is in the picture: on a real picture it looks first, and all the time.
 - Indoors with the 28 g whoop first; never with the 5" quads.
 
 Every lock, where it sits, how it is tested and what it does not catch: **[safety net](44-safety-net.md)**.
@@ -4123,6 +4128,7 @@ Every lock, where it sits, how it is tested and what it does not catch: **[safet
 | **Follow an object** | follows the look of what you marked (an RC car) and keeps it as big as it was; stops when a person is in the box | the picture with the box |
 | **Trained network** | a [network](43-ai-technology.md#the-networks) that learned to fly; counts the gates to know which one is next | only the 64 × 48 points the network gets |
 | **Hold position** | keeps the quad where it is ([below](#hold-position)); the throttle stays with you | the spots it holds on to |
+| **Ride along** | you fly, it only watches ([below](#ride-along)) | the camera picture; blue: where it expects the frame |
 | [RaceGOW tracks](41-simulator.md#racegow-tracks) | follows a line; does not look at the picture | its map from where the quad is |
 
 ![AI following a toy car marked with a box (test picture)](images/ground-station-ai-copilot.png)
@@ -4151,7 +4157,7 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 | Rule | |
 |---|---|
 | Throttle | always yours. The line below the picture says *a bit high* or *a bit low* |
-| Tilt | at most 6°, no yaw |
+| Tilt | at most 6°, no yaw. On the Meteor75 30 % stick makes about 4° of it ([why](43-ai-technology.md#what-a-stick-does)) |
 | A stick you move | takes over at once. Let go and it stops the quad and holds the new place |
 | It lets go by itself | no picture for 0.3 s, the place not recognised for 0.7 s, too little to see, more than 1.2 m away. Then SB back and on again |
 
@@ -4165,30 +4171,73 @@ Against drifting indoors: the page remembers the picture at the moment you hand 
 
 | Test in the simulator, 60 s, 2 m from the shelf | At most away | Mostly |
 |---|---|---|
-| without the AI | 1 m after a few seconds, then the wall | |
-| light draught, picture and sticks 166 ms late | 39 cm | 16 cm |
-| 200 ms late, three different runs | 32 cm | 15 cm |
-| 100 ms late | 15 cm | 7 cm |
-| strong draught | pushed out after 37 s, let go | 27 cm |
-| handed over at 1.1 to 1.6 m/s, 20 random starts, room to stop | 39 cm | |
+| without the AI | 3 m in 6 s, then the wall | |
+| light draught, picture and sticks 166 ms late | 36 cm | 16 cm |
+| 200 ms late, three different runs | 34, 63 and 104 cm | 15 to 36 cm |
+| 100 ms late | 26 cm | 11 cm |
+| strong draught | pushed out after 13 s, let go | |
 
-**Hand over slowly, or with 3 m of free space.** It may lean 6° at most, so it brakes gently: from 2.3 m/s it needs about 2.5 m to stop. In the simulator it slid into the wall when there was less room than that. Between furniture stop the whoop yourself first, then flip SB.
+Since 2027-01-02 the room flies like the real Meteor75: Betaflight's stick curve, its 35° and the 30 % limit.
+
+**Hand over slowly, or with 3 m of free space.** It leans about 4° at most, so it brakes gently: from 1 m/s it needs about 1 m to stop, from 2 m/s more than 3 m.
+
+**4° are its limit, not the software.** That is a push of 0.7 m/s², and a light draught with a badly trimmed quad comes close to it. Calculated for 600 such minutes: in one of six it drifts more than 50 cm away, in one of fifty more than 1.2 m, and then it lets go. No other setting changes that. What helps: close the window, and [trim](33-meteor75-pro-ii.md) the quad so that it hovers straight by itself. In the simulator it slid into the wall when there was less room than that. Between furniture stop the whoop yourself first, then flip SB.
 
 With a wrong distance (1 to 4 m instead of 2 m), 80 ms of unknown delay, very strong noise or 15 % light it still held in a second, separate room model ([test](../site-tools/hold_test.py)). Expect less on the real quad: analog dropouts, propwash and a lens that no model fits exactly. groundbrain held 20 s or more in 30 of 69 attempts.
+
+#### The radio test
+
+**Radio test** in *Fine tuning* (the list in the panel offers it when it is missing). About a minute, the Pocket on USB in the page, **the battery stays out of the quad**. The page says and speaks what to do, sends small commands and reads back CH1 to CH4, which is what the radio would send to the quad.
+
+![The radio test, passed: eight steps with the time each stop took](images/ground-station-bench.png)
+
+| It checks | Passed when |
+|---|---|
+| SB up | nothing gets through for 1.5 s |
+| SB down | roll, pitch and yaw arrive exactly, the throttle does not move |
+| more than 30 % | the radio itself cuts it off |
+| the page goes silent | back in the middle within 0.7 s |
+| you move a stick, you flip SB up | the AI is out within 0.2 s |
+
+Without it nothing is steered on a real quad, and it has to be repeated after 30 days. It needs `mnvr.lua` of 2027-01-02 or later on the radio ([Update tab](30-ground-station.md#update-radio-and-quads-from-the-browser)) and the radio connected in the page, not through `live_telemetry.py --port`. That the test notices broken radios is tested too: eight of them, each fails at the right step ([`bench_test.py`](../site-tools/bench_test.py)).
 
 #### Three tests before the first real flight
 
 | | Do | Passed when |
 |---|---|---|
 | 1 Watch | Skydroid picture, **Hold position**, **Start**, *Steer for real* off. Fly or carry the whoop 30 cm to each side, forward, back | arrow against the movement 10 times out of 10, centimetres about right |
-| 2 Props off | *Steer for real*, SB to the AI, Receiver tab open. Then one by one: move a stick, SB back, cover the camera, pull the Skydroid | roll and pitch in the middle again at once (camera: within a second) |
+| 2 Stops | [Radio test](#the-radio-test) with the battery out of the quad, then **Camera test** in the same window: battery in, **props off**, SA up | both lists green |
 | 3 Hover | Angle mode, 1.5 to 2 m in front of a shelf, hand on SB. Hand over **while it hovers, not while it moves**, for 5 s, then 20 s | five times 20 s |
 
 Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on [another Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming.
 
+### Ride along
+
+![Ride along in the simulator: the page says how far the frame is, and how well its guess fits](images/ground-station-ride.png)
+
+Before the AI steers through the first real gate it has to prove that it knows where it is. In this mode **you fly and it only watches**: it follows the quad with the [place filter](43-ai-technology.md#own-place-from-the-picture), from the picture and your sticks, and has no way to steer, in the page, in Python and in the radio.
+
+1. **Build one flat frame** in a strong colour that is nowhere else in the room: 70 cm outside, 53 cm opening. Cardboard is enough. Hang it or stand it at about 1.2 m.
+2. **Rehearse:** **Play**, course **Room: fly through one frame**. The room flies like the real Meteor75.
+3. **For real:** **Camera**, **Connect radio**, choose **Ride along**, *gate size* = your frame, quad on the floor 2 m in front of it, **Find gate**, **Start**. Then fly: towards it, through it, around it, for a minute.
+
+| It says | Good when |
+|---|---|
+| **guess and picture** | the frame lies less than 2 px beside where it was expected |
+| **1 s blind** | once a second a copy flies on from the sticks alone; a second later it is less than 25 cm off |
+| **frame in the picture** | at least half of the time |
+| **sure of its place** | at least 60 % of the time within 50 cm, by its own reckoning |
+| **through** | three times |
+
+The line below says what is missing, or *Good ride*.
+
+**Record this ride** saves camera picture, sticks and telemetry in **one video file**: a strip of black and white squares below the picture carries the numbers of that very moment. **Open a ride** plays it again, also with another frame size or colour. It shows your room, so it stays on your PC unless you pass it on.
+
+How well this works in the simulator: [numbers](43-ai-technology.md#riding-along). Check: [`ride_test.py`](../site-tools/ride_test.py).
+
 ### On a real quad
 
-Radio on USB (USB-VCP = LUA), **Steer for real** ticked: the page or `live_telemetry.py` sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 30 times a second, and the radio reads the newest one every 50 ms. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10). The Pocket talks to the page since 2026-12-29; the first test with props off is [next](26-roadmap.md#2-ai-on-the-meteor75).
+Radio on USB (USB-VCP = LUA), **Steer for real** ticked: the page or `live_telemetry.py` sends `A,<roll>,<pitch>,<yaw>` lines (% stick) about 30 times a second, and the radio reads the newest one every 50 ms. [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) writes them into GV4–GV6 like a manoeuvre, so the model's mixes add them through the same gate L15: **SB down, sticks centred**. On the radio: at most 30 %, nothing with SB up, zero after 0.3 s without a line, a running manoeuvre has priority, the screen shows AI COPILOT. Tested in the Lua harness ([`site-tools/mnvr_test.lua`](../site-tools/mnvr_test.lua), part 10). The Pocket talks to the page since 2026-12-29; the [radio test](#the-radio-test) is [next](26-roadmap.md#2-ai-on-the-meteor75). What a stick does there is bent by Betaflight, so the page bends its wish back before it sends it ([why](43-ai-technology.md#what-a-stick-does)).
 
 ### An LLM on top
 
@@ -4264,9 +4313,14 @@ Every lock of this project in one place: what it does, where it sits, which test
 | **Throttle is yours.** The line to the radio has no field for it | page, Python, radio | [`safety_test.py`](../site-tools/safety_test.py) |
 | **30 % stick at most**, cut off three times. More exists only in the built-in simulator | page, Python, radio | [`page_test.py`](../site-tools/page_test.py), [`safety_test.py`](../site-tools/safety_test.py) |
 | No command for **0.3 s** = no steering. Picture stands still for 1 s (Hold position 0.3 s) = no steering | radio, page | [`mnvr_test.lua`](../site-tools/mnvr_test.lua), [`hold_test.py`](../site-tools/hold_test.py) |
+| **No stick before the radio test:** SB, sticks, 30 % and silence have to stop the AI, measured at the radio's own output. Again after 30 days | page, Python | [`bench_test.py`](../site-tools/bench_test.py), with eight broken radios |
+| **Ride along cannot steer**, not even with *Steer for real* ticked and SB down | page, Python | [`ride_test.py`](../site-tools/ride_test.py) |
 | **Hold position:** at most 6° of tilt, no yaw, lets go when it does not recognise the place | page | [`hold_test.py`](../site-tools/hold_test.py) |
 | **Trained networks steer in simulators only**, whatever file is loaded. With a real radio they only show what they would do | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
-| **It does not follow people.** Before and while it follows an object or a marker, the [object detection](40-object-detection.md) looks whether a person is in or at the box. Yes: it stops, the object has to be marked again. No fresh answer for 2 s: nothing is steered | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+| **It does not follow people.** Before and while it follows an object or a marker, the [object detection](40-object-detection.md) looks whether a person is in or at the box. Yes: it stops, the object has to be marked again | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+
+| **No gate flying with people:** somebody in the picture, at least 12 % as tall as it → it stops, **Start** again when nobody is there | page, Python | the same |
+| **No check, no steering:** no fresh answer for 2.5 s, too dark, too noisy, no detection model | page, Python | the same |
 
 #### Who may give commands
 
@@ -4292,16 +4346,32 @@ An LLM can press Start. *Steer for real* and SB stay yours; while both are on, i
 
 ### What it does not catch
 
-- **People next to the box.** The check covers what is followed, not the way there. Flying through gates looks for nobody at all.
-- **People the detection does not see:** far away, from above, in the dark, in a noisy analog picture, half hidden. Tried with one sharp photo (four people, four found), not with the whoop's camera. People inside a car are never seen: **follow toy cars, not traffic.**
-- **30 % is not harmless.** On the Meteor75 it is about 10° of tilt, after two seconds that is 3 to 4 m/s.
+- **People the camera does not see:** beside the quad, behind it, coming around the corner.
+- **People the detection does not see.** In sharp pictures it misses 1 or 2 of 100, in noisy ones more ([table](#how-well-it-sees-people)); far away, from above and half hidden more still. Not tried with the whoop's own camera. People inside a car are never seen: **follow toy cars, not traffic.**
+- **Following an object** looks at the box, not at the way there. **Hold position** looks for nobody: it stays where it is.
+- **30 % is not harmless.** On the Meteor75 it is about 4° of tilt ([measured](43-ai-technology.md#what-a-stick-does)); after two seconds that is more than 1 m/s.
 - **The key is sent without encryption.** Fine in your own Wi-Fi, never on a public one and never through the internet. Whoever has it can read the position of the quad.
 - **A foreign picture.** While the DJI stream is on, another device in the Wi-Fi could send its own picture instead. The newest sender wins; the page shows its address.
 - **A program with a shell on this PC** can pretend to be the page. Let an LLM agent run on another machine or in a container.
 
+#### How well it sees people
+
+The first version would have missed most people in a noisy analog picture and said "nobody there". Measured on 128 labelled photos ([COCO](https://github.com/ultralytics/assets/releases), 153 people at least 12 % as tall as the picture), made soft, noisy and moving like the picture of a whoop:
+
+| Picture | First version | **Now** |
+|---|---|---|
+| soft, no noise | 98 of 100 | **98 of 100** |
+| light noise | 64 | **92** |
+| strong noise | 17 | **88** |
+| dark, light noise | 0 to 3 | **77**; darker than that it refuses |
+
+It now looks at two pictures each time: four in a row laid over each other, which takes the noise away, and the newest one, softened, for when things move. And it measures noise and light itself: too much or too little of it, and it says so instead of "nobody". The price: in 5 to 7 of 67 pictures without people it sees one. A coat on a hook can stop it. For gate flying, where it looks at the whole picture, it has to be a little surer: 97, 88, 86 and 73 of 100.
+
+The network has learned from photos like these, so expect a little less in your room. That is why the test with [somebody in front of the whoop](26-roadmap.md#2-ai-on-the-meteor75) comes first.
+
 ### What only the pilot can do
 
-1. Props off for everything on the bench. The [three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight) before the AI steers for the first time.
+1. Props off for everything on the bench, the battery out for the [radio test](34-ai-pilot.md#the-radio-test). The [three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight) before the AI steers for the first time.
 2. Look around: nobody in the way, height and room, the quad in sight.
 3. Hand on SB as long as the AI steers. In doubt SB up, then SA.
 4. Keep to the [rules](02-regulations.md): VTX at 25 mW, 5" quads far from people.
@@ -4330,6 +4400,9 @@ Nothing here is forgotten or still to come.
 |---|---|
 | *looking whether a person is in the box* | wait, the first time it loads the model (10 MB) |
 | *no check for people: …* | the reason stands behind it: no internet, no model file, or a model that does not know people. Choose **COCO** under [detection](40-object-detection.md#detection-in-the-live-picture) |
+| *too dark*, *the picture is too noisy* | more light; fly closer, other channel or antenna. It does not steer blind |
+| *first the radio test, it takes a minute* | press **Test**, battery out of the quad ([what it does](34-ai-pilot.md#the-radio-test)) |
+| *stopped: somebody is in the picture* | leave the picture, **Start** again. Nobody there? Something looks like a person: move it, or turn the quad |
 | *the check for people takes too long* | Chrome with the graphics card; close other programs |
 | *stopped: a person is in the box* | mark the object again when nobody is near it, draw the box tighter |
 | *trained networks steer in simulators only* | choose **Fly through gates** |
@@ -4343,7 +4416,7 @@ Nothing here is forgotten or still to come.
 
 ## How the AI sees, remembers and learns
 
-What is behind the [AI control](34-ai-pilot.md), with the numbers. Everything was measured in simulators; on the real quad only the [delay](#delays-in-the-chain) and the [flight model](#the-flight-model) come from real flights.
+What is behind the [AI control](34-ai-pilot.md), with the numbers. Everything was measured in simulators; on the real quad only the [delay](#delays-in-the-chain), the [flight model](#the-flight-model) and the [stick curve](#what-a-stick-does) come from real flights.
 
 | Part | What it does | Number |
 |---|---|---|
@@ -4440,7 +4513,7 @@ The mark was set before the first flight: at least 48 of 60, otherwise it would 
 | A gate that moves by a few centimetres on the map while the quad flies through it was never "passed" | remembered on which side of the gate the quad was before |
 | The first test with a noisy picture was perfect, because the noise never reached the picture | the test now asks the page whether it knows the setting |
 
-**Not on the real quad yet, and not switched on there.** What is different in the room: pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Then record flights by hand and let the filter watch before it steers ([plan](26-roadmap.md#2-ai-on-the-meteor75)). Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
+**On the real quad it may watch, not steer** ([below](#riding-along)). What is different in the room: pipes of 2 cm that are thinner than one pixel from 3 m away, light. The first real gate should therefore be a **flat frame in one strong colour**, 70 cm outside, 53 cm opening, bars of 8.5 cm: the same proportions as here. Check: [`site-tools/place_test.py`](../site-tools/place_test.py) (`--compare` makes the table, `--draw` the picture).
 
 #### A lens that bends lines
 
@@ -4457,6 +4530,28 @@ FPV cameras bend straight lines; games do not. Choose *AI is told*: **with FPV l
 - **It keeps what it found out** for the next flight, until tilt or field of view are changed in the page.
 - **First guess:** straight for a game, 0.6 for an FPV camera.
 - The idea comes from [MonoRace](https://arxiv.org/abs/2601.15222), which corrects its camera from flight data afterwards, and [SkyDreamer](https://arxiv.org/abs/2510.14783), whose network works it out while flying.
+
+#### Riding along
+
+Mode [Ride along](34-ai-pilot.md#ride-along): the pilot flies, the filter watches. New for the real whoop:
+
+- **Any size of frame.** It counts in frames, not in metres: a frame is always 2.9 wide inside, and gravity grows with it. So everything learned on the big gates holds for 70 cm.
+- **The sticks as they leave the radio** (CH1 to CH4, 20 times a second instead of 5), bent by [Betaflight's own curve](#what-a-stick-does).
+- **Only one frame:** after looking away it finds back to its place, and something of the same colour on the shelf cannot carry it off: no quad flies 5 m in a second.
+
+Flown by a stand-in pilot with unsteady hands in the simulator's room, one minute each, picture late, noisy and bent, attitude once a second:
+
+| | Beside the truth, half of the time | Sure of its place | While it is sure, 95 % | 1 s from the sticks alone |
+|---|---|---|---|---|
+| everything as assumed | 4 to 11 cm | 74 to 78 % of the time | 9 to 44 cm | 6 to 11 cm off |
+| thrust 15 % and tilt 12 % weaker, more delay, camera set wrong | 4 to 13 cm | 73 to 79 % | 18 to 32 cm | 10 to 21 cm off |
+| light draught and badly trimmed | 5 to 58 cm | 49 to 80 % | 8 to 54 cm | 13 to 56 cm off |
+
+- **It knows when it does not know.** Behind the frame it is soon metres off, in a draught up to 6 m, until it sees the frame again. But then it says so: *sure* means within 50 cm by its own reckoning. Steering may later only be allowed while it is sure.
+- **The only frame is never thrown away.** When the picture did not fit for a moment, the filter took the frame off its map, and too close to see it whole it could not learn it again: lost for up to 8 s in 5 of 15 rides. Now it doubts its own place instead: 0 of 12.
+- In the draught the stand-in pilot himself hits the frame or the wall in most rides. So for the first real ride: windows closed, quad trimmed.
+
+The same ride also runs over the way of the real quad, as camera picture and radio lines, and out of the recorded file ([`ride_test.py`](../site-tools/ride_test.py)). The next step is the real frame.
 
 ### The gate eye
 
@@ -4558,6 +4653,20 @@ A network can only be as good as the world it learned in. Until 2026-12-30 the w
 - **Thrust at speed:** props moving along their own axis grip less. This comes from the pitch of the props; the few fast climbs of the Velox agree (18 % less at about 3 m/s). For the whoop it is an estimate.
 - **Left out:** motor torque (the flight controller holds the nose, the model has turn rates), propwash, drag from measurements (the logs hold no speed).
 - **All four networks still fly every course without a touch** with the new model. They had trained with other weights and thrusts in every flight, which paid off here. In training these numbers now vary by up to 80 %, most where nothing was measured.
+
+#### What a stick does
+
+Betaflight bends the sticks: in Angle mode the tilt follows the **rate curve** (`angle_limit` × rate / highest rate), and the throttle goes through `thr_mid` and `thr_hover`. The simulator and the first version of this page took a stick for its share of the tilt. Laid over 9 minutes of real flights of the Meteor75 ([`tools/stick_curve.py`](../tools/stick_curve.py)):
+
+| | Betaflight's curve | Straight line |
+|---|---|---|
+| tilt beside the measured one | **0.3 to 1.2°** | 2.1 to 3.4° |
+| turn rate | right to 2 % | |
+| 30 % stick | **4.0°** | 10.5° |
+
+- **For [Hold position](34-ai-pilot.md#hold-position) this was a mistake that only a real flight would have shown:** it would have asked for 6° and got 1.6°, far too little to stop a whoop. Now the page bends its wish back into the right stick, and the 30 % limit stays: so 4° is what it has.
+- The simulator's **room** uses the same curves, 35° and the 30 % limit; Hold position was tested again there.
+- The gate courses outdoors and Liftoff keep the straight line; networks and lap times come from there.
 
 ### What limits it now
 

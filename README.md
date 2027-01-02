@@ -87,7 +87,7 @@ Among [seventeen AI drone projects](docs/39-projects-compared.md) this one is 7t
 | **Meteor75 Pro II** | flying since 2026-12-29, Acro on a switch | check that the drift is gone |
 | **Argus 5in** | parts arriving | build |
 | **Ground station** | connected to the real Pocket, video at 59 ms | telemetry of the whoop in flight, first real update, first DJI stream |
-| **AI** | flies every course of the simulator, also without being told where it is; first flights in Liftoff | holding position on the real whoop: watch only, then props off, then hover |
+| **AI** | flies every course of the simulator, also without being told where it is; first flights in Liftoff; can [ride along](docs/34-ai-pilot.md#ride-along) on the real whoop | radio test, one recorded ride through a cardboard frame |
 
 Everything that is open, in order, and what was done when: [plan](docs/26-roadmap.md). Every change: [changelog](CHANGELOG.md).
 

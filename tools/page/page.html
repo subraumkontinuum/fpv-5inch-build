@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPV ground station</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+@@ style.css
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb4ff"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/><circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/><path d="M10 10l12 12M22 10L10 22"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="url(#lg)"/></svg>FPV ground station</h1>
+  <nav class="tabs"><button data-t="live" class="on">Live</button><button data-t="vid">Video</button><button data-t="bb">Blackbox</button><button data-t="cfg">Config check</button><button data-t="bat">Batteries</button><button data-t="lat">Latency</button><button data-t="upd" id="updtab">Update</button></nav>
+  <span class="spacer"></span>
+  <div class="tools">
+    <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
+    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vdji" title="Camera of a DJI drone: DJI Fly streams to this PC (RTMP)">DJI</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
+    <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
+  </div>
+</header>
+<main>
+  <section class="mfd" id="d_left"><div class="keys"></div><div class="scr"></div></section>
+  <div id="centre">
+    <div id="shield">
+      <div id="vidcard">
+        <div class="vwrap"><video id="vid" autoplay muted playsinline></video><canvas id="gcv" width="1280" height="720"></canvas><canvas id="detov"></canvas><canvas id="vov"></canvas><canvas id="aiov"></canvas><div id="detsum"></div><div id="ghud"><b id="gwho">You fly</b><span id="glap"></span></div><div id="gsay" hidden></div><button id="gwatch" hidden>Watch the AI fly</button><canvas id="aipip" title="What the AI sees. Click: out of the way"></canvas><button id="gx" title="Leave full screen">×</button></div>
+        <div id="djiwait" hidden><div><h3>Stream of a DJI drone</h3><ol><li>Phone with DJI Fly and this PC in the same Wi-Fi. In the field: the phone's hotspot. (The DJI RC with a screen of its own cannot stream: use the phone, on the goggles or on an RC-N1.)</li><li>DJI Fly, camera view: <b>…</b>, <b>Transmission</b>, <b>Live Streaming Platforms</b>, <b>RTMP</b>.</li><li>Enter this address, 720p, about 3 Mbit/s, then <b>Start</b>:<div id="djiurl"></div></li><li>Windows asks about the firewall: allow Python in <b>private networks</b>.</li></ol><div id="djimsg"></div></div></div>
+        <div id="verr" hidden></div>
+      </div>
+      <div id="novid"><p>Choose what you want to see out of the front window.</p>
+        <div><button data-for="vgame"><b>Built-in simulator</b>Fly gates yourself or let the AI fly. Needs nothing else.</button><button data-for="vwin"><b>Game window</b>Liftoff or VelociDrone. The browser asks which window.</button><button data-for="vbtn"><b>FPV camera</b>The real quad through the Skydroid on USB.</button><button data-for="vdji"><b>DJI drone</b>Live stream from DJI Fly over Wi-Fi.</button><button id="novex"><b>Example flight</b>City traffic from above, with object detection.</button></div></div>
+    </div>
+    <div id="gamebar"><button id="ghand" title="Key B does the same, and so does SB on the radio">Hand over to the AI (B)</button><button id="gshow">Watch the AI</button><button id="gpractise" class="nocube noroom" title="The AI flies the course again and again, changes a little each time and keeps what was faster">Let the AI practise</button><button id="greset" title="Key R">Restart</button><button id="gfull" title="Key F">Full screen</button></div>
+    <div id="coaming"><div id="lamps"><span class="pill warn" id="p_demo" style="display:none">DEMO</span><span class="pill" id="p_link">NOT CONNECTED</span><span class="pill" id="p_arm">–</span><span class="pill" id="p_mode">–</span><span class="pill radioonly" id="p_gps">GPS –</span><button class="pill warn" id="p_upd" hidden title="Something newer than on your radio or quad is ready to install">UPDATE</button><button class="pill" id="detbtn" title="Finds cars, people and more in the picture of the front window" aria-pressed="false">Detection off</button><span class="spacer"></span><span id="timer" title="Armed time">00:00</span></div><div id="annun"></div></div>
+  </div>
+  <aside id="side"><div class="card" id="aicard">
+      <div class="aitop"><h2 id="aihead">AI</h2><button id="aion">Start</button></div>
+      <select id="aimode" title="What the AI does"><option value="gate">Fly through gates</option><option value="marker">Follow a coloured marker</option><option value="object">Follow an object (draw a box)</option><option value="policy">Trained network flies through gates</option><option value="hold">Hold position</option><option value="watch">Ride along: you fly, it only watches</option><option value="line" id="aimline" hidden>Fly the line of the track</option></select>
+      <div class="ctl"><button id="aifind" title="Looks for a coloured frame in the picture and sets colour and tolerance by itself">Find gate</button><button id="aipick" title="Then click the colour in the picture">Pick colour</button><button id="ailock" disabled title="Keep the target as big as it is now">Hold this distance</button><button id="ailand" hidden title="Stops, goes straight down and switches the motors off (simulator)">Land</button></div>
+      <div class="ctl" id="aipolrow" hidden><label class="fbtn">Load policy.onnx<input type="file" id="aionnx" accept=".onnx"></label><label class="nogame" title="So the network knows which gate comes next (the built-in simulator knows it)">gates per lap<input type="number" id="aicount" min="1" max="30" value="8"></label><span class="mute" id="aipolinfo">trained in ai/, needs the gate colour too</span></div>
+      <figure id="aisee"><canvas id="aimask" width="320" height="180" aria-label="What the AI sees"></canvas><figcaption id="aiseet" title="What the AI sees">No picture yet</figcaption></figure>
+      <ol id="aichain"></ol>
+      <div id="airide" hidden>
+        <div class="row" title="Before the picture corrects it: how far the frame lies beside where it was expected">guess and picture <b id="arfit">–</b></div>
+        <div class="row" title="Once a second a copy flies on from the sticks alone. A second later: how far it is beside the place the picture says">1 s blind <b id="arblind">–</b></div>
+        <div class="row" title="Share of the time in the air">frame in the picture <b id="arseen">–</b></div>
+        <div class="row" title="Share of the time in the air in which it knows its place to 50 cm. Only then it could be allowed to steer">sure of its place <b id="arsure">–</b></div>
+        <div class="row" title="How often, and how far beside the middle of the opening it says you were">through <b id="arpass">–</b></div>
+        <div class="mute" id="arsay"></div>
+        <div class="ctl"><button id="arrec" title="Camera picture with the sticks and the telemetry in a strip below it, in one file on this PC">Record this ride</button><label class="fbtn" title="Look at a recorded ride again, also with other settings">Open a ride<input type="file" id="aropen" accept="video/*,.webm,.mp4"></label></div>
+      </div>
+      <div class="switches">
+        <label><input type="checkbox" id="aisend">Steer for real<small>with SB down; your stick takes over</small></label>
+        <label><input type="checkbox" id="aithr">Throttle too<small>simulator only; stick or SB up ends it</small></label>
+      </div>
+      <div class="aibars">
+        <div><span>roll</span><div class="aibar"><i id="ai_ail"></i><u id="pl_ail"></u></div><b id="ai_ailv">–</b></div>
+        <div><span>pitch</span><div class="aibar"><i id="ai_ele"></i><u id="pl_ele"></u></div><b id="ai_elev">–</b></div>
+        <div><span>yaw</span><div class="aibar"><i id="ai_yaw"></i><u id="pl_yaw"></u></div><b id="ai_yawv">–</b></div>
+        <div><span>throttle</span><div class="aibar from0"><i id="ai_thr"></i><u id="pl_thr"></u></div><b id="ai_thrv">–</b></div>
+        <div class="legend"><span>AI</span><span>quad gets</span></div>
+      </div>
+      <details id="aitune"><summary>Fine tuning</summary>
+        <label class="sl" id="aispdL">speed<input type="range" id="aispd" min="5" max="40" value="12"><b id="aispdv"></b></label>
+        <label class="sl" id="ahdistL" title="From the quad to the wall or shelf it looks at. A rough guess is enough">distance to the wall<input type="range" id="ahdist" min="1" max="6" step="0.5" value="2"><b id="ahdistv"></b></label>
+        <label class="sl nogame" id="ahlateL" title="From a stick movement until you see it in the picture. Measured while flying; this is where it starts">picture delay<input type="range" id="ahlate" min="60" max="400" step="10" value="170"><b id="ahlatev"></b></label>
+        <label class="sl" id="aitolL">tolerance<input type="range" id="aitol" min="5" max="45" value="18"><b id="aitolv"></b></label>
+        <label class="sl" id="aimaxL">max steering<input type="range" id="aimax" min="5" max="30" value="30"><b id="aimaxv"></b></label>
+        <label class="sl nogame" id="aigsizeL" title="Outer edge of the gates: Liftoff ai-* tracks 4 m, the built-in simulator 2.9 m (it knows that)">gate size<input type="range" id="aigsize" min="0.6" max="6" step="0.1" value="4"><b id="aigsizev"></b></label>
+        <label class="gchk" id="aironeL" hidden title="Then every frame in the picture is the same one, and it finds back to its place after looking away"><input type="checkbox" id="airone" checked>only one frame in the room</label>
+        <label class="gchk" id="aimemL" title="Remembers where the gates stand and flies on when one leaves the picture. Needs a position: simulators only"><input type="checkbox" id="aimem" checked>remember the gates</label>
+        <label class="gchk" id="aieyeL" title="A small network that knows what a gate looks like, whatever its colour. Takes a little longer per picture than the colour"><input type="checkbox" id="aieye">find gates of any colour <span class="mute" id="aieyen"></span></label>
+        <label class="gchk nogame" id="aipicsL" title="With Liftoff: saves about four pictures a second and where the quad was, in the folder gate-pictures. ai/gate_eye.py learns from them"><input type="checkbox" id="aipics">save pictures for training <span class="mute" id="aipicsn"></span></label>
+        <label class="sl" id="aigainL">strength<input type="range" id="aigain" min="2" max="20" value="8"><b id="aigainv"></b></label>
+        <div class="ctl"><button id="aibench" title="The quad stays off: the page sends small commands and checks that every way of stopping works">Radio test</button><span class="mute" id="aibenchn"></span></div>
+        <div class="row">state <b id="aistate">off</b></div>
+        <div class="row">gates flown <b id="aigates">0</b></div>
+        <div class="row" id="ahoff" title="How far the quad is from the place it holds">away from the place <b id="ahoffv">–</b></div>
+        <div class="row" title="Measured in flight: from the stick sent to the game until the quad turns. The networks fly cleanly up to about 100 ms.">quad follows the sticks after <b id="ailag">–</b></div>
+        <div class="row" id="aicamL" title="Found out in flight from the frames of the gates, and kept for the next flight. Bends lines: 0 % = not at all, as in a game; an FPV camera is about halfway to a fisheye (100 %)">camera, as it sees it <b id="aicam">–</b></div>
+        <div class="row">you steer the same way <b id="aiagree" title="How often your stick points the same way as the AI, when both steer">–</b></div>
+        <div class="row">working at <b id="aifps">–</b></div>
+        <div class="row">sent to the quad <b id="aibridge">off</b></div>
+      </details>
+    </div></aside>
+  <div id="low">
+  <section class="mfd" id="d_pfd"><div class="scr"><div class="pfdcard"><canvas id="hz" width="800" height="400" title="Primary flight display"></canvas></div></div></section>
+  <section class="mfd" id="d_mid"><div class="keys"></div><div class="scr"></div></section>
+  <section class="mfd" id="d_right"><div class="keys"></div><div class="scr"></div></section>
+  </div>
+  <div id="pages" hidden>
+    <div class="pg" data-p="sim" data-n="Simulator"><div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div><div class="simset"><label class="full">course<select id="gcourse"></select></label><label class="nocube noroom" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label class="nocube noroom">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label id="gsizeL" class="ongow" title="From the middle of one pipe to the middle of the next. RaceGOW allows 61 cm and more; 76 cm is made of 28 inch pipes">opening<select id="gsize"><option value="0.76">76 cm</option><option value="0.71">71 cm</option><option value="0.61">61 cm</option></select></label><label class="noroom">flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label><label class="noroom">gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label class="nocube" title="The AI's sticks arrive later, as with a game in another window (capture, vJoy, game). For the AI only.">AI delay<select id="glag"><option value="0">none</option><option value="66">66 ms</option><option value="100">100 ms</option><option value="133">133 ms</option><option value="166">166 ms</option><option value="200">200 ms</option></select></label><label class="nocube noroom" title="What makes it hard outdoors: the picture breaks off for up to a second, wind with gusts">trouble<select id="gtrouble"><option value="none">none</option><option value="picture">picture breaks off</option><option value="wind">wind</option><option value="both">both</option><option value="analog">analog picture</option><option value="both analog">all of it</option></select></label><label class="nocube noroom" title="What the AI is told about its flight. Like the whoop: no place, no height, no speed, and its attitude only once a second. Then it works out its own place from the gates in the picture. With FPV lens its picture is bent like the one of a real FPV camera, and it has to find that out too">AI is told<select id="gsense"><option value="full">everything</option><option value="whoop">like the whoop</option><option value="lens">with FPV lens</option></select></label><label class="onroom" title="Draught that comes and goes, and a trim error: the quad drifts away by itself">draught<select id="gwind"><option value="light">light</option><option value="strong">strong</option><option value="none">none</option></select></label><label class="nocube noroom" title="How far the AI may push roll, pitch and yaw. 30 % is the limit on every real quad and in Liftoff, and it stays that. 60 % exists only in this simulator: the rules pilot leans twice as far and flies at up to 30 km/h. The trained networks learned with 30 % and keep to it. Best times and practised values are kept apart">AI sticks<select id="gstick"><option value="30">up to 30 %</option><option value="60">up to 60 %</option></select></label><label class="noroom">ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label><label class="gchk oncube"><input type="checkbox" id="gline">route</label></div><div class="gbest noroom"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span id="g3" title="Best three clean laps in a row, the way whoop races at home (RaceGOW) are scored"></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="ongow" id="gby"></span><span class="oncube nogow">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span></div><div class="gdev"><span id="gpad"></span><span id="gfileinfo"></span><label class="gchk" style="margin-right:auto;padding:0"><input type="checkbox" id="gsound">sound</label><label class="fbtn" title="A pipe track as JSON: export of the RaceGOW track visualizer or of TinyLaps">Open a track file<input type="file" id="gfile" accept=".json,application/json"></label><button id="gwiz">Set up sticks</button></div></div>
+    <div class="pg gyro" data-p="gyro" data-n="Gyro"><canvas id="gy3d" title="How the quad lies in the air, seen from behind"></canvas><div class="gyr"><canvas id="gycv" title="Turn rates of the last 10 seconds"></canvas><span class="mute" id="gyinfo">–</span>
+      <div class="ctl"><button id="gyusb" title="Reads attitude and gyro straight from Betaflight (MSP). It only reads. Battery in? Then props off">Quad by USB</button><button id="gyzero" title="The way it points now is ahead">Heading to 0</button></div></div></div>
+    <div class="pg split" data-p="bat" data-n="Battery" data-t="Battery and link"><div class="needsvolt"><h2>Battery</h2>
+      <div class="gauge"><canvas class="ring" id="batring" width="96" height="96"></canvas><div><span class="big" id="volt">–</span><span class="unit">V</span></div></div>
+      <div class="row">per cell <b id="cell">–</b></div>
+      <div class="bar"><i id="batbar"></i></div>
+      <div class="row">current <b id="amp">–</b></div>
+      <div class="row">used <b id="mah">–</b></div>
+      <div class="row">time left <b id="tleft">–</b></div>
+      <div class="row">lowest cell <b id="mincell">–</b></div>
+    </div><div class="radioonly"><h2>Link</h2>
+      <div class="gauge"><canvas class="ring" id="lqring" width="96" height="96"></canvas><div><span class="big" id="rqly">–</span><span class="unit">% LQ</span></div></div>
+      <div class="bar"><i id="lqbar"></i></div>
+      <div class="row">RSSI <b id="rssi">–</b></div>
+      <div class="row">SNR <b id="rsnr">–</b></div>
+      <div class="row">TX power <b id="tpwr">–</b></div>
+      <div class="row">downlink LQ <b id="tqly">–</b></div>
+    </div></div>
+    <div class="pg side" data-p="map" data-n="Map"><div id="map"></div><div>
+      <div class="row">distance to home <b id="dist">–</b></div>
+      <div class="row">speed <b id="gspd">–</b></div>
+      <div class="row">max speed <b id="maxspd">–</b></div>
+      <div class="row">limits (profile) <b id="zonetxt">–</b></div>
+      <div class="ctl"><button id="tilesave" title="Download the map tiles of this view and 3 zoom levels deeper for use without internet">Save area offline</button><button id="tileclear">Clear map cache</button><span class="mute" id="tileinfo"></span></div>
+    </div></div>
+    <div class="pg side" data-p="path" data-n="Path">
+      <canvas id="fpath" width="300" height="220" class="cv"></canvas>
+      <div><div class="mute" id="fpinfo" style="font-size:12px;margin-top:6px">–</div>
+      <div class="ctl"><button id="tunebtn" title="Fit drag, angle limit and response time to the recorded flight (or the replayed one)">Auto-tune from flight</button><button id="tunereset">Reset</button></div>
+      <div class="mute" id="tuneinfo" style="font-size:12px"></div>
+    </div></div>
+    <div class="pg" data-p="speed" data-n="Speed">
+      <div class="grid2"><div><span class="big" id="spdbig">–</span><span class="unit">km/h</span></div><div><span class="big" id="alt">–</span><span class="unit">m</span></div></div>
+      <div class="row">speed in m/s <b id="spdms">–</b></div>
+      <div class="row">fastest this session <b id="spdmax">–</b></div>
+      <div class="row">climb <b id="vspd">–</b></div>
+      <div class="row">highest this session <b id="maxalt">–</b></div>
+    </div>
+    <div class="pg four" data-p="trend" data-n="Trends">
+      <div class="ch needsvolt"><div class="row">voltage <b id="c_volt">–</b></div><canvas class="chart" id="ch_volt"></canvas></div>
+      <div class="ch needsvolt"><div class="row">current <b id="c_amp">–</b></div><canvas class="chart" id="ch_amp"></canvas></div>
+      <div class="ch radioonly"><div class="row">link quality <b id="c_rqly">–</b></div><canvas class="chart" id="ch_rqly"></canvas></div>
+      <div class="ch"><div class="row">height <b id="c_alt">–</b></div><canvas class="chart" id="ch_alt"></canvas></div>
+    </div>
+    <div class="pg side sticks" data-p="stk" data-n="Sticks"><div class="gimbals"><div><canvas id="gl" width="150" height="150"></canvas><span>yaw · throttle</span></div><div><canvas id="gr" width="150" height="150"></canvas><span>roll · pitch</span></div></div><div>
+      
+      <div class="sws radioonly" id="sws"></div>
+      <div class="radioonly"><div class="row">taming dial <b id="dialv">–</b></div><div class="bar"><i id="dialbar" style="background:linear-gradient(90deg,#3fb4ff,#7c8cff)"></i></div></div>
+      <div class="mute" id="stkmsg" style="margin-top:6px;font-size:12px">needs USB-VCP = LUA on the radio</div>
+    </div></div>
+    <div class="pg" data-p="mn" data-n="Manoeuvres" id="mn">
+      <div class="ctl"><select id="mnsel"><optgroup label="Tuning (blackbox)"><option value="1">STEP</option><option value="22">DOUBLET</option><option value="23">3-2-1-1</option><option value="24">PRBS</option><option value="25">MULTISTEP</option><option value="26">RAMP</option><option value="27">SNAP</option><option value="28">FF test</option><option value="29">CROSS</option><option value="14">SWEEP</option><option value="30">YAW SWEEP</option><option value="15">BRAKE</option><option value="16">YAWSTEP</option><option value="17">DRIFT</option><option value="31">WINDROSE</option></optgroup><optgroup label="Figures"><option value="2">SQUARE</option><option value="7">TRI</option><option value="8">PENTA</option><option value="9">STAR</option><option value="10">NOSESQ</option><option value="3">SPIN</option><option value="4">CIRCLE</option><option value="5">EIGHT</option></optgroup><optgroup label="Training"><option value="11">SLALOM</option><option value="12">ZIGZAG</option><option value="13">PENDUL</option></optgroup><optgroup label="Fun"><option value="18">WAVE</option><option value="19">YES</option><option value="20">NO</option></optgroup><optgroup label="Macro"><option value="6">MACRO (replay)</option><option value="21">MACRO-R (backwards)</option></optgroup></select>
+        <span>size</span><input type="range" id="mnsize" min="10" max="40" step="5" value="20"><b id="mnsizev">20 %</b></div>
+      <div class="ctl"><button class="go" id="mnstart">Start</button><button class="st" id="mnstop">Stop</button><button id="mnrec">Record macro</button>
+        <span class="spacer"></span><span class="pill" id="mnsb">SB –</span></div>
+      <div class="bar"><i id="mnbar"></i></div>
+      <div class="row"><span id="mnstate">radio script not connected</span><b id="mntime"></b></div>
+      <div class="row" id="mnmsg"></div>
+    </div>
+    <div class="pg det" data-p="det" data-n="Detection"><div class="ctl" style="margin-top:0"><button id="deton">Turn on</button><span class="mute" id="detmsg"></span><label class="fbtn" id="detfile" hidden>Choose .onnx<input type="file" id="detonnx" accept=".onnx" hidden></label></div>
+      <div class="detgrid"><div class="detset" data-block></div><div><table id="detcount"></table><div class="mute" id="detnone">Counts show up here: how many are in view, how many there have been.</div></div></div>
+      <div class="detset"><label>looks, at most <b id="detratev"></b><input type="range" id="detrate" min="1" max="30"></label></div>
+      <div class="ctl"><label class="gchk"><input type="checkbox" id="detboxes">boxes in the picture</label><label class="gchk" title="Skydroid only: snow or one colour means the link is gone"><input type="checkbox" id="detsig">check for signal</label></div>
+      <div class="ctl"><button id="detrec" title="Records the front window">Record video</button><label class="gchk"><input type="checkbox" id="detrecbox" checked>with boxes</label><button id="detana" hidden>Analyse it</button><button id="detsnap">Photo</button><button id="detevents" title="One line for each object that appears or leaves">Events</button><button id="detreset">Count from 0</button></div><datalist id="detlist"></datalist></div>
+    <div class="pg" data-p="cam" data-n="Camera"><div class="simset"><label class="nogame">picture from<select id="vsel" title="Where the picture comes from"></select></label><label title="Same values as in the game or on the quad: the AI and the flight line need them">camera tilt<input type="number" id="camtilt" min="0" max="60" step="1"></label><label title="Horizontal field of view">FOV<input type="number" id="camfov" min="60" max="170" step="5"></label><label title="Only for your eyes: the AI and the detection get the picture as it is">brightness<input type="range" id="cambr" min="50" max="200" step="5" value="100"></label><label title="Only for your eyes">contrast<input type="range" id="camct" min="50" max="200" step="5" value="100"></label></div><div class="row"><span><label><input type="checkbox" id="vovon" checked>flight line</label></span><b id="vinfo"></b></div><p class="mute">Camera tilt and field of view must be the same as in the game or on the quad: the AI and the flight line need them.</p></div>
+    <div class="pg" data-p="rec" data-n="Recording"><div class="ctl"><button id="clipbtn">Record a flight clip</button><span class="mute" id="clipinfo">A video of the front window with gate vision, flight path and sticks</span></div>
+      <div class="row">this session <b id="recinfo">–</b></div>
+      <div class="ctl"><button id="recnew" title="Close this session and start a new one">New session</button><button id="expcsv">CSV</button><button id="expgpx" title="Track for Google Earth and map apps">GPX</button><button id="expjson" title="Session file for replay">Session file</button></div>
+      <div class="ctl"><label class="fbtn">Replay a file …<input type="file" id="rpfile" accept=".json,.csv" hidden></label><span class="mute" style="font-size:12px">session file, CSV from this page or from live_telemetry.py</span></div>
+      <div class="tblwrap" style="max-height:220px;overflow-y:auto;margin-top:8px"><table id="seslist"></table></div>
+    </div>
+    <div class="pg" data-p="con" data-n="Connection">
+      <details id="connhelp" open><summary>Step by step</summary>
+        <ol class="steps">
+          <li><b>Radio:</b> switch the Pocket on, pick the quad's model. Once: <b>SYS</b> → PAGE&gt; to <b>Hardware</b> → <b>USB-VCP = LUA</b> (values and manoeuvres) or <b>Telemetry Mirror</b> (values only).</li>
+          <li><b>Quad:</b> battery in. Without it the radio still connects, but there are no flight values.</li>
+          <li><b>Cable:</b> USB-C from the Pocket to the PC. On the radio choose <b>USB Serial (VCP)</b>, not Joystick, not Storage.</li>
+          <li><b>Browser:</b> Google Chrome or Microsoft Edge (Opera, Vivaldi or Brave can fail to open the port). Press <b>Connect radio</b> and pick <b>Radiomaster Pocket Serial Port (COMx)</b>.</li>
+          <li><b>Check:</b> the log below says <i>radio script (LUA)</i> or <i>Telemetry Mirror</i>, the top shows <b>LIVE</b>. For manoeuvres flip <b>SB down</b>: the log shows <i>SB ready</i>.</li>
+        </ol>
+        <p class="mute">Port busy ("Failed to open serial port")? Close Betaflight App, EdgeTX Companion, slicer software and other tabs of this page, or close Chrome completely; then replug the radio. On Windows also look in the Device Manager: a yellow mark on the port (code 10) means its driver did not start, <a href="https://github.com/subraumkontinuum/fpv-5inch-build/blob/main/docs/30-ground-station.md#windows-driver-for-the-pocket" target="_blank" rel="noopener">how to fix it</a>.</p>
+      </details>
+      <div class="ctl"><button id="usbbtn2">Connect radio</button><button id="logsave">Save log</button><button id="logclear">Clear</button></div>
+      <div class="slog" id="slog"></div>
+    <footer id="foot">–</footer></div>
+  </div>
+</main>
+<section class="tab" id="t_vid" hidden>
+  <div class="card drop" id="vadrop"><h2>Video analysis</h2>
+    <p>Drop a video or a photo here or <label class="fbtn">choose a file<input type="file" id="vafile" accept="video/*,image/*,.json" hidden></label>. It counts cars, people and more, and shows when they were there. Everything runs in this browser; nothing is uploaded.</p>
+    <div class="ctl"><button id="vaex">Open the example: city traffic</button></div></div>
+  <div class="vagrid">
+    <div class="card"><h2 id="vatitle">No video yet</h2><div id="vabox" hidden><video id="vavid" controls playsinline muted loop></video><img id="vaimg" alt="" hidden><canvas id="vaov"></canvas></div>
+      <progress id="vabar" max="1" value="0" hidden></progress><div id="vamsg"></div>
+      <div class="ctl"><button class="go" id="varun" disabled>Analyse the whole video</button><button id="vafront" title="Runs the video in a loop out of the front window, like a camera">Play in the front window</button><label class="gchk"><input type="checkbox" id="vaboxes" checked>boxes</label><label class="gchk" id="vaplayl"><input type="checkbox" id="vaplay">find objects while playing</label></div></div>
+    <div class="card"><h2>What to look for</h2><div class="detset" data-block></div><div class="detset" style="margin-top:7px"><label id="varatel">looks per second of video<select id="varate"><option value="2">2, quick</option><option value="5" selected>5</option><option value="10">10, fast traffic</option><option value="25">25, every picture</option></select></label></div>
+      <div class="ctl"><label class="fbtn" id="vaonnxl">Choose a model file (.onnx)<input type="file" id="vaonnx" accept=".onnx" hidden></label></div>
+      <p class="mute">From a drone, VisDrone finds far more than COCO. With a graphics card a look takes a few hundredths of a second, on the processor alone up to a few seconds.</p></div>
+  </div>
+  <div id="vares" hidden>
+    <div class="card"><h2 id="vahead"></h2><div class="mute" id="vasub"></div><div class="tblwrap"><table id="vakinds"></table></div>
+      <p class="mute">Counted by following each object. Whoever leaves the picture for a while and comes back counts twice. VisDrone counts a motorbike and its rider separately.</p>
+      <div class="ctl"><button id="vasum">Table (CSV)</button><button id="vacsv">All objects (CSV)</button><button id="vajsonl">Events (JSONL)</button><button id="vajson">Analysis (JSON)</button><button id="vavideo">Video with boxes</button></div></div>
+    <div class="card"><h2>In view over time</h2><div class="lane"><canvas id="vachart"></canvas><i id="vacur"></i></div><div id="vatip"></div></div>
+    <div class="card"><h2>Every object</h2><div class="ctl" style="margin-top:0"><select id="vakind" aria-label="Kind"></select><select id="vasort" aria-label="Order"><option value="from">in order of appearance</option><option value="long">longest in view first</option><option value="best">surest first</option></select></div><div id="vaobj"></div></div>
+  </div>
+  <div class="card" id="valistc" hidden><h2>Analysed before</h2><div class="tblwrap"><table id="valist"></table></div></div>
+</section>
+
+<section class="tab" id="t_bb" hidden>
+  <div class="card"><h2>All flights</h2><div class="ctl" style="margin-top:0"><select id="flquad" aria-label="Quad"></select><span class="mute" id="flsum">Loading …</span></div><div class="tblwrap" id="flwrap"><table id="fllist"></table></div></div>
+  <div class="card drop" id="bbdrop">
+    <h2>Open a log</h2>
+    <p>Drop a <b>.BBL</b> / <b>.BFL</b> file here or <label class="fbtn">choose a file<input type="file" id="bbfile" accept=".bbl,.bfl,.BBL,.BFL,.txt" hidden></label>. Everything runs in this browser; nothing is uploaded. The result joins the list above and stays in this browser.</p>
+    <div id="bblist"></div>
+  </div>
+  <div id="bbout" hidden>
+    <div class="card"><h2 id="bbtitle">Log</h2><ul class="warns" id="bbwarn"></ul>
+      <div class="ctl"><button id="bbtobat">Add to battery log</button><button id="bbreplay" title="Play this log through the flight display and map (attitude from the gyro, height from the baro)">Replay in Live</button><span class="mute" id="bbnote"></span></div></div>
+    <div class="grid4">
+      <div class="card"><h2>Flight</h2><div id="bbflight"></div></div>
+      <div class="card"><h2>Battery</h2><div id="bbbat"></div></div>
+      <div class="card"><h2>Balance (hover, top view)</h2><canvas id="bbcg" width="320" height="220" class="cv"></canvas><div id="bbcgtxt"></div></div>
+      <div class="card"><h2>Control</h2><div id="bbctl"></div></div>
+    </div>
+    <div class="card"><h2>Voltage per cell, current and throttle</h2><canvas id="bbp1" class="cv wide" height="170"></canvas><canvas id="bbp2" class="cv wide" height="120"></canvas><canvas id="bbp3" class="cv wide" height="120"></canvas></div>
+    <div class="card"><h2>Motor output (smoothed)</h2><canvas id="bbp4" class="cv wide" height="200"></canvas></div>
+    <div class="card"><h2>Gyro noise in flight: raw (grey) and filtered (blue), dashed = motor speed</h2><div class="grid3"><canvas id="bbn0" class="cv" height="200"></canvas><canvas id="bbn1" class="cv" height="200"></canvas><canvas id="bbn2" class="cv" height="200"></canvas></div></div>
+    <div class="card"><h2>Stick input (grey) against what the quad did, 4 s with the most stick movement</h2><canvas id="bbp5" class="cv wide" height="150"></canvas><canvas id="bbp6" class="cv wide" height="150"></canvas></div>
+  </div>
+</section>
+
+<section class="tab" id="t_cfg" hidden>
+  <div class="grid2">
+    <div class="card"><h2>Config check</h2>
+      <p>In Betaflight → CLI type <code>diff all</code>, copy the output and paste it here (or drop the saved .txt).</p>
+      <textarea id="cfgin" spellcheck="false" placeholder="# diff all&#10;# version&#10;# Betaflight / ...&#10;set ..."></textarea>
+      <div class="ctl"><button class="go" id="cfgrun">Check</button><label class="fbtn">open .txt<input type="file" id="cfgfile" accept=".txt" hidden></label><span class="mute" id="cfgmeta"></span></div>
+    </div>
+    <div class="card"><h2>Findings</h2><ul class="warns" id="cfgwarn"><li class="mute">Paste a diff and press Check.</li></ul></div>
+  </div>
+  <div class="grid3" id="cfgtables"></div>
+</section>
+
+<section class="tab" id="t_bat" hidden>
+  <div class="grid2">
+    <div class="card"><h2>New entry</h2>
+      <div class="form">
+        <label>Pack <input id="bpack" list="bpacks" placeholder="e.g. CNHL 1"><datalist id="bpacks"></datalist></label>
+        <label>Date <input id="bdate" type="date"></label>
+        <label>Quad <input id="bquad" placeholder="Velox"></label>
+        <label>Flight time (min) <input id="bmin" type="number" step="0.1"></label>
+        <label>Start V per cell <input id="bvs" type="number" step="0.01"></label>
+        <label>End V per cell, at rest <input id="bve" type="number" step="0.01"></label>
+        <label>mAh charged back <input id="bmah" type="number" step="1"></label>
+        <label>IR per cell, mΩ (charger) <input id="bir" type="number" step="0.1" placeholder="optional"></label>
+        <label class="full">Notes <input id="bnote" placeholder="hover test, cold, punchy ..."></label>
+      </div>
+      <div class="ctl"><button class="go" id="bsave">Save entry</button><span class="mute" id="bmsg"></span></div>
+    </div>
+    <div class="card"><h2>Packs</h2><div id="bsum" class="mute">No entries yet.</div>
+      <div class="ctl"><button id="bexp">Export CSV</button><button id="bjson">Backup (JSON)</button><label class="fbtn">Restore<input type="file" id="bimp" accept=".json" hidden></label></div></div>
+  </div>
+  <div class="card"><h2>All entries</h2><div class="tblwrap"><table id="btab"></table></div></div>
+</section>
+
+<section class="tab" id="t_lat" hidden>
+  <div class="grid2">
+    <div class="card"><h2>Video latency</h2>
+      <ol class="steps">
+        <li>Quad on, camera pointed at this screen (≈ 30 cm), Skydroid on the PC.</li>
+        <li>Pick the Skydroid below and press <b>Start</b>. The square flashes; the page watches the same square in the video and times the delay.</li>
+        <li>Keep the square in the middle of the camera picture. 20 flashes take about 15 s.</li>
+      </ol>
+      <div class="ctl"><select id="lcam"></select><button class="go" id="lstart">Start</button><button id="lstop">Stop</button><button id="lmode">Counter mode</button></div>
+      <div id="lres" class="lres">–</div><div class="mute" id="linfo">Measures the whole loop: screen → camera → video transmitter → receiver → USB → browser. Screen lag (≈ 5–20 ms) is included, so the real glass-to-glass value is a bit lower.</div>
+      <div class="mute">Too slow? VLC buffers and is only good for checking the picture. On Windows, <a href="https://github.com/subraumkontinuum/fpv-5inch-build/blob/main/docs/17-video.md#smallest-delay-ffplay" target="_blank" rel="noopener">ffplay</a> shows the bare picture with very little buffering (without telemetry). Compare the two with <b>Counter mode</b> and a phone photo. Only one program can use the receiver at a time.</div>
+      <canvas id="lhist" class="cv wide" height="110"></canvas>
+    </div>
+    <div class="card"><h2>Target and video</h2>
+      <div class="latwrap"><div id="ltarget"><span id="lcount"></span></div><video id="lvid" autoplay muted playsinline></video></div>
+      <div class="row">brightness in the video <b id="lbright">–</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t_upd" hidden>
+  <div class="grid2">
+    <div class="card upd"><h2>Radio</h2>
+      <div class="ustate" id="urstate"><b>Choose the SD card</b><span>Models, script and voice files for the RadioMaster Pocket</span></div>
+      <ol class="steps"><li><b>Radio on, USB cable in.</b> On the radio choose <b>USB Storage (SD)</b>. Windows shows a new drive.</li><li><b>Choose SD card:</b> pick that drive itself, not a folder in it, and allow changes.</li><li><b>Flash.</b> The old files are kept on the card first, everything written is read back and compared.</li><li>Eject the drive in Windows, then pull the cable.</li></ol>
+      <div class="ctl"><button id="urcard">Choose SD card</button><button class="go" id="urflash" disabled>Flash</button><progress id="urbar" max="1" value="0" hidden></progress></div>
+      <ul class="warns" id="urmsg"></ul>
+      <details id="urnew"><summary>What is new</summary><div></div></details>
+      <details id="urfiles"><summary>What gets written</summary><div class="tblwrap"><table></table></div></details>
+      <h3>Go back</h3><div id="urback" class="mute">The states kept on the card show up here.</div>
+    </div>
+    <div class="card upd"><h2>Quad</h2>
+      <div class="ustate" id="uqstate"><b>Connect the quad</b><span>Compares its Betaflight settings with ours</span></div>
+      <ol class="steps"><li><b>Props off.</b> Quad on the USB cable, Betaflight App closed.</li><li><b>Check the quad:</b> reads everything, changes nothing.</li><li><b>Write settings:</b> only the lines you leave ticked. The old values are kept and can be put back.</li></ol>
+      <div class="ctl"><button id="uqcon">Check the quad</button><button class="go" id="uqflash" disabled>Write settings</button><progress id="uqbar" max="1" value="0" hidden></progress></div>
+      <ul class="warns" id="uqmsg"></ul>
+      <div id="uqlist"></div>
+      <h3>Go back</h3><div id="uqback" class="mute">What was written before shows up here.</div>
+    </div>
+  </div>
+  <div class="card"><h2>What was installed when</h2><div class="tblwrap"><table id="ulog"></table></div><div class="ctl"><button id="ulogsave">Save this list</button><span class="mute">Kept in this browser; for the radio also on its card, in <code>FPV5INCH</code>.</span></div></div>
+</section>
+
+<div id="rpbar" hidden>
+  <b>REPLAY</b><span id="rpname" class="mute"></span>
+  <button id="rpplay" title="Space">Pause</button><select id="rpspeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+  <input type="range" id="rpseek" min="0" max="1000" value="0"><span id="rptime">0:00 / 0:00</span><button id="rpclose" title="Back to live data">Close</button>
+</div>
+<dialog id="benchdlg"><h3>Radio test: does every stop work?</h3><p class="mute" id="benchwhat">About a minute, only the Pocket on USB. <b>The battery stays out of the quad.</b> The page sends small stick commands and reads back what the radio would send to the quad.</p>
+  <ol id="benchlist"></ol><p id="benchsay"></p>
+  <div class="ctl"><label class="gchk"><input type="checkbox" id="benchok">The battery is out of the quad</label></div>
+  <div class="ctl"><button class="go" id="benchgo" disabled>Start the test</button><button id="benchcam" title="Battery in, propellers off, SA up: does it let go when it sees nothing?">Camera test</button><button id="benchx">Close</button></div></dialog>
+<div id="hud" hidden><video id="hudvid" autoplay muted playsinline></video><canvas id="hudc"></canvas><button id="hudx" title="Esc">×</button></div>
+<dialog id="profdlg"><form method="dialog" id="profform">
+  <h3>Craft profile</h3>
+  <div class="form">
+    <label class="full">name <input name="name" required></label>
+    <label>cells <input name="cells" type="number" min="1" max="12"></label><label>pack capacity, mAh <input name="cap" type="number" min="100" step="50"></label>
+    <label>land at, % of capacity used <input name="use" type="number" min="30" max="100"></label><label>warn / land per cell, V <input name="cellv" placeholder="3.6 / 3.5"></label>
+    <label>camera tilt, ° <input name="tilt" type="number" min="0" max="60"></label><label>camera FOV, ° <input name="fov" type="number" min="60" max="170" step="5"></label>
+    <label>angle limit, ° (Angle mode) <input name="angle" type="number" min="20" max="85"></label><label>drag k, 1/s <input name="k" type="number" min="0.02" max="2" step="0.01"></label>
+    <label>tilt response, s <input name="tau" type="number" min="0.03" max="1" step="0.01"></label><label>max distance, m (0 = off) <input name="maxDist" type="number" min="0" step="10"></label>
+    <label>max height, m (0 = off) <input name="maxAlt" type="number" min="0" step="5"></label>
+  </div>
+  <div class="ctl"><button value="save" class="go">Save</button><button value="new" id="profnew">Save as new</button><button value="del" id="profdel">Delete</button><button value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<div id="nodata">No telemetry for more than 2 s: quad off, out of range or radio not in Telemetry Mirror / LUA</div>
+<script id="gs-store">
+@@ store.js
+</script>
+<script>
+@@ main.js
+</script>
+<script id="gs-dji">
+@@ dji.js
+</script>
+<script id="cockpit">
+@@ cockpit.js
+</script>
+<script id="bbl-decoder">
+@@ blackbox-decoder.js
+</script>
+<script id="bbl-analysis">
+@@ blackbox-analysis.js
+</script>
+<script id="bbl-report">
+@@ blackbox-report.js
+</script>
+<script id="tabs">
+@@ tabs.js
+</script>
+<script id="gs-extras">
+@@ extras.js
+</script>
+<script id="gs-feel">
+@@ feel.js
+</script>
+<script id="gs-hold">
+@@ hold.js
+</script>
+<script id="gs-memory">
+@@ memory.js
+</script>
+<script id="gs-place">
+@@ place.js
+</script>
+<script id="gs-copilot">
+@@ copilot.js
+</script>
+<script id="gs-line">
+@@ line.js
+</script>
+<script id="gs-game">
+@@ game.js
+</script>
+<script id="gs-gyro">
+@@ gyro.js
+</script>
+<script id="flight-clip">
+@@ flight-clip.js
+</script>
+<script id="gs-detect">
+@@ detect.js
+</script>
+<script id="gs-video">
+@@ video.js
+</script>
+<script id="gs-update">
+@@ update.js
+</script>
+</body>
+</html>

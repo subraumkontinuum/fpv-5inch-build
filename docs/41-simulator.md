@@ -27,7 +27,7 @@ The AI steers at most 30 % (60 % if you allow it below), and a stick you move is
 | Setting | Choices |
 |---|---|
 | **AI pilot** | *rules, practised* finds the gate and flies at it; *trained network* learned flying from scratch and sees only a 64 × 48 picture of the gate colour ([how](43-ai-technology.md#the-networks)). It needs the internet once |
-| **Course** | four in a row, slalom, up and down, oval, race track; **unknown course**: ten gates, thrown differently every time; **room** to [hold the position](34-ai-pilot.md#hold-position), a whoop 2 m in front of a shelf with draught, trim error and a noisy picture 166 ms late; [cube](#the-cube); [RaceGOW tracks](#racegow-tracks) |
+| **Course** | four in a row, slalom, up and down, oval, race track; **unknown course**: ten gates, thrown differently every time; **room** to fly through one frame while the AI [rides along](34-ai-pilot.md#ride-along), or to [hold the position](34-ai-pilot.md#hold-position), a whoop 2 m in front of a shelf with draught, trim error and a noisy picture 166 ms late; [cube](#the-cube); [RaceGOW tracks](#racegow-tracks) |
 | **Craft**, **flight mode** | Velox or Meteor75, Angle or Acro. Thrust, motor lag and battery sag were [measured in their own flights](43-ai-technology.md#the-flight-model) |
 | **Gates**, **light** | orange, pink, blue; day, evening, overcast |
 | **AI delay** | 66 to 200 ms: the AI's sticks arrive later, as with a game in another window ([why](43-ai-technology.md#late-sticks)) |

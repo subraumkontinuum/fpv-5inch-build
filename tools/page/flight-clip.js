@@ -1,0 +1,32 @@
+// ===== flight clip: the front window, what the AI takes for a gate, the way flown and the sticks, in one video file =====
+const CLIP = window.CLIP = (() => {
+  const W = 1280, H = 720, X = {on: false}; let cv, g, rec, parts, t0, trail, stop, timer;
+  const data = () => typeof FAST !== 'undefined' && FAST.d && performance.now() - FAST.t < 1000 ? {...((window.GSX && GSX.d) || {}), ...FAST.d} : (window.GSX && GSX.d) || {};
+  const label = (t, x, y, c = '#d7dfe1', px = 15) => { g.font = `600 ${px}px Bahnschrift,"Segoe UI",sans-serif`; g.lineWidth = 4; g.strokeStyle = '#000a'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+  const glass = (x, y, w, h, name) => { g.fillStyle = '#0c1012d0'; g.fillRect(x, y, w, h); g.strokeStyle = '#5b6a70'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); label(name, x + 2, y - 7, '#d7dfe1', 13); };
+  function draw() {
+    const v = $('vid'), d = data(), ai = window.COP && COP.on, o = ai && COP.out, st = d.sticks, now = performance.now(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const ar = v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) / 2; if (v.videoWidth) g.drawImage(v, x, y, w, h);
+    for (const id of ['detov', 'vov', 'aiov']) { const c = $(id), a = c.clientWidth, b = c.clientHeight; if (!a || !b || !c.width) continue; const pw = Math.min(a, b * ar), ph = pw / ar, k = c.width / a, q = c.height / b; g.drawImage(c, (a - pw) / 2 * k, (b - ph) / 2 * q, pw * k, ph * q, x, y, w, h); }
+    // gate vision
+    const m = $('aimask'); glass(16, H - 166, 200, 150, {hold: 'What it holds on to', line: 'The map it flies by', object: 'What it follows', marker: 'Marker vision'}[$('aimode').value] || 'Gate vision'); if (m.width) { g.imageSmoothingEnabled = false; const s = Math.min(200 / m.width, 150 / m.height); g.drawImage(m, 16 + (200 - m.width * s) / 2, H - 166 + (150 - m.height * s) / 2, m.width * s, m.height * s); g.imageSmoothingEnabled = true; }
+    // the way flown in the last 20 seconds, seen from above, north is up
+    if (d.lat != null && d.lat) { const p = [d.lon * 111320 * Math.cos(d.lat * Math.PI / 180), d.lat * 111320, now], l = trail[trail.length - 1]; if (l && Math.hypot(p[0] - l[0], p[1] - l[1]) > 15) trail = []; if (!l || now - l[2] > 90) trail.push(p); while (trail.length && now - trail[0][2] > 20000) trail.shift(); }
+    glass(228, H - 166, 150, 150, 'Flight path'); if (trail.length > 1) { const xs = trail.map(p => p[0]), ys = trail.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, k = 126 / Math.max(10, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), at = p => [303 + (p[0] - cx) * k, H - 91 - (p[1] - cy) * k]; g.strokeStyle = '#3fb4ff'; g.lineWidth = 2.5; g.beginPath(); trail.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p))); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(...at(trail[trail.length - 1]), 4, 0, 7); g.fill(); label('10 m', 234, H - 22, '#a3afb2', 11); g.fillStyle = '#a3afb2'; g.fillRect(264, H - 27, 10 * k, 2); }
+    // sticks: blue = pilot or what the game got, magenta = AI
+    const pad = (px, name, a, b) => { glass(px, H - 146, 130, 130, name); g.strokeStyle = '#39464c'; g.beginPath(); g.moveTo(px + 65, H - 146); g.lineTo(px + 65, H - 16); g.moveTo(px, H - 81); g.lineTo(px + 130, H - 81); g.stroke(); for (const [s, c, r] of [[st, '#3fb4ff', 7], [o, '#ff5cf0', 5]]) if (s && s[a] != null) { g.fillStyle = c; g.beginPath(); g.arc(px + 65 + s[a] / 100 * 58, H - 81 - (s[b] ?? -100) / 100 * 58, r, 0, 7); g.fill(); } };
+    pad(W - 286, 'Yaw, throttle', 'rud', 'thr'); pad(W - 146, 'Roll, pitch', 'ail', 'ele');
+    const act = d.ai_bridge && d.ai_bridge.active; label(act ? 'AI flying' : ai ? 'AI watching' : 'Pilot flying', 18, 34, act || ai ? '#ff9cf6' : '#8fd2ff', 24);
+    const bits = [ai ? $('aimode').selectedOptions[0].textContent.replace(/ \(.*/, '') : '', d.gspd_kmh != null ? `${Math.round(d.gspd_kmh)} km/h` : '', d.alt != null ? `${d.alt.toFixed(1)} m` : '', d.gates ? `${d.gates.taken} gates, ${d.gates.touched} touched, ${d.gates.missed} missed` : ''].filter(Boolean); label(bits.join('   '), 18, 60, '#f0f4f3', 17);
+    const s = (now - t0) / 1000; label(`${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`, W - 90, 34, '#f0f4f3', 22); $('clipbtn').textContent = `Stop and save (${s.toFixed(0)} s)`; if (s > 120) X.stop();
+  }
+  X.start = () => {
+    const type = window.MediaRecorder && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t)); if (!type) { $('clipinfo').textContent = 'This browser cannot record video.'; return; }
+    if (!$('vidcard').classList.contains('on')) { $('clipinfo').textContent = 'No picture yet: choose Play, Game window or Camera first.'; return; }
+    if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; g = cv.getContext('2d'); } parts = []; trail = []; t0 = performance.now(); X.on = true; draw(); rec = new MediaRecorder(cv.captureStream(30), {mimeType: type, videoBitsPerSecond: 6e6}); rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => { const a = document.createElement('a'), n = new Date(), z = x => String(x).padStart(2, '0'); X.blob = new Blob(parts, {type}); a.href = URL.createObjectURL(X.blob); a.download = `flight-clip-${n.getFullYear()}${z(n.getMonth() + 1)}${z(n.getDate())}-${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}.${type.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('clipinfo').textContent = `Saved: ${a.download} (${(X.blob.size / 1e6).toFixed(1)} MB)`; };
+    rec.start(1000); $('clipbtn').classList.add('on'); $('clipinfo').textContent = 'Recording, at most 2 minutes';
+    try { timer = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); timer.onmessage = () => X.on && draw(); stop = () => timer.terminate(); } catch (e) { timer = setInterval(() => X.on && draw(), 33); stop = () => clearInterval(timer); } };      // a worker keeps the pace when another window is in front
+  X.stop = () => { if (!X.on) return; X.on = false; stop(); rec.stop(); $('clipbtn').classList.remove('on'); $('clipbtn').textContent = 'Record a flight clip'; };
+  $('clipbtn').onclick = () => X.on ? X.stop() : X.start(); return X;
+})();

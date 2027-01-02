@@ -4,6 +4,12 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2027-01-02 | **[Ride along](docs/34-ai-pilot.md#ride-along):** you fly the real quad, the AI only watches and says where it believes to be and whether that would be good enough. Rides are recorded in one video file and can be opened again. New simulator course: one 70 cm frame in the room |
+| 2027-01-02 | **[Radio test](docs/34-ai-pilot.md#the-radio-test):** the page leads through it and ticks it off by itself: does every way of stopping work? Battery out of the quad. **Changed: without it nothing is steered on a real quad** |
+| 2027-01-02 | **Sticks like on the real Meteor75:** Betaflight bends them, 30 % stick is 4° of tilt and not 10° ([checked in the real logs](docs/43-ai-technology.md#what-a-stick-does)). *Hold position* would have been far too weak on the real quad; now the page bends its wish back. The 30 % limit stays |
+| 2027-01-02 | **The check for people** sees them in noisy and dark pictures too (88 instead of 17 of 100 with strong noise), refuses when it could not see anybody, and also stops gate flying when somebody is in the picture ([numbers](docs/44-safety-net.md#how-well-it-sees-people)) |
+| 2027-01-02 | Page source split into [parts](tools/README.md#the-page-and-its-parts) that are built into the one file; tests on GitHub side by side in nine jobs |
+| 2027-01-02 | Radio files 2027.01.02: sticks 20 times a second, with what really leaves the radio |
 | 2027-01-02 | **Safety net:** all locks with their tests, their gaps and what is left out on purpose [on one page](docs/44-safety-net.md). Three gaps turned up, they are closed (next three lines) and [tested against a stand-in radio](site-tools/safety_test.py) |
 | 2027-01-02 | **Only the own page gives commands:** any web page open in the browser could set the target and start manoeuvres through `localhost`. Now foreign pages are refused, other devices need a **key**, and nobody but the page itself reaches the sticks. Changed: `mcp_server.py --http` is closed to the network without `--host 0.0.0.0` ([how](docs/34-ai-pilot.md#an-llm-on-top)) |
 | 2027-01-02 | **No trained network steers a real quad:** the docs said so, but small networks of your own were not blocked. Now it is blocked at the way out, in the page and in Python, whatever file is loaded. A radio on `live_telemetry.py --port` is no longer taken for a simulator |

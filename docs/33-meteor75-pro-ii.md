@@ -63,7 +63,7 @@ All with **props off**. Done on this quad on 2026-12-29; for a new one or after 
 |---|---|---|
 | Modes | ARM on SA; Angle / Acro / Angle on SB; turtle SC middle, beeper SC 2000 and SD | same layout as the 5" quads, plus Acro. On the factory modes one end of SB is Acro: do not fly on them |
 | Air mode | only in Acro | tame take-off and landing in Angle, control at zero throttle in Acro |
-| Angle limit | 35° | calm indoors |
+| Angle limit | 35° | calm indoors. Full stick only: the rate curve bends it, half stick is about 10°, 30 % about 4° ([measured](43-ai-technology.md#what-a-stick-does)) |
 | Telemetry | on (factory: off) | without it no battery callout on the radio |
 | Failsafe | `DROP` after 1 s | no GPS: motors off |
 | Battery | warning 3.50 V, minimum 3.30 V, max 4.40 V | the pack sags little in hover, 3.5 V is already nearly empty |

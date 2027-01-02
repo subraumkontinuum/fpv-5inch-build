@@ -24,9 +24,9 @@ flowchart LR
 
 | | Session | Where | Time | Done when |
 |---|---|---|---|---|
-| **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off | desk | 15 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed" |
+| **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off. Then the [radio test](34-ai-pilot.md#the-radio-test), battery out | desk | 20 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed"; eight green lines |
 | 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
-| 3 | [AI on the Meteor75, props off](#2-ai-on-the-meteor75) | desk | 1 h | commands arrive in Betaflight, any stick stops them |
+| 3 | [Ride along](34-ai-pilot.md#ride-along) through one cardboard frame, recorded | room | 1 h | "Good ride", and the file to look at |
 | 4 | [Liftoff with the gate memory](#3-liftoff): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
@@ -53,14 +53,16 @@ Rules first: at most 30 %, throttle stays with the pilot, any stick takes over (
 
 - [x] Three gaps in the safety net closed: foreign web pages, networks on a real quad, people in the box (2027-01-02, [what it is](44-safety-net.md))
 - [ ] **Does the detection see people in the whoop's own picture?** Somebody stands 2, 5 and 10 m in front of the whoop on the table, props off, draw a box around them with *Steer for real* on: it has to stop each time. Until then only toy cars, and nobody in the room
-- [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
+- [ ] **[Radio test](34-ai-pilot.md#the-radio-test)** with the real Pocket, battery out; then the **Camera test** with the Skydroid picture, props off, SA up
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)); a flight clip of 30 s in front of a shelf helps
 - [ ] Hold position, test 2: props off. Before test 3 arm ten times without props and look in the blackbox whether all four motors start: on another [Meteor75 Pro II](https://github.com/premshyam/vision-autopilot) one was slow in every fourth arming. Test 3: five times 20 s, counted only when the motors turn as in a normal hover
 - [x] **Place from the picture, not from the simulator:** a filter that flies the sent sticks ahead and corrects itself at the edges of the gates (2026-12-31, [numbers](43-ai-technology.md#own-place-from-the-picture))
-- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand, record picture and sticks, and let the filter watch: does its place fit the video and the blackbox? Only then steering
+- [ ] **First real gate for it:** a flat frame of cardboard or foam in one strong colour, 70 cm outside, 53 cm opening. Fly through it by hand with [Ride along](34-ai-pilot.md#ride-along), **Record this ride**, and look at the file together. Only then steering
 - [x] The lens of the real camera bends lines: the filter finds out by itself how much (2027-01-01, [numbers](43-ai-technology.md#a-lens-that-bends-lines))
-- [ ] For that the page needs: filter in watching mode with the Pocket's sticks
+- [x] For that the page needed: the filter in watching mode with the Pocket's sticks, and a recorder (2027-01-02, [numbers](43-ai-technology.md#riding-along))
+- [x] Sticks bent like Betaflight does, checked in the real logs: 30 % stick is 4° of tilt, not 10° ([what a stick does](43-ai-technology.md#what-a-stick-does))
+- [x] The check for people sees them in noisy and dark pictures too, or says that it cannot ([numbers](44-safety-net.md#how-well-it-sees-people))
 - [ ] Option: a flow sensor of 1.5 g, so that Betaflight 2026.12 holds the position by itself ([why](43-ai-technology.md#what-limits-it-now)). First check with the real board: serial port, weight, firmware
 - [x] Memory for the gates: distance from their known size, place kept when they leave the picture (2026-12-30, [numbers](43-ai-technology.md#gate-memory)). For the whoop it needs the next point
 - [ ] Dry run with the real picture: gate or pink corners found, *pilot agrees* while flying by hand
