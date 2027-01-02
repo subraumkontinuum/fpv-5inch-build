@@ -130,6 +130,7 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 - **Sticks, horizon, flight line, HUD and gyro** are drawn with every picture of the screen in which something is new. Before: 5 times a second with the radio, 17 in the simulator, 29 for the gyro.
 - **The limits that stay:** the radio's script sends the sticks 20 times a second, the whoop its attitude about once a second. A faster screen does not change that. For the real gyro [plug the quad in by USB](#gyro-and-3d-view).
 - **Simulator:** fetching the picture for the AI from the graphics card took two thirds of the time, even while you flew yourself. Now it is fetched 30 times a second while the AI looks, as in its training, and 10 times otherwise. It aims for the refresh rate of your screen and lowers the sharpness first when the PC cannot keep up.
+- **A weak PC** draws the instruments less often again, by itself: reading the quad and the radio comes first.
 - **Camera:** 59 ms from lens to screen, measured with the Skydroid; that part has not changed.
 
 Measure it yourself: [`display_test.py`](../site-tools/display_test.py), also against an older version.

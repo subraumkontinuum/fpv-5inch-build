@@ -13,6 +13,8 @@ document.querySelectorAll('canvas').forEach(c => eye && eye.observe(c));
 const inView = c => !HIDDEN.has(c);
 // how often every display is really drawn, and how old the sticks on it are: shown under Connection
 const RATE = window.RATE = {n: {}, hz: {}, age: null, period: 16.7, t: performance.now(), hit(k) { RATE.n[k] = (RATE.n[k] || 0) + 1; },
+  // tight: this machine does not keep up with its screen. Then the instruments are drawn less often, because reading the quad and the radio comes first
+  tight: false, gap: 16.7, last: 0, beat(t) { const d = t - RATE.last; RATE.last = t; if (d > 0 && d < 1000) RATE.gap += (d - RATE.gap) * 0.05; RATE.tight = RATE.gap > 1.4 * RATE.period; },
   old(ms) { if (ms >= 0 && ms < 2000) RATE.age = RATE.age == null ? ms : RATE.age + (ms - RATE.age) * 0.1; } };
 setInterval(() => { const t = performance.now(), s = (t - RATE.t) / 1000; if (s < 0.9) return; RATE.hz = {}; for (const k in RATE.n) RATE.hz[k] = RATE.n[k] / s; RATE.n = {}; RATE.t = t;
   const e = $('rates'); if (!e || !e.clientWidth) return; const z = RATE.hz, per = v => v == null ? '–' : `${Math.round(v)} /s`, radio = z.lines != null;
@@ -811,7 +813,8 @@ function fastDraw() {
   FAST.drawn = true;
   const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
   const d = Object.assign({}, base, FAST.d, {track: base.track});
-  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
+  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); const now = performance.now();
+  if (!RATE.tight || now - (FAST.slow || 0) > 48) { FAST.slow = now; sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); }
 }
 // the demo and a replay have no lines coming in: they move with the screen
 (function smooth() { if (!DEMO) return; requestAnimationFrame(smooth); if (document.hidden) return; if (!(window.RP && RP.on) && !(window.GAME && GAME.on) && window.GSX && GSX.d) { FAST.d = demoNow(); FAST.t = performance.now(); FAST.drawn = false; fastDraw(); } })();

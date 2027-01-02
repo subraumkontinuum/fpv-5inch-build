@@ -600,6 +600,8 @@ document.querySelectorAll('canvas').forEach(c => eye && eye.observe(c));
 const inView = c => !HIDDEN.has(c);
 // how often every display is really drawn, and how old the sticks on it are: shown under Connection
 const RATE = window.RATE = {n: {}, hz: {}, age: null, period: 16.7, t: performance.now(), hit(k) { RATE.n[k] = (RATE.n[k] || 0) + 1; },
+  // tight: this machine does not keep up with its screen. Then the instruments are drawn less often, because reading the quad and the radio comes first
+  tight: false, gap: 16.7, last: 0, beat(t) { const d = t - RATE.last; RATE.last = t; if (d > 0 && d < 1000) RATE.gap += (d - RATE.gap) * 0.05; RATE.tight = RATE.gap > 1.4 * RATE.period; },
   old(ms) { if (ms >= 0 && ms < 2000) RATE.age = RATE.age == null ? ms : RATE.age + (ms - RATE.age) * 0.1; } };
 setInterval(() => { const t = performance.now(), s = (t - RATE.t) / 1000; if (s < 0.9) return; RATE.hz = {}; for (const k in RATE.n) RATE.hz[k] = RATE.n[k] / s; RATE.n = {}; RATE.t = t;
   const e = $('rates'); if (!e || !e.clientWidth) return; const z = RATE.hz, per = v => v == null ? '–' : `${Math.round(v)} /s`, radio = z.lines != null;
@@ -1398,7 +1400,8 @@ function fastDraw() {
   FAST.drawn = true;
   const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
   const d = Object.assign({}, base, FAST.d, {track: base.track});
-  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
+  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); const now = performance.now();
+  if (!RATE.tight || now - (FAST.slow || 0) > 48) { FAST.slow = now; sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); }
 }
 // the demo and a replay have no lines coming in: they move with the screen
 (function smooth() { if (!DEMO) return; requestAnimationFrame(smooth); if (document.hidden) return; if (!(window.RP && RP.on) && !(window.GAME && GAME.on) && window.GSX && GSX.d) { FAST.d = demoNow(); FAST.t = performance.now(); FAST.drawn = false; fastDraw(); } })();
@@ -4521,8 +4524,8 @@ function curves(st) {
   ['roll', 'pitch', 'yaw'].forEach((n, k) => { const y = 14 + h * (k + 0.5), a = h / 2 - 3; g.strokeStyle = css.getPropertyValue('--line'); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.lineTo(W, y); g.stroke(); g.font = '13px "Segoe UI",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = css.getPropertyValue('--mute'); g.fillText(n, 0, y); g.textAlign = 'right'; g.fillStyle = css.getPropertyValue('--ink'); const at = st ? [st.roll, st.pitch, (st.yaw % 360 + 360) % 360][k] : null; if (at != null) g.fillText(`${Math.round(at) || 0}°`, 74, y); const v = st && st.rate ? st.rate[k] : null; g.fillText(v == null ? '–' : `${v > 0.5 ? '+' : ''}${Math.round(v) || 0} °/s`, x0 - 10, y);
     g.strokeStyle = css.getPropertyValue('--ink'); g.lineWidth = 1.5; g.lineJoin = 'round'; g.beginPath(); let on = false; for (const q of log) { const x = x0 + (W - x0) * (1 - (t1 - q[0]) / 10); if (x < x0) continue; const Y = y - Math.max(-1, Math.min(1, q[k + 1] / lim)) * a; if (on) g.lineTo(x, Y); else { g.moveTo(x, Y); on = true; } } g.stroke(); });
   g.fillStyle = css.getPropertyValue('--mute'); g.font = '11px "Segoe UI",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(`± ${lim} °/s, 10 s`, W, 0); }
-let text = 0; function draw(t) {
-  requestAnimationFrame(draw); if (document.hidden) return; const st = now(); if (!$('gy3d').clientWidth) return; RATE.hit('gyro'); quad(st); curves(st); if (t - text < 200) return; text = t; $('gyinfo').textContent = Q.err || (st ? st.info : Q.port ? 'waiting for the quad …' : 'no angles yet: simulator, radio or USB cable'); }
+let last = 0, text = 0; function draw(t) {
+  requestAnimationFrame(draw); RATE.beat(t); if (document.hidden || RATE.tight && t - last < 30) return; last = t; const st = now(); if (!$('gy3d').clientWidth) return; RATE.hit('gyro'); quad(st); curves(st); if (t - text < 200) return; text = t; $('gyinfo').textContent = Q.err || (st ? st.info : Q.port ? 'waiting for the quad …' : 'no angles yet: simulator, radio or USB cable'); }
 requestAnimationFrame(draw); return {open, close, Q, scale, now, get log() { return log; }}; })();
 </script>
 <script id="flight-clip">
