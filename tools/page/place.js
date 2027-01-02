@@ -11,7 +11,7 @@ function fly(s, u, h, m) {
   const cr = Math.cos(s[RO]), sr = Math.sin(s[RO]), cp = Math.cos(s[PI]), sp = Math.sin(s[PI]), cy = Math.cos(s[YA]), sy = Math.sin(s[YA]);
   const G = m.g || 9.81, ux = -sy * sp * cr + cy * sr, uy = cp * cr, uz = -cy * sp * cr - sy * sr, T = G * m.full * sq(u.volt / 4) * Math.pow(m.idle + (1 - m.idle) * u.thr, m.ex) * s[KT], v = hyp(s[VX], s[VY], s[VZ]), dr = m.k + m.q * v;
   const lift = T * Math.max(0, Math.min(1, 1 - (s[VX] * ux + s[VY] * uy + s[VZ] * uz) / (m.axial * Math.sqrt(Math.max(0.05, T / G))))), low = s[Y] <= FLOOR + 0.02 && lift * uy < G;
-  const a = Math.min(1, h / m.lag); s[WR] += ((m.acro ? rate(u.ail) : cl((u.ail * m.tilt + s[TR] - s[RO]) * m.quick, 8.7)) - s[WR]) * a; s[WP] += ((m.acro ? -rate(u.ele) : cl((-u.ele * m.tilt + s[TP] - s[PI]) * m.quick, 8.7)) - s[WP]) * a;
+  const a = Math.min(1, h / m.lag); const acro = u.acro ?? m.acro; s[WR] += ((acro ? u.wr ?? rate(u.ail) : cl((u.ail * m.tilt + s[TR] - s[RO]) * m.quick, 8.7)) - s[WR]) * a; s[WP] += ((acro ? -(u.wp ?? rate(u.ele)) : cl((-u.ele * m.tilt + s[TP] - s[PI]) * m.quick, 8.7)) - s[WP]) * a;
   s[WY] += ((u.wy ?? rate(u.rud)) - s[WY]) * a;
   if (low) { s[RO] = s[PI] = s[WR] = s[WP] = 0; s[VX] *= 0.8; s[VZ] *= 0.8; s[VY] = 0; s[Y] = FLOOR; s[YA] += s[WY] * h; return; }
   const wp = s[WP], wy = s[WY], tp = sp / cp; s[RO] += (s[WR] + tp * (cr * wy + sr * wp)) * h; s[PI] += (cr * wp - sr * wy) * h; s[YA] += (sr * wp + cr * wy) / cp * h;        // turning while tilted moves the tilt too
@@ -45,7 +45,7 @@ function make() {
   // a frame is not where it should be. On a course it is taken off the map and learned again. The only one in the room is still there: then the quad's own place is what is wrong, and the next pictures may move it further
   function doubt(q) { if (!F.only || (q.loose = (q.loose || 0) + 1) > 6) { drop(q); return; } for (const [i, d] of [[X, 0.4], [Z, 0.4], [Y, 0.15], [VX, 0.3], [VZ, 0.3], [VY, 0.15]]) P[i * NM + i] += sq(d * F.unit); P[YA * NM + YA] += sq(0.15); q.bad = q.miss = 0; F.lost = Math.max(F.lost, 25); F.ghost = null; F.doubts = (F.doubts || 0) + 1; }
   // what the quad was told at time t (it obeys a little later), sticks in percent
-  F.told = (t, o) => { told.push({t, ail: cl((o.ail || 0) / 100, 1), ele: cl((o.ele || 0) / 100, 1), rud: cl((o.rud || 0) / 100, 1), wy: o.wy == null ? null : o.wy * RAD, thr: Math.max(0.02, Math.min(1, ((o.thr ?? -100) + 100) / 200))}); while (told.length > 200) told.shift(); };
+  F.told = (t, o) => { told.push({t, ail: cl((o.ail || 0) / 100, 1), ele: cl((o.ele || 0) / 100, 1), rud: cl((o.rud || 0) / 100, 1), wy: o.wy == null ? null : o.wy * RAD, acro: o.acro, wr: o.wr == null ? null : o.wr * RAD, wp: o.wp == null ? null : o.wp * RAD, thr: Math.max(0.02, Math.min(1, ((o.thr ?? -100) + 100) / 200))}); while (told.length > 200) told.shift(); };
   const obeys = t => { let u = null; for (let i = told.length - 1; i >= 0; i--) if (told[i].t + F.delay <= t + 1e-6) { u = told[i]; break; } return u || {ail: 0, ele: 0, rud: 0, wy: 0, thr: 0.02}; };
   const A = new Float64Array(N0 * N0), B = new Float64Array(N0 * NM), a0 = new Float64Array(N0), a1 = new Float64Array(N0);
   function onward(h, u) {                                         // the guess and how sure it is, one step on

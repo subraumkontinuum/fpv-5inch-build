@@ -48,6 +48,7 @@ nav.tabs button:hover{color:var(--ink);background:none}nav.tabs button.on{color:
 .menu>div button{text-align:left}
 #vgame{background:#1f4a66;color:#d6eeff}#vgame:hover{background:#28608a}
 @media(max-width:1560px){header h1{font-size:0;gap:0}}@media(max-width:1320px){#usbbtn:disabled{display:none}nav.tabs button{padding:6px 8px}}
+@media(min-width:1300px) and (max-width:1530px){header{gap:6px 8px;padding:6px 10px}header button,header select{padding-left:8px;padding-right:8px;font-size:13.5px}header nav button{padding-left:7px;padding-right:7px}header select{max-width:118px}}
 
 /* the deck fills the window; --top and --pw come from the script (picture shape, room left) */
 main{display:grid;gap:10px;padding:10px;min-height:calc(100vh - 46px);align-content:start;background:linear-gradient(var(--paint),var(--paint2));
@@ -70,7 +71,7 @@ main.big{grid-template:"centre side" var(--top,590px) / var(--pw,860px) minmax(0
 .pg.side>:is(#map,canvas){height:100%;width:100%;min-height:150px;border-radius:0}.pg.sticks{padding:8px 14px}
 .pg h2{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mute)}.pg.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 26px;align-content:start}
 .pg.four{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;align-content:stretch}
-.row{display:flex;justify-content:space-between;gap:14px;padding:3px 0;color:var(--mute)}.row b{color:var(--ink);font-weight:600;text-align:right}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 22px;margin-bottom:8px}.row{display:flex;justify-content:space-between;gap:14px;padding:3px 0;color:var(--mute)}.row b{color:var(--ink);font-weight:600;text-align:right}
 .row b.ok{color:var(--ok)}.row b.warn{color:var(--warn)}.row b.bad{color:var(--bad)}
 .big{font-size:38px;line-height:1;font-weight:600}main.big{font-size:inherit;line-height:inherit;font-weight:inherit}.unit{font-size:16px;color:var(--mute);margin-left:5px}
 .bar{height:6px;border-radius:3px;background:var(--well);margin:7px 0;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--ok)}
@@ -202,7 +203,7 @@ tr.sel{background:#12222c}tr.click{cursor:pointer}tr.click:hover{background:#192
 #rpbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--frame);border-top:2px solid var(--ai)}#rpbar b{color:var(--ai)}#rpseek{flex:1;min-width:160px;accent-color:var(--ai)}
 body.replay{padding-bottom:64px}body.replay #nodata{display:none!important}
 #hud{position:fixed;inset:0;z-index:50;background:#000}#hudvid,#hudc{position:absolute;inset:0;width:100%;height:100%}#hudvid{object-fit:contain}#hudx{position:absolute;top:10px;right:10px;opacity:.5}#hudx:hover{opacity:1}
-dialog{background:var(--frame);color:var(--ink);border:1px solid #46545b;border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}#benchlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}#benchlist li{display:flex;gap:8px;align-items:baseline;padding:5px 9px;border-radius:5px;background:#151b1e;color:#a3afb2}#benchlist li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#39454a}#benchlist li span{margin-left:auto;text-align:right}#benchlist li.now{background:#ffb340;color:#201600}#benchlist li.now::before{background:#201600}#benchlist li.yes{background:#0f2a21;color:#9ff5d6}#benchlist li.yes::before{background:var(--ok)}#benchlist li.no{background:#4a1618;color:#ffc9c9}#benchlist li.no::before{background:#ff5d5d}#benchsay{min-height:3em;font-size:17px;margin:8px 0}
+dialog{background:var(--frame);color:var(--ink);border:1px solid #46545b;border-radius:8px;max-width:560px;width:92vw}dialog::backdrop{background:#000a}dialog h3{margin:0 0 10px}#qdlg ol{padding-left:20px;margin:0 0 10px;display:grid;gap:8px}#qaddr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#qaddr button{font-size:24px;font-weight:600;background:var(--well);letter-spacing:.02em}#qaddr button~button{font-size:15px;font-weight:400}#qmsg{margin:12px 0;padding:10px 12px;border-radius:6px;background:var(--well);white-space:pre-line}#benchlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}#benchlist li{display:flex;gap:8px;align-items:baseline;padding:5px 9px;border-radius:5px;background:#151b1e;color:#a3afb2}#benchlist li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#39454a}#benchlist li span{margin-left:auto;text-align:right}#benchlist li.now{background:#ffb340;color:#201600}#benchlist li.now::before{background:#201600}#benchlist li.yes{background:#0f2a21;color:#9ff5d6}#benchlist li.yes::before{background:var(--ok)}#benchlist li.no{background:#4a1618;color:#ffc9c9}#benchlist li.no::before{background:#ff5d5d}#benchsay{min-height:3em;font-size:17px;margin:8px 0}
 /* night: dark panel, dim red displays, the picture keeps its colours */
 body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(header,#coaming,#gamebar,.mfd,#side,.card,#rpbar){filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}body.night #vidcard{filter:brightness(.75)}
 /* small screens */
@@ -221,7 +222,7 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
   <span class="spacer"></span>
   <div class="tools">
     <button id="usbbtn" title="Connect the RadioMaster Pocket directly over USB (Chrome/Edge, no Python needed)" style="display:none">Connect radio</button>
-    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vdji" title="Camera of a DJI drone: DJI Fly streams to this PC (RTMP)">DJI</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
+    <button id="vgame" title="Built-in simulator: fly gates with the Pocket as USB joystick, a gamepad or the keyboard, and hand over to the AI">Play</button><button id="vwin" title="Picture of a game window (Liftoff, VelociDrone): the browser asks which window, no camera needed">Game window</button><button id="vbtn" title="FPV video from the Skydroid (USB OTG / UVC)">Camera</button><button id="vdji" title="Camera of a DJI drone: DJI Fly streams to this PC (RTMP)">DJI</button><button id="vquest" title="Shows the picture on a Meta Quest, a phone or a tablet in the same Wi-Fi">Quest</button><button id="vbig" title="Front window as large as possible, without the lower displays">Bigger</button><button id="hudbtn" title="Full-screen HUD over the video (Esc to leave)">HUD</button>
     <select id="profsel" title="Craft profile: cells, pack, camera, prediction, limits"></select>
     <details class="menu"><summary>More</summary><div><button id="profedit" title="Edit the craft profile">Edit craft profile</button><button id="voicebtn" title="Spoken warnings from this PC (battery, link, GPS, limits). Key S says the status.">Voice off</button><button id="nightbtn" title="Dim red night look">Night look</button><button id="csvbtn" title="Download this session (everything recorded since the page opened) as CSV" style="display:none">Save CSV</button></div></details>
   </div>
@@ -297,7 +298,7 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
   <section class="mfd" id="d_right"><div class="keys"></div><div class="scr"></div></section>
   </div>
   <div id="pages" hidden>
-    <div class="pg" data-p="sim" data-n="Simulator"><div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div><div class="simset"><label class="full">course<select id="gcourse"></select></label><label class="nocube noroom" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label class="nocube noroom">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label id="gsizeL" class="ongow" title="From the middle of one pipe to the middle of the next. RaceGOW allows 61 cm and more; 76 cm is made of 28 inch pipes">opening<select id="gsize"><option value="0.76">76 cm</option><option value="0.71">71 cm</option><option value="0.61">61 cm</option></select></label><label class="noroom">flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label><label class="noroom">gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label class="nocube" title="The AI's sticks arrive later, as with a game in another window (capture, vJoy, game). For the AI only.">AI delay<select id="glag"><option value="0">none</option><option value="66">66 ms</option><option value="100">100 ms</option><option value="133">133 ms</option><option value="166">166 ms</option><option value="200">200 ms</option></select></label><label class="nocube noroom" title="What makes it hard outdoors: the picture breaks off for up to a second, wind with gusts">trouble<select id="gtrouble"><option value="none">none</option><option value="picture">picture breaks off</option><option value="wind">wind</option><option value="both">both</option><option value="analog">analog picture</option><option value="both analog">all of it</option></select></label><label class="nocube noroom" title="What the AI is told about its flight. Like the whoop: no place, no height, no speed, and its attitude only once a second. Then it works out its own place from the gates in the picture. With FPV lens its picture is bent like the one of a real FPV camera, and it has to find that out too">AI is told<select id="gsense"><option value="full">everything</option><option value="whoop">like the whoop</option><option value="lens">with FPV lens</option></select></label><label class="onroom" title="Draught that comes and goes, and a trim error: the quad drifts away by itself">draught<select id="gwind"><option value="light">light</option><option value="strong">strong</option><option value="none">none</option></select></label><label class="nocube noroom" title="How far the AI may push roll, pitch and yaw. 30 % is the limit on every real quad and in Liftoff, and it stays that. 60 % exists only in this simulator: the rules pilot leans twice as far and flies at up to 30 km/h. The trained networks learned with 30 % and keep to it. Best times and practised values are kept apart">AI sticks<select id="gstick"><option value="30">up to 30 %</option><option value="60">up to 60 %</option></select></label><label class="noroom">ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label><label class="gchk oncube"><input type="checkbox" id="gline">route</label></div><div class="gbest noroom"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span id="g3" title="Best three clean laps in a row, the way whoop races at home (RaceGOW) are scored"></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="ongow" id="gby"></span><span class="oncube nogow">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span></div><div class="gdev"><span id="gpad"></span><span id="gfileinfo"></span><label class="gchk" style="margin-right:auto;padding:0"><input type="checkbox" id="gsound">sound</label><label class="fbtn" title="A pipe track as JSON: export of the RaceGOW track visualizer or of TinyLaps">Open a track file<input type="file" id="gfile" accept=".json,application/json"></label><button id="gwiz">Set up sticks</button></div></div>
+    <div class="pg" data-p="sim" data-n="Simulator"><div id="gprac" hidden><canvas id="gpcv"></canvas><div><b id="gptext"></b><span id="gplast"></span><span class="gpctl"><label class="gchk"><input type="checkbox" id="gpfast" checked>as fast as possible</label><button id="gpforget">Forget all of it</button></span></div></div><div class="simset"><label class="full">course<select id="gcourse"></select></label><label class="nocube noroom" title="Rules: finds the gate and flies at it, gets better by practising. Trained network: learned flying from scratch, sees only the gate colour">AI pilot<select id="gpilot"><option value="gate">rules, practised</option><option value="policy">trained network</option></select></label><label class="nocube noroom">craft<select id="gcraft"><option value="velox">Velox 5in</option><option value="meteor">Meteor75</option></select></label><label id="gsizeL" class="ongow" title="From the middle of one pipe to the middle of the next. RaceGOW allows 61 cm and more; 76 cm is made of 28 inch pipes">opening<select id="gsize"><option value="0.76">76 cm</option><option value="0.71">71 cm</option><option value="0.61">61 cm</option></select></label><label title="With the radio SB does it, as on the real whoop, in the room and outdoors with the Meteor75: middle = Acro, up = Angle, down = Angle with the AI">flight mode<select id="gmode"><option value="angle">Angle</option><option value="acro">Acro</option></select></label><label class="noroom">gates<select id="gcolor"><option value="orange">orange</option><option value="pink">pink</option><option value="blue">blue</option></select></label><label>light<select id="glight"><option value="day">day</option><option value="evening">evening</option><option value="overcast">overcast</option></select></label><label class="nocube" title="The AI's sticks arrive later, as with a game in another window (capture, vJoy, game). For the AI only.">AI delay<select id="glag"><option value="0">none</option><option value="66">66 ms</option><option value="100">100 ms</option><option value="133">133 ms</option><option value="166">166 ms</option><option value="200">200 ms</option></select></label><label class="nocube noroom" title="What makes it hard outdoors: the picture breaks off for up to a second, wind with gusts">trouble<select id="gtrouble"><option value="none">none</option><option value="picture">picture breaks off</option><option value="wind">wind</option><option value="both">both</option><option value="analog">analog picture</option><option value="both analog">all of it</option></select></label><label class="nocube noroom" title="What the AI is told about its flight. Like the whoop: no place, no height, no speed, and its attitude only once a second. Then it works out its own place from the gates in the picture. With FPV lens its picture is bent like the one of a real FPV camera, and it has to find that out too">AI is told<select id="gsense"><option value="full">everything</option><option value="whoop">like the whoop</option><option value="lens">with FPV lens</option></select></label><label class="onroom" title="Draught that comes and goes, and a trim error: the quad drifts away by itself">draught<select id="gwind"><option value="light">light</option><option value="strong">strong</option><option value="none">none</option></select></label><label class="nocube noroom" title="How far the AI may push roll, pitch and yaw. 30 % is the limit on every real quad and in Liftoff, and it stays that. 60 % exists only in this simulator: the rules pilot leans twice as far and flies at up to 30 km/h. The trained networks learned with 30 % and keep to it. Best times and practised values are kept apart">AI sticks<select id="gstick"><option value="30">up to 30 %</option><option value="60">up to 60 %</option></select></label><label class="noroom">ghost<select id="gghost"><option value="ai">best of the AI</option><option value="you">your best</option><option value="none">none</option></select></label><label class="gchk oncube"><input type="checkbox" id="gline">route</label></div><div class="gbest noroom"><span>You <b id="gyou">–</b></span><span>AI <b id="gai">–</b></span><span id="g3" title="Best three clean laps in a row, the way whoop races at home (RaceGOW) are scored"></span><span class="oncube">to beat<input id="gbeat" inputmode="decimal" placeholder="s" title="A lap time to beat, e.g. from the original"><span id="gbeatinfo"></span></span><span class="ongow" id="gby"></span><span class="oncube nogow">Cube: <a href="https://www.youtube.com/@saqoosha" target="_blank" rel="noopener">Saqoosha (tAInyPilot)</a>, real size</span></div><div class="gdev"><span id="gpad"></span><span id="gfileinfo"></span><label class="gchk" style="margin-right:auto;padding:0"><input type="checkbox" id="gsound">sound</label><label class="fbtn" title="A pipe track as JSON: export of the RaceGOW track visualizer or of TinyLaps">Open a track file<input type="file" id="gfile" accept=".json,application/json"></label><button id="gwiz">Set up sticks</button></div></div>
     <div class="pg gyro" data-p="gyro" data-n="Gyro"><canvas id="gy3d" title="How the quad lies in the air, seen from behind"></canvas><div class="gyr"><canvas id="gycv" title="Turn rates of the last 10 seconds"></canvas><span class="mute" id="gyinfo">–</span>
       <div class="ctl"><button id="gyusb" title="Reads attitude and gyro straight from Betaflight (MSP). It only reads. Battery in? Then props off">Quad by USB</button><button id="gyzero" title="The way it points now is ahead">Heading to 0</button></div></div></div>
     <div class="pg split" data-p="bat" data-n="Battery" data-t="Battery and link"><div class="needsvolt"><h2>Battery</h2>
@@ -370,6 +371,7 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
       <div class="tblwrap" style="max-height:220px;overflow-y:auto;margin-top:8px"><table id="seslist"></table></div>
     </div>
     <div class="pg" data-p="con" data-n="Connection">
+      <div class="rates" id="rates" title="How often every display is really drawn. The screen is the limit: more than it can show is of no use"></div>
       <details id="connhelp" open><summary>Step by step</summary>
         <ol class="steps">
           <li><b>Radio:</b> switch the Pocket on, pick the quad's model. Once: <b>SYS</b> → PAGE&gt; to <b>Hardware</b> → <b>USB-VCP = LUA</b> (values and manoeuvres) or <b>Telemetry Mirror</b> (values only).</li>
@@ -512,6 +514,7 @@ body.night{--paint:#0d0f10;--paint2:#090b0c;--frame:#050606}body.night :is(heade
   <button id="rpplay" title="Space">Pause</button><select id="rpspeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
   <input type="range" id="rpseek" min="0" max="1000" value="0"><span id="rptime">0:00 / 0:00</span><button id="rpclose" title="Back to live data">Close</button>
 </div>
+<dialog id="qdlg"><h3>The picture on your Quest</h3><ol><li>Quest and this PC in the same Wi-Fi. Best: the PC on a cable, the Quest on 5 GHz.</li><li>Open the <b>browser</b> in the Quest and type this address. It stays the same: make it a bookmark.<div id="qaddr"></div></li><li>The picture is there at once. For a screen as big as you like, press <b>Big screen in my room</b>. The first time the Quest warns about the certificate, which this PC made itself: <b>Advanced</b>, <b>Proceed</b>.</li></ol><p id="qmsg">Starting …</p><div class="ctl"><label class="gchk"><input type="checkbox" id="qval" checked>battery, link and speed with it</label></div><p class="mute">It shows what the front window shows: simulator, game window, camera, DJI. Windows asks once whether Python may use the network: allow it for private networks. To fly the whoop with the headset on, plug the Skydroid straight into the Quest: nothing is faster.</p><div class="ctl"><button id="qclose" class="go">Close</button><button id="qstop" class="st" hidden>Switch off</button></div></dialog>
 <dialog id="benchdlg"><h3>Radio test: does every stop work?</h3><p class="mute" id="benchwhat">About a minute, only the Pocket on USB. <b>The battery stays out of the quad.</b> The page sends small stick commands and reads back what the radio would send to the quad.</p>
   <ol id="benchlist"></ol><p id="benchsay"></p>
   <div class="ctl"><label class="gchk"><input type="checkbox" id="benchok">The battery is out of the quad</label></div>
@@ -595,6 +598,15 @@ const nowMs = () => simNow ?? Date.now();
 const HIDDEN = new WeakSet(), eye = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? HIDDEN.delete(e.target) : HIDDEN.add(e.target)), {rootMargin: '80px'}) : null;
 document.querySelectorAll('canvas').forEach(c => eye && eye.observe(c));
 const inView = c => !HIDDEN.has(c);
+// how often every display is really drawn, and how old the sticks on it are: shown under Connection
+const RATE = window.RATE = {n: {}, hz: {}, age: null, period: 16.7, t: performance.now(), hit(k) { RATE.n[k] = (RATE.n[k] || 0) + 1; },
+  old(ms) { if (ms >= 0 && ms < 2000) RATE.age = RATE.age == null ? ms : RATE.age + (ms - RATE.age) * 0.1; } };
+setInterval(() => { const t = performance.now(), s = (t - RATE.t) / 1000; if (s < 0.9) return; RATE.hz = {}; for (const k in RATE.n) RATE.hz[k] = RATE.n[k] / s; RATE.n = {}; RATE.t = t;
+  const e = $('rates'); if (!e || !e.clientWidth) return; const z = RATE.hz, per = v => v == null ? '–' : `${Math.round(v)} /s`, radio = z.lines != null;
+  const rows = [['screen', per(1000 / RATE.period)], ['simulator', per(z.game)], ['camera picture', per(z.pic)], ['sticks', per(z.gr)], ['horizon', per(z.hz)], ['gyro', per(z.gyro)], ['AI looks', per(z.ai)], ['stick lines from the radio', per(z.lines)], ['sticks on screen after', radio && RATE.age != null ? `${Math.round(RATE.age)} ms` : '–']];
+  if (!e.children.length) for (const [n] of rows) { const d = document.createElement('div'); d.className = 'row'; d.append(n, ' ', document.createElement('b')); e.append(d); } rows.forEach(([, v], i) => { const b = e.children[i].lastChild; if (b.textContent !== v) b.textContent = v; }); }, 1000);
+// the refresh rate of this screen, measured once while the page has nothing to do yet
+{ const l = []; let p = 0; const k = t => { if (p) l.push(t - p); p = t; if (l.length < 40) requestAnimationFrame(k); else RATE.period = Math.max(4, Math.min(34, l.sort((a, b) => a - b)[14])); }; requestAnimationFrame(k); }
 const fmt = (v, d) => v == null ? '–' : Number(v).toFixed(d);
 const cls = (el, c) => { el.classList.remove('ok', 'warn', 'bad'); if (c) el.classList.add(c); };
 const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (c ? ' ' + c : ''); };
@@ -629,7 +641,7 @@ function haversine(a, b) {
 
 // Artificial horizon
 function horizon(pitch, roll, hdg, d = {}) {
-  const c = $('hz'); if (!inView(c)) return; const x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
+  const c = $('hz'); if (!inView(c)) return; RATE.hit('hz'); const x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
   const MONO = 'ui-monospace,"JetBrains Mono",Consolas,monospace';
   x.save(); x.clearRect(0, 0, w, h);
   // sky and ground
@@ -763,7 +775,7 @@ function chart(id, data, color, min, max) {
 // stick gimbals (mode 2: left = yaw/throttle, right = roll/pitch)
 const SWN = {sa: ['SA', {'-1': 'safe', '1': 'ARMED'}], sb: ['SB', {'-1': 'off', '0': 'record', '1': 'mnvr'}], sc: ['SC', {'-1': '–', '0': 'turtle', '1': 'beeper'}], sd: ['SD', {'-1': '–', '1': 'rescue'}]};
 function gimbal(id, x, y, txt) {
-  const c = $(id); if (!inView(c)) return; const g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
+  const c = $(id); if (!inView(c)) return; RATE.hit(id); const key = [x, y, txt].join(); if (c._k === key) return; c._k = key; const g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#090c10'; g.strokeStyle = '#2e3743'; g.lineWidth = 1.5;
   g.beginPath(); g.roundRect ? g.roundRect(1, 1, W - 2, H - 2, 18) : g.rect(1, 1, W - 2, H - 2); g.fill(); g.stroke();
@@ -780,10 +792,10 @@ function sticksUpdate(k) {
   const fresh = k && (nowMs() / 1000 - k.t) < 2;
   gimbal('gl', fresh ? k.rud : null, fresh ? k.thr : null, fresh ? `${k.rud} / thr ${Math.round((k.thr + 100) / 2)} %` : ''); gimbal('gr', fresh ? k.ail : null, fresh ? k.ele : null);
   const sk = fresh ? [k.sa, k.sb, k.sc, k.sd].join() : ''; if ($('sws')._k !== sk) { $('sws')._k = sk; $('sws').innerHTML = Object.entries(SWN).map(([key, [lab, names]]) => { const v = fresh ? k[key] : null;
-    const txt = v == null ? '–' : (names[String(v)] || (v > 0 ? 'down' : v < 0 ? 'up' : 'mid'));
+    const txt = v == null ? '–' : key === 'sb' && v === 0 && (window.GAME && GAME.on || +(window.PROF || {}).cells === 1) ? 'Acro' : (names[String(v)] || (v > 0 ? 'down' : v < 0 ? 'up' : 'mid'));
     return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join(''); }
-  $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%';
-  $('stkmsg').style.display = fresh ? 'none' : '';
+  const dk = fresh ? String(k.dial) : ''; if ($('dialv')._k !== dk) { $('dialv')._k = dk; $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%'; $('stkmsg').style.display = fresh ? 'none' : ''; }
+  if (fresh && k !== RATE.seen) { RATE.seen = k; if (k.at) RATE.old(performance.now() - k.at); }
 }
 
 // ---- flight path prediction: simple physics, updated with every telemetry sample
@@ -1067,6 +1079,11 @@ let DEMO = new URLSearchParams(location.search).has('demo') || (!SERVED && !(loc
 const DEMO_TOTAL = [0, 1750, 1550, 750, 1010, 1810, 0, 1110, 1500, 1500, 2070, 800, 800, 950, 2150, 610, 950, 1150, 330, 330, 330, 0,
   870, 970, 1870, 1350, 1850, 750, 1750, 1950, 1350, 2350];
 const demo = {t0: Date.now(), frames: 0, mah: 0, track: [], m: {state: 'idle', sel: 1, size: 20, elapsed: 0, total: 0, sb: 1, msg: 'demo: simulated quad', t: 0}, start: 0};
+function demoNow() {
+  const s = (Date.now() - demo.t0) / 1000, w = demo.m.state === 'run' ? Math.sin((Date.now() - demo.start) / 250) * demo.m.size * 0.6 : 0, t = Date.now() / 1000;
+  return {pitch: +(-4 + w + 2 * Math.sin(s / 2)).toFixed(1), roll: +(2 + w / 2 + 3 * Math.sin(s / 3)).toFixed(1), yaw: +((s * 9) % 360).toFixed(1),
+    sticks: {ail: Math.round(18 * Math.sin(t * 1.1)), ele: Math.round(14 * Math.sin(t * 0.7 + 1)), thr: Math.round(-26 + 6 * Math.sin(t * 0.5)), rud: Math.round(10 * Math.sin(t * 0.4)), dial: 50, sa: 1, sb: 1, sc: -1, sd: -1, t}};
+}
 function demoData() {
   const s = (Date.now() - demo.t0) / 1000, run = demo.m.state === 'run';
   if (run) {
@@ -1078,15 +1095,11 @@ function demoData() {
   const a = s / 40, r = 0.00025 + 0.00004 * Math.sin(s / 7);
   const p = [50.0 + r * Math.sin(a), 10.0 + r * 1.6 * Math.cos(a)];
   demo.track.push(p); if (demo.track.length > 2000) demo.track.shift();
-  const w = run ? Math.sin(demo.m.elapsed / 25) * demo.m.size * 0.6 : 0;
   return {age: 0.1, frames: demo.frames, bad_crc: 0, cells: 6, link: 'lua', log: 'demo (nothing saved)',
     volt: +(25.0 - s / 90 - amp / 25).toFixed(1), amp: +amp.toFixed(1), mah: Math.round(demo.mah), rqly: 97 + Math.round(Math.sin(s) * 2),
     rssi1: -52 - Math.round(3 * Math.sin(s / 5)), rssi2: -56, rsnr: 9, tpwr_mw: 25, tqly: 100, sats: 12,
     alt: +(5 + Math.sin(s / 6)).toFixed(1), vspd: +(Math.cos(s / 6) / 6).toFixed(2), gspd_kmh: +(10 + 4 * Math.sin(s / 4)).toFixed(0),
-    pitch: +(-4 + w + 2 * Math.sin(s / 2)).toFixed(1), roll: +(2 + w / 2 + 3 * Math.sin(s / 3)).toFixed(1), yaw: +((s * 9) % 360).toFixed(0),
-    mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000}),
-    sticks: (() => { const s = Date.now() / 1000; return {ail: Math.round(18 * Math.sin(s * 1.1)), ele: Math.round(14 * Math.sin(s * 0.7 + 1)), thr: Math.round(-26 + 6 * Math.sin(s * 0.5)),
-      rud: Math.round(10 * Math.sin(s * 0.4)), dial: 50, sa: 1, sb: 1, sc: -1, sd: -1, t: s}; })()};
+    mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000}), ...demoNow()};
 }
 
 // ---- status log: what the connection is doing, in plain words
@@ -1142,17 +1155,17 @@ function crsf(t, p) {
   else if (t === 0x07 && p.length >= 2) u.vspd = v.getInt16(0) / 100;
   else if (t === 0x1E && p.length >= 6) Object.assign(u, {pitch: -deg(v.getInt16(0)), roll: deg(v.getInt16(2)), yaw: deg(v.getInt16(4))});
   else if (t === 0x21) { const z = p.indexOf(0); u.mode = String.fromCharCode(...(z < 0 ? p : p.subarray(0, z))); }
-  if (Object.keys(u).length) wsApply(u, 'crsf');
+  if (Object.keys(u).length) { wsApply(u, 'crsf'); arrived(wsData()); }
 }
 function textLine(line) {
   const f = line.split(','), n = x => (x === '' || isNaN(+x)) ? null : +x;
   if (f[0] === 'T' && f.length >= TF.length + 1) {
     const u = {};
     TF.forEach((k, i) => { const x = f[i + 1].trim(); const val = k === 'mode' ? (x || null) : n(x); if (val !== null) u[k] = val; }); if (u.pitch) u.pitch = -u.pitch;          // Betaflight counts nose down as positive, this page nose up
-    wsApply(u, 'lua');
+    wsApply(u, 'lua'); arrived(wsData());
   } else if (f[0] === 'K' && f.length >= 10) {
     const v = f.slice(1, 14).map(n);
-    WS.st.sticks = {out: v.length === 13 && !v.slice(9).includes(null) ? v.slice(9) : null, ail: v[0], ele: v[1], thr: v[2], rud: v[3], dial: v[4], sa: v[5], sb: v[6], sc: v[7], sd: v[8], t: Date.now() / 1000};
+    WS.st.sticks = {out: v.length === 13 && !v.slice(9).includes(null) ? v.slice(9) : null, ail: v[0], ele: v[1], thr: v[2], rud: v[3], dial: v[4], sa: v[5], sb: v[6], sc: v[7], sd: v[8], t: Date.now() / 1000, at: performance.now()}; RATE.hit('lines'); arrived(wsData());
   } else if (f[0] === 'M' && f.length >= 8) {
     WS.st.mnvr = {state: f[1], sel: n(f[2]), size: n(f[3]), elapsed: n(f[4]), total: n(f[5]), sb: n(f[6]), msg: f.slice(7).join(',').trim(), t: Date.now() / 1000};
     if (!MON.lua) { MON.lua = true; slog('Data: radio script (LUA). Values and manoeuvres from this page.', 'ok'); }
@@ -1374,23 +1387,27 @@ if (DEMO) $('p_demo').style.display = '';
 document.body.classList.toggle('served', SERVED);
 document.addEventListener('click', e => { const m = document.querySelector('.menu[open]'); if (m && !m.contains(e.target)) m.open = false; });
 setInterval(tick, 200); tick();
-// fast lane (served by live_telemetry.py): attitude, sticks and the flight line over the video follow every new value,
-// not only the 5 updates per second that fill the cards, charts, map and recording
+// fast lane: attitude, sticks and the flight line over the video are drawn with the next picture of the screen after a new value came in,
+// not with the 5 updates per second that fill the cards, charts, map and recording
+function arrived(d) {
+  if (window.GAME && GAME.on) return;
+  FAST.d = d; FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
+  if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
+}
 function fastDraw() {
   FAST.drawn = true;
   const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
   const d = Object.assign({}, base, FAST.d, {track: base.track});
-  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d);                       // on the picture: every frame
-  const now = performance.now(), stage = !$('vidcard').classList.contains('on');     // instruments: every frame only while they are the stage
-  if (stage || now - (FAST.slow || 0) > 48) { FAST.slow = now; sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); }
+  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
 }
+// the demo and a replay have no lines coming in: they move with the screen
+(function smooth() { if (!DEMO) return; requestAnimationFrame(smooth); if (document.hidden) return; if (!(window.RP && RP.on) && !(window.GAME && GAME.on) && window.GSX && GSX.d) { FAST.d = demoNow(); FAST.t = performance.now(); FAST.drawn = false; fastDraw(); } })();
 if (SERVED && window.EventSource) {
   const es = new EventSource('/stream');
   es.onmessage = e => {
-    if (window.GAME && GAME.on) return;
-    try { FAST.d = JSON.parse(e.data); } catch (err) { return; }
-    FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
-    if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
+    let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+    if (d.sticks) { d.sticks.at = performance.now() - Math.max(0, (Date.now() / 1000 - d.sticks.t) * 1000); if (d.sticks.t !== FAST.st) { FAST.st = d.sticks.t; RATE.hit('lines'); } }
+    arrived(d);
   };
 }
 </script>
@@ -1438,6 +1455,43 @@ const FILM = window.FILM = {el: null, async play(url, name) {
   stop() { if (FILM.el) { FILM.el.pause(); FILM.el.removeAttribute('src'); FILM.el = FILM.R = null; } }, async traffic() {                                              // fetched once and kept: only then the player can jump to any moment
     if (!FILM.kept) { const r = await ownFile('example-traffic.mp4'); if (!r) throw new Error('The example video is not next to this page, and there is no internet.'); FILM.kept = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'video/mp4'})); } return FILM.kept; },
   async example() { try { const u = await FILM.traffic(), r = await ownFile('example-traffic.json'); await FILM.play(u, 'City traffic'); FILM.R = r && await r.json(); } catch (e) { showVideo(true, e.message); } }};
+</script>
+<script id="gs-quest">
+// ---- the picture on a Meta Quest (or a phone, a tablet): whatever the front window shows goes straight to the browser of the headset (WebRTC, inside your own network).
+// live_telemetry.py only brings the two together (tools/headset.py); the viewer is tools/headset.html. Everything here is set for little delay: no buffer, many small pictures rather than few sharp ones
+const QUEST = window.QUEST = (() => {
+const X = {on: false, info: null, peers: new Map()}, post = async b => (await fetch('/headset', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)})).json(), rest = ms => new Promise(f => setTimeout(f, ms));
+const say = (t, err) => { $('qmsg').textContent = t; $('qmsg').classList.toggle('bad', !!err); };
+// the picture that is on the screen now; a card while there is none
+let card = null; const blank = () => { if (!card || card.readyState !== 'live') { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 640; c.height = 360; const draw = () => { g.fillStyle = '#0c1012'; g.fillRect(0, 0, 640, 360); g.fillStyle = '#a3afb2'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText('Connected. No picture on the PC yet', 320, 185); }; draw(); setInterval(draw, 500); card = c.captureStream(5).getVideoTracks()[0]; } return card; };
+const track = () => { const t = stream && stream.getVideoTracks()[0]; return t && t.readyState === 'live' ? t : blank(); };
+// what the sender starts with: the browser would begin with a blurred picture and take seconds to trust the line
+const brisk = sdp => { const v = (/^m=video \S+ \S+ (\d+)/m.exec(sdp) || [])[1]; if (!v) return sdp; const k = 'x-google-start-bitrate=8000;x-google-min-bitrate=1500', f = new RegExp(`^(a=fmtp:${v} .*)$`, 'm'); return f.test(sdp) ? sdp.replace(f, `$1;${k}`) : sdp.replace(new RegExp(`^(a=rtpmap:${v} .*)$`, 'm'), `$1\r\na=fmtp:${v} ${k}`); };
+const gathered = pc => new Promise(f => { if (pc.iceGatheringState === 'complete') return f(); pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && f()); setTimeout(f, 1500); });
+async function meet(id) {
+  const pc = new RTCPeerConnection({bundlePolicy: 'max-bundle'}), o = {pc, dc: pc.createDataChannel('values', {ordered: false, maxRetransmits: 0}), seen: null, t: performance.now()}; X.peers.set(id, o);
+  const end = () => { if (X.peers.get(id) !== o) return; X.peers.delete(id); pc.close(); draw(); }; pc.onconnectionstatechange = () => { if (/failed|closed/.test(pc.connectionState)) end(); else if (pc.connectionState === 'disconnected') setTimeout(() => pc.connectionState === 'disconnected' && end(), 4000); draw(); };
+  o.dc.onmessage = e => { try { o.seen = JSON.parse(e.data); draw(); } catch (x) {} };
+  try {
+    const tr = pc.addTransceiver(track(), {direction: 'sendonly', sendEncodings: [{maxBitrate: 25e6, maxFramerate: 60, priority: 'high', networkPriority: 'high'}]}); o.sender = tr.sender;
+    const all = (RTCRtpSender.getCapabilities && RTCRtpSender.getCapabilities('video') || {codecs: []}).codecs, fast = all.filter(c => /h264/i.test(c.mimeType)); if (fast.length && tr.setCodecPreferences) try { tr.setCodecPreferences([...fast, ...all.filter(c => !fast.includes(c))]); } catch (e) {}          // the headset decodes H.264 in hardware
+    const p = o.sender.getParameters(); p.degradationPreference = 'maintain-framerate'; o.sender.setParameters(p).catch(() => {});
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc); const r = await post({id, offer: pc.localDescription.sdp}); if (!r.answer) return end(); await pc.setRemoteDescription({type: 'answer', sdp: brisk(r.answer)}); if (window.slog) slog('Quest: somebody opened the picture', 'ok');
+  } catch (e) { if (window.slog) slog('Quest: ' + e.message, 'warn'); end(); } }
+async function serve() { while (X.on) { try { const r = await post({known: [...X.peers.keys()]}); if (!X.on) return; if (!r.on) { say('The Python tool has stopped it.', true); X.stop(); return; } r.want.forEach(meet); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); await rest(1500); } } }
+X.start = async () => {
+  if (X.on) return; if (!SERVED) { say('This needs the program on your PC: a web page alone cannot be opened from the headset. Unzip the package, double-click "Ground station.bat", and press Quest in the page that opens.', true); return; }
+  let i; try { i = await post({on: true}); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); return; } if (!i.on) { say(i.error || 'The server for the headset did not start.', true); return; }
+  X.on = true; X.info = i; $('vquest').classList.add('on'); $('qaddr').replaceChildren(...(i.addresses.length ? i.addresses : ['no network found']).map(a => { const b = document.createElement('button'); b.textContent = a.replace('http://', ''); b.title = 'Copy'; b.onclick = () => navigator.clipboard.writeText(a).then(() => { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); }).catch(() => {}); return b; }));
+  if (window.slog) slog('Quest: waiting at ' + i.addresses.join(' or '), 'ok'); $('qstop').hidden = false; draw(); serve(); };
+X.stop = () => { X.on = false; for (const o of X.peers.values()) o.pc.close(); X.peers.clear(); $('vquest').classList.remove('on'); $('vquest').textContent = 'Quest'; $('qstop').hidden = true; $('qaddr').replaceChildren(); post({on: false}).catch(() => {}); };
+function draw() { if (!X.on) return; const L = [...X.peers.values()].filter(o => o.pc.connectionState === 'connected'); $('vquest').textContent = L.length ? `Quest ${L.length > 1 ? L.length : ''}`.trim() + ' ●' : 'Quest'; say(L.length ? L.map(o => o.seen ? `Connected: ${Math.round(o.seen.fps)} pictures/s, ${o.seen.w} × ${o.seen.h}${o.seen.late == null ? '' : `, ${Math.round(o.seen.late)} ms behind this screen`}` : 'Connected').join('\n') : 'Waiting for the headset …'); }
+// another picture (camera instead of simulator): the same line goes on with it. And the values, 10 times a second
+setInterval(() => { if (!X.peers.size) return; const t = track(); if (t.contentHint !== 'motion') try { t.contentHint = 'motion'; } catch (e) {} const d = window.GSX && GSX.d || {}, on = $('qval').checked, live = d.age != null && d.age < 3, c = d.volt != null && typeof cellsOf === 'function' ? d.volt / cellsOf(d) : null;
+  const v = JSON.stringify(on && live ? {bat: c, lq: d.link === 'game' ? null : d.rqly, mode: (d.mode || '').replace('*', ''), armed: !!d.mode && !d.mode.endsWith('*'), kmh: d.gspd_kmh, alt: d.alt, time: $('timer').textContent, src: SRC.kind || (window.GAME && GAME.on ? 'game' : '')} : {});
+  for (const o of X.peers.values()) { if (o.sender && o.sender.track !== t) o.sender.replaceTrack(t).catch(() => {}); if (o.dc.readyState === 'open' && o.dc.bufferedAmount < 2000) o.dc.send(v); } }, 100);
+$('vquest').onclick = () => { $('qdlg').showModal(); X.start(); }; $('qclose').onclick = () => $('qdlg').close(); $('qstop').onclick = () => { X.stop(); $('qdlg').close(); };
+return X; })();
 </script>
 <script id="cockpit">
 // ---- the cockpit: every page has its fixed display; the front window gets all the room the screen has left
@@ -2778,14 +2832,15 @@ applyProfile(); voiceBtn();
 const FEEL = window.FEEL = (() => {
 const cl = (v, a) => Math.max(-a, Math.min(a, v));
 // stick, yaw: rates of the type ACTUAL [in the middle, at the end (deg/s), expo]; thr: [thr_mid, thr_hover, expo]; more: measured tilt against angle_limit; quick (1/s), lag (s): how fast the tilt follows; cap: AI sticks at most
-const QUADS = {whoop: {craft: 'meteor', stick: [70, 600, 0], yaw: [70, 550, 0], thr: [0.25, 0.18, 0], more: 1.08, quick: 14, lag: 0.05}, five: {craft: 'velox', stick: [40, 670, 0], yaw: [70, 670, 0], thr: [0.5, 0.5, 0.5], more: 1, quick: 14, lag: 0.05}};
+// acro: the rates of its own profile for Acro (config/meteor75-pro-ii/setup.txt, rateprofile 1)
+const QUADS = {whoop: {craft: 'meteor', stick: [70, 600, 0], yaw: [70, 550, 0], thr: [0.25, 0.18, 0], more: 1.08, quick: 14, lag: 0.05, acro: {stick: [100, 750, 0.2], yaw: [100, 600, 0]}}, five: {craft: 'velox', stick: [40, 670, 0], yaw: [70, 670, 0], thr: [0.5, 0.5, 0.5], more: 1, quick: 14, lag: 0.05, acro: {stick: [40, 670, 0], yaw: [70, 670, 0]}}};
 const rate = (v, [mid, end, e]) => v * mid + Math.max(0, end - mid) * Math.abs(v) * (v ** 5 * e + v * (1 - e));
 const back = (y, f) => { let a = -1, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (f(m) < y) a = m; else b = m; } return (a + b) / 2; };
 const gas = (x, [mid, hover, e]) => { x = Math.max(0, Math.min(1, x)); const lo = x < mid, t = lo ? x / mid : (x - mid) / (1 - mid), a = lo ? 0 : hover, c = lo ? hover : 1, b = lo ? hover * 0.5 * (1 + e) : 1 + (hover - 1) * 0.5 * (1 + e); return (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c; };
 const share = (v, q) => rate(cl(v, 1), q.stick) / q.stick[1];
 return {QUADS, gas, of: p => QUADS[p && +p.cells === 1 ? 'whoop' : 'five'],
-  // sticks in percent -> what the quad makes of them: roll and pitch in percent of the tilt, yaw in degrees a second, throttle -100 to 100
-  does: (s, q) => ({ail: 100 * share(s.ail / 100, q), ele: 100 * share(s.ele / 100, q), wy: rate(cl(s.rud / 100, 1), q.yaw), thr: 200 * gas((s.thr + 100) / 200, q.thr) - 100}),
+  // sticks in percent -> what the quad makes of them: roll and pitch in percent of the tilt, yaw in degrees a second, throttle -100 to 100. In Acro roll and pitch are turn rates (wr, wp) as well
+  does: (s, q, acro = false) => ({acro, ...(acro ? {wr: rate(cl(s.ail / 100, 1), q.acro.stick), wp: rate(cl(s.ele / 100, 1), q.acro.stick)} : {}), ail: 100 * share(s.ail / 100, q), ele: 100 * share(s.ele / 100, q), wy: rate(cl(s.rud / 100, 1), acro ? q.acro.yaw : q.yaw), thr: 200 * gas((s.thr + 100) / 200, q.thr) - 100}),
   // the other way round: the stick for a share of the tilt, for a turn rate, for a throttle
   tilt: (x, q) => 100 * back(cl(x / 100, 1), v => share(v, q)), turn: (w, q) => 100 * back(w, v => rate(v, q.yaw)), lift: (x, q) => 100 * back((x + 100) / 200, v => gas((v + 1) / 2, q.thr)),
   share: (v, q) => share(v / 100, q)}; })();
@@ -2990,7 +3045,7 @@ function fly(s, u, h, m) {
   const cr = Math.cos(s[RO]), sr = Math.sin(s[RO]), cp = Math.cos(s[PI]), sp = Math.sin(s[PI]), cy = Math.cos(s[YA]), sy = Math.sin(s[YA]);
   const G = m.g || 9.81, ux = -sy * sp * cr + cy * sr, uy = cp * cr, uz = -cy * sp * cr - sy * sr, T = G * m.full * sq(u.volt / 4) * Math.pow(m.idle + (1 - m.idle) * u.thr, m.ex) * s[KT], v = hyp(s[VX], s[VY], s[VZ]), dr = m.k + m.q * v;
   const lift = T * Math.max(0, Math.min(1, 1 - (s[VX] * ux + s[VY] * uy + s[VZ] * uz) / (m.axial * Math.sqrt(Math.max(0.05, T / G))))), low = s[Y] <= FLOOR + 0.02 && lift * uy < G;
-  const a = Math.min(1, h / m.lag); s[WR] += ((m.acro ? rate(u.ail) : cl((u.ail * m.tilt + s[TR] - s[RO]) * m.quick, 8.7)) - s[WR]) * a; s[WP] += ((m.acro ? -rate(u.ele) : cl((-u.ele * m.tilt + s[TP] - s[PI]) * m.quick, 8.7)) - s[WP]) * a;
+  const a = Math.min(1, h / m.lag); const acro = u.acro ?? m.acro; s[WR] += ((acro ? u.wr ?? rate(u.ail) : cl((u.ail * m.tilt + s[TR] - s[RO]) * m.quick, 8.7)) - s[WR]) * a; s[WP] += ((acro ? -(u.wp ?? rate(u.ele)) : cl((-u.ele * m.tilt + s[TP] - s[PI]) * m.quick, 8.7)) - s[WP]) * a;
   s[WY] += ((u.wy ?? rate(u.rud)) - s[WY]) * a;
   if (low) { s[RO] = s[PI] = s[WR] = s[WP] = 0; s[VX] *= 0.8; s[VZ] *= 0.8; s[VY] = 0; s[Y] = FLOOR; s[YA] += s[WY] * h; return; }
   const wp = s[WP], wy = s[WY], tp = sp / cp; s[RO] += (s[WR] + tp * (cr * wy + sr * wp)) * h; s[PI] += (cr * wp - sr * wy) * h; s[YA] += (sr * wp + cr * wy) / cp * h;        // turning while tilted moves the tilt too
@@ -3024,7 +3079,7 @@ function make() {
   // a frame is not where it should be. On a course it is taken off the map and learned again. The only one in the room is still there: then the quad's own place is what is wrong, and the next pictures may move it further
   function doubt(q) { if (!F.only || (q.loose = (q.loose || 0) + 1) > 6) { drop(q); return; } for (const [i, d] of [[X, 0.4], [Z, 0.4], [Y, 0.15], [VX, 0.3], [VZ, 0.3], [VY, 0.15]]) P[i * NM + i] += sq(d * F.unit); P[YA * NM + YA] += sq(0.15); q.bad = q.miss = 0; F.lost = Math.max(F.lost, 25); F.ghost = null; F.doubts = (F.doubts || 0) + 1; }
   // what the quad was told at time t (it obeys a little later), sticks in percent
-  F.told = (t, o) => { told.push({t, ail: cl((o.ail || 0) / 100, 1), ele: cl((o.ele || 0) / 100, 1), rud: cl((o.rud || 0) / 100, 1), wy: o.wy == null ? null : o.wy * RAD, thr: Math.max(0.02, Math.min(1, ((o.thr ?? -100) + 100) / 200))}); while (told.length > 200) told.shift(); };
+  F.told = (t, o) => { told.push({t, ail: cl((o.ail || 0) / 100, 1), ele: cl((o.ele || 0) / 100, 1), rud: cl((o.rud || 0) / 100, 1), wy: o.wy == null ? null : o.wy * RAD, acro: o.acro, wr: o.wr == null ? null : o.wr * RAD, wp: o.wp == null ? null : o.wp * RAD, thr: Math.max(0.02, Math.min(1, ((o.thr ?? -100) + 100) / 200))}); while (told.length > 200) told.shift(); };
   const obeys = t => { let u = null; for (let i = told.length - 1; i >= 0; i--) if (told[i].t + F.delay <= t + 1e-6) { u = told[i]; break; } return u || {ail: 0, ele: 0, rud: 0, wy: 0, thr: 0.02}; };
   const A = new Float64Array(N0 * N0), B = new Float64Array(N0 * NM), a0 = new Float64Array(N0), a1 = new Float64Array(N0);
   function onward(h, u) {                                         // the guess and how sure it is, one step on
@@ -3379,7 +3434,9 @@ C.holder = HP; const showing = () => playing() && GAME.showing(), twin = () => p
   full = () => twin() ? (playing() ? 35 : (typeof PRED !== 'undefined' && PRED.angleLimit) || 35) * feel().more : 55;      // tilt at 100 % stick
 // C.out is meant as shares of the tilt and of the simulator's turn rate. On the real quad (and in the room, its twin) that is bent back into the stick that does it, and cut off there
 const bendBack = (o, max) => { if (!twin()) return o; const q = feel(), r = Math.min(max, REAL), v = (o.rud || 0) / 100; return {...o, ail: clamp(FEEL.tilt(o.ail || 0, q), r), ele: clamp(FEEL.tilt(o.ele || 0, q), r), rud: clamp(FEEL.turn(v * (200 + 470 * v * v), q), r)}; };
-const got = s => { const q = feel(), k = s.dial != null ? s.dial / 100 : 1, [ail, ele, thr, rud] = s.out || [(s.ail || 0) * k, (s.ele || 0) * k, ((s.thr ?? -100) + 100) * k - 100, s.rud || 0]; return FEEL.does({ail, ele, thr, rud}, q); };          // what the quad makes of the pilot's sticks: as they leave the radio, with an older mnvr.lua from sticks and dial
+// Acro right now? In the room the simulator says it; on the real whoop it is SB in the middle, which is here sooner than the mode in the telemetry
+const flipped = s => playing() ? GAME.acro() : q1() && s.sb === 0, q1 = () => feel() === FEEL.QUADS.whoop;
+const got = s => { const q = feel(), k = s.dial != null ? s.dial / 100 : 1, [ail, ele, thr, rud] = s.out || [(s.ail || 0) * k, (s.ele || 0) * k, ((s.thr ?? -100) + 100) * k - 100, s.rud || 0]; return FEEL.does({ail, ele, thr, rud}, q, flipped(s)); };          // what the quad makes of the pilot's sticks: as they leave the radio, with an older mnvr.lua from sticks and dial
 const most_ = () => full() * Math.abs(FEEL.share(Math.min(+$('aimax').value, REAL), feel()));                  // degrees of tilt the AI can reach there
 C.most = most_; C.bendBack = bendBack;
 function handed(d) {                                              // is the quad the AI's right now? SB there and the pilot's sticks let go
@@ -3690,7 +3747,7 @@ function step() {
   if (st && r.hold && !HL.act) for (const [a, b] of [[ail, st.ail], [ele, st.ele]]) if (Math.abs(a) > 3 && Math.abs(b) > 3) { C.agree.push(Math.sign(a) === Math.sign(b) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
   send();
   C.ms += ((performance.now() - w0) - C.ms) * 0.1; nFrames++; if (w0 - tFps > 1000) { C.fps = nFrames * 1000 / (w0 - tFps); nFrames = 0; tFps = w0; }
-  if (performance.now() - SEE.t > 45) sees(f, r); draw(d, st);
+  RATE.hit('ai'); if (performance.now() - SEE.t > 25) sees(f, r); draw(d, st);
 }
 // ---- the radio test: with the quad switched off the page sends small commands and reads back CH1 to CH4, as they would leave the radio. Every way of stopping has to work before the first stick
 // goes to a real quad (barred()), and again after 30 days
@@ -3919,7 +3976,7 @@ setInterval(() => {
 // (page hidden behind the game window: normal timers would drop to one per second and the AI would let go of the sticks)
 let lastStep = 0, chained = false;
 const runStep = gap => { const t = clk(); if (Math.abs(t - lastStep) >= gap) { lastStep = t; step(); } };
-const armFrame = () => { const v = $('vid'); if (!chained && !RIDE.on && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(() => { chained = false; if (!RIDE.on) runStep(22); armFrame(); }); } };
+const armFrame = () => { const v = $('vid'); if (!chained && !RIDE.on && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(() => { chained = false; RATE.hit('pic'); if (!RIDE.on) runStep(22); armFrame(); }); } };
 const beat = () => { if (RIDE.on) return; runStep(60); armFrame(); };
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); w.onmessage = beat; w.onerror = () => setInterval(beat, 33); } catch (e) { setInterval(beat, 33); }
 labels();
@@ -4146,12 +4203,14 @@ function render() {
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches, RADIO = /radiomaster|pocket|edgetx|opentx|frsky|jumper|betafpv|tango|boxer|zorro|taranis|tx16|radio/i, keys = {}; let sbKey = false, wiz = null, padId = '', btnWas = false;
 const maps = (() => { try { return JSON.parse(localStorage.getItem('gamepads')) || {}; } catch (e) { return {}; } })();
 function pad() { const l = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected && !/vjoy/i.test(p.id)); return l.find(p => maps[p.id]) || l.find(p => RADIO.test(p.id)) || l.find(p => p.mapping === 'standard') || l.find(p => p.axes.length >= 4) || null; }
+// Acro with a switch, as on the real whoop: SB in the middle, in the room and outdoors with the whoop. Without such a switch the field "flight mode" decides. In the room the AI flies in Angle
+const flips = () => X.hasSB && (indoor() || opt.craft === 'meteor' && !tube()), inAcro = X.acro = () => indoor() ? !X.bridge.sb && (flips() ? !!X.mid : opt.mode === 'acro') : tube() ? opt.mode === 'acro' && !X.bridge.active : opt.mode === 'acro' || flips() && !!X.mid && !X.bridge.sb;
 // EdgeTX "USB Joystick (HID)": channel 1 to 8 on axes 0 to 7: roll, pitch, throttle, yaw, arm, SB
 const mapOf = p => maps[p.id] || (p.mapping === 'standard' ? {ail: [2, 1], ele: [3, -1], thr: [1, -1], rud: [0, 1], spring: true} : {ail: [0, 1], ele: [1, 1], thr: [2, 1], rud: [3, 1], sb: [5, 1]});
 function pilot() {                                              // sticks -1..1; spring = throttle returns to the middle, so it commands climb and the height is held
-  const p = pad(); padId = p ? p.id : ''; X.hasSB = !!(p && mapOf(p).sb); if (p) { const m = mapOf(p), g = k => m[k] ? cl((p.axes[m[k][0]] || 0) * m[k][1], 1) : 0, dz = v => Math.abs(v) < 0.04 ? 0 : v, b = m.spring && p.buttons[0] && p.buttons[0].pressed; if (b && !btnWas) sbKey = !sbKey; btnWas = b;
+  const p = pad(); padId = p ? p.id : ''; X.hasSB = !!(p && mapOf(p).sb); if (p) { const m = mapOf(p), g = k => m[k] ? cl((p.axes[m[k][0]] || 0) * m[k][1], 1) : 0, dz = v => Math.abs(v) < 0.04 ? 0 : v, b = m.spring && p.buttons[0] && p.buttons[0].pressed; if (b && !btnWas) sbKey = !sbKey; btnWas = b; X.mid = !!m.sb && Math.abs(g('sb')) < 0.5;
     const use = Object.values(keys).some(Boolean); if (!use) return {ail: m.spring ? dz(g('ail')) : g('ail'), ele: m.spring ? dz(g('ele')) : g('ele'), rud: m.spring ? dz(g('rud')) : g('rud'), thr: m.spring ? dz(g('thr')) : g('thr'), spring: !!m.spring, sb: m.sb ? g('sb') > 0.5 || sbKey : sbKey}; }
-  const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), to = pilot.k = pilot.k || {ail: 0, ele: 0, rud: 0, thr: 0}, sf = opt.mode === 'acro' ? 0.3 : 0.5, want = {ail: k('ArrowRight', 'ArrowLeft') * sf, ele: k('ArrowUp', 'ArrowDown') * sf, rud: k('KeyD', 'KeyA') * 0.35, thr: k('KeyW', 'KeyS') * 0.8};
+  const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0), to = pilot.k = pilot.k || {ail: 0, ele: 0, rud: 0, thr: 0}, sf = inAcro() ? 0.3 : 0.5, want = {ail: k('ArrowRight', 'ArrowLeft') * sf, ele: k('ArrowUp', 'ArrowDown') * sf, rud: k('KeyD', 'KeyA') * 0.35, thr: k('KeyW', 'KeyS') * 0.8};
   for (const i in to) to[i] += (want[i] - to[i]) * 0.18; return {...to, spring: true, sb: sbKey}; }
 document.addEventListener('keydown', e => { if (!X.on || (e.target.closest && e.target.closest('input,select,textarea'))) return; if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyB') { sbKey = !sbKey; } if (e.code === 'KeyR') reset(true); if (e.code === 'KeyF') full(); });
 document.addEventListener('keyup', e => { keys[e.code] = false; }); window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -4176,20 +4235,20 @@ const most = X.most = () => tube() ? 100 : opt.stick === '60' && !indoor() ? 60 
 // 60 % brings its speed along; leaving the simulator or choosing 30 % puts both sliders back where they were
 let before = null; function sticks() { const on = X.on && wide(), a = $('aimax'), v = $('aispd'); if (on === !!before) return; if (on) { before = [a.value, v.value]; a.max = 60; a.value = 60; v.value = 30; } else { a.max = 30; a.value = Math.min(30, before[0]); v.value = before[1]; before = null; } for (const e of [a, v]) e.dispatchEvent(new Event('input')); }
 function mix(p, now, C) {                                       // the same rules as the vJoy bridge: AI adds up to 30 % (most()), a stick the pilot moves is his, SB up ends it
-  const S = X.S, fresh = now - ai.t < 0.3, on = p.sb && fresh, out = {ail: p.ail, ele: p.ele, rud: p.rud}; let why = on ? 'steering' : p.sb ? 'no data from the AI' : 'SB up', thr;
+  X.bridge.sb = p.sb; const S = X.S, fresh = now - ai.t < 0.3, on = p.sb && fresh, out = {ail: p.ail, ele: p.ele, rud: p.rud}; let why = on ? 'steering' : p.sb ? 'no data from the AI' : 'SB up', thr;
   for (const k of ['ail', 'ele', 'rud']) { if (Math.abs(p[k]) > 0.25) block[k] = now + 0.5; if (on && now >= block[k]) out[k] = cl(p[k] + cl(ai[k] / 100, most() / 100), 1); else if (on) why = 'pilot has ' + k; }
   const hold = climb => { const tilt = Math.max(0.5, S.U[1]), a = Math.max(0, 9.81 + 4 * (climb - S.vy)) / 9.81 / tilt; return gasFor(S, C, a) * 200 - 100; };
   if (p.spring) { if (Math.abs(p.thr) > 0.1 || S.h == null) S.h = S.y; thr = hold(Math.abs(p.thr) > 0.1 ? p.thr * 3.5 : cl(1.5 * (S.h - S.y), 1.5)); } else thr = p.thr * 100;
   if (!p.sb) { block.ref = null; block.thr = false; } else if (on && ai.thr != null && !block.thr) { if (block.ref == null) block.ref = p.thr; if (Math.abs(p.thr - block.ref) > 0.3) { block.thr = true; } else { thr = ai.thr; S.h = S.y; } }
-  let eff = null; if (indoor()) { const q = FEEL.QUADS.whoop, own = !p.spring && !(on && ai.thr != null && !block.thr), raw = own ? thr : FEEL.lift(thr, q); eff = FEEL.does({ail: out.ail * 100, ele: out.ele * 100, rud: out.rud * 100, thr: raw}, q); thr = raw; }          // the room is the real whoop: Betaflight's curves and its 35 degrees
+  let eff = null; if (indoor()) { const q = FEEL.QUADS.whoop, own = !p.spring && !(on && ai.thr != null && !block.thr), raw = own ? thr : FEEL.lift(thr, q); eff = FEEL.does({ail: out.ail * 100, ele: out.ele * 100, rud: out.rud * 100, thr: raw}, q, !p.sb && inAcro()); thr = raw; }          // the room is the real whoop: Betaflight's curves and its 35 degrees
   const bl = ['ail', 'ele', 'rud'].filter(k => now < block[k]).concat(block.thr ? ['thr'] : []), took = on && ai.thr != null && !block.thr;
   X.bridge = {ready: true, sb: p.sb, max: most(), active: on, blocked: bl, ail: Math.round((out.ail - p.ail) * 100), ele: Math.round((out.ele - p.ele) * 100), rud: Math.round((out.rud - p.rud) * 100), thr: took ? Math.round(ai.thr) : null, why};
-  return {...out, thr, eff, ai: on}; }
+  return {...out, thr, eff, ai: on, acro: inAcro()}; }
 function turn(S, r, p, y) { const {R, U, F} = S; const u1 = U.map((v, i) => v + R[i] * r - F[i] * p), f1 = F.map((v, i) => v + U[i] * p + R[i] * y); S.F = norm(f1); const k = dot(u1, S.F); S.U = norm(u1.map((v, i) => v - S.F[i] * k)); const [a, b, c] = S.U, [d, e, f] = S.F; S.R = [b * f - c * e, c * d - a * f, a * e - b * d]; }
 const rate = v => v * (200 + 470 * v * v);
 function step(S, C, c, h) {
   const roll = Math.atan2(-S.R[1], S.U[1]) / D2R, pitch = Math.asin(cl(S.F[1], 1)) / D2R; let wr, wp;
-  const ro = indoor(), tr = ro && S.y > 0.1 ? S.tr : 0, tp = ro && S.y > 0.1 ? S.tp : 0; if (ro) { const q = FEEL.QUADS.whoop, e = c.eff, T = 35 * q.more; wr = cl((e.ail / 100 * T + tr - roll) * q.quick, 500); wp = cl((-e.ele / 100 * T + tp - pitch) * q.quick, 500); } else if (opt.mode === 'angle' || tube() && c.ai) { wr = cl((c.ail * 55 + tr - roll) * 9, 500); wp = cl((-c.ele * 55 + tp - pitch) * 9, 500); } else { wr = rate(c.ail); wp = -rate(c.ele); }
+  const ro = indoor(), tr = ro && S.y > 0.1 ? S.tr : 0, tp = ro && S.y > 0.1 ? S.tp : 0; if (ro && c.acro) { wr = c.eff.wr; wp = -c.eff.wp; } else if (ro) { const q = FEEL.QUADS.whoop, e = c.eff, T = 35 * q.more; wr = cl((e.ail / 100 * T + tr - roll) * q.quick, 500); wp = cl((-e.ele / 100 * T + tp - pitch) * q.quick, 500); } else if (!c.acro) { wr = cl((c.ail * 55 + tr - roll) * 9, 500); wp = cl((-c.ele * 55 + tp - pitch) * 9, 500); } else { wr = rate(c.ail); wp = -rate(c.ele); }
   const a = h / (ro ? FEEL.QUADS.whoop.lag : 0.03); S.wr += (wr - S.wr) * a; S.wp += (wp - S.wp) * a; S.wy += ((ro ? c.eff.wy : rate(c.rud)) - S.wy) * a; turn(S, S.wr * D2R * h, S.wp * D2R * h, S.wy * D2R * h);
   const u = Math.max(0.02, cl01(((ro ? c.eff.thr : c.thr) + 100) / 200)), want = 9.81 * C.full * (volts(S, C) / 4) ** 2 * Math.pow(C.idle + (1 - C.idle) * u, C.ex); S.T += (want - S.T) * Math.min(1, h / (want > S.T ? C.up : C.down)); const v = hyp(S.vx, S.vy, S.vz), dr = C.k + C.q * v, px = S.x, py = S.y, pz = S.z;
   const lift = S.T * cl01(1 - (S.vx * S.U[0] + S.vy * S.U[1] + S.vz * S.U[2]) / (C.axial * Math.sqrt(Math.max(0.05, S.T / 9.81)))); if (S.bat && !(coach.on || tube())) S.bat -= C.drain * Math.pow(S.T / 9.81, 1.5) * h;          // moving along its own axis the props grip less; practising and the cube: always a fresh pack
@@ -4279,9 +4338,9 @@ function watch(on) {
   if (!on) { show = null; if (wake) { wake.release().catch(() => {}); wake = null; } return; }
   if (!X.on) X.start(); if (!X.on) return; show = {end: false, t: 0, idle: 0, n: 0, down: 0}; if (framed()) { opt.course = $('gcourse').value = 'room'; course(); } if (indoor()) $('aimode').value = 'hold'; else if (gow()) $('aimode').value = 'line'; else if ($('aimode').value !== 'policy') { $('aimode').value = 'gate'; $('aimode').onchange(); }
   COP.land(false); reset(true); try { navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {} }         // keeps the phone's screen on
-let last = 0, was = 0, beatT = 0, acc = 0, slow = 16, frames = 0, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
+let last = 0, was = 0, beatT = 0, acc = 0, slow = 16, frames = 0, seen = -1e9, sharp = 1.25, sharpT = -1e9, tele = null, track = [], aiTry = 0, tBar = 0, msg = null;
 const say = t => { if (msg === t) return; msg = t; $('gsay').textContent = t; $('gsay').hidden = !t; };
-function tick(dt) {
+function tick(dt, shown = true) {
   const C = CRAFT[opt.craft], p = pilot(), t = X.clock / 1000; let S = X.S; if (show) p.sb = true; if (wiz) { p.sb = false; wizard(); }
   if (coach.on) S = coach.tick(S, dt) || X.S;
   else if (show && window.COP) {
@@ -4302,7 +4361,9 @@ function tick(dt) {
   }
   if (p.sb && X.bridge.sb && !wiz && window.COP && !COP.on && t - aiTry > 1) { aiTry = t; if (['gate', 'policy', 'hold', 'line'].includes($('aimode').value)) { if (cube() && !COP.hsv) COP.paint(COL[color()]); COP.setOn(true); } }                 // SB down in the game also starts the AI
   if (indoor()) { const a = window.COP && COP.on && COP.hold.act && !COP.hold.why && !COP.landing && S.state === 'fly'; if (!a) X.stay = X.stay && {...X.stay, on: false}; else { if (!X.stay || !X.stay.on || COP.holder.stopping) X.stay = {on: true, x: S.x - COP.hold.off[0], z: S.z - COP.hold.off[1], t0: S.t, t: 0, now: 0, max: 0, sum: 0, n: 0}; const q = X.stay; q.now = hyp(S.x - q.x, S.z - q.z); q.max = Math.max(q.max, q.now); q.sum += q.now * q.now; q.n++; q.t = S.t - q.t0; } }
-  if (lean === 1) return; render(); const wait = late().picture; if (film.S !== X.S || !wait) { film.S = X.S; film.length = 0; way.length = wait ? 0 : way.length; }
+  if (lean === 1) return;
+  // the picture for the AI has to come back from the graphics card, and that costs more than everything else here. So: 30 a second while something works with it, as in training and in the tests; otherwise 10, for the small picture beside it
+  const look = lean === 2 || X.clock - seen >= (window.COP && (COP.on || COP.tape.rec) ? 30 : 95) || X.clock < seen; if (!look && !shown) return; render(); if (!look) return; seen = X.clock; const wait = late().picture; if (film.S !== X.S || !wait) { film.S = X.S; film.length = 0; way.length = wait ? 0 : way.length; }
   if (!wait) X.eye = eye; else { const f = film.length > (indoor() ? 16 : 9) ? film.shift() : {c: Object.assign(document.createElement('canvas'), {width: eye.width, height: eye.height})}; f.t = X.clock; film.push(f); X.eye = (film.filter(q => q.t <= X.clock - wait + 1).pop() || film[0]).c; }        // an older picture, as from a captured window
   { const e = wait ? film[film.length - 1].c : eye; e.getContext('2d').drawImage(cv, 0, 0, eye.width, eye.height); if (lens()) barrel(e); if (indoor() || /analog/.test(opt.trouble || '') && !tube()) analog(e); if (/picture|both/.test(opt.trouble || '') && !indoor() && !tube() && S.lap) { if (X.clock > (S.gone || 0)) S.gone = X.clock + 2500 + 3000 * Math.random(), S.len = 300 + 700 * Math.random(); if (S.gone - X.clock < S.len) blank(e); } } if (window.COP) COP.look();
 }
@@ -4310,9 +4371,10 @@ const even = () => ['policy', 'hold', 'line'].includes($('aimode').value) && COP
 let lean = 0; X.skip = sec => { res = 0.25; for (let i = Math.round(sec * 60); i > 0 && X.on; i--) { X.clock += 1000 / 60; lean = i % 2 ? 2 : 1; tick(1 / 60); } lean = 0; tele = telemetry(); };              // flies ahead without waiting (tests)
 function loop(now) {
   if (!X.on) return; requestAnimationFrame(loop); const dt = Math.min(even() ? 1 / 30 : 0.05, (now - last) / 1000 || 0); was = last; slow += ((now - last) - slow) * 0.05; last = now; frames++;
-  if (coach.on && coach.fast) res = 0.5; else if (frames > 20 && frames % 20 === 0) { if (slow > 24 && res > 0.4) res = Math.max(0.4, res * (slow > 45 ? 0.6 : 0.85)); else if (slow < 14 && res < 1.25 && frames % 120 === 0) res = Math.min(1.25, res + 0.1); }          // keep it fluid: fewer pixels on a slow machine
+  // keep it fluid: as many pictures as the screen can show, at least 80 a second on a fast one. Fewer pixels when it cannot keep up; more again when it does, and not at once back to what was too much
+  const per = RATE.period; RATE.hit('game'); if (coach.on && coach.fast) res = 0.5; else if (frames > 20 && frames % 20 === 0) { if (slow > Math.max(12, per * 1.35) && res > 0.4) { res = Math.max(0.4, res * (slow > 3 * per ? 0.6 : 0.85)); sharp = res; sharpT = now; } else if (slow < per * 1.12 && frames % 60 === 0) { const r = Math.min(1.25, res + 0.1); if (r < sharp || now - sharpT > 20000) res = r; } }
   if (coach.on && coach.fast) { const t0 = performance.now(); let n = 0; do { X.clock += 1000 / 30; tick(1 / 30); n++; } while (n < 40 && performance.now() - t0 < 22 && X.on && coach.on); coach.rate += (n / 30 / Math.max(0.001, (now - was) / 1000) - coach.rate) * 0.1; }       // practising: as many looks per picture on the screen as the machine can do
-  else if (even()) { for (beatT += dt; beatT > 1 / 60 - 1e-4; beatT -= 1 / 60) { X.clock += 1000 / 60; tick(1 / 60); } }       // network: even steps, a look at every second one, exactly 30 a second as in training
+  else if (even()) { for (beatT += dt; beatT > 1 / 60 - 1e-4; beatT -= 1 / 60) { X.clock += 1000 / 60; tick(1 / 60, beatT < 2 / 60 - 1e-4); } }       // network: even steps, a look at every second one, exactly 30 a second as in training
   else { X.clock += dt * 1000; tick(dt); }
   const S = X.S, c = S.st;
   if (gain && opt.sound) { gain.gain.value = S.state === 'fly' ? 0.025 : 0; osc.frequency.value = 90 + 420 * cl01((c.thr + 100) / 200); }
@@ -4321,8 +4383,8 @@ function loop(now) {
 }
 function telemetry() {
   const S = X.S, v = hyp(S.vx, S.vz), s = Date.now() / 1000, yaw = (Math.atan2(S.F[0], S.F[2]) / D2R + 360) % 360, la = 50 + S.z / 111320, lo = 10 + S.x / (111320 * Math.cos(50 * D2R)), l = track[track.length - 1]; if (!l || hyp((l[0] - la) * 111320, (l[1] - lo) * 71500) > 0.5) { track.push([la, lo]); if (track.length > 1500) track = track.slice(-1000); }
-  return {age: 0, last: s, frames, bad_crc: 0, cells: CRAFT[opt.craft].cells, link: 'game', log: 'built-in simulator', mode: (opt.mode === 'angle' || indoor() || tube() && X.bridge.active ? 'ANGL' : 'ACRO') + (S.state === 'fly' ? '' : '*'), sats: 99, rqly: 100, alt: Math.max(0, S.y - 0.08), vspd: S.vy, gspd_kmh: v * 3.6, hdg: v > 0.5 ? (Math.atan2(S.vx, S.vz) / D2R + 360) % 360 : yaw, yaw, pitch: Math.asin(cl(S.F[1], 1)) / D2R, roll: Math.atan2(-S.R[1], S.U[1]) / D2R, lat: la, lon: lo, volt: +(volts(S, CRAFT[opt.craft]) * CRAFT[opt.craft].cells).toFixed(2), mnvr: null,
-    rates: {roll: S.wr, pitch: S.wp, yaw: S.wy}, sticks: {ail: Math.round(S.st.ail * 100), ele: Math.round(S.st.ele * 100), rud: Math.round(S.st.rud * 100), thr: Math.round(S.st.thr), out: indoor() ? [S.st.ail, S.st.ele, S.st.thr / 100, S.st.rud].map(v => v * 100) : null, dial: null, sa: 1, sb: X.bridge.sb ? 1 : -1, sc: null, sd: null, t: s}, ai_bridge: X.bridge}; }
+  return {age: 0, last: s, frames, bad_crc: 0, cells: CRAFT[opt.craft].cells, link: 'game', log: 'built-in simulator', mode: (inAcro() ? 'ACRO' : 'ANGL') + (S.state === 'fly' ? '' : '*'), sats: 99, rqly: 100, alt: Math.max(0, S.y - 0.08), vspd: S.vy, gspd_kmh: v * 3.6, hdg: v > 0.5 ? (Math.atan2(S.vx, S.vz) / D2R + 360) % 360 : yaw, yaw, pitch: Math.asin(cl(S.F[1], 1)) / D2R, roll: Math.atan2(-S.R[1], S.U[1]) / D2R, lat: la, lon: lo, volt: +(volts(S, CRAFT[opt.craft]) * CRAFT[opt.craft].cells).toFixed(2), mnvr: null,
+    rates: {roll: S.wr, pitch: S.wp, yaw: S.wy}, sticks: {ail: Math.round(S.st.ail * 100), ele: Math.round(S.st.ele * 100), rud: Math.round(S.st.rud * 100), thr: Math.round(S.st.thr), out: indoor() ? [S.st.ail, S.st.ele, S.st.thr / 100, S.st.rud].map(v => v * 100) : null, dial: null, sa: 1, sb: X.bridge.sb ? 1 : X.mid && flips() ? 0 : -1, sc: null, sd: null, t: s}, ai_bridge: X.bridge}; }
 // "like the whoop": no place, no height, no speed; the attitude once a second, 0.14 s old and a little wrong. For the AI only, the displays keep showing the truth
 const poor = () => framed() || /whoop|lens/.test(opt.sense) && !indoor() && !tube(), lens = X.lens = () => framed() || opt.sense === 'lens' && poor(), LINK = {S: null, log: [], next: 0, out: null, off: [0, 0]};
 function little() { const d = telemetry(), t = X.clock / 1000; if (LINK.S !== X.S) Object.assign(LINK, {S: X.S, log: [], next: 0, out: null, off: [1.5 * gauss(), 1.5 * gauss()]}); LINK.log.push({t, pitch: d.pitch, roll: d.roll, yaw: d.yaw}); if (LINK.log.length > 60) LINK.log.shift();
@@ -4377,7 +4439,7 @@ X.sketch = c => {
   const L = X.line, m = gates.length; if (L) { const n = L.P.length, from = L.X[(S.next + m - 1) % m], to = L.X[(S.next + 1) % m], len = ((to - from) % n + n) % n || n; for (let i = 0; i < len; i += 3) seg(L.P[Math.round(from + i) % n], L.P[Math.round(from + Math.min(i + 3, len)) % n], '#3fb4ff', 0, 2); }
   for (const [j, col, w] of [[1, '#ff5cf080', 1.5], [0, '#ff5cf0', 3]]) { const q = gates[(S.next + j) % m], o = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [q.x + a * q.w * q.u[0] + b * q.h * q.v[0], q.y + a * q.w * q.u[1] + b * q.h * q.v[1], q.z + a * q.w * q.u[2] + b * q.h * q.v[2]]); o.forEach((p, i) => seg(p, o[(i + 1) % 4], col, 0, w)); } };
 const TUNE = X.TUNE = {lead: 0.13, d: 9, p: 34}; X.gow = gow; X.SIZES = LINES;
-X.tele = () => poor() ? little() : telemetry(); X.model = () => { const C = CRAFT[opt.craft]; return {full: C.full, ex: C.ex, idle: C.idle, axial: C.axial, k: C.k, q: C.q, tilt: 55 * D2R, quick: 9, lag: 0.03, acro: opt.mode === 'acro'}; }; X.sticksLate = () => late().sticks / 1000; X.cube = cube; X.mode = () => tube() || indoor() ? 'angle' : opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
+X.tele = () => poor() ? little() : telemetry(); X.model = () => { const C = CRAFT[opt.craft]; return {full: C.full, ex: C.ex, idle: C.idle, axial: C.axial, k: C.k, q: C.q, tilt: 55 * D2R, quick: 9, lag: 0.03, acro: inAcro()}; }; X.sticksLate = () => late().sticks / 1000; X.cube = cube; X.mode = () => tube() || indoor() ? 'angle' : opt.mode; X.watch = watch; X.data = () => ({...(tele || telemetry()), track}); X.reset = reset; X.course = course;
 $('gpractise').onclick = () => { if (coach.on) { coach.stop(); again(); reset(true); } else coach.start(); }; $('gpforget').onclick = coach.forget; $('gpfast').onchange = () => { coach.fast = $('gpfast').checked; }; window.addEventListener('resize', drawCoach);
 $('aion').addEventListener('click', () => { if (!X.on) return; if (show && !COP.on) { coach.stop(); watch(false); } if (!X.hasSB) sbKey = COP.on; });      // no SB: Start and Stop hand over and take back as well
 $('ghand').onclick = () => { sbKey = !sbKey; $('ghand').blur(); };
@@ -4432,7 +4494,7 @@ $('gyusb').hidden = !('serial' in navigator); $('gyusb').onclick = async () => {
 const push = r => { const t = performance.now() / 1000; log.push([t, ...r]); while (log.length && log[0][0] < t - 10.5) log.shift(); };
 let from = ''; function now() {
   const t = performance.now() / 1000; if (Q.on && t - Q.t < 1) { set('usb'); return {roll: Q.roll, pitch: Q.pitch, yaw: Q.yaw, rate: Q.rate, one: Q.volt != null && Q.volt < 5.5, info: `${[Q.fc === 'BTFL' ? 'Betaflight' : Q.fc, Q.ver, Q.name].filter(Boolean).join(' ')}: gyro ${Math.round(hz())} times a second${Q.volt > 1 ? `, ${Q.volt.toFixed(2)} V` : ''}`}; }
-  const base = window.GSX && GSX.d || {}, quick = FAST.d && performance.now() - FAST.t < 1000, d = quick ? {...base, ...FAST.d} : WS.port ? {...base, ...WS.st} : base; if (d.roll == null || d.pitch == null || d.age != null && !quick && d.age > 3) { set(''); return null; } const yaw = d.yaw ?? d.hdg ?? 0;
+  const base = window.GSX && GSX.d || {}, quick = FAST.d && performance.now() - FAST.t < 1000, d = quick ? {...base, ...FAST.d} : WS.port ? {...base, ...WS.st} : base; if (d.roll == null || d.pitch == null || d.age != null && (!quick || WS.port) && d.age > 3) { set(''); return null; } const yaw = d.yaw ?? d.hdg ?? 0;
   const sim = window.GAME && GAME.on, own = d.rates && (sim || d.link === 'liftoff'); set(sim ? 'game' : d.link || 'demo'); if (own) { if (d.frames !== seen) { seen = d.frames; const a = [d.roll, d.pitch, yaw]; if (was && !sim) ['roll', 'pitch', 'yaw'].forEach((k, i) => { fit[i] = fit[i] * 0.99 + cap(wrap(a[i] - was[i]), 20) * cap(d.rates[k], 100); }); was = a; push(turn(d.rates)); } }
   else if (!prev || prev.roll !== d.roll || prev.pitch !== d.pitch || prev.yaw !== yaw || t - prev.t > 0.6) { if (prev && t - prev.t < 1.5) { const dt = Math.max(0.02, t - prev.t); slow = [wrap(d.roll - prev.roll) / dt, (d.pitch - prev.pitch) / dt, wrap(yaw - prev.yaw) / dt]; push(slow); hist.push(dt); if (hist.length > 10) hist.shift(); } prev = {roll: d.roll, pitch: d.pitch, yaw, t}; }
   const each = hist.length ? 1 / (hist.reduce((a, b) => a + b, 0) / hist.length) : 0;
@@ -4459,8 +4521,8 @@ function curves(st) {
   ['roll', 'pitch', 'yaw'].forEach((n, k) => { const y = 14 + h * (k + 0.5), a = h / 2 - 3; g.strokeStyle = css.getPropertyValue('--line'); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.lineTo(W, y); g.stroke(); g.font = '13px "Segoe UI",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = css.getPropertyValue('--mute'); g.fillText(n, 0, y); g.textAlign = 'right'; g.fillStyle = css.getPropertyValue('--ink'); const at = st ? [st.roll, st.pitch, (st.yaw % 360 + 360) % 360][k] : null; if (at != null) g.fillText(`${Math.round(at) || 0}°`, 74, y); const v = st && st.rate ? st.rate[k] : null; g.fillText(v == null ? '–' : `${v > 0.5 ? '+' : ''}${Math.round(v) || 0} °/s`, x0 - 10, y);
     g.strokeStyle = css.getPropertyValue('--ink'); g.lineWidth = 1.5; g.lineJoin = 'round'; g.beginPath(); let on = false; for (const q of log) { const x = x0 + (W - x0) * (1 - (t1 - q[0]) / 10); if (x < x0) continue; const Y = y - Math.max(-1, Math.min(1, q[k + 1] / lim)) * a; if (on) g.lineTo(x, Y); else { g.moveTo(x, Y); on = true; } } g.stroke(); });
   g.fillStyle = css.getPropertyValue('--mute'); g.font = '11px "Segoe UI",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(`± ${lim} °/s, 10 s`, W, 0); }
-let last = 0, text = 0; function draw(t) {
-  requestAnimationFrame(draw); if (t - last < 30) return; last = t; const st = now(); if (document.hidden || !$('gy3d').clientWidth) return; quad(st); curves(st); if (t - text < 200) return; text = t; $('gyinfo').textContent = Q.err || (st ? st.info : Q.port ? 'waiting for the quad …' : 'no angles yet: simulator, radio or USB cable'); }
+let text = 0; function draw(t) {
+  requestAnimationFrame(draw); if (document.hidden) return; const st = now(); if (!$('gy3d').clientWidth) return; RATE.hit('gyro'); quad(st); curves(st); if (t - text < 200) return; text = t; $('gyinfo').textContent = Q.err || (st ? st.info : Q.port ? 'waiting for the quad …' : 'no angles yet: simulator, radio or USB cable'); }
 requestAnimationFrame(draw); return {open, close, Q, scale, now, get log() { return log; }}; })();
 </script>
 <script id="flight-clip">
@@ -4824,31 +4886,32 @@ function parse(t) {
     if ((m = /^# Betaflight \/ \S+ \(\S+\) (\S+)/.exec(l))) S.fw = m[1]; else if ((m = /^# restore original (\w+)/.exec(l))) restore = m[1]; else if (l[0] === '#' || !l) continue;
     else if ((m = /^(rate)?profile (\d+)$/.exec(l))) { const T = m[1] ? S.rate : S.prof; if (restore) S[m[1] ? 'r' : 'p'] = +m[2]; restore = ''; ctx = T[m[2]] = T[m[2]] || {}; }
     else if ((m = /^set (\w+) ?= ?(.*)$/.exec(l))) { ctx[m[1]] = m[2]; if (m[1] === 'craft_name') S.name = m[2]; } else if ((m = /^board_name (\S+)/.exec(l))) S.board = m[1];
-    else if ((m = /^(feature|beacon|beeper) (-?)(\S+)$/.exec(l))) S.feat[m[1] + ' ' + m[3]] = !m[2]; else if ((m = /^(aux|vtxtable band|vtxtable \w+|serial) ?(.*)$/.exec(l))) { const k = /^(aux|vtxtable band|serial)$/.test(m[1]) ? m[1] + ' ' + m[2].split(' ')[0] : m[1]; S.other[k] = l; } }
+    else if ((m = /^(feature|beacon|beeper) (-?)(\S+)$/.exec(l))) S.feat[m[1] + ' ' + m[3]] = !m[2]; else if ((m = /^(aux|adjrange|vtxtable band|vtxtable \w+|serial) ?(.*)$/.exec(l))) { const k = /^(aux|adjrange|vtxtable band|serial)$/.test(m[1]) ? m[1] + ' ' + m[2].split(' ')[0] : m[1]; S.other[k] = l; } }
   return S; }
 const alike = (a, b) => a === b || String(a).toUpperCase() === String(b).toUpperCase() || a !== '' && b !== '' && !isNaN(a) && !isNaN(b) && +a === +b;
 // our lines against the quad's: [{cmd, note, now, undo, where}] of those that differ, and names this firmware does not know
 function compare(S, groups) {
-  const want = new Map(); let where = ''; for (const g of groups) { where = ''; for (const [cmd, why] of g.lines) { let m; if ((m = /^(rate)?profile \d+$/.exec(cmd))) { where = cmd; continue; } const k = (m = /^set (\w+)/.exec(cmd)) ? m[1] : (m = /^(feature|beacon|beeper) -?(\S+)$/.exec(cmd)) ? m[1] + ' ' + m[2] : (m = /^(aux|vtxtable band|serial) (\S+)/.exec(cmd)) ? m[1] + ' ' + m[2] : cmd; want.delete(k); want.set(k, {cmd, why, group: g.name, where}); } }
+  const rated = k => Object.values(S.rate).some(x => k in x), want = new Map();          // rates: the same name may stand in several rate profiles
+  let where = ''; for (const g of groups) { where = ''; for (const [cmd, why] of g.lines) { let m; if ((m = /^(rate)?profile \d+$/.exec(cmd))) { where = cmd; continue; } const k = (m = /^set (\w+)/.exec(cmd)) ? (rated(m[1]) ? `${/^rate/.test(where) ? where : `rateprofile ${S.r}`} ` : '') + m[1] : (m = /^(feature|beacon|beeper) -?(\S+)$/.exec(cmd)) ? m[1] + ' ' + m[2] : (m = /^(aux|adjrange|vtxtable band|serial) (\S+)/.exec(cmd)) ? m[1] + ' ' + m[2] : cmd; want.delete(k); want.set(k, {cmd, why, group: g.name, where}); } }
   const diff = [], unknown = []; let same = 0;
-  for (const [k, w] of want) { let m;
-    if ((m = /^set (\w+) ?= ?(.*)$/.exec(w.cmd))) { const inRate = Object.values(S.rate).some(x => k in x), inProf = Object.values(S.prof).some(x => k in x), at = /^rate/.test(w.where) ? +w.where.split(' ')[1] : S.r, T = k in S.set ? S.set : inRate ? S.rate[at] || {} : inProf ? S.prof[/^prof/.test(w.where) ? +w.where.split(' ')[1] : S.p] || {} : null, now = T && T[k]; if (now === undefined || !T) { unknown.push(k); continue; } if (alike(now, m[2])) same++; else diff.push({...w, now, undo: `set ${k} = ${now}`, where: inRate && at !== S.r ? `rateprofile ${at}` : ''}); }
+  for (let [k, w] of want) { let m;
+    if ((m = /^set (\w+) ?= ?(.*)$/.exec(w.cmd))) { k = m[1]; const inRate = rated(k), inProf = Object.values(S.prof).some(x => k in x), at = /^rate/.test(w.where) ? +w.where.split(' ')[1] : S.r, T = k in S.set ? S.set : inRate ? S.rate[at] || {} : inProf ? S.prof[/^prof/.test(w.where) ? +w.where.split(' ')[1] : S.p] || {} : null, now = T && T[k]; if (now === undefined || !T) { unknown.push(k); continue; } if (alike(now, m[2])) same++; else diff.push({...w, now, id: (inRate ? `rateprofile ${at}: ` : '') + w.cmd, in: inRate ? at : null, undo: `set ${k} = ${now}`, where: inRate && at !== S.r ? `rateprofile ${at}` : ''}); }
     else if ((m = /^(feature|beacon|beeper) (-?)(\S+)$/.exec(w.cmd))) { const now = S.feat[k]; if (now === undefined) unknown.push(k); else if (now === !m[2]) same++; else diff.push({...w, where: '', now: now ? 'on' : 'off', undo: `${m[1]} ${now ? '' : '-'}${m[3]}`}); }
-    else { const now = S.other[k] || (/^aux/.test(k) ? `${k} 0 0 900 900 0 0` : ''), off = x => /^aux \d+ \d+ \d+ (\d+) \1 /.test(x); if (alike(now, w.cmd) || /^aux/.test(k) && off(now) && off(w.cmd)) same++; else if (!now) unknown.push(k); else diff.push({...w, where: '', now, undo: now}); } }
+    else { const now = S.other[k] || (/^aux/.test(k) ? `${k} 0 0 900 900 0 0` : /^adjrange/.test(k) ? `${k} 0 0 900 900 0 0 0 0` : ''), off = x => /^aux \d+ \d+ \d+ (\d+) \1 /.test(x); if (alike(now, w.cmd) || /^aux/.test(k) && off(now) && off(w.cmd)) same++; else if (!now) unknown.push(k); else diff.push({...w, where: '', now, undo: now}); } }
   return {diff, unknown, same}; }
 let quad = null; const newest = {}; async function firmware(repo) { if (newest[repo] !== undefined) return newest[repo]; try { const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`); newest[repo] = r.ok ? String((await r.json()).tag_name || '').replace(/^v/, '') : null; } catch (e) { newest[repo] = null; } return newest[repo]; }
 async function readQuad(port) { if (window.GYRO && GYRO.Q.port) { GYRO.close(); await new Promise(r => setTimeout(r, 600)); } const c = new Cli(port); try { await c.open(); show('uqstate', 'warn', 'Reading the quad …', 'Leave the cable in'); const dump = await c.ask('dump all', 350, 20000), S = parse(dump); return {c, S, dump}; } catch (e) { await c.close(); throw /Failed to open|NetworkError|already open/i.test(e.message + e.name) ? new Error('the port is taken: close the Betaflight App and other tabs of this page') : e; } }
-const active = (S, g) => { if (!g.careful && !g.extra) return true; const {diff, same} = compare(S, [g]); return same > diff.length && (!g.extra || !diff.length); };           // "careful" and "extra" only when the quad already flies that way
+const active = (S, g) => { if (!g.careful && !g.extra) return true; const {diff, same} = compare(S, [g]); return same > 0 && !diff.length; };           // "careful" and "extra" only when every line of it is already on the quad: most of "full power" is also the factory setting
 async function look(port) {
   await load(); const {c, S, dump} = await readQuad(port); await c.leave('exit'); const q = M.quads.find(x => x.boards.includes(S.board)); if (!q) throw new Error(`the repo has no settings for this board (${S.board || 'unknown'}). Nothing was changed`);
   const on = {}; for (const g of q.groups) on[g.name] = active(S, g); quad = {port, S, dump, q, on}; const nf = await firmware('betaflight/betaflight'); quad.nf = nf; return quad; }
 const chosen = () => quad.q.groups.filter(g => quad.on[g.name]);
 function drawQuad(extra = []) {
-  const {S, q, nf} = quad, {diff, unknown, same} = compare(S, chosen()); quad.diff = diff.filter(d => !(quad.skip || new Set()).has(d.cmd)); const L = [...extra], n = quad.diff.length; $('uqflash').disabled = busy || !n; $('uqflash').textContent = n ? `Write ${n} setting${n > 1 ? 's' : ''}` : 'Write settings';
+  const {S, q, nf} = quad, {diff, unknown, same} = compare(S, chosen()); quad.diff = diff.filter(d => !(quad.skip || new Set()).has(d.id || d.cmd)); const L = [...extra], n = quad.diff.length; $('uqflash').disabled = busy || !n; $('uqflash').textContent = n ? `Write ${n} setting${n > 1 ? 's' : ''}` : 'Write settings';
   if (diff.length) show('uqstate', 'warn', `${q.name}: ${diff.length} of ${diff.length + same} settings differ`, `Ours: version ${q.version}. Untick what you want to keep`); else show('uqstate', 'ok', `${q.name}: up to date`, `All ${same} settings as in version ${q.version}`);
   const old = nf && S.fw && cmp(nf, S.fw) > 0; L.push([old ? 'warn' : 'ok', `Betaflight ${S.fw || '?'}` + (old ? `, newest is ${nf}. The firmware itself is flashed with the Betaflight App; settings of a much older version do not fit afterwards.` : nf ? ', the newest.' : '.')]); if (unknown.length) L.push(['mute', `This firmware does not know: ${unknown.join(', ')}. Left out.`]); say('uqmsg', L);
   const B = $('uqlist'); B.replaceChildren(); for (const g of q.groups) { const D = diff.filter(d => d.group === g.name), h = el('h3'), l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = !!quad.on[g.name]; i.onchange = () => { quad.on[g.name] = i.checked; drawQuad(); }; l.append(i, g.name); h.append(l); B.append(h); const why = g.careful || g.extra; if (why) B.append(el('div', why, 'note')); if (!quad.on[g.name]) continue; if (!D.length) { B.append(el('div', 'nothing differs', 'note')); continue; }
-    const t = el('table'); t.append(row(['', 'now', 'ours', ''], 'th')); for (const d of D) { const x = el('input'); x.type = 'checkbox'; x.checked = !(quad.skip || new Set()).has(d.cmd); x.setAttribute('aria-label', d.cmd); x.onchange = () => { quad.skip = quad.skip || new Set(); x.checked ? quad.skip.delete(d.cmd) : quad.skip.add(d.cmd); drawQuad(); }; const m = /^set (\w+) ?= ?(.*)$/.exec(d.cmd); t.append(row([x, m ? el('code', `${m[1]} = ${d.now}`) : el('code', d.now), el('code', m ? m[2] : d.cmd), el('span', d.why, 'note')])); } const w = el('div', null, 'tblwrap'); w.append(t); B.append(w); } }
+    const t = el('table'); t.append(row(['', 'now', 'ours', ''], 'th')); for (const d of D) { const x = el('input'); x.type = 'checkbox'; x.checked = !(quad.skip || new Set()).has(d.id || d.cmd); x.setAttribute('aria-label', d.id || d.cmd); x.onchange = () => { quad.skip = quad.skip || new Set(); x.checked ? quad.skip.delete(d.id || d.cmd) : quad.skip.add(d.id || d.cmd); drawQuad(); }; const m = /^set (\w+) ?= ?(.*)$/.exec(d.cmd); t.append(row([x, m ? el('code', `${m[1]} = ${d.now}${d.in == null ? '' : ` (rate profile ${d.in})`}`) : el('code', d.now), el('code', m ? m[2] : d.cmd), el('span', d.why, 'note')])); } const w = el('div', null, 'tblwrap'); w.append(t); B.append(w); } }
 const again = async (port, ms = 20000) => { const id = port.getInfo ? port.getInfo() : {}, t0 = performance.now(); await new Promise(r => setTimeout(r, UPDATE.wait)); let e = null; while (performance.now() - t0 < ms) { const P = navigator.serial && navigator.serial.getPorts && !port.fake ? (await navigator.serial.getPorts()).filter(p => { const i = p.getInfo(); return i.usbVendorId === id.usbVendorId && i.usbProductId === id.usbProductId; }) : [port]; for (const p of P) try { return {...await readQuad(p), port: p}; } catch (x) { e = x; } await new Promise(r => setTimeout(r, 700)); } throw new Error('the settings are saved, but the quad did not come back on USB to be compared' + (e ? ` (${e.message})` : '') + ': press "Check the quad"'); };
 // write: every line must be accepted, otherwise nothing is saved; after the restart everything is read and compared again
 async function put(todo, what) {

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPV picture</title>
+<style>
+:root{--ink:#f0f4f3;--mute:#a3afb2;font:17px/1.4 Bahnschrift,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#000;color:var(--ink);overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px;background:linear-gradient(transparent,#000c);transition:opacity .3s}
+body.quiet #bar{opacity:0;pointer-events:none}
+button{font:inherit;color:inherit;background:#2a3439;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}button:hover{background:#3a474d}button.go{background:#1f4a66}button.go:hover{background:#2a6186}
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:6vw;font-size:24px;color:var(--mute);white-space:pre-line;pointer-events:none}#msg:empty{display:none}
+#val{position:fixed;left:0;right:0;top:0;display:flex;gap:26px;justify-content:center;padding:10px;font-size:22px;font-weight:600;text-shadow:0 0 4px #000,0 0 2px #000;font-variant-numeric:tabular-nums}#val .low{color:#ff6a5e}
+#info{color:var(--mute);font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<div id="val"></div><div id="msg">Looking for the ground station …</div>
+<div id="bar"><button id="ar" class="go" hidden>Big screen in my room</button><button id="vr" class="go" hidden>Big screen in the dark</button><button id="full">Full window</button><span id="info"></span></div>
+<canvas id="c" hidden></canvas>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), v = $('v'), BIG = '{{big}}', base = location.pathname.replace(/\/$/, '') + '/', rest = ms => new Promise(f => setTimeout(f, ms));
+const say = t => { if ($('msg').textContent !== t) $('msg').textContent = t; }, ask = async (path, body) => { const r = await fetch(base + path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); if (!r.ok) throw new Error(r.status === 404 ? 'Wrong address: look it up in the ground station, button Quest' : 'The ground station said ' + r.status); return r.json(); };
+// ---- the picture: two notes through the small server on the PC, then straight from browser to browser
+let pc = null, dc = null, got = {}, late = null, n = 0, tn = 0, fps = 0;
+const gathered = p => new Promise(f => { if (p.iceGatheringState === 'complete') return f(); p.addEventListener('icegatheringstatechange', () => p.iceGatheringState === 'complete' && f()); setTimeout(f, 1500); });
+async function once() {
+  const {id} = await ask('hello', {}), o = await ask('offer/' + id); if (!o.sdp) { say(o.on ? 'The ground station is not ready.\nIs its page still open on the PC?' : 'Press "Quest" in the ground station on the PC'); return; }
+  pc = new RTCPeerConnection({bundlePolicy: 'max-bundle'}); const P = pc; let gone; const end = new Promise(f => { gone = f; });
+  P.ontrack = e => { const r = e.receiver; for (const [k, x] of [['jitterBufferTarget', 0], ['playoutDelayHint', 0]]) try { if (k in r) r[k] = x; } catch (x) {} v.srcObject = new MediaStream([e.track]); v.play().catch(() => {}); };          // no buffer: show what comes
+  P.ondatachannel = e => { dc = e.channel; dc.onmessage = m => { try { got = JSON.parse(m.data); values(); } catch (x) {} }; };
+  P.onconnectionstatechange = () => { const s = P.connectionState; if (s === 'connected') say(''); if (/failed|closed/.test(s)) gone(); if (s === 'disconnected') { say('The picture is gone …'); setTimeout(() => P.connectionState === 'disconnected' && gone(), 2500); } };
+  await P.setRemoteDescription({type: 'offer', sdp: o.sdp}); await P.setLocalDescription(await P.createAnswer()); await gathered(P); await ask('answer/' + id, {sdp: P.localDescription.sdp}); setTimeout(() => P.connectionState !== 'connected' && gone(), 8000);
+  await end; P.close(); pc = dc = null; say('The picture is gone. Trying again …'); }
+(async () => { for (;;) { try { await once(); } catch (e) { say(e instanceof TypeError ? 'The ground station does not answer.\nIs it running, and is this the same Wi-Fi?' : e.message); await rest(1500); } await rest(700); } })();
+// how many pictures, and how late: the browser knows when each one was taken on the PC (both clocks are compared over the line)
+const frame = (t, m) => { n++; if (m && m.captureTime) { const d = m.expectedDisplayTime - m.captureTime; if (d > 0 && d < 3000) late = late == null ? d : late + (d - late) * 0.1; } v.requestVideoFrameCallback(frame); }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame);
+setInterval(() => { const t = performance.now(); fps = n / (t - tn) * 1000; n = 0; tn = t; if (!pc || !v.videoWidth) { $('info').textContent = ''; return; } $('info').textContent = `${v.videoWidth} × ${v.videoHeight}, ${Math.round(fps)} pictures/s` + (late == null ? '' : `, ${Math.round(late)} ms`); if (dc && dc.readyState === 'open' && !XR.s) dc.send(JSON.stringify({fps, late, w: v.videoWidth, h: v.videoHeight})); }, 1000);
+// ---- battery, link and so on, as the PC sends them
+const words = () => { const o = [], g = got; if (g.bat != null) o.push([g.bat.toFixed(2) + ' V', g.bat < 3.5]); if (g.lq != null) o.push([`LQ ${g.lq}`, g.lq < 60]); if (g.mode) o.push([g.mode]); if (g.time && g.armed) o.push([g.time]); if (g.kmh != null) o.push([`${Math.round(g.kmh)} km/h`]); if (g.alt != null) o.push([`${g.alt.toFixed(1)} m`]); return o; };
+function values() { const w = words(), k = JSON.stringify(w); if (values.k === k) return; values.k = k; $('val').replaceChildren(...w.map(([t, low]) => { const s = document.createElement('span'); s.textContent = t; if (low) s.className = 'low'; return s; })); XR.text = true; }
+// ---- window: bar away after a moment, full screen
+let quiet = 0; const wake = () => { document.body.classList.remove('quiet'); clearTimeout(quiet); quiet = setTimeout(() => pc && document.body.classList.add('quiet'), 4000); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake); wake();
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+// ---- big screen in the headset (WebXR). Stick up and down: size. Left and right: distance. Trigger: in front of me. Grip: stays with the head, like goggles
+const XR = {s: null, text: true, set: {w: 2.2, d: 2.2, head: false}}; try { Object.assign(XR.set, JSON.parse(localStorage.getItem('screen')) || {}); } catch (e) {} const keep = () => { try { localStorage.setItem('screen', JSON.stringify(XR.set)); } catch (e) {} };
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+XR.enter = async mode => {
+  const s = XR.s = await navigator.xr.requestSession(mode, {optionalFeatures: ['local-floor']}), cv = $('c'), gl = cv.getContext('webgl', {xrCompatible: true, alpha: true, antialias: false}); if (gl.makeXRCompatible) await gl.makeXRCompatible();
+  s.updateRenderState({baseLayer: new XRWebGLLayer(s, gl, {alpha: true, antialias: true, depth: false})}); const space = await s.requestReferenceSpace('local'); if (s.supportedFrameRates && s.updateTargetFrameRate) s.updateTargetFrameRate(Math.max(...s.supportedFrameRates)).catch(() => {});          // the faster the glasses draw, the sooner a new picture is seen
+  const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;uniform mat4 m;uniform vec2 h;varying vec2 t;void main(){t=vec2(a.x,1.0-a.y);gl_Position=m*vec4((a-0.5)*2.0*h,0.0,1.0);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;varying vec2 t;void main(){gl_FragColor=texture2D(s,t);}')); gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); const um = gl.getUniformLocation(p, 'm'), uh = gl.getUniformLocation(p, 'h');
+  const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; }, tv = tex(), tt = tex(), txt = document.createElement('canvas'), g = txt.getContext('2d'); txt.width = 1024; txt.height = 64;
+  const S = XR.set; let at = null, last = 0; XR.text = true; XR.drawn = 0; s.addEventListener('select', () => { at = null; }); s.addEventListener('squeeze', () => { S.head = !S.head; at = null; keep(); }); s.addEventListener('end', () => { XR.s = null; keep(); });
+  const write = () => { g.clearRect(0, 0, 1024, 64); g.font = '600 34px sans-serif'; g.textBaseline = 'middle'; const w = pc ? words() : [['The picture is gone …', true]], L = w.map(([t]) => g.measureText(t).width + 44); let x = 512 - L.reduce((a, b) => a + b, 0) / 2 + 22; w.forEach(([t, low], i) => { g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(t, x, 32); g.fillStyle = low ? '#ff6a5e' : '#fff'; g.fillText(t, x, 32); x += L[i]; }); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, txt); };
+  s.requestAnimationFrame(function draw(t, f) {
+    s.requestAnimationFrame(draw); const pose = f.getViewerPose(space), lay = s.renderState.baseLayer; gl.bindFramebuffer(gl.FRAMEBUFFER, lay.framebuffer); gl.clearColor(0, 0, 0, mode === 'immersive-ar' ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT); if (!pose) return; const dt = Math.min(0.1, (t - last) / 1000 || 0), M = pose.transform.matrix; last = t;
+    for (const i of s.inputSources) { const a = i.gamepad && i.gamepad.axes; if (!a || a.length < 4) continue; if (Math.abs(a[3]) > 0.2) S.w = Math.max(0.5, Math.min(8, S.w * (1 - 0.7 * a[3] * dt))); if (Math.abs(a[2]) > 0.3) { const d = S.d; S.d = Math.max(0.6, Math.min(8, S.d * (1 + a[2] * dt))); S.w *= S.d / d; if (at) at.d = S.d; } }
+    // where it stands: level and turned towards the head as it was when it was put there, or fixed to the head
+    if (!at) { const yaw = Math.atan2(M[8], M[10]); at = {x: M[12], y: M[13], z: M[14], s: Math.sin(yaw), c: Math.cos(yaw)}; } const W = S.head ? mul(M, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -S.d, 1]) : new Float32Array([at.c, 0, -at.s, 0, 0, 1, 0, 0, at.s, 0, at.c, 0, at.x - at.s * S.d, at.y, at.z - at.c * S.d, 1]);
+    const live = v.videoWidth && v.readyState >= 2, h = live ? S.w * v.videoHeight / v.videoWidth : S.w * 9 / 16; gl.bindTexture(gl.TEXTURE_2D, tv); if (live) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); XR.drawn++; } if (XR.text || XR.was !== !!pc) { XR.text = false; XR.was = !!pc; write(); }          // the newest picture, every time the glasses draw
+    for (const view of pose.views) { const q = lay.getViewport(view); gl.viewport(q.x, q.y, q.width, q.height); const VP = mul(mul(view.projectionMatrix, view.transform.inverse.matrix), W);
+      gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, tv); gl.uniformMatrix4fv(um, false, VP); gl.uniform2f(uh, S.w / 2, h / 2); if (live) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, tt); gl.uniformMatrix4fv(um, false, mul(VP, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -h / 2 - S.w / 32, 0, 1])); gl.uniform2f(uh, S.w / 2, S.w / 32); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }); };
+(async () => {
+  for (const [id, mode] of [['ar', 'immersive-ar'], ['vr', 'immersive-vr']]) {
+    if (isSecureContext) { if (navigator.xr && await navigator.xr.isSessionSupported(mode).catch(() => false)) { $(id).hidden = false; $(id).onclick = () => XR.enter(mode).catch(e => { XR.s = null; say('The headset refused: ' + e.message); setTimeout(() => say(''), 4000); }); } }
+    else if (BIG && /Quest|Oculus|Pico|VR/i.test(navigator.userAgent)) { $(id).hidden = false; $(id).onclick = () => { location.href = BIG; }; } }          // glasses need https for that; the page there is the same
+})();
+</script>
+</body>
+</html>

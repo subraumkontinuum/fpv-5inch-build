@@ -1,0 +1,12 @@
+/* The whole project on one page: 44 docs make a long list of contents. Chapters and docs are always there, the sections of a doc only while it is being read */
+body:has(#the-whole-project-on-one-page) .md-sidebar--secondary .md-nav__item .md-nav .md-nav{display:none}
+body:has(#the-whole-project-on-one-page) .md-sidebar--secondary .md-nav .md-nav .md-nav__item:has(.md-nav__link--active)>.md-nav{display:block}
+body:has(#the-whole-project-on-one-page) .md-sidebar--secondary .md-nav__item .md-nav .md-nav{font-size:.92em}
+body:has(#the-whole-project-on-one-page) .md-sidebar--secondary{scrollbar-width:thin}
+body:has(#the-whole-project-on-one-page) .md-typeset h2{margin:2.6em 0 .8em;padding-bottom:.25em;border-bottom:.1rem solid var(--md-primary-fg-color);font-size:1.9em}
+body:has(#the-whole-project-on-one-page) .md-typeset h3{margin-top:1.8em;font-size:1.5em}body:has(#the-whole-project-on-one-page) .md-typeset h4{font-size:1.15em}
+body:has(#the-whole-project-on-one-page) #contents+.md-typeset__scrollwrap thead{display:none}
+/* marks for jumps take no room, and a jump stops below the bar at the top */
+.md-typeset p:has(>a[id]:only-child:empty){margin:0;height:0}.md-typeset a[id]:empty{display:block;scroll-margin-top:3.4rem}
+@media screen and (min-width:76.25em){body:has(#the-whole-project-on-one-page) .md-sidebar--secondary{width:15rem}body:has(#the-whole-project-on-one-page) :is(.md-main__inner,.md-header__inner){max-width:72rem}}
+@media print{.md-typeset img{max-height:60vh}}

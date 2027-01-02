@@ -1,0 +1,35 @@
+// ---- the picture on a Meta Quest (or a phone, a tablet): whatever the front window shows goes straight to the browser of the headset (WebRTC, inside your own network).
+// live_telemetry.py only brings the two together (tools/headset.py); the viewer is tools/headset.html. Everything here is set for little delay: no buffer, many small pictures rather than few sharp ones
+const QUEST = window.QUEST = (() => {
+const X = {on: false, info: null, peers: new Map()}, post = async b => (await fetch('/headset', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)})).json(), rest = ms => new Promise(f => setTimeout(f, ms));
+const say = (t, err) => { $('qmsg').textContent = t; $('qmsg').classList.toggle('bad', !!err); };
+// the picture that is on the screen now; a card while there is none
+let card = null; const blank = () => { if (!card || card.readyState !== 'live') { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 640; c.height = 360; const draw = () => { g.fillStyle = '#0c1012'; g.fillRect(0, 0, 640, 360); g.fillStyle = '#a3afb2'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText('Connected. No picture on the PC yet', 320, 185); }; draw(); setInterval(draw, 500); card = c.captureStream(5).getVideoTracks()[0]; } return card; };
+const track = () => { const t = stream && stream.getVideoTracks()[0]; return t && t.readyState === 'live' ? t : blank(); };
+// what the sender starts with: the browser would begin with a blurred picture and take seconds to trust the line
+const brisk = sdp => { const v = (/^m=video \S+ \S+ (\d+)/m.exec(sdp) || [])[1]; if (!v) return sdp; const k = 'x-google-start-bitrate=8000;x-google-min-bitrate=1500', f = new RegExp(`^(a=fmtp:${v} .*)$`, 'm'); return f.test(sdp) ? sdp.replace(f, `$1;${k}`) : sdp.replace(new RegExp(`^(a=rtpmap:${v} .*)$`, 'm'), `$1\r\na=fmtp:${v} ${k}`); };
+const gathered = pc => new Promise(f => { if (pc.iceGatheringState === 'complete') return f(); pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && f()); setTimeout(f, 1500); });
+async function meet(id) {
+  const pc = new RTCPeerConnection({bundlePolicy: 'max-bundle'}), o = {pc, dc: pc.createDataChannel('values', {ordered: false, maxRetransmits: 0}), seen: null, t: performance.now()}; X.peers.set(id, o);
+  const end = () => { if (X.peers.get(id) !== o) return; X.peers.delete(id); pc.close(); draw(); }; pc.onconnectionstatechange = () => { if (/failed|closed/.test(pc.connectionState)) end(); else if (pc.connectionState === 'disconnected') setTimeout(() => pc.connectionState === 'disconnected' && end(), 4000); draw(); };
+  o.dc.onmessage = e => { try { o.seen = JSON.parse(e.data); draw(); } catch (x) {} };
+  try {
+    const tr = pc.addTransceiver(track(), {direction: 'sendonly', sendEncodings: [{maxBitrate: 25e6, maxFramerate: 60, priority: 'high', networkPriority: 'high'}]}); o.sender = tr.sender;
+    const all = (RTCRtpSender.getCapabilities && RTCRtpSender.getCapabilities('video') || {codecs: []}).codecs, fast = all.filter(c => /h264/i.test(c.mimeType)); if (fast.length && tr.setCodecPreferences) try { tr.setCodecPreferences([...fast, ...all.filter(c => !fast.includes(c))]); } catch (e) {}          // the headset decodes H.264 in hardware
+    const p = o.sender.getParameters(); p.degradationPreference = 'maintain-framerate'; o.sender.setParameters(p).catch(() => {});
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc); const r = await post({id, offer: pc.localDescription.sdp}); if (!r.answer) return end(); await pc.setRemoteDescription({type: 'answer', sdp: brisk(r.answer)}); if (window.slog) slog('Quest: somebody opened the picture', 'ok');
+  } catch (e) { if (window.slog) slog('Quest: ' + e.message, 'warn'); end(); } }
+async function serve() { while (X.on) { try { const r = await post({known: [...X.peers.keys()]}); if (!X.on) return; if (!r.on) { say('The Python tool has stopped it.', true); X.stop(); return; } r.want.forEach(meet); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); await rest(1500); } } }
+X.start = async () => {
+  if (X.on) return; if (!SERVED) { say('This needs the program on your PC: a web page alone cannot be opened from the headset. Unzip the package, double-click "Ground station.bat", and press Quest in the page that opens.', true); return; }
+  let i; try { i = await post({on: true}); } catch (e) { say('The Python tool does not answer. Is its window still open?', true); return; } if (!i.on) { say(i.error || 'The server for the headset did not start.', true); return; }
+  X.on = true; X.info = i; $('vquest').classList.add('on'); $('qaddr').replaceChildren(...(i.addresses.length ? i.addresses : ['no network found']).map(a => { const b = document.createElement('button'); b.textContent = a.replace('http://', ''); b.title = 'Copy'; b.onclick = () => navigator.clipboard.writeText(a).then(() => { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); }).catch(() => {}); return b; }));
+  if (window.slog) slog('Quest: waiting at ' + i.addresses.join(' or '), 'ok'); $('qstop').hidden = false; draw(); serve(); };
+X.stop = () => { X.on = false; for (const o of X.peers.values()) o.pc.close(); X.peers.clear(); $('vquest').classList.remove('on'); $('vquest').textContent = 'Quest'; $('qstop').hidden = true; $('qaddr').replaceChildren(); post({on: false}).catch(() => {}); };
+function draw() { if (!X.on) return; const L = [...X.peers.values()].filter(o => o.pc.connectionState === 'connected'); $('vquest').textContent = L.length ? `Quest ${L.length > 1 ? L.length : ''}`.trim() + ' ●' : 'Quest'; say(L.length ? L.map(o => o.seen ? `Connected: ${Math.round(o.seen.fps)} pictures/s, ${o.seen.w} × ${o.seen.h}${o.seen.late == null ? '' : `, ${Math.round(o.seen.late)} ms behind this screen`}` : 'Connected').join('\n') : 'Waiting for the headset …'); }
+// another picture (camera instead of simulator): the same line goes on with it. And the values, 10 times a second
+setInterval(() => { if (!X.peers.size) return; const t = track(); if (t.contentHint !== 'motion') try { t.contentHint = 'motion'; } catch (e) {} const d = window.GSX && GSX.d || {}, on = $('qval').checked, live = d.age != null && d.age < 3, c = d.volt != null && typeof cellsOf === 'function' ? d.volt / cellsOf(d) : null;
+  const v = JSON.stringify(on && live ? {bat: c, lq: d.link === 'game' ? null : d.rqly, mode: (d.mode || '').replace('*', ''), armed: !!d.mode && !d.mode.endsWith('*'), kmh: d.gspd_kmh, alt: d.alt, time: $('timer').textContent, src: SRC.kind || (window.GAME && GAME.on ? 'game' : '')} : {});
+  for (const o of X.peers.values()) { if (o.sender && o.sender.track !== t) o.sender.replaceTrack(t).catch(() => {}); if (o.dc.readyState === 'open' && o.dc.bufferedAmount < 2000) o.dc.send(v); } }, 100);
+$('vquest').onclick = () => { $('qdlg').showModal(); X.start(); }; $('qclose').onclick = () => $('qdlg').close(); $('qstop').onclick = () => { X.stop(); $('qdlg').close(); };
+return X; })();

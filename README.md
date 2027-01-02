@@ -8,7 +8,7 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 
 *The trained network on the race track. It sees only where the gate colour is, 64 × 48 points. Nothing to install:*
 
-**[Watch the AI fly](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?watch)** · **[Fly yourself, also against the AI](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play)** (radio, gamepad or keyboard) · [Docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) · [Downloads](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest)
+**[Watch the AI fly](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?watch)** · **[Fly yourself, also against the AI](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html?play)** (radio, gamepad or keyboard) · **[Everything on one page](https://subraumkontinuum.github.io/fpv-5inch-build/all-in-one/)** · [Docs website](https://subraumkontinuum.github.io/fpv-5inch-build/) · [Downloads](https://github.com/subraumkontinuum/fpv-5inch-build/releases/latest)
 
 ## What is in here
 
@@ -20,6 +20,7 @@ Two self-built 5" 6S quads and a small whoop, all flying on one RadioMaster Pock
 | **Ground station** | [one browser page](docs/30-ground-station.md): flight display, flight line over the video, live gyro in 3D, map, recording and replay, [blackbox analysis](docs/30-ground-station.md#all-flights-in-one-list), battery logbook, and an [Update tab](docs/30-ground-station.md#update-radio-and-quads-from-the-browser) that brings new settings onto radio and quads, with backup and a way back |
 | **Simulator** | [in the same page](docs/41-simulator.md): race courses, a cube, [RaceGOW tracks](docs/41-simulator.md#racegow-tracks), lap times and a ghost to race. The page also works with [Liftoff](docs/42-liftoff.md) |
 | **AI pilot** | [flies through gates](docs/34-ai-pilot.md), follows an object you mark, holds a whoop in place, practises, or flies as a trained network. An LLM can give it orders |
+| **Quest** | [one button](docs/18-mixed-reality-quest.md#the-button-quest) puts the picture of the page into the headset: simulator, Liftoff, camera or DJI, as big as you like, your room stays visible |
 | **DJI camera** | [the live picture of a DJI drone](docs/40-object-detection.md) in the same page; cars and people found, followed and counted |
 | **Numbers** | [all test results](docs/37-test-results.md), [seventeen AI drone projects compared](docs/39-projects-compared.md), flight logs of the [Velox](docs/32-velox-flight-log-2026-12-27.md) and the [Meteor75](docs/36-meteor75-flight-log-2026-12-29.md), [flight math](docs/24-flight-math.md) |
 
@@ -84,7 +85,7 @@ Among [seventeen AI drone projects](docs/39-projects-compared.md) this one is 7t
 | | Now | Next |
 |---|---|---|
 | **Velox 5in** | flying, tamed, always in Angle; current sensor calibrated | field day: GPS Rescue, tuning report |
-| **Meteor75 Pro II** | flying since 2026-12-29, Acro on a switch | check that the drift is gone |
+| **Meteor75 Pro II** | flying since 2026-12-29 in Angle; [Acro](docs/33-meteor75-pro-ii.md#acro-the-new-settings) is set up | write the new settings, check that the drift is gone, first Acro |
 | **Argus 5in** | parts arriving | build |
 | **Ground station** | connected to the real Pocket, video at 59 ms | telemetry of the whoop in flight, first real update, first DJI stream |
 | **AI** | flies every course of the simulator, also without being told where it is; first flights in Liftoff; can [ride along](docs/34-ai-pilot.md#ride-along) on the real whoop | radio test, one recorded ride through a cardboard frame |
@@ -101,7 +102,7 @@ Everything that is open, in order, and what was done when: [plan](docs/26-roadma
 
 ## How this repo is organised
 
-The same on the [website](https://subraumkontinuum.github.io/fpv-5inch-build/) or [on one long page](docs/all-in-one.md).
+The same on the [website](https://subraumkontinuum.github.io/fpv-5inch-build/), or all of it [on one page](https://subraumkontinuum.github.io/fpv-5inch-build/all-in-one/) ([on GitHub](docs/all-in-one.md)).
 
 | Part | Docs |
 |---|---|

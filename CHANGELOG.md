@@ -4,6 +4,11 @@ Newest day first.
 
 | Date | Change |
 |---|---|
+| 2027-01-02 | **Everything is drawn faster:** with the radio a stick is on the screen after 8 ms instead of 98, and no value is skipped any more; sticks, horizon and gyro run with the refresh rate of the screen. The simulator no longer fetches the AI's picture when nobody looks at it ([numbers](docs/30-ground-station.md#how-fast-it-is)) |
+| 2027-01-02 | **Button [Quest](docs/18-mixed-reality-quest.md#the-button-quest):** the picture of the page in the headset, as a window or as a big screen in your room. 20 to 32 ms without Wi-Fi; tried with an emulated Quest |
+| 2027-01-02 | **[Acro on the Meteor75](docs/33-meteor75-pro-ii.md#acro-the-new-settings):** new settings 2027.01.02 with its own rates on SB middle; air mode starts early enough. The simulator's room flies Acro with the same rates, SB works there as on the real quad |
+| 2027-01-02 | **[Everything on one page](https://subraumkontinuum.github.io/fpv-5inch-build/all-in-one/)** is back at the top of the website and the README: sorted by chapter, links jump inside the page. Pictures on the simulator page load again |
+| 2027-01-02 | **Update tab:** the full power of the 5" quads was ticked by itself on a quad in factory state. Now only when all of it is already there. It also knows several rate profiles |
 | 2027-01-02 | **[Ride along](docs/34-ai-pilot.md#ride-along):** you fly the real quad, the AI only watches and says where it believes to be and whether that would be good enough. Rides are recorded in one video file and can be opened again. New simulator course: one 70 cm frame in the room |
 | 2027-01-02 | **[Radio test](docs/34-ai-pilot.md#the-radio-test):** the page leads through it and ticks it off by itself: does every way of stopping work? Battery out of the quad. **Changed: without it nothing is steered on a real quad** |
 | 2027-01-02 | **Sticks like on the real Meteor75:** Betaflight bends them, 30 % stick is 4° of tilt and not 10° ([checked in the real logs](docs/43-ai-technology.md#what-a-stick-does)). *Hold position* would have been far too weak on the real quad; now the page bends its wish back. The 30 % limit stays |

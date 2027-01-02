@@ -38,7 +38,7 @@ The page is laid out like a single-seat cockpit. On a normal PC screen everythin
 
 | Place | What is there |
 |---|---|
-| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**, [**DJI**](40-object-detection.md#the-camera-of-a-dji-drone)), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
+| **Top line** | the tabs, also [Update](#update-radio-and-quads-from-the-browser) for radio and quads; where the picture comes from (**Play**, **Game window**, **Camera**, [**Quest**](18-mixed-reality-quest.md#the-button-quest) for the picture in the headset, [**DJI**](40-object-detection.md#the-camera-of-a-dji-drone)), **Bigger**, **HUD**, craft profile, **More** (Voice, Night look, CSV) |
 | **Front window**, middle | the FPV picture with flight line and AI marks, as large as the screen allows. Without a picture it asks what you want to see |
 | **Lights and values** below the window | lamps for data, armed, flight mode and GPS, the switch for [object detection](40-object-detection.md#detection-in-the-live-picture), armed timer; speed, height, climb, volts per cell, link, limits, time left. Green / amber / red: battery 3.6 / 3.5 V per cell, LQ 70 / 50 %, 8 / 6 satellites |
 | **Left display** | battery and link; in the built-in simulator its settings, lap times and the practice curve |
@@ -117,6 +117,22 @@ Everything that comes in is recorded in the browser, from the radio, the Python 
 - **Export:** **CSV** (same columns as the Python log plus the sticks), **GPX** (track with height and time for Google Earth or a map app) and **Session file** (for replay). The CSV button in the top bar saves the running session.
 - **Replay:** a kept session (button in the list), **Replay a file …** (session file, CSV from this page or from `live_telemetry.py`), or a blackbox log (Blackbox tab → **Replay in Live**). Everything on the Live tab plays along: flight display, flight line, map, sticks, charts. Bar at the bottom: pause (space), speed 0.5–16×, slider, ±5 s with the arrow keys, Close goes back to live data.
 - **Blackbox replay:** attitude is integrated from the gyro (gyro offset taken while still on the ground, so it drifts slowly), height from the baro, sticks from rcCommand, map and speed from the GPS frames if the log has them. North is found by lining up tilt with the GPS acceleration. Checked on the Velox logs of 2026-12-27: tilt and GPS acceleration agree (positive correlation on all three flights).
+
+## How fast it is
+
+**Connection** tab, first lines: how often every display is really drawn, and how old the sticks on the screen are.
+
+| From the stick line on the USB cable to the stick on the screen | Before | **Since 2027-01-02** |
+|---|---|---|
+| radio in the page (**Connect radio**) | 98 ms, 95 % 192 ms; 3 of 4 values never shown | **8 ms**, 95 % 16 ms; all shown |
+| radio through `live_telemetry.py` | 132 ms, 95 % 225 ms; 3 of 4 values never shown | **9 ms**, 95 % 18 ms; all shown |
+
+- **Sticks, horizon, flight line, HUD and gyro** are drawn with every picture of the screen in which something is new. Before: 5 times a second with the radio, 17 in the simulator, 29 for the gyro.
+- **The limits that stay:** the radio's script sends the sticks 20 times a second, the whoop its attitude about once a second. A faster screen does not change that. For the real gyro [plug the quad in by USB](#gyro-and-3d-view).
+- **Simulator:** fetching the picture for the AI from the graphics card took two thirds of the time, even while you flew yourself. Now it is fetched 30 times a second while the AI looks, as in its training, and 10 times otherwise. It aims for the refresh rate of your screen and lowers the sharpness first when the PC cannot keep up.
+- **Camera:** 59 ms from lens to screen, measured with the Skydroid; that part has not changed.
+
+Measure it yourself: [`display_test.py`](../site-tools/display_test.py), also against an older version.
 
 ## Craft profiles, HUD, night look, offline
 
@@ -270,6 +286,7 @@ Undo: uninstall the device in the Device Manager with *remove driver*, replug. T
 |---|---|
 | [`tools/live_telemetry.py`](../tools/live_telemetry.py) | reads CRSF from the radio (or Liftoff's UDP telemetry with `--liftoff`), serves the page, writes the CSV log; without a source only the page |
 | `tools/Ground station.bat` | double-click: the page with the DJI stream ready, needs only Python |
+| [`tools/headset.py`](../tools/headset.py), [`tools/headset.html`](../tools/headset.html) | [the picture on a Quest](18-mixed-reality-quest.md#the-button-quest): small server and viewer |
 | [`tools/rtmp_server.py`](../tools/rtmp_server.py), [`tools/detect.py`](../tools/detect.py) | [DJI stream and object detection](40-object-detection.md#files) |
 | [`tools/live_telemetry.html`](../tools/live_telemetry.html) | the page, one single file. It is built from [`tools/page/`](../tools/page): change a part there, then `python site-tools/build_page.py` |
 | [`tools/manifest.webmanifest`](../tools/manifest.webmanifest), [`tools/sw.js`](../tools/sw.js), `tools/gs-icon-*.png` | install as an app and start offline (served by `live_telemetry.py` and the docs website) |

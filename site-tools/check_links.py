@@ -36,5 +36,7 @@ for f in [ROOT / x for x in ('README.md', 'CHANGELOG.md', 'ai/README.md', 'tools
                 seen[g] = anchors(g)
             if a[1:] not in seen[g]:
                 bad.append(f'{f.relative_to(ROOT)}: no heading for {t}{a}')
+one = (ROOT / 'docs/all-in-one.md').read_text(encoding='utf-8'); marks = set(re.findall(r'<a id="([^"]+)"', one)) | {'contents'}
+bad += [f'docs/all-in-one.md: jump to #{a} leads nowhere' for a in sorted(set(re.findall(r'\]\(#([^)\s]+)\)', one)) - marks)]
 print('\n'.join(bad) or 'links ok')
 sys.exit(1 if bad else 0)

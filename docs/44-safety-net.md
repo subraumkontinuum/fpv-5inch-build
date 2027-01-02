@@ -44,6 +44,7 @@ A program on your PC is not private just because it runs on your PC: every web p
 | Another device in the Wi-Fi | nothing. With `--bind 0.0.0.0` **and the key**: the same as a program on this PC |
 | Another web page, even with the key | nothing |
 | Any device in the Wi-Fi, [DJI stream](40-object-detection.md#the-camera-of-a-dji-drone) | send a picture. Watching it works on this PC only |
+| Any device in the Wi-Fi, [picture on the Quest](18-mixed-reality-quest.md#the-button-quest) | with the code in the address: watch the picture, nothing else. Runs only after the button was pressed ([`headset_test.py`](../site-tools/headset_test.py)) |
 
 An LLM can press Start. *Steer for real* and SB stay yours; while both are on, its next order acts at once.
 
@@ -51,7 +52,7 @@ An LLM can press Start. *Steer for real* and SB stay yours; while both are on, i
 
 | Lock | Where | Checked by |
 |---|---|---|
-| **Update tab:** backup first, files checked before the first one is written, compared afterwards, one click back; a refused setting saves nothing | page | [`update_test.py`](../site-tools/update_test.py) |
+| **Update tab:** backup first, files checked before the first one is written, compared afterwards, one click back; a refused setting saves nothing. *Full power* is ticked by itself only when every line of it is already on the quad (until 2027-01-02 also on a factory-new 5" quad) | page | [`update_test.py`](../site-tools/update_test.py) |
 | **No firmware** is flashed from the browser, the gyro display never sends a setting | page | |
 | Logs without GPS positions, no raw logs, no address or serial number in this repo | repo | |
 

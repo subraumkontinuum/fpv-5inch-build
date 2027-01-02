@@ -42,10 +42,18 @@ def build_all_in_one(config):
 
 
 def on_page_markdown(markdown, page, config, files):
+    if page.file.src_uri == 'all-in-one.md':                  # no site menu beside it: its own contents are the menu. The search already has the single pages
+        page.meta.update(hide=['navigation'], search={'exclude': True})
     # prev/next footer is for GitHub readers; the site has its own
     markdown = re.sub(r"\n---\n\n<sub>.*?</sub>\s*$", "\n", markdown, flags=re.S)
+    if page.url:                                               # pictures written as HTML: MkDocs leaves their addresses alone, but every page is a folder of its own
+        markdown = markdown.replace('src="images/', 'src="../images/')
     # ../config/x, ../tools/x, ../hardware/x, ../LICENSE -> GitHub
     return re.sub(r"\]\(\.\./([^)]+)\)", lambda m: f"]({REPO}{m.group(1)})", markdown)
+
+
+def on_page_content(html, page, config, files):
+    return re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', html)
 
 
 def on_post_build(config):

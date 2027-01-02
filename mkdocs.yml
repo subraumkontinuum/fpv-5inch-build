@@ -44,16 +44,19 @@ markdown_extensions:
   - pymdownx.tasklist: {custom_checkbox: true}
   - pymdownx.arithmatex: {generic: true}
 
+extra_css:
+  - stylesheets/site.css
+
 hooks:
   - site-tools/hooks.py
 
 nav:
   - Home: index.md
+  - Everything on one page: all-in-one.md
   - The whole loop (poster): 35-system-map.md
   - Test results: 37-test-results.md
   - AI drones compared: 39-projects-compared.md
   - Plan and open items: 26-roadmap.md
-  - Whole project on one page: all-in-one.md
   - 0 · Before you start:
       - Tools, materials, screws: 01-tools-and-materials.md
       - Regulations: 02-regulations.md

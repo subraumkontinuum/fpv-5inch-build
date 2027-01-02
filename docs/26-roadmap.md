@@ -25,13 +25,14 @@ flowchart LR
 | | Session | Where | Time | Done when |
 |---|---|---|---|---|
 | **1** | **Next:** copy the new radio models and `mnvr.lua` onto the Pocket, hear every [flight mode callout](15-radio.md#flight-mode-callouts), props off. Then the [radio test](34-ai-pilot.md#the-radio-test), battery out | desk | 20 min | "angle mode", "acro mode", "angle mode, auto", and the mode again after "armed"; eight green lines |
-| 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors) | room | 1 h | it wanders in changing directions with free sticks |
+| 2 | [Meteor75: drift and sensors](#1-meteor75-drift-and-sensors), before it the [new settings](33-meteor75-pro-ii.md#acro-the-new-settings) | room | 1 h | it wanders in changing directions with free sticks |
 | 3 | [Ride along](34-ai-pilot.md#ride-along) through one cardboard frame, recorded | room | 1 h | "Good ride", and the file to look at |
 | 4 | [Liftoff with the gate memory](#3-liftoff): *Fly through gates*, gate size 4 m | PC | 15 min | 5 runs per track, at least 95 % of the gates |
 | 5 | [Homelab training](#4-homelab-training) with the Liftoff quad | PC, runs overnight | 1 h | no touch on all courses, then 95 % of the gates in Liftoff |
 | 6 | AI on the Meteor75, indoors | room | 1 h | three passes through one gate, every takeover clean |
 | 7 | [Velox field day](#6-velox) | field, calm day | half a day | GPS Rescue worked, first tuning report |
-| later | [Argus](#7-argus-5in) · [the real cube](#5-the-cube) · [LLM](#8-later-and-ideas) · Quest | | | |
+| later | [Argus](#7-argus-5in) · [the real cube](#5-the-cube) · [LLM](#8-later-and-ideas) | | | |
+| any time | [Button Quest](18-mixed-reality-quest.md#the-button-quest) with the real headset: simulator first | room | 15 min | the big screen stands in the room, the delay is noted |
 
 ## 1. Meteor75: drift and sensors
 
@@ -42,7 +43,9 @@ flowchart LR
 - [ ] Video sometimes noisy: VTX to **B7 = 5847 MHz**, the channel the Skydroid shows (R6 is 4 MHz off), still 25 mW; then antennas and receiver position
 - [ ] Order Gemfan 1811 spares
 - [ ] Copy the new radio models and `mnvr.lua`, hear every flight mode once ([callouts](15-radio.md#flight-mode-callouts))
-- [ ] First Acro: simulator, then outdoors over grass
+- [x] Acro with its own rates, in the settings and in the simulator's room (2027-01-02)
+- [ ] [Write the new settings](33-meteor75-pro-ii.md#acro-the-new-settings) and check with props off that the rate profile follows SB
+- [ ] First Acro: [simulator](41-simulator.md#acro-with-the-whoop), then outdoors over grass; then look at the log whether the tune needs feedforward
 - [ ] **Update tab, first time for real:** radio on USB Storage, choose the card, Flash; battery in and listen: "telemetry okay" and the voltage
 - [ ] Update tab with the Meteor75 on USB, props off: *Check the quad*, look at the differences before writing
 - [ ] Manoeuvres on the whoop: one from the radio, one from the page

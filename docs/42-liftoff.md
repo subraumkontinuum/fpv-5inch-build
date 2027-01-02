@@ -14,7 +14,7 @@ Pocket (USB joystick) ──► live_telemetry.py --vjoy ──► vJoy (virtual
 2. Double-click [`tools/Setup Liftoff AI.bat`](../tools/setup_liftoff.ps1). It installs the Python packages, writes Liftoff's telemetry file, checks vJoy and puts **Liftoff AI** on the desktop: that starts the game, the tool and the page. No shortcut there? `Liftoff AI.bat` in the same folder does the same.
 3. In Liftoff choose the controller **vJoy Device**, calibrate it and assign the axes, **while the tool is running**: vJoy only moves when the tool writes.
 4. Game **windowed or borderless** (fullscreen often captures black), 1080p, VSync off ([EasyPilot](https://github.com/2526-4ahitm-itp/2526-4ahitm-easypilot/pull/67) got about 20 ms from stick to game that way), flight mode **LEVEL** (key A; that is Liftoff's name for Angle).
-5. In the page: **Game window** → tab *Window* → Liftoff → *Share*. Enter **camera tilt** and **FOV** of the game quad.
+5. In the page: **Game window** → tab *Window* → Liftoff → *Share*. Enter **camera tilt** and **FOV** of the game quad. For the headset press [**Quest**](18-mixed-reality-quest.md#the-button-quest) now.
 6. **Find gate**, **Start**, tick **Steer for real** and **Throttle too**, **SB down**. The list in the AI panel shows what is still missing.
 
 ### By hand, without the setup file

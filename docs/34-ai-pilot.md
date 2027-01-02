@@ -146,7 +146,7 @@ The line below says what is missing, or *Good ride*.
 
 **Record this ride** saves camera picture, sticks and telemetry in **one video file**: a strip of black and white squares below the picture carries the numbers of that very moment. **Open a ride** plays it again, also with another frame size or colour. It shows your room, so it stays on your PC unless you pass it on.
 
-How well this works in the simulator: [numbers](43-ai-technology.md#riding-along). Check: [`ride_test.py`](../site-tools/ride_test.py).
+You may fly in Acro as well (SB middle). How well this works in the simulator: [numbers](43-ai-technology.md#riding-along). Check: [`ride_test.py`](../site-tools/ride_test.py).
 
 ## On a real quad
 

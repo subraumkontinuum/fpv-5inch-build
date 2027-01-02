@@ -255,7 +255,9 @@ C.holder = HP; const showing = () => playing() && GAME.showing(), twin = () => p
   full = () => twin() ? (playing() ? 35 : (typeof PRED !== 'undefined' && PRED.angleLimit) || 35) * feel().more : 55;      // tilt at 100 % stick
 // C.out is meant as shares of the tilt and of the simulator's turn rate. On the real quad (and in the room, its twin) that is bent back into the stick that does it, and cut off there
 const bendBack = (o, max) => { if (!twin()) return o; const q = feel(), r = Math.min(max, REAL), v = (o.rud || 0) / 100; return {...o, ail: clamp(FEEL.tilt(o.ail || 0, q), r), ele: clamp(FEEL.tilt(o.ele || 0, q), r), rud: clamp(FEEL.turn(v * (200 + 470 * v * v), q), r)}; };
-const got = s => { const q = feel(), k = s.dial != null ? s.dial / 100 : 1, [ail, ele, thr, rud] = s.out || [(s.ail || 0) * k, (s.ele || 0) * k, ((s.thr ?? -100) + 100) * k - 100, s.rud || 0]; return FEEL.does({ail, ele, thr, rud}, q); };          // what the quad makes of the pilot's sticks: as they leave the radio, with an older mnvr.lua from sticks and dial
+// Acro right now? In the room the simulator says it; on the real whoop it is SB in the middle, which is here sooner than the mode in the telemetry
+const flipped = s => playing() ? GAME.acro() : q1() && s.sb === 0, q1 = () => feel() === FEEL.QUADS.whoop;
+const got = s => { const q = feel(), k = s.dial != null ? s.dial / 100 : 1, [ail, ele, thr, rud] = s.out || [(s.ail || 0) * k, (s.ele || 0) * k, ((s.thr ?? -100) + 100) * k - 100, s.rud || 0]; return FEEL.does({ail, ele, thr, rud}, q, flipped(s)); };          // what the quad makes of the pilot's sticks: as they leave the radio, with an older mnvr.lua from sticks and dial
 const most_ = () => full() * Math.abs(FEEL.share(Math.min(+$('aimax').value, REAL), feel()));                  // degrees of tilt the AI can reach there
 C.most = most_; C.bendBack = bendBack;
 function handed(d) {                                              // is the quad the AI's right now? SB there and the pilot's sticks let go
@@ -566,7 +568,7 @@ function step() {
   if (st && r.hold && !HL.act) for (const [a, b] of [[ail, st.ail], [ele, st.ele]]) if (Math.abs(a) > 3 && Math.abs(b) > 3) { C.agree.push(Math.sign(a) === Math.sign(b) ? 1 : 0); if (C.agree.length > 150) C.agree.shift(); }
   send();
   C.ms += ((performance.now() - w0) - C.ms) * 0.1; nFrames++; if (w0 - tFps > 1000) { C.fps = nFrames * 1000 / (w0 - tFps); nFrames = 0; tFps = w0; }
-  if (performance.now() - SEE.t > 45) sees(f, r); draw(d, st);
+  RATE.hit('ai'); if (performance.now() - SEE.t > 25) sees(f, r); draw(d, st);
 }
 // ---- the radio test: with the quad switched off the page sends small commands and reads back CH1 to CH4, as they would leave the radio. Every way of stopping has to work before the first stick
 // goes to a real quad (barred()), and again after 30 days
@@ -795,7 +797,7 @@ setInterval(() => {
 // (page hidden behind the game window: normal timers would drop to one per second and the AI would let go of the sticks)
 let lastStep = 0, chained = false;
 const runStep = gap => { const t = clk(); if (Math.abs(t - lastStep) >= gap) { lastStep = t; step(); } };
-const armFrame = () => { const v = $('vid'); if (!chained && !RIDE.on && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(() => { chained = false; if (!RIDE.on) runStep(22); armFrame(); }); } };
+const armFrame = () => { const v = $('vid'); if (!chained && !RIDE.on && v.requestVideoFrameCallback && v.srcObject) { chained = true; v.requestVideoFrameCallback(() => { chained = false; RATE.hit('pic'); if (!RIDE.on) runStep(22); armFrame(); }); } };
 const beat = () => { if (RIDE.on) return; runStep(60); armFrame(); };
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], {type: 'text/javascript'}))); w.onmessage = beat; w.onerror = () => setInterval(beat, 33); } catch (e) { setInterval(beat, 33); }
 labels();

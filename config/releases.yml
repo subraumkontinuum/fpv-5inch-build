@@ -23,6 +23,11 @@ radio:
       - First models for Velox, Argus and the simulator
       - 31 manoeuvres as a script
 meteor75-pro-ii:
+  - version: 2027.01.02
+    hash: '666673834c81'
+    changes:
+      - "Acro (SB middle) with its own rates: calm in the middle, a flip in half a second at the end of the stick. Angle stays as it was"
+      - "Air mode starts at 15 instead of 25 % throttle: this quad hovers at 26 %"
   - version: 2026.12.29
     hash: 'dfd990b8f5db'
     changes:

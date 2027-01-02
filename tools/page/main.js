@@ -11,6 +11,15 @@ const nowMs = () => simNow ?? Date.now();
 const HIDDEN = new WeakSet(), eye = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? HIDDEN.delete(e.target) : HIDDEN.add(e.target)), {rootMargin: '80px'}) : null;
 document.querySelectorAll('canvas').forEach(c => eye && eye.observe(c));
 const inView = c => !HIDDEN.has(c);
+// how often every display is really drawn, and how old the sticks on it are: shown under Connection
+const RATE = window.RATE = {n: {}, hz: {}, age: null, period: 16.7, t: performance.now(), hit(k) { RATE.n[k] = (RATE.n[k] || 0) + 1; },
+  old(ms) { if (ms >= 0 && ms < 2000) RATE.age = RATE.age == null ? ms : RATE.age + (ms - RATE.age) * 0.1; } };
+setInterval(() => { const t = performance.now(), s = (t - RATE.t) / 1000; if (s < 0.9) return; RATE.hz = {}; for (const k in RATE.n) RATE.hz[k] = RATE.n[k] / s; RATE.n = {}; RATE.t = t;
+  const e = $('rates'); if (!e || !e.clientWidth) return; const z = RATE.hz, per = v => v == null ? '–' : `${Math.round(v)} /s`, radio = z.lines != null;
+  const rows = [['screen', per(1000 / RATE.period)], ['simulator', per(z.game)], ['camera picture', per(z.pic)], ['sticks', per(z.gr)], ['horizon', per(z.hz)], ['gyro', per(z.gyro)], ['AI looks', per(z.ai)], ['stick lines from the radio', per(z.lines)], ['sticks on screen after', radio && RATE.age != null ? `${Math.round(RATE.age)} ms` : '–']];
+  if (!e.children.length) for (const [n] of rows) { const d = document.createElement('div'); d.className = 'row'; d.append(n, ' ', document.createElement('b')); e.append(d); } rows.forEach(([, v], i) => { const b = e.children[i].lastChild; if (b.textContent !== v) b.textContent = v; }); }, 1000);
+// the refresh rate of this screen, measured once while the page has nothing to do yet
+{ const l = []; let p = 0; const k = t => { if (p) l.push(t - p); p = t; if (l.length < 40) requestAnimationFrame(k); else RATE.period = Math.max(4, Math.min(34, l.sort((a, b) => a - b)[14])); }; requestAnimationFrame(k); }
 const fmt = (v, d) => v == null ? '–' : Number(v).toFixed(d);
 const cls = (el, c) => { el.classList.remove('ok', 'warn', 'bad'); if (c) el.classList.add(c); };
 const pill = (el, text, c) => { el.textContent = text; el.className = 'pill' + (c ? ' ' + c : ''); };
@@ -45,7 +54,7 @@ function haversine(a, b) {
 
 // Artificial horizon
 function horizon(pitch, roll, hdg, d = {}) {
-  const c = $('hz'); if (!inView(c)) return; const x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
+  const c = $('hz'); if (!inView(c)) return; RATE.hit('hz'); const x = c.getContext('2d'), w = c.width, h = c.height, cx = w / 2, cy = h / 2 - 14;
   const MONO = 'ui-monospace,"JetBrains Mono",Consolas,monospace';
   x.save(); x.clearRect(0, 0, w, h);
   // sky and ground
@@ -179,7 +188,7 @@ function chart(id, data, color, min, max) {
 // stick gimbals (mode 2: left = yaw/throttle, right = roll/pitch)
 const SWN = {sa: ['SA', {'-1': 'safe', '1': 'ARMED'}], sb: ['SB', {'-1': 'off', '0': 'record', '1': 'mnvr'}], sc: ['SC', {'-1': '–', '0': 'turtle', '1': 'beeper'}], sd: ['SD', {'-1': '–', '1': 'rescue'}]};
 function gimbal(id, x, y, txt) {
-  const c = $(id); if (!inView(c)) return; const g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
+  const c = $(id); if (!inView(c)) return; RATE.hit(id); const key = [x, y, txt].join(); if (c._k === key) return; c._k = key; const g = c.getContext('2d'), W = c.width, H = c.height, m = 12;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#090c10'; g.strokeStyle = '#2e3743'; g.lineWidth = 1.5;
   g.beginPath(); g.roundRect ? g.roundRect(1, 1, W - 2, H - 2, 18) : g.rect(1, 1, W - 2, H - 2); g.fill(); g.stroke();
@@ -196,10 +205,10 @@ function sticksUpdate(k) {
   const fresh = k && (nowMs() / 1000 - k.t) < 2;
   gimbal('gl', fresh ? k.rud : null, fresh ? k.thr : null, fresh ? `${k.rud} / thr ${Math.round((k.thr + 100) / 2)} %` : ''); gimbal('gr', fresh ? k.ail : null, fresh ? k.ele : null);
   const sk = fresh ? [k.sa, k.sb, k.sc, k.sd].join() : ''; if ($('sws')._k !== sk) { $('sws')._k = sk; $('sws').innerHTML = Object.entries(SWN).map(([key, [lab, names]]) => { const v = fresh ? k[key] : null;
-    const txt = v == null ? '–' : (names[String(v)] || (v > 0 ? 'down' : v < 0 ? 'up' : 'mid'));
+    const txt = v == null ? '–' : key === 'sb' && v === 0 && (window.GAME && GAME.on || +(window.PROF || {}).cells === 1) ? 'Acro' : (names[String(v)] || (v > 0 ? 'down' : v < 0 ? 'up' : 'mid'));
     return `<div class="sw ${v == null ? '' : key === 'sa' && v > 0 ? 'arm' : v > 0 || (key === 'sc' && v === 0) ? 'on' : ''}">${lab}<small>${txt}</small></div>`; }).join(''); }
-  $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%';
-  $('stkmsg').style.display = fresh ? 'none' : '';
+  const dk = fresh ? String(k.dial) : ''; if ($('dialv')._k !== dk) { $('dialv')._k = dk; $('dialv').textContent = fresh && k.dial != null ? k.dial + ' %' : '–'; $('dialbar').style.width = (fresh ? Math.max(0, Math.min(100, k.dial)) : 0) + '%'; $('stkmsg').style.display = fresh ? 'none' : ''; }
+  if (fresh && k !== RATE.seen) { RATE.seen = k; if (k.at) RATE.old(performance.now() - k.at); }
 }
 
 // ---- flight path prediction: simple physics, updated with every telemetry sample
@@ -483,6 +492,11 @@ let DEMO = new URLSearchParams(location.search).has('demo') || (!SERVED && !(loc
 const DEMO_TOTAL = [0, 1750, 1550, 750, 1010, 1810, 0, 1110, 1500, 1500, 2070, 800, 800, 950, 2150, 610, 950, 1150, 330, 330, 330, 0,
   870, 970, 1870, 1350, 1850, 750, 1750, 1950, 1350, 2350];
 const demo = {t0: Date.now(), frames: 0, mah: 0, track: [], m: {state: 'idle', sel: 1, size: 20, elapsed: 0, total: 0, sb: 1, msg: 'demo: simulated quad', t: 0}, start: 0};
+function demoNow() {
+  const s = (Date.now() - demo.t0) / 1000, w = demo.m.state === 'run' ? Math.sin((Date.now() - demo.start) / 250) * demo.m.size * 0.6 : 0, t = Date.now() / 1000;
+  return {pitch: +(-4 + w + 2 * Math.sin(s / 2)).toFixed(1), roll: +(2 + w / 2 + 3 * Math.sin(s / 3)).toFixed(1), yaw: +((s * 9) % 360).toFixed(1),
+    sticks: {ail: Math.round(18 * Math.sin(t * 1.1)), ele: Math.round(14 * Math.sin(t * 0.7 + 1)), thr: Math.round(-26 + 6 * Math.sin(t * 0.5)), rud: Math.round(10 * Math.sin(t * 0.4)), dial: 50, sa: 1, sb: 1, sc: -1, sd: -1, t}};
+}
 function demoData() {
   const s = (Date.now() - demo.t0) / 1000, run = demo.m.state === 'run';
   if (run) {
@@ -494,15 +508,11 @@ function demoData() {
   const a = s / 40, r = 0.00025 + 0.00004 * Math.sin(s / 7);
   const p = [50.0 + r * Math.sin(a), 10.0 + r * 1.6 * Math.cos(a)];
   demo.track.push(p); if (demo.track.length > 2000) demo.track.shift();
-  const w = run ? Math.sin(demo.m.elapsed / 25) * demo.m.size * 0.6 : 0;
   return {age: 0.1, frames: demo.frames, bad_crc: 0, cells: 6, link: 'lua', log: 'demo (nothing saved)',
     volt: +(25.0 - s / 90 - amp / 25).toFixed(1), amp: +amp.toFixed(1), mah: Math.round(demo.mah), rqly: 97 + Math.round(Math.sin(s) * 2),
     rssi1: -52 - Math.round(3 * Math.sin(s / 5)), rssi2: -56, rsnr: 9, tpwr_mw: 25, tqly: 100, sats: 12,
     alt: +(5 + Math.sin(s / 6)).toFixed(1), vspd: +(Math.cos(s / 6) / 6).toFixed(2), gspd_kmh: +(10 + 4 * Math.sin(s / 4)).toFixed(0),
-    pitch: +(-4 + w + 2 * Math.sin(s / 2)).toFixed(1), roll: +(2 + w / 2 + 3 * Math.sin(s / 3)).toFixed(1), yaw: +((s * 9) % 360).toFixed(0),
-    mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000}),
-    sticks: (() => { const s = Date.now() / 1000; return {ail: Math.round(18 * Math.sin(s * 1.1)), ele: Math.round(14 * Math.sin(s * 0.7 + 1)), thr: Math.round(-26 + 6 * Math.sin(s * 0.5)),
-      rud: Math.round(10 * Math.sin(s * 0.4)), dial: 50, sa: 1, sb: 1, sc: -1, sd: -1, t: s}; })()};
+    mode: 'ANGL', track: demo.track, mnvr: Object.assign({}, demo.m, {t: Date.now() / 1000}), ...demoNow()};
 }
 
 // ---- status log: what the connection is doing, in plain words
@@ -558,17 +568,17 @@ function crsf(t, p) {
   else if (t === 0x07 && p.length >= 2) u.vspd = v.getInt16(0) / 100;
   else if (t === 0x1E && p.length >= 6) Object.assign(u, {pitch: -deg(v.getInt16(0)), roll: deg(v.getInt16(2)), yaw: deg(v.getInt16(4))});
   else if (t === 0x21) { const z = p.indexOf(0); u.mode = String.fromCharCode(...(z < 0 ? p : p.subarray(0, z))); }
-  if (Object.keys(u).length) wsApply(u, 'crsf');
+  if (Object.keys(u).length) { wsApply(u, 'crsf'); arrived(wsData()); }
 }
 function textLine(line) {
   const f = line.split(','), n = x => (x === '' || isNaN(+x)) ? null : +x;
   if (f[0] === 'T' && f.length >= TF.length + 1) {
     const u = {};
     TF.forEach((k, i) => { const x = f[i + 1].trim(); const val = k === 'mode' ? (x || null) : n(x); if (val !== null) u[k] = val; }); if (u.pitch) u.pitch = -u.pitch;          // Betaflight counts nose down as positive, this page nose up
-    wsApply(u, 'lua');
+    wsApply(u, 'lua'); arrived(wsData());
   } else if (f[0] === 'K' && f.length >= 10) {
     const v = f.slice(1, 14).map(n);
-    WS.st.sticks = {out: v.length === 13 && !v.slice(9).includes(null) ? v.slice(9) : null, ail: v[0], ele: v[1], thr: v[2], rud: v[3], dial: v[4], sa: v[5], sb: v[6], sc: v[7], sd: v[8], t: Date.now() / 1000};
+    WS.st.sticks = {out: v.length === 13 && !v.slice(9).includes(null) ? v.slice(9) : null, ail: v[0], ele: v[1], thr: v[2], rud: v[3], dial: v[4], sa: v[5], sb: v[6], sc: v[7], sd: v[8], t: Date.now() / 1000, at: performance.now()}; RATE.hit('lines'); arrived(wsData());
   } else if (f[0] === 'M' && f.length >= 8) {
     WS.st.mnvr = {state: f[1], sel: n(f[2]), size: n(f[3]), elapsed: n(f[4]), total: n(f[5]), sb: n(f[6]), msg: f.slice(7).join(',').trim(), t: Date.now() / 1000};
     if (!MON.lua) { MON.lua = true; slog('Data: radio script (LUA). Values and manoeuvres from this page.', 'ok'); }
@@ -790,22 +800,26 @@ if (DEMO) $('p_demo').style.display = '';
 document.body.classList.toggle('served', SERVED);
 document.addEventListener('click', e => { const m = document.querySelector('.menu[open]'); if (m && !m.contains(e.target)) m.open = false; });
 setInterval(tick, 200); tick();
-// fast lane (served by live_telemetry.py): attitude, sticks and the flight line over the video follow every new value,
-// not only the 5 updates per second that fill the cards, charts, map and recording
+// fast lane: attitude, sticks and the flight line over the video are drawn with the next picture of the screen after a new value came in,
+// not with the 5 updates per second that fill the cards, charts, map and recording
+function arrived(d) {
+  if (window.GAME && GAME.on) return;
+  FAST.d = d; FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
+  if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
+}
 function fastDraw() {
   FAST.drawn = true;
   const base = window.GSX && GSX.d; if (!base || !FAST.d || (window.RP && RP.on)) return;
   const d = Object.assign({}, base, FAST.d, {track: base.track});
-  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d);                       // on the picture: every frame
-  const now = performance.now(), stage = !$('vidcard').classList.contains('on');     // instruments: every frame only while they are the stage
-  if (stage || now - (FAST.slow || 0) > 48) { FAST.slow = now; sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d); }
+  PRED.last = predict(d, false); videoOverlay(d); GSX.fast(d); sticksUpdate(d.sticks); horizon(d.pitch, d.roll, d.yaw ?? d.hdg, d);
 }
+// the demo and a replay have no lines coming in: they move with the screen
+(function smooth() { if (!DEMO) return; requestAnimationFrame(smooth); if (document.hidden) return; if (!(window.RP && RP.on) && !(window.GAME && GAME.on) && window.GSX && GSX.d) { FAST.d = demoNow(); FAST.t = performance.now(); FAST.drawn = false; fastDraw(); } })();
 if (SERVED && window.EventSource) {
   const es = new EventSource('/stream');
   es.onmessage = e => {
-    if (window.GAME && GAME.on) return;
-    try { FAST.d = JSON.parse(e.data); } catch (err) { return; }
-    FAST.n++; const now = FAST.t = performance.now(); if (now - FAST.t0 > 1000) { FAST.hz = FAST.n * 1000 / (now - FAST.t0 || 1); FAST.n = 0; FAST.t0 = now; }
-    if (FAST.drawn) { FAST.drawn = false; requestAnimationFrame(fastDraw); }   // at most once per screen frame
+    let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+    if (d.sticks) { d.sticks.at = performance.now() - Math.max(0, (Date.now() / 1000 - d.sticks.t) * 1000); if (d.sticks.t !== FAST.st) { FAST.st = d.sticks.t; RATE.hit('lines'); } }
+    arrived(d);
   };
 }

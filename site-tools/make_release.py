@@ -18,6 +18,7 @@ GS_README = """FPV ground station
 Open ground-station.html in Chrome or Edge, press "Connect radio" (Pocket on USB, USB-VCP = LUA).
 Or with Python:  python live_telemetry.py --port COM5   then http://localhost:8080
 DJI drone, FPV camera, videos, blackbox:  double-click "Ground station.bat" (needs only Python 3)
+Meta Quest: same start file, press Quest in the page and type the address it shows into the browser of the headset
 Detection from above (VisDrone):          put visdrone.onnx into the folder models, or choose it once in the page
 Liftoff + AI:    double-click "Setup Liftoff AI.bat" (Python packages, Liftoff telemetry file, vJoy check, start script + desktop shortcut),
                  later just "Liftoff AI.bat";
@@ -47,7 +48,7 @@ def main():
         print('espeak-ng is missing: packages without voice files')
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
-    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'access.py', 'rtmp_server.py', 'detect.py', 'get_models.py', 'requirements.txt', 'Ground station.bat', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'access.py', 'headset.py', 'headset.html', 'rtmp_server.py', 'detect.py', 'get_models.py', 'requirements.txt', 'Ground station.bat', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [(f'fpv-ground-station/Tracks/{f.parent.name}/{f.name}', f) for f in sorted((ROOT / 'config/liftoff/Tracks').glob('*/*.track'))]
     gs += [('fpv-ground-station/liftoff_gates.json', ROOT / 'config/liftoff/liftoff_gates.json')]

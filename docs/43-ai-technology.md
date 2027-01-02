@@ -133,6 +133,7 @@ Flown by a stand-in pilot with unsteady hands in the simulator's room, one minut
 
 - **It knows when it does not know.** Behind the frame it is soon metres off, in a draught up to 6 m, until it sees the frame again. But then it says so: *sure* means within 50 cm by its own reckoning. Steering may later only be allowed while it is sure.
 - **The only frame is never thrown away.** When the picture did not fit for a moment, the filter took the frame off its map, and too close to see it whole it could not learn it again: lost for up to 8 s in 5 of 15 rides. Now it doubts its own place instead: 0 of 12.
+- **Acro too** (SB in the middle): 7 to 11 cm beside the truth half of the time, sure for 70 to 75 % of it, in four rides.
 - In the draught the stand-in pilot himself hits the frame or the wall in most rides. So for the first real ride: windows closed, quad trimmed.
 
 The same ride also runs over the way of the real quad, as camera picture and radio lines, and out of the recorded file ([`ride_test.py`](../site-tools/ride_test.py)). The next step is the real frame.

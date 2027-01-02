@@ -40,6 +40,8 @@ state['mnvr'] = None         # manoeuvre status from the radio script (USB-VCP =
 state['sticks'] = None       # stick, dial and switch positions from the radio script (USB-VCP = LUA)
 state['link'] = None         # 'crsf' or 'lua'
 lock = threading.Lock()
+fresh = threading.Condition(lock)                        # wakes the pages that wait for new values (/stream)
+news = [0]                                              # counts them
 ser = None                   # open serial port, for commands to the radio
 ser_lock = threading.Lock()
 last_poll = 0.0              # last time the page asked for data; heartbeat only while the page is open
@@ -89,11 +91,18 @@ def parse(ftype, p):
         state.update(u)
         state['frames'] += 1
         state['last'] = time.time()
+        told()
         if 'lat' in u and u['lat'] and state['sats'] and state['sats'] >= 4:
             if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                 state['track'].append([u['lat'], u['lon']])
                 state['track_n'] += 1
                 del state['track'][:-2000]
+
+
+def told():
+    # something new is in state: the waiting pages get it at once. Only with the lock held
+    news[0] += 1
+    fresh.notify_all()
 
 
 def num(x):
@@ -117,6 +126,7 @@ def parse_line(line):
             state['frames'] += 1
             state['last'] = time.time()
             state['link'] = 'lua'
+            told()
             if u.get('lat') and (state['sats'] or 0) >= 4:
                 if not state['track'] or state['track'][-1] != [u['lat'], u['lon']]:
                     state['track'].append([u['lat'], u['lon']])
@@ -128,6 +138,7 @@ def parse_line(line):
             state['sticks'] = {'ail': v[0], 'ele': v[1], 'thr': v[2], 'rud': v[3], 'dial': v[4],
                                'sa': v[5], 'sb': v[6], 'sc': v[7], 'sd': v[8], 't': time.time(),
                                'out': v[9:13] if len(v) == 13 and None not in v[9:13] else None}       # CH1 to CH4 as they leave the radio
+            told()
     elif f[0] == 'M' and len(f) >= 8:
         with lock:
             state['mnvr'] = {'state': f[1], 'sel': num(f[2]), 'size': num(f[3]), 'elapsed': num(f[4]),
@@ -182,6 +193,7 @@ APP_FILES = {'/manifest.webmanifest': ('manifest.webmanifest', 'application/mani
 
 
 DJI = {'srv': None, 'error': None, 'port': 1935}   # RTMP server for DJI Fly (tools/rtmp_server.py), started by --dji or by the page
+HEADSET = {'srv': None, 'port': 8090, 'error': None}   # the picture on a Quest (tools/headset.py)
 FETCH = {}     # detection models being downloaded: name -> bytes done, bytes in all, error
 MODELS = {'yolo11n.onnx': 'https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.onnx', 'visdrone.onnx': None}   # None: made by tools/get_models.py
 MEDIA = {'example-traffic.mp4': 'video/mp4', 'example-traffic.json': 'application/json'}   # example flight and what was counted in it
@@ -264,6 +276,20 @@ def dji_info():
     return DJI['srv'].info() if DJI['srv'] is not None else {'on': False, 'live': False, 'error': DJI['error']}
 
 
+def headset_set(on):
+    # the server for the headset listens in the network, so it runs only while somebody wants it
+    if on and HEADSET['srv'] is None:
+        import headset
+        try:
+            HEADSET['srv'], HEADSET['error'] = headset.Headset(HEADSET['port']), None
+        except OSError as e:
+            HEADSET['error'] = f"port {HEADSET['port']} is taken ({e.strerror}): close the older window of this tool"
+    elif not on and HEADSET['srv'] is not None:
+        HEADSET['srv'].stop()
+        HEADSET['srv'] = None
+    return HEADSET['srv'].info() if HEADSET['srv'] is not None else {'on': False, 'error': HEADSET['error']}
+
+
 def beside(name, *folders):
     # a file next to this script, in one of these folders next to it, or in the repo
     root = PAGE.parents[1]
@@ -341,6 +367,18 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/dji':                               # the page starts and stops the RTMP server for DJI Fly
                 self.reply(json.dumps(dji_set(bool(body.get('on')))).encode(), 'application/json')
                 return
+            if path == '/headset':                           # the picture on a Quest: the page starts and stops the server for it, and passes on how to find it
+                hs = HEADSET['srv']
+                if 'on' in body:
+                    res = headset_set(bool(body['on']))
+                elif hs is None:
+                    res = {'on': False, 'want': []}
+                elif 'offer' in body:
+                    res = {'ok': hs.offer(str(body['id']), str(body['offer'])), 'answer': hs.answer(str(body['id']))}
+                else:
+                    res = hs.wait(body.get('known') or [])
+                self.reply(json.dumps(res).encode(), 'application/json')
+                return
             if path == '/models':                            # the page asks for a detection model that is not here yet
                 name = body.get('name')
                 if not MODELS.get(name):
@@ -386,7 +424,7 @@ class Handler(BaseHTTPRequestHandler):
         global last_poll
         if not DOOR.enter(self):
             return
-        if self.path.startswith('/stream'):              # fast lane: the newest values pushed as they come (server-sent events), up to 60 per second
+        if self.path.startswith('/stream'):              # fast lane: the newest values pushed the moment they come (server-sent events), up to 120 per second
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
             self.send_header('Connection', 'close')
@@ -395,17 +433,20 @@ class Handler(BaseHTTPRequestHandler):
             seen = -1
             try:
                 while True:
-                    with lock:
-                        f = state['frames']
+                    with fresh:
+                        fresh.wait_for(lambda: news[0] != seen, timeout=5)
+                        f = news[0]
                         d = {k: v for k, v in state.items() if k != 'track'} if f != seen else None
-                    if d is not None:
+                    if d is None:
+                        self.wfile.write(b': still here\n\n')       # notices a closed page
+                    else:
                         seen = f
                         d['age'] = None if d['last'] is None else round(time.time() - d['last'], 3)
                         if MIXER is not None:
                             d['ai_bridge'] = MIXER.info
                         self.wfile.write(b'data: ' + json.dumps(d, default=str).encode() + b'\n\n')
-                        self.wfile.flush()
-                    time.sleep(1 / 60)
+                    self.wfile.flush()
+                    time.sleep(1 / 120)
             except OSError:                              # page closed or reloaded
                 self.close_connection = True
                 return
@@ -663,6 +704,7 @@ def liftoff_apply(v, cells):
         state['frames'] += 1
         state['last'] = time.time()
         state['link'] = 'liftoff'
+        told()
         if u.get('lat') is not None:
             tr = state['track']
             if not tr or math.hypot((tr[-1][0] - u['lat']) * 111320, (tr[-1][1] - u['lon']) * 71500) > 0.5:
@@ -813,7 +855,7 @@ def main():
         threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
         t = 0
         while True:
-            chunk = ser.read(256)
+            chunk = ser.read(ser.in_waiting or 1)          # what is there, at once; read(256) would wait for 256 bytes or 0.1 s
             if chunk:
                 if raw:
                     raw.write(chunk)

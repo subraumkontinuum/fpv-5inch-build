@@ -27,6 +27,9 @@ jobs:
           - name: Page and safety net
             more: true
             tests: page_test api_test safety_test bench_test update_test detect_test
+          # from the stick line on the cable to the stick on the screen; the picture in a second browser and in an emulated Quest, with its delay read out of the picture
+          - name: Displays and headset
+            tests: display_test headset_test
           # closed loop, courses it has never seen, room with draught, RaceGOW tracks and gyro over USB
           - name: Flying by the picture
             tests: closed_loop_test memory_test hold_test tracks_test
@@ -66,8 +69,8 @@ jobs:
           pip install playwright pillow numpy onnxruntime mcp
           python -m playwright install --with-deps chromium
           mkdir -p /tmp/npm && cd /tmp/npm
-          npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 >/dev/null
-          mkdir leaflet ort && tar xzf leaflet-1.9.4.tgz -C leaflet && tar xzf onnxruntime-web-1.31.1.tgz -C ort
+          npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 iwer@2.10.0 >/dev/null
+          mkdir leaflet ort iwer && tar xzf iwer-2.10.0.tgz -C iwer && tar xzf leaflet-1.9.4.tgz -C leaflet && tar xzf onnxruntime-web-1.31.1.tgz -C ort
       - name: Install what video, speech and detection need
         if: matrix.more
         run: |
@@ -80,6 +83,7 @@ jobs:
           for t in ${{ matrix.tests }}; do
             echo "::group::$t"
             ort=""; grep -q -- "'--ort'" site-tools/$t.py && ort="--ort /tmp/npm/ort/package/dist"
+            [ $t = headset_test ] && ort="--iwer /tmp/npm/iwer/package/build/iwer.js"
             python site-tools/$t.py --leaflet /tmp/npm/leaflet/package/dist $ort ${{ matrix.args }} || failed="$failed $t"
             echo "::endgroup::"
           done

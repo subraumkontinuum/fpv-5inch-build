@@ -1,8 +1,45 @@
 # Mixed-reality FPV with a Meta Quest
 
-Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydroid 5.8 GHz UVC receiver plugs into the headset, the FPV feed floats as a virtual screen, and passthrough shows the real surroundings around it.
+The picture of every quad, the simulator or a DJI drone in the headset: [two ways](#two-ways-into-the-headset). Below also the plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydroid 5.8 GHz UVC receiver plugs into the headset, the FPV feed floats as a virtual screen, and passthrough shows the real surroundings around it.
 
 **Status (2026-12-26):** ✅ **works.** The Skydroid receiver plugged straight into the Quest 2 shows the FPV feed in the official **Meta Quest HDMI Link** app, without developer mode or sideloading. Picture **and sound** from the receiver come through, with no noticeable delay. Option B (nExt Camera) is no longer needed; it also works on an Android phone. Next: latency, range and the first hover in the headset (phases 2–4).
+
+## Two ways into the headset
+
+| | **Skydroid in the Quest** | **Button "Quest" of the ground station** |
+|---|---|---|
+| For | flying the whoop or the 5" quads with the headset on | everything else: [simulator](41-simulator.md), [Liftoff](42-liftoff.md), [DJI camera](40-object-detection.md#the-camera-of-a-dji-drone), watching along |
+| Way | receiver → headset, no PC, no Wi-Fi | PC → Wi-Fi → headset |
+| Delay | the least there is, not noticeable | the PC's picture **plus** encoding, Wi-Fi and decoding |
+| Tried | yes, [with the Quest 2](#option-a-meta-quest-hdmi-link-step-by-step-tested-works) | with an emulated Quest, **not yet with the real one** |
+
+No picture comes without any delay. For a real flight take the left way.
+
+## The button "Quest"
+
+![The dialog behind the button: one address to type, and whether the headset is connected](images/ground-station-quest.png)
+
+*Taken on a machine without a graphics card, so only 21 pictures a second.*
+
+1. On the PC start `Ground station.bat` (or `Liftoff AI.bat`), choose a picture (**Play**, **Game window**, **Camera** or **DJI**), press **Quest**. Windows asks once whether Python may use the network: allow it for private networks.
+2. In the Quest open the **browser** and type the address, about 20 characters. It stays the same as long as the PC keeps its address: make it a bookmark.
+3. The picture is there after about two seconds. In this window it can be dragged and resized like any other.
+4. **Big screen in my room** (your surroundings stay visible) or **Big screen in the dark**. The first time the Quest warns about the certificate, because this PC made it itself: **Advanced**, **Proceed**.
+
+| Controller | Big screen |
+|---|---|
+| stick up, down | bigger, smaller |
+| stick right, left | further away, closer, looks equally big |
+| trigger | put it in front of me |
+| grip | it stays with the head, like goggles; once more: it stands in the room |
+
+- **Change the picture on the PC** whenever you like, simulator to camera to DJI: the headset goes on without a new connection. Battery, link, mode, speed and height come with it (tick box).
+- **Delay, measured:** 20 to 32 ms from the picture on the PC to the picture in a second browser, half of it is waiting for the next screen refresh. That was one machine without Wi-Fi; your Wi-Fi comes on top. The dialog shows the value of your own line while it runs.
+- **Least delay:** PC on a network cable, Quest on 5 GHz or 6 GHz and close to the router, nothing else streaming.
+- **The page has to stay visible on the PC.** A browser stops drawing the simulator in a hidden tab; the game window and the camera go on.
+- **Who can watch:** only who has the address with its code, and only in your own network. Nothing else can be reached through it, no telemetry, no commands. **Switch off** closes it. It also works on a phone or a tablet.
+
+How it works: the browser on the PC sends the picture straight to the browser in the headset (WebRTC, H.264, no buffer); [`headset.py`](../tools/headset.py) only brings the two together. Checked by [`headset_test.py`](../site-tools/headset_test.py), which reads the time out of the received picture.
 
 ## Goal
 
@@ -29,7 +66,7 @@ Plan for using a **Meta Quest 2** as FPV goggles for the analog quads: the Skydr
 |---|---|---|---|
 | **A: Meta Quest HDMI Link** (official) | Meta Store, no developer mode | official, panel app, works next to other apps; **tested: works** | – |
 | **B: nExt Camera** (Android app) | sideload with developer mode | already proven with this receiver on the phone, low latency | needs developer mode and the APK |
-| **C: Browser (detection page)** | none, Quest browser | runs browser pages on the feed | browser camera access to UVC devices on the Quest is unconfirmed |
+| **C: Browser** | none, Quest browser | the [Quest button](#the-button-quest): any picture of the PC, big screen in the room | needs PC and Wi-Fi, more delay |
 
 Order of tests: A first (no setup effort), then B, then C as an experiment.
 
@@ -37,7 +74,7 @@ Order of tests: A first (no setup effort), then B, then C as an experiment.
 |---|---|
 | A: Meta Quest HDMI Link | ✅ works with the Skydroid on the Quest 2 (2026-12-26): video and audio, delay not noticeable |
 | B: nExt Camera | ✅ on an Android phone; not needed on the Quest |
-| C: Browser | not tested |
+| C: Browser | works with an emulated Quest (2027-01-02), the real one is next |
 
 ### Option A: Meta Quest HDMI Link, step by step (tested, works)
 

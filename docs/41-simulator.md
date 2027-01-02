@@ -20,6 +20,14 @@ A small FPV simulator inside the [ground station page](30-ground-station.md), bu
 | **Gamepad** | the left stick commands climb, button A hands over |
 | **Keyboard** | W S height, A D turn, arrows tilt, **R** restart, **F** full screen |
 
+### Acro with the whoop
+
+With the radio SB chooses the mode, as on the [real Meteor75](33-meteor75-pro-ii.md#angle-and-acro): **up = Angle, middle = Acro, down = the AI, in Angle.** In the **room** and outdoors with the craft *Meteor75*. Without a radio the field *flight mode* decides.
+
+The room flies with the real quad's curves and the [Acro rates of its new settings](33-meteor75-pro-ii.md#acro-the-new-settings): what you learn here is what you get. [Ride along](34-ai-pilot.md#ride-along) works there in Acro too.
+
+### Rules
+
 The AI steers at most 30 % (60 % if you allow it below), and a stick you move is yours at once. **After a crash** you start behind the last gate you passed; the lap clock goes on. In Acro a stick is a turn rate and nothing levels by itself; with the keyboard the arrows turn slower there.
 
 ## Settings

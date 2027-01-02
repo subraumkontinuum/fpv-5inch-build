@@ -2,7 +2,7 @@
 
 The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GHz), bought ready to fly. 28 g, props in ducts, flown with the same Pocket, switches and taming dial as the 5" quads. It is the practice quad: indoors in winter, for Acro, for the manoeuvres and for the AI, with nothing that can really hurt.
 
-**Status (2026-12-29):** set up and flying. Tested: binding, modes, battery callouts, video. Next: check that the [drift](#drift-in-angle) is gone, then Acro. Numbers of the first day: [flight log](36-meteor75-flight-log-2026-12-29.md).
+**Status (2026-12-29):** set up and flying. Tested: binding, modes, battery callouts, video. Next: check that the [drift](#drift-in-angle) is gone, write the [new settings](#acro-the-new-settings), then the first Acro. Numbers of the first day: [flight log](36-meteor75-flight-log-2026-12-29.md).
 
 ![Analog picture of the Meteor75 with the stock OSD: a white cat sits in front of the camera](images/meteor75-osd-cat.webp)
 
@@ -26,8 +26,31 @@ The third quad in the hangar: a **BETAFPV Meteor75 Pro II** (analog, ELRS 2.4 GH
 
 - **The radio says it:** "angle mode" or "acro mode" (with a vibration) on every SB move and again after arming; "switch warning" when the quad reports another mode than the switch ([callouts](15-radio.md#flight-mode-callouts)).
 - **Way back: SB to Angle.** It levels at once and needs a little height for it; the throttle stays with you.
-- First Acro in the [built-in simulator](41-simulator.md) (Acro, craft Meteor75), then outdoors over grass or in a big room at 2 m.
-- The dial also lowers the Acro rates: fully left = 60 % of them. Throttle then ends at ≈ 1500 (50 %); hover needs 19 %.
+- The dial also lowers the Acro rates: fully left = 60 % of the stick. Throttle then ends at ≈ 1500 (50 %); hover needs 19 %.
+- **Not flown yet:** in all logs of this quad SB was never in the middle.
+
+### Acro: the new settings
+
+Version 2027.01.02 of [`setup.txt`](../config/meteor75-pro-ii/setup.txt): quad on USB, **Update** tab of the [ground station](30-ground-station.md#quad), *Check the quad*, look at the list, *Write*. It saves a backup first.
+
+| | Angle (SB up) and AI (SB down) | **Acro (SB middle)** |
+|---|---|---|
+| Rate profile, chosen by SB | 0 and 2, the same | **1** |
+| Roll and pitch, middle / end | 70 / 600 °/s, factory | **100 / 750 °/s, expo 0.2** |
+| Yaw, middle / end | 70 / 550 °/s, factory | 100 / 600 °/s |
+| Half stick | about 10° of tilt | 182 °/s |
+| Full stick, dial fully left | about 15° | about 250 °/s |
+| Full stick, dial fully right | 35° | a flip in half a second |
+
+- **Angle does not change at all.** The AI and the manoeuvres count on that curve, so profile 2 must stay equal to 0.
+- **Air mode from 15 % throttle** (factory 25 %). Air mode gives control at zero throttle and starts once the throttle has been above this value. This quad hovers at about 26 % of the stick, so 25 % was a matter of luck.
+- **Props off after writing:** in the Receiver and Modes tab move SB once through all three positions; in the PID tab the rate profile has to follow it: 1, 2, 3.
+
+**First Acro, in this order:**
+
+1. [Simulator](41-simulator.md#acro-with-the-whoop), course *Room*, SB middle: it has exactly these rates. Until you can hover in one corner for a minute and stop after every move.
+2. Outdoors over grass without wind, dial fully left. Take off in Angle, climb to 3 m, SB to the middle, hover. **Lost it? SB up:** it levels by itself. Practise that first.
+3. Flips only when that works every time, from 5 m and with more dial.
 - Do not record macros on this quad: SB middle would record in Acro, the replay flies in Angle.
 
 ## Drift in Angle
@@ -62,7 +85,8 @@ All with **props off**. Done on this quad on 2026-12-29; for a new one or after 
 | What | Setting | Why |
 |---|---|---|
 | Modes | ARM on SA; Angle / Acro / Angle on SB; turtle SC middle, beeper SC 2000 and SD | same layout as the 5" quads, plus Acro. On the factory modes one end of SB is Acro: do not fly on them |
-| Air mode | only in Acro | tame take-off and landing in Angle, control at zero throttle in Acro |
+| Air mode | only in Acro, from 15 % throttle on | tame take-off and landing in Angle, control at zero throttle in Acro |
+| Rates | SB picks the profile: [Acro has its own](#acro-the-new-settings) | Acro can be livelier without touching Angle |
 | Angle limit | 35° | calm indoors. Full stick only: the rate curve bends it, half stick is about 10°, 30 % about 4° ([measured](43-ai-technology.md#what-a-stick-does)) |
 | Telemetry | on (factory: off) | without it no battery callout on the radio |
 | Failsafe | `DROP` after 1 s | no GPS: motors off |
