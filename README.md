@@ -50,7 +50,7 @@ All of them share the radio, one switch layout, the [base configuration](config/
 
 ## The AI pilot
 
-**The pilot always wins.** The AI steers only while the pilot allows it (switch SB), at most 30 %, and any stick takes over at once. On a real quad the throttle stays with the pilot. So far everything here happened in the simulator.
+**The pilot always wins.** The AI steers only while the pilot allows it (switch SB), at most 30 %, and any stick takes over at once. On a real quad the throttle stays with the pilot, trained networks do not steer and people are not followed ([safety net](docs/44-safety-net.md)). So far everything here happened in the simulator.
 
 | Pilot | How it flies | Oval, Angle | Oval, Acro |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Among [seventeen AI drone projects](docs/39-projects-compared.md) this one is 7t
 
 **With your own radio:** open the [page](https://subraumkontinuum.github.io/fpv-5inch-build/demo/ground-station.html) in Chrome or Edge, Pocket on USB, **Connect radio**. No Python needed; Windows needs a [driver fix](docs/30-ground-station.md#windows-driver-for-the-pocket) once. Everything else: [ground station](docs/30-ground-station.md), [all tools](tools/README.md).
 
-## Status (2027-01-01)
+## Status (2027-01-02)
 
 | | Now | Next |
 |---|---|---|
@@ -113,7 +113,7 @@ The same on the [website](https://subraumkontinuum.github.io/fpv-5inch-build/) o
 | **4 · Radio and video** | [15 Radio (Pocket)](docs/15-radio.md) · [16 Taming dial](docs/16-tuning-betaflight-vs-radio.md) · [31 Scripted manoeuvres](docs/31-scripted-manoeuvres.md) · [17 Video](docs/17-video.md) · [18 Meta Quest](docs/18-mixed-reality-quest.md) |
 | **5 · Flying** | [19 Preflight checklist](docs/19-preflight-checklist.md) · [20 Field cheat sheet](docs/20-field-cheat-sheet.md) · [21 Firmware 2026.12](docs/21-firmware-update.md) |
 | **6 · Ground station** | [30 The page](docs/30-ground-station.md) · [41 Built-in simulator](docs/41-simulator.md) · [42 Liftoff](docs/42-liftoff.md) · [40 DJI camera, object detection](docs/40-object-detection.md) |
-| **7 · AI pilot** | [34 AI control](docs/34-ai-pilot.md) · [43 How it sees, remembers and learns](docs/43-ai-technology.md) |
+| **7 · AI pilot** | [34 AI control](docs/34-ai-pilot.md) · [44 Safety net](docs/44-safety-net.md) · [43 How it sees, remembers and learns](docs/43-ai-technology.md) |
 | **8 · Deep dive** | [22 Why these parts](docs/22-why-these-parts.md) · [23 Signal flow](docs/23-signal-flow.md) · [24 Flight math](docs/24-flight-math.md) · [25 Noise and filters](docs/25-noise-and-filters.md) |
 | **Reference** | [27 Manuals](docs/27-manuals.md) · [28 Glossary](docs/28-glossary.md) · [29 Hangar](docs/29-hangar.md) |
 
@@ -138,6 +138,8 @@ Questions or errors: open an [issue](https://github.com/subraumkontinuum/fpv-5in
 - **[RaceGOW](https://racegow.kwayzu.com/)** and the designers of its tracks (Sabj, AyyyKayyy), **GeddyV** for the [track visualizer](https://racegow.geddyv.lt/), [DanLeonti](https://github.com/DanLeonti/velocidrone-racegow6-track2) and [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimulator) for publishing the layouts.
 
 ## Safety
+
+All locks, their tests, their gaps and what is left out on purpose: **[safety net](docs/44-safety-net.md)**.
 
 - Mount props only for flying; do all tests and configuration with props off.
 - Know your emergency stop: SA to 1000 ([which way is that?](docs/15-radio.md#switches-target-layout-every-model)).

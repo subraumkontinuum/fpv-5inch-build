@@ -21,6 +21,7 @@ Everything for the PC. The ground station needs only a browser; for the rest: `p
 | [live_telemetry.py](live_telemetry.py) | serves the page with data from the Pocket or Liftoff (`--liftoff`), takes the DJI stream (`--dji`), writes a CSV log; `--vjoy` lets the AI steer Liftoff |
 | [detect.py](detect.py), [get_models.py](get_models.py), [rtmp_server.py](rtmp_server.py) | [object detection](../docs/40-object-detection.md#command-line) without the page: receiver, files, RTSP, YouTube; picture for the Quest · fetch the models · take a stream |
 | [mcp_server.py](mcp_server.py) | [LLM access](../docs/34-ai-pilot.md#an-llm-on-top) over MCP |
+| [access.py](access.py) | who may talk to the three servers above, used by them: this PC, its own page, other devices only with a key ([safety net](../docs/44-safety-net.md#who-may-give-commands)) |
 | [tuning_report.py](tuning_report.py), [bbl_summary.py](bbl_summary.py) | step and frequency response, hover point, voltages and current from a blackbox log |
 | [flight_model.py](flight_model.py) | thrust, motor lag and battery sag from a log, for the [simulators](../docs/43-ai-technology.md#the-flight-model) |
 | [flight_calc.py](flight_calc.py) | thrust-to-weight, top speed, flight time |

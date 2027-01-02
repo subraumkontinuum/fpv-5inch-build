@@ -16,8 +16,10 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 - The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. The page, the bridge to Liftoff and the script in the radio each cut it off there. Only inside the built-in simulator it may have more: 60 % if you [choose it](41-simulator.md#settings), full sticks on the pipe courses.
 - **Throttle is the pilot's** on a real quad. In a simulator the AI may fly it too; moving the throttle stick or SB up takes it back.
 - An axis you move more than 25 % is yours alone until it is back in the middle for 0.5 s. No command for 0.3 s = no steering.
-- Trained networks never steer a real quad.
+- Trained networks never steer a real quad, and the AI does not follow people: on a real picture it looks first, and all the time, whether a person is in the box.
 - Indoors with the 28 g whoop first; never with the 5" quads.
+
+Every lock, where it sits, how it is tested and what it does not catch: **[safety net](44-safety-net.md)**.
 
 ## Use it
 
@@ -34,7 +36,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 |---|---|---|
 | **Fly through gates** | flies through the middle of the gate, straight on for a moment, then to the next one; in a simulator it looks around when it sees none | the camera picture, dark; magenta is everything that counts as the target colour |
 | **Follow a coloured marker** | turns towards it; **Hold this distance** also flies forward and back | the same |
-| **Follow an object** | follows the look of what you marked (an RC car) and keeps it as big as it was | the picture with the box |
+| **Follow an object** | follows the look of what you marked (an RC car) and keeps it as big as it was; stops when a person is in the box | the picture with the box |
 | **Trained network** | a [network](43-ai-technology.md#the-networks) that learned to fly; counts the gates to know which one is next | only the 64 × 48 points the network gets |
 | **Hold position** | keeps the quad where it is ([below](#hold-position)); the throttle stays with you | the spots it holds on to |
 | [RaceGOW tracks](41-simulator.md#racegow-tracks) | follows a line; does not look at the picture | its map from where the quad is |
@@ -115,7 +117,7 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 | Talking copilot | "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
 | After the flight | explains a session or a blackbox log in plain words | sessions, blackbox tab, `tuning_report.py` |
 
-**Control API** of `live_telemetry.py`. There is no call for the sticks, and *Steer for real* stays the pilot's tick box (and SB on the radio):
+**Control API** of `live_telemetry.py`. Programs and other devices have no call for the sticks (`/ai` answers only the page itself, on this PC), and *Steer for real* stays the pilot's tick box (and SB on the radio):
 
 | Call | What |
 |---|---|
@@ -128,9 +130,11 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 
 ```bash
 pip install mcp
-python tools/live_telemetry.py --port COM5 --bind 0.0.0.0        # page + API, reachable in the LAN
-FPV_GS_URL=http://<pc>:8080 python tools/mcp_server.py --http 8765  # for Hermes Agent on the homelab
+python tools/live_telemetry.py --port COM5                      # page + API, this PC only
+python tools/mcp_server.py --http 8765 --host 0.0.0.0           # for Hermes Agent on the homelab, prints a key
 ```
+
+The agent connects to `http://<pc>:8765/mcp` with the header `Authorization: Bearer <key>`. Your own key that stays the same: `--key` or the variable `FPV_GS_KEY`, at least 8 characters. The MCP server on the homelab instead: start the ground station with `--bind 0.0.0.0`, then there `FPV_GS_URL=http://<pc>:8080 FPV_GS_KEY=<key> python tools/mcp_server.py`. An agent on the same PC needs neither ([who may do what](44-safety-net.md#who-may-give-commands)).
 
 Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, refused bad commands, the five MCP tools and none for the sticks, and an MCP `set_copilot(box=…, action='start')` that makes the page follow a toy car while steering for real stays off.
 
@@ -147,4 +151,4 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 ---
 
-<sub>← [DJI camera, object detection and video analysis](40-object-detection.md) · [Overview](../README.md#how-this-repo-is-organised) · [How the AI sees, remembers and learns](43-ai-technology.md) →</sub>
+<sub>← [DJI camera, object detection and video analysis](40-object-detection.md) · [Overview](../README.md#how-this-repo-is-organised) · [Safety net](44-safety-net.md) →</sub>

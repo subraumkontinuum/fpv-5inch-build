@@ -37,6 +37,10 @@ jobs:
         run: python site-tools/page_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: Control API and MCP server
         run: python site-tools/api_test.py --leaflet /tmp/npm/leaflet/package/dist
+      - name: Safety net (foreign web pages, devices without the key, networks and people against a real radio)
+        run: |
+          pip install pyserial opencv-python-headless
+          python site-tools/safety_test.py --leaflet /tmp/npm/leaflet/package/dist --ort /tmp/npm/ort/package/dist
       - name: The page flies through gates (closed loop)
         run: python site-tools/closed_loop_test.py --leaflet /tmp/npm/leaflet/package/dist
       - name: Gate memory (courses it has never seen, wind, broken and late picture)

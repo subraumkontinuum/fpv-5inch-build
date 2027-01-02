@@ -19,8 +19,8 @@ def liftoff_sender(port, stop):
         pkt = struct.pack('<f3f4f3f3f4f2fB4f', t, *pos, *q, *vel, 0, 0, 0, 0, 0, 0, 0, 0.8, 16.0, 4, 1, 1, 1, 1)
         s.sendto(pkt, ('127.0.0.1', port)); t += 0.01; time.sleep(0.01)   # ≈ 100 packets/s like the game
 
-def j(url, body=None):
-    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+def j(url, body=None, page=False):                          # page: like the page itself, which a browser marks with its origin
+    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json', **({'Origin': '/'.join(url.split('/')[:3])} if page else {})})
     with urllib.request.urlopen(req, timeout=3) as r: return json.loads(r.read())
 
 async def main(a):
@@ -47,7 +47,7 @@ async def main(a):
         check(not any('stick' in t.name for t in tools), 'no MCP tool for the sticks')
         import base64, io
         from PIL import Image
-        pic = io.BytesIO(); Image.new('RGB', (384, 216), (90, 120, 150)).save(pic, 'JPEG'); r = j(base + '/gate-picture', {'jpg': base64.b64encode(pic.getvalue()).decode(), 'age': 5, 'tilt': 20, 'fov': 120, 'track': ''})
+        pic = io.BytesIO(); Image.new('RGB', (384, 216), (90, 120, 150)).save(pic, 'JPEG'); r = j(base + '/gate-picture', {'jpg': base64.b64encode(pic.getvalue()).decode(), 'age': 5, 'tilt': 20, 'fov': 120, 'track': ''}, True)
         d = tmp / r['folder'] if r.get('ok') else None; check(d is not None and (d / '00001.jpg').is_file() and len((d / 'poses.csv').read_text().splitlines()) > 5, f'POST /gate-picture saves the picture and where the quad was ({r})')
         st2 = mcp_server.get_state(); check(st2['telemetry']['link'] == 'liftoff', 'MCP get_state works')
         # the page applies an LLM command: follow the toy car in this box

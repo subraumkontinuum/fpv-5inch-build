@@ -363,7 +363,9 @@ class MjpegServer:
     which keeps the delay low for viewers such as the Meta Quest browser.
     """
 
-    def __init__(self, port, quality=80):
+    def __init__(self, port, quality=80, key=None):
+        import access
+        door = access.Door(access.make_key(key))
         self.cond = threading.Condition()
         self.jpeg = None
         self.seq = 0
@@ -372,6 +374,8 @@ class MjpegServer:
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
+                if not door.enter(self):
+                    return
                 if self.path.startswith("/stream"):
                     self.send_response(200)
                     self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
@@ -410,7 +414,7 @@ class MjpegServer:
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         import rtmp_server
         for ip in rtmp_server.local_ips():
-            print(f"Picture with boxes for phone, PC or Meta Quest: http://{ip}:{port}/")
+            print(f"Picture with boxes for phone, PC or Meta Quest: http://{ip}:{port}/?key={door.key}")
 
     def publish(self, frame):
         ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
@@ -462,6 +466,7 @@ def parse_args(argv=None):
     ap.add_argument('--no-signal-check', action='store_true', help='look for objects in snow too')
     ap.add_argument('--static-threshold', type=float, default=0.85, help='neighbouring points less alike than this count as snow (0 to 1)')
     ap.add_argument('--http', type=int, metavar='PORT', help='picture with boxes for browsers in the network')
+    ap.add_argument('--key', help='with --http: your own key for the address, at least 8 characters (default: FPV_GS_KEY, or a new one at every start)')
     ap.add_argument('--http-quality', type=int, default=80, metavar='Q', help='JPEG quality, 30 to 95 (lower = less data)')
     ap.add_argument('--no-window', action='store_true')
     ap.add_argument('--count', action='store_true', help='for videos: no window, only the table at the end')
@@ -523,7 +528,7 @@ def main(argv=None):
         return open_capture(source, a.backend, a.width, a.height)
     reader = LatestFrameReader(opened, reconnect=0 if is_file else a.reconnect, sequential=is_file)
     analog = isinstance(source, int) and not a.no_signal_check
-    server = MjpegServer(a.http, max(30, min(95, a.http_quality))) if a.http else None
+    server = MjpegServer(a.http, max(30, min(95, a.http_quality)), a.key) if a.http else None
     show = not a.no_window and not a.count and (not sys.platform.startswith('linux') or bool(os.environ.get('DISPLAY')))
     events = open(a.events, 'a') if a.events else None
     tracker = None if a.no_track else Tracker(names)

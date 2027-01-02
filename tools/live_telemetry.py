@@ -22,6 +22,8 @@ import argparse, csv, json, math, socket, struct, sys, threading, time
 from pathlib import Path
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import access
 
 SYNC = (0xC8, 0xEA, 0xEE, 0xEC)
 FIELDS = ['time', 'volt', 'amp', 'mah', 'bat_pct', 'rqly', 'rssi1', 'rssi2', 'rsnr', 'tqly', 'tpwr_idx', 'tpwr_mw', 'rf_mode',
@@ -182,6 +184,8 @@ DJI = {'srv': None, 'error': None, 'port': 1935}   # RTMP server for DJI Fly (to
 FETCH = {}     # detection models being downloaded: name -> bytes done, bytes in all, error
 MODELS = {'yolo11n.onnx': 'https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.onnx', 'visdrone.onnx': None}   # None: made by tools/get_models.py
 MEDIA = {'example-traffic.mp4': 'video/mp4', 'example-traffic.json': 'application/json'}   # example flight and what was counted in it
+DOOR = access.Door()   # who may ask this server for anything (tools/access.py); gets a key with --bind
+AIMAX = 30     # a real quad gets this much AI stick at most, percent; the page and the radio script cut it off as well
 MIXER = None   # AI bridge (tools/ai_bridge.py), set by --vjoy
 PICS = None    # pictures for the gate trainer (tools/gate_pictures.py), set by --liftoff
 # Control API for an LLM (stage 6, docs/34-ai-pilot.md). It never reaches the sticks: it can set the copilot's
@@ -223,6 +227,18 @@ def api_state():
         fresh = cp is not None and time.time() - COPILOT['status_t'] < 3
     d['age'] = None if d.get('last') is None else round(time.time() - d['last'], 2)
     return {'telemetry': d, 'copilot': cp if fresh else None, 'bridge': MIXER.info if MIXER is not None else None}
+
+
+def to_radio(body):
+    """AI sticks for a real quad. The page has checked all this already; here it is checked again, whatever the page does."""
+    by = body.get('by')
+    if by == 'policy':
+        raise ValueError('a trained network steers in simulators only')
+    if by in ('object', 'marker') and body.get('nobody') is not True:
+        raise ValueError('no steering without the check that nobody is in the box')
+    ail, ele, rud = (max(-AIMAX, min(AIMAX, int(round(float(body.get(k) or 0))))) for k in ('ail', 'ele', 'rud'))
+    ok = send('A,%d,%d,%d\n' % (ail, ele, rud))                        # mnvr.lua adds it while SB is down. Never throttle
+    return {'ok': ok, 'bridge': {'active': ok, 'rud': rud, 'ele': ele, 'why': 'sent to the radio (SB down to steer)'}}
 
 
 def dji_set(on):
@@ -285,6 +301,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')          # no other page may show this one inside itself and collect clicks
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self._headers_buffer.append(b'\r\n')
         head, self._headers_buffer = b''.join(self._headers_buffer), []
         self.wfile.write(head + body)
@@ -292,9 +310,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         # Manoeuvre commands for the radio script: {"cmd": "start", "n": 2, "size": 20} | stop | record
         # AI copilot (stage 2, Liftoff via vJoy): POST /ai {"rud": %, "ele": %}
+        if not DOOR.enter(self):
+            return
         try:
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}')
             path = self.path.split('?')[0]
+            if path not in ('/api/copilot', '/api/manoeuvre') and not (access.is_here(self.client_address[0]) and self.headers.get('Origin')):
+                raise ValueError('only the page itself, on this PC, may do this')          # the sticks above all: no agent, no script, no other device
             if path in ('/api/copilot', '/api/copilot-status', '/api/manoeuvre'):
                 if path == '/api/copilot':
                     res = api_copilot(body)
@@ -327,15 +349,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(json.dumps(PICS.picture(body) if PICS else {'ok': False, 'error': 'only with --liftoff'}).encode(), 'application/json')
                 return
             if self.path == '/ai':
-                ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
-                thr = body.get('thr')
-                thr = None if thr is None else float(thr)
                 if MIXER is not None:                      # Liftoff: vJoy bridge (simulator: the AI may also have the throttle)
+                    ail, ele, rud = (int(round(float(body.get(k) or 0))) for k in ('ail', 'ele', 'rud'))
+                    thr = body.get('thr')
+                    thr = None if thr is None else float(thr)
                     MIXER.set_ai(rud, ele, time.time(), ail, thr)
                     res = {'ok': True, 'bridge': MIXER.info}
-                elif ser is not None:                       # radio on USB (LUA): mnvr.lua adds it while SB is down
-                    ok = send('A,%d,%d,%d\n' % (ail, ele, rud))
-                    res = {'ok': ok, 'bridge': {'active': ok, 'rud': rud, 'ele': ele, 'why': 'sent to the radio (SB down to steer)'}}
+                elif ser is not None:                       # radio on USB (LUA): a real quad
+                    res = to_radio(body)
                 else:
                     res = {'ok': False, 'error': 'no radio port and no vJoy bridge'}
                 self.reply(json.dumps(res).encode(), 'application/json')
@@ -358,6 +379,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         global last_poll
+        if not DOOR.enter(self):
+            return
         if self.path.startswith('/stream'):              # fast lane: the newest values pushed as they come (server-sent events), up to 60 per second
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
@@ -687,7 +710,8 @@ def main():
     ap.add_argument('--replay', help='replay a raw capture instead of a port')
     ap.add_argument('--raw', action='store_true', help='also save the raw bytes (for --replay)')
     ap.add_argument('--http', type=int, default=8080, help='port of the live page (0 = off)')
-    ap.add_argument('--bind', default='127.0.0.1', help='address of the page and API; 0.0.0.0 makes them reachable in the LAN (e.g. for an LLM agent on the homelab)')
+    ap.add_argument('--bind', default='127.0.0.1', help='address of the page and API; 0.0.0.0 makes them reachable in the LAN (e.g. for an LLM agent on the homelab), with a key')
+    ap.add_argument('--key', help='with --bind: your own key for other devices, at least 8 characters (default: FPV_GS_KEY, or a new one at every start)')
     ap.add_argument('--cells', type=int, default=6, help='battery cell count for per-cell voltage (default 6)')
     ap.add_argument('--liftoff', nargs='?', const=9001, type=int, metavar='UDP_PORT',
                     help='read Liftoff simulator telemetry instead of the radio (default UDP port 9001)')
@@ -728,6 +752,8 @@ def main():
         i = dji_set(True)
         print('DJI stream: ' + (i['error'] or 'in DJI Fly choose Transmission > Live Streaming Platforms > RTMP and enter ' + ' or '.join(i['addresses'])))
     if a.http:
+        if not access.is_here(a.bind):
+            DOOR.key = access.make_key(a.key)
         try:
             srv = Server((a.bind, a.http), Handler)
         except OSError as e:
@@ -738,7 +764,7 @@ def main():
             except OSError:
                 pass
         if a.bind != '127.0.0.1':
-            print(f'Page and API open in the network on {a.bind}:{a.http} (anyone in the LAN can read telemetry and set the copilot target)')
+            print(f'Open in the network on {a.bind}:{a.http} for devices with this key: {DOOR.key}   (FPV_GS_KEY={DOOR.key} for tools/mcp_server.py). They can read the telemetry, choose what the copilot follows and start manoeuvres, not steer')
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f'Live page: http://localhost:{a.http}   {"log: " + state["log"] + "   " if state["log"] else ""}Ctrl+C to stop')
 

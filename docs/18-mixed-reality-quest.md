@@ -173,7 +173,7 @@ VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI
 | Wi-Fi | not needed | needed (hotspot in the field) |
 | OSD and passthrough in the image | OSD only | everything the pilot sees |
 
-Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
+Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed (the address it prints, with the key) can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
 
 ## Later
 

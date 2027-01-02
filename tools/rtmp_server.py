@@ -286,6 +286,9 @@ class Peer:
             self.send(2, 4, 0, 0, struct.pack('>HI', 0, 1))
             self.status('NetStream.Publish.Start', 'Start publishing')
         elif name == 'play':
+            if not self.addr[0].startswith('127.'):              # the phone may send from the Wi-Fi, watching works on this PC only
+                self.status('NetStream.Play.Failed', 'only on the PC of the ground station', 'error')
+                return True
             self.role = 'play'
             self.send(2, 4, 0, 0, struct.pack('>HI', 0, 1))
             self.status('NetStream.Play.Reset', 'Playing and resetting')

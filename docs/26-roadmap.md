@@ -49,8 +49,10 @@ flowchart LR
 
 ## 2. AI on the Meteor75
 
-Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules)).
+Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety net](44-safety-net.md)).
 
+- [x] Three gaps in the safety net closed: foreign web pages, networks on a real quad, people in the box (2027-01-02, [what it is](44-safety-net.md))
+- [ ] **Does the detection see people in the whoop's own picture?** Somebody stands 2, 5 and 10 m in front of the whoop on the table, props off, draw a box around them with *Steer for real* on: it has to stop each time. Until then only toy cars, and nobody in the room
 - [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)); a flight clip of 30 s in front of a shelf helps

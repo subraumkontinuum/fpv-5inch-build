@@ -93,6 +93,7 @@ nav:
       - DJI camera, object detection: 40-object-detection.md
   - 7 · AI pilot:
       - AI control: 34-ai-pilot.md
+      - Safety net: 44-safety-net.md
       - How it sees, remembers, learns: 43-ai-technology.md
   - 8 · Deep dive:
       - Why these parts: 22-why-these-parts.md

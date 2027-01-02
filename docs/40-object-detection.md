@@ -143,7 +143,7 @@ python tools/detect.py --device 1 --record flight.mp4 --record-raw raw.mp4 --eve
 | `--model coco\|visdrone`, `--weights file.onnx` | which network |
 | `--conf 0.35`, `--classes person,car` | sure enough from; only these |
 | `--every 3`, `--threads 4` | look only at every third picture; processor threads |
-| `--http 8090`, `--http-quality 60` | picture with boxes for every browser in the network |
+| `--http 8090`, `--http-quality 60` | picture with boxes for browsers in the network, with a key: open the address it prints (your own key: `--key`) |
 | `--no-window`, `--count` | without a screen; only the table at the end |
 | `--record`, `--record-raw`, `--events`, `--events-mode all` | video with boxes, video without, list of events |
 | `--no-signal-check`, `--static-threshold 0.85` | the check for snow |

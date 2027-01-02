@@ -306,4 +306,4 @@ How much longer training brings is open: the 30 % stick limit caps the speed at 
 
 ---
 
-<sub>← [AI control: let the page fly](34-ai-pilot.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>
+<sub>← [Safety net](44-safety-net.md) · [Overview](../README.md#how-this-repo-is-organised) · [Why these parts](22-why-these-parts.md) →</sub>

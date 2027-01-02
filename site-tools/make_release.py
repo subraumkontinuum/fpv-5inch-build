@@ -22,7 +22,7 @@ Detection from above (VisDrone):          put visdrone.onnx into the folder mode
 Liftoff + AI:    double-click "Setup Liftoff AI.bat" (Python packages, Liftoff telemetry file, vJoy check, start script + desktop shortcut),
                  later just "Liftoff AI.bat";
                  python live_telemetry.py --liftoff  (add --vjoy for the AI copilot, see the docs)
-LLM agent:       python mcp_server.py   (pip install mcp)
+LLM agent:       python mcp_server.py   (pip install mcp; another machine: --http 8765 --host 0.0.0.0, prints a key)
 Docs: https://subraumkontinuum.github.io/fpv-5inch-build/   (30 Ground station, 34 AI pilot)
 """
 
@@ -47,7 +47,7 @@ def main():
         print('espeak-ng is missing: packages without voice files')
     t = ROOT / 'tools'
     gs = [('fpv-ground-station/ground-station.html', t / 'live_telemetry.html'), ('fpv-ground-station/live_telemetry.html', t / 'live_telemetry.html')]
-    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'rtmp_server.py', 'detect.py', 'get_models.py', 'requirements.txt', 'Ground station.bat', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
+    gs += [(f'fpv-ground-station/{n}', t / n) for n in ('live_telemetry.py', 'ai_bridge.py', 'gate_counter.py', 'gate_pictures.py', 'stick_lag.py', 'record_liftoff.py', 'mcp_server.py', 'access.py', 'rtmp_server.py', 'detect.py', 'get_models.py', 'requirements.txt', 'Ground station.bat', 'low_latency_video.ps1', 'Low latency video.bat', 'Check COM ports.bat', 'Install Liftoff tracks.bat', 'setup_liftoff.ps1', 'Setup Liftoff AI.bat', 'Liftoff AI.bat', 'Record Liftoff.bat',
                                                         'manifest.webmanifest', 'sw.js', 'gs-icon-192.png', 'gs-icon-512.png')]
     gs += [(f'fpv-ground-station/Tracks/{f.parent.name}/{f.name}', f) for f in sorted((ROOT / 'config/liftoff/Tracks').glob('*/*.track'))]
     gs += [('fpv-ground-station/liftoff_gates.json', ROOT / 'config/liftoff/liftoff_gates.json')]

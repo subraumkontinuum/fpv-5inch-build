@@ -2314,6 +2314,7 @@ function say(txt, key, gap = 20000) {
   const n = Date.now(); if (key) { if (V.last[key] && n - V.last[key] < gap) return; V.last[key] = n; }
   const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 1.05; speechSynthesis.speak(u);
 }
+window.speak = say;
 const voiceBtn = () => { $('voicebtn').textContent = V.on ? 'Voice on' : 'Voice off'; $('voicebtn').classList.toggle('on', V.on); };
 $('voicebtn').onclick = () => { V.on = !V.on; localStorage.setItem('voice', V.on ? 'on' : 'off'); voiceBtn(); if (!window.speechSynthesis) slog('This browser cannot speak (no speech synthesis).', 'warn'); else if (V.on) say('Voice on'); else speechSynthesis.cancel(); };
 function sayStatus() {
@@ -3207,7 +3208,7 @@ function findGate() {
   if (pick) { $('aitol').value = pick.tol; C.sk = pick.sk; }
   ready('gate found, press Start'); if (window.slog) slog(`AI: gate colour found (hue ${Math.round(C.hsv[0])}°, tolerance ${$('aitol').value}°)`, 'ok'); return true;
 }
-function ready(t) { C.pick = false; C.ref = null; C.last = null; $('aiov').classList.remove('pick'); $('aion').disabled = false; if (!C.on) C.state = t; labels(); }
+function ready(t) { C.pick = false; WHO.ok = WHO.left = false; C.ref = null; C.last = null; $('aiov').classList.remove('pick'); $('aion').disabled = false; if (!C.on) C.state = t; labels(); }
 const labels = () => { const o = mode() === 'object'; const h = holding(), n = known(); $('aimaxL').hidden = $('aigainL').hidden = n; $('aitolL').hidden = o || h || n; $('ahdistL').hidden = $('ahlateL').hidden = $('ahoff').hidden = !h; $('aipick').hidden = h; $('aipolrow').hidden = mode() !== 'policy'; if (mode() === 'policy') ownPolicy(); $('aifind').hidden = o || h; $('ailock').hidden = mode() === 'gate' || mode() === 'policy'; $('ailock').textContent = h ? 'Hold here' : 'Hold this distance'; $('ailock').title = h ? 'Remember the place where the quad is now' : 'Keep the target as big as it is now';
   $('aipick').textContent = C.pick ? (o ? 'Draw a box around it …' : 'Click the colour …') : o ? 'Mark object' : 'Pick colour'; $('aispdL').hidden = mode() !== 'gate'; $('aimemL').hidden = $('aigsizeL').hidden = $('aieyeL').hidden = !['gate', 'policy'].includes(mode()); };
 // pick: the most colourful pixels of a small patch around the click, so a click near the edge still gets the colour
@@ -3270,6 +3271,32 @@ function track(f) {
   return {found: true, object: true, score: best.s, q: best.s, nx: (T.x + T.w / 2) / W * 2 - 1, ny: (T.y + T.h / 2) / Hh * 2 - 1, area: T.w * T.h / (W * Hh), size: Math.sqrt(T.w * T.h) / W,
     box: [T.x / W, T.y / Hh, (T.x + T.w) / W, (T.y + T.h) / Hh]};
 }
+// ---- nobody is followed. On every picture that is not a simulator the object detection looks for people in and around the box, when it is marked and all the
+// time while it follows. A person there ends it. Without a fresh look nothing goes to a real quad (barred(), and once more in live_telemetry.py)
+const PEOPLE = /^(person|pedestrian|people|rider|man|woman|child|boy|girl|face|head)$/i, WHO = C.who = {t: -1e9, ok: false, busy: false, why: '', again: 0, seen: 0, ms: 0};
+const chasing = () => ['object', 'marker'].includes(mode()) && !simLink(), cleared = () => WHO.ok && performance.now() - WHO.t < 2000;
+WHO.near = (dets, names, b, ar) => {                            // dets: [x, y, w, h, sure, kind] in widths of the picture; b: the box, x and y from 0 to 1. Who stands at its edge counts too
+  const gx = (b[2] - b[0]) * 0.15, gy = (b[3] - b[1]) * 0.15, x0 = b[0] - gx, x1 = b[2] + gx, y0 = (b[1] - gy) * ar, y1 = (b[3] + gy) * ar;
+  return dets.some(([x, y, w, h, , k]) => PEOPLE.test(names[k] || '') && Math.max(0, Math.min(x + w, x1) - Math.max(x, x0)) * Math.max(0, Math.min(y + h, y1) - Math.max(y, y0)) > 0.1 * Math.min(w * h, (x1 - x0) * (y1 - y0))); };
+const still = () => { const v = $('vid'); if (!v.videoWidth) return null; const k = Math.min(1, 960 / v.videoWidth), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c; };
+WHO.look = async box => {
+  const pic = box && still(), t = performance.now(); if (!pic) return; const id = WHO.id = (WHO.id || 0) + 1; WHO.busy = true;
+  try {
+    if (!window.DETECT) throw new Error('the object detection is missing'); await DETECT.fit(SRC.kind); const r = await DETECT.look(pic, 0.15);
+    if (!DETECT.names.some(n => PEOPLE.test(n))) throw new Error('this detection model does not know people, choose COCO');
+    if (id !== WHO.id || !chasing()) return; WHO.ms = performance.now() - t; WHO.seen++;
+    if (WHO.near(r.dets, DETECT.names, box, pic.height / pic.width)) { WHO.ok = false; WHO.stop(); } else { WHO.ok = true; WHO.t = t; WHO.why = ''; }
+  } catch (e) { WHO.ok = false; WHO.why = 'no check for people: ' + e.message; WHO.again = performance.now() + 3000; } finally { if (id === WHO.id) WHO.busy = false; } };
+WHO.stop = () => { setOn(false); T.tpl = C.hsv = C.last = null; WHO.why = 'a person is in the box'; WHO.left = true; if (window.speak) speak('A I stopped. A person is in the box', 'person', 5000); C.state = 'stopped: a person is in the box. It does not follow people'; if (window.slog) slog('AI: a person is in the box, stopped. It does not follow people.', 'warn'); };
+WHO.fresh = box => { WHO.ok = false; WHO.why = ''; WHO.again = 0; if (chasing() && WHO.need()) WHO.look(box); };          // something new was marked
+WHO.need = () => $('aisend').checked || !!(window.DETECT && DETECT.names.length);                      // only showing what it would do steers nothing: then the check does not fetch a model just for this
+setInterval(() => {
+  if (!C.on || !chasing() || !WHO.need() || WHO.busy || performance.now() < WHO.again) return; const L = C.last; if (L && L.found && L.box) WHO.look(L.box); }, 200);
+// why nothing may go to the quad right now. '' = it may. Simulators are free: nobody is there
+function barred() {
+  if (simLink()) return ''; if (mode() === 'policy') return 'trained networks steer in simulators only, here it shows what it would do';
+  return chasing() && !cleared() ? WHO.why || (WHO.ms > 1700 ? 'the check for people takes too long on this computer' : 'looking whether a person is in the box') : ''; }
+C.barred = barred;
 let drag = null;
 $('aiov').addEventListener('pointerdown', e => { if (!C.pick || mode() !== 'object') return; const b = e.currentTarget.getBoundingClientRect(); drag = {x0: e.clientX - b.left, y0: e.clientY - b.top, x1: e.clientX - b.left, y1: e.clientY - b.top}; e.preventDefault(); });
 $('aiov').addEventListener('pointermove', e => { if (!drag) return; const b = e.currentTarget.getBoundingClientRect(); drag.x1 = e.clientX - b.left; drag.y1 = e.clientY - b.top; const g = fit($('aiov')); if (g) { g.strokeStyle = '#ff5cf0'; g.lineWidth = 2; g.setLineDash([6, 4]); g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0); g.setLineDash([]); } });
@@ -3278,7 +3305,7 @@ $('aiov').addEventListener('pointerup', () => {
   const c = $('aiov'), r = rect($('vid'), c.clientWidth, c.clientHeight), fx = v => (v - r.ox) / r.pw * f.w, fy = v => (v - r.oy) / r.ph * f.h;
   const x0 = Math.max(0, fx(Math.min(d.x0, d.x1))), y0 = Math.max(0, fy(Math.min(d.y0, d.y1))), w = Math.min(f.w - x0, Math.abs(fx(d.x1) - fx(d.x0))), h = Math.min(f.h - y0, Math.abs(fy(d.y1) - fy(d.y0)));
   if (w < 4 || h < 4) { C.state = 'box too small, draw it again'; return; }
-  trackStart(f, x0, y0, w, h); $('vid').play().catch(() => {}); C.hsv = [0, 1, 1]; ready('object marked, press Start (it keeps this distance)'); C.ref = w * h / (f.w * f.h);
+  trackStart(f, x0, y0, w, h); WHO.fresh([x0 / f.w, y0 / f.h, (x0 + w) / f.w, (y0 + h) / f.h]); $('vid').play().catch(() => {}); C.hsv = [0, 1, 1]; ready('object marked, press Start (it keeps this distance)'); C.ref = w * h / (f.w * f.h);
   if (window.slog) slog('AI: object marked, it keeps it this big (distance).');
 });
 $('aimode').onchange = () => { C.pick = false; $('aiov').classList.remove('pick'); C.ref = null; C.last = null; labels(); };
@@ -3293,7 +3320,7 @@ const HP = HOLD.make(), HL = C.hold = {act: false, gone: 0, why: '', off: [0, 0,
 C.holder = HP; const showing = () => playing() && GAME.showing(), full = () => playing() ? 55 : (typeof PRED !== 'undefined' && PRED.angleLimit) || 35;      // tilt at 100 % stick
 function handed(d) {                                              // is the quad the AI's right now? SB there and the pilot's sticks let go
   if (!$('aisend').checked) return false;
-  if (WS.port && !playing()) { const s = d && d.sticks; return !!s && s.sb === 1 && Math.max(Math.abs(s.ail), Math.abs(s.ele), Math.abs(s.rud)) <= 10; }
+  if (radio()) { const s = d && d.sticks; return !!s && s.sb === 1 && Math.max(Math.abs(s.ail), Math.abs(s.ele), Math.abs(s.rud)) <= 10; }
   const b = playing() ? GAME.bridge : C.bridge; return !!(b && b.active) && !(b.blocked || []).some(k => k !== 'thr'); }
 function holdLook(f, d, dt) {
   const t = clk() / 1000, act = handed(d) && !(showing() && d.alt < 0.95), dist = +$('ahdist').value, set = playing() ? Math.max(66, GAME.lag()) / 1000 - 0.02 : +$('ahlate').value / 1000;
@@ -3337,7 +3364,7 @@ function setOn(on) {
   if (on && mode() === 'policy' && POL.n >= 18 && !simLink()) { C.state = 'this network flies in simulators only (built-in, Liftoff)'; return; }
   if (on && !C.hsv && !holding() && mode() !== 'line') {                                                       // Start without a target: look for the gate first
     if (mode() === 'gate' || mode() === 'policy') { if (!findGate()) return; } else { C.state = mode() === 'object' ? 'mark the object first' : 'pick the colour first'; return; } }
-  MG.reset(); OWN.on = false; LEAN = {ail: 0, ele: 0}; HP.reset(); Object.assign(HL, {act: false, why: '', gone: 0, late: 0, tm: clk() / 1000}); C.landing = C.landed = false; C.on = on; C.last = null; C.next = null; C.phase = on ? 'track' : 'off'; prev = {rud: 0, ele: 0, ail: 0}; lostSince = null; TH.on = false; if (!on) { C.out = null; C.state = 'off'; }
+  MG.reset(); OWN.on = false; LEAN = {ail: 0, ele: 0}; HP.reset(); Object.assign(HL, {act: false, why: '', gone: 0, late: 0, tm: clk() / 1000}); C.landing = C.landed = false; C.on = on; C.last = null; C.next = null; C.phase = on ? 'track' : 'off'; prev = {rud: 0, ele: 0, ail: 0}; lostSince = null; TH.on = false; if (!on) { if (C.out && $('aisend').checked && radio() && mode() !== 'policy') toRadio({ail: 0, ele: 0, rud: 0}, 'stop'); C.out = null; C.state = 'off'; }
   $('aion').textContent = on ? 'Stop' : 'Start'; $('aion').classList.toggle('stop', on); $('ailock').disabled = !on;
 }
 $('aion').onclick = () => setOn(!C.on);
@@ -3417,15 +3444,15 @@ C.usePolicy = usePolicy; C.busy = () => POL.busy || EYE.busy;
 // the network that comes with the page, if there is one next to it
 async function ownPolicy() {
   const want = netFor(); if (POL.tried || POL.sess && (POL.mine && (POL.mode === 'cube') === (want === 'cube') || POL.want === want)) return; POL.tried = true; POL.want = want; if (POL.mode !== 'angle' || want === 'cube') POL.sess = null; $('aipolinfo').textContent = 'loading …';
-  try { let a = await fetch(want === 'angle' ? 'policy.onnx' : `policy-${want}.onnx`), nm = {acro: 'trained network for Acro', cube: 'trained network for the cube', angle: 'trained network', late: 'trained network for late pictures'}[want]; if (!a.ok && want === 'acro') { a = await fetch('policy.onnx'); nm = 'trained network'; } if (!a.ok) throw 0; await usePolicy(new Uint8Array(await a.arrayBuffer()), nm); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { POL.tried = false; if (POL.sess && POL.want !== netFor()) ownPolicy(); }
+  try { let a = await fetch(want === 'angle' ? 'policy.onnx' : `policy-${want}.onnx`), nm = {acro: 'trained network for Acro', cube: 'trained network for the cube', angle: 'trained network', late: 'trained network for late pictures'}[want]; if (!a.ok && want === 'acro') { a = await fetch('policy.onnx'); nm = 'trained network'; } if (!a.ok) throw 0; const b = new Uint8Array(await a.arrayBuffer()); if (POL.pick) return; await usePolicy(b, nm); } catch (e) { if (!POL.sess) $('aipolinfo').textContent = 'choose a policy.onnx (trained in ai/)'; } finally { POL.tried = false; if (POL.sess && POL.want !== netFor()) ownPolicy(); }
 }
 C.ownPolicy = () => { if (mode() === 'policy') ownPolicy(); };
 $('aionnx').onchange = async () => {
   const f = $('aionnx').files[0]; if (!f) return;
   try {
-    $('aipolinfo').textContent = 'loading …';
+    $('aipolinfo').textContent = 'loading …'; POL.pick = true;                       // your file wins over the built-in one that may still be on its way
     await usePolicy(new Uint8Array(await f.arrayBuffer()), f.name); POL.mine = true;
-  } catch (e) { $('aipolinfo').textContent = 'could not load: ' + e.message; }
+  } catch (e) { $('aipolinfo').textContent = 'could not load: ' + e.message; } finally { POL.pick = false; }
 };
 // which gate comes next? The picture tells: one gets big and is gone = flown through
 const count = C.count = {n: 0, last: null, t: 0};
@@ -3470,7 +3497,8 @@ function direction(nx, ny, f, d) {
 }
 const now_ = () => playing() ? GAME.tele() : window.GSX && GSX.d;                            // newest telemetry
 const fresh = d => d && d.age != null && d.age < 1;
-const playing = () => !!(window.GAME && GAME.on), simLink = () => playing() || (SERVED && !WS.port);   // built-in simulator, or Liftoff through the bridge
+const playing = () => !!(window.GAME && GAME.on), tele0 = () => window.GSX && GSX.d || {}, simLink = () => playing() || SERVED && !WS.port && (tele0().link === 'liftoff' || !!tele0().ai_bridge),   // built-in simulator, or a game: its telemetry or the vJoy bridge is there
+  radio = () => !playing() && (!!WS.port || SERVED && !simLink() && ['lua', 'crsf'].includes(tele0().link));          // a real radio: in this page, or on live_telemetry.py --port
 const inSim = () => simLink() && $('aisend').checked && $('aithr').checked;               // the AI has all sticks: only through the vJoy bridge
 // throttle (simulator only): fly the wanted climb rate, learn the hover throttle on the way
 const TH = {on: false, base: 0, i: 0, alt: null};
@@ -3581,7 +3609,7 @@ function step() {
   const thr = C.frozen ? null : r.policy ? (inSim() && POL.thr != null ? (POL.mode === 'cube' ? GAME.lift(POL.thr) : clamp(POL.thr * 100, 100)) : null) : r.hold && !showing() ? null : aiThrottle(d, climb, dt);
   if (r.found || r.hold || C.landing || C.phase === 'lost' && !r.coast || C.phase === 'search') C.last = r; C.next = r.next || null;
   C.out = {ail: Math.round(ail), rud: Math.round(rud), ele: Math.round(ele), thr: thr == null ? null : Math.round(thr), t: Date.now()};
-  if (r.hold) { const s = d && d.sticks, k = WS.port && !playing() && s && s.dial != null ? s.dial / 100 : 1; if (HL.act) HP.told(clk() / 1000, C.out.ail, C.out.ele); else HP.told(clk() / 1000, s ? s.ail * k : 0, s ? s.ele * k : 0); }          // what the quad was told: needed to know what is still on its way
+  if (r.hold) { const s = d && d.sticks, k = radio() && s && s.dial != null ? s.dial / 100 : 1; if (HL.act) HP.told(clk() / 1000, C.out.ail, C.out.ele); else HP.told(clk() / 1000, s ? s.ail * k : 0, s ? s.ele * k : 0); }          // what the quad was told: needed to know what is still on its way
   if (OWN.on) { const s = d.sticks || {}, mine = C.bridge && C.bridge.active; OWN.told(clk() / 1000, mine ? {ail: C.out.ail, ele: C.out.ele, rud: C.out.rud, thr: C.out.thr ?? s.thr} : s); }      // what the quad was told
   // does the pilot steer the same way? (only when both steer)
   const st = d && d.sticks && (nowMs() / 1000 - d.sticks.t) < 2 ? d.sticks : null;
@@ -3591,30 +3619,33 @@ function step() {
   C.ms += ((performance.now() - w0) - C.ms) * 0.1; nFrames++; if (w0 - tFps > 1000) { C.fps = nFrames * 1000 / (w0 - tFps); nFrames = 0; tFps = w0; }
   if (performance.now() - SEE.t > 45) sees(f, r); draw(d, st);
 }
-// ---- steering out: the bridge (live_telemetry.py --vjoy) or mnvr.lua on the radio adds it, only while SB is down. Both cut it off at 30 % once more
+// ---- steering out: the bridge (live_telemetry.py --vjoy) or mnvr.lua on the radio adds it, only while SB is down. Both cut it off at 30 % once more.
+// This is the only way out: whatever barred() names never leaves the page
 const REAL = 30, real = v => clamp(v || 0, REAL); let pending = false;
+function toRadio(o, by = mode()) {
+  const a = real(o.ail), e = real(o.ele), r = real(o.rud); if (WS.port) wsSend(`A,${a},${e},${r}\n`); else fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: a, ele: e, rud: r, by})}).catch(() => {}); }
 function send() {
-  if (!$('aisend').checked || !C.out || pending) return;
+  if (!$('aisend').checked || !C.out) return; const no = barred(); if (no) { C.reply = no; C.bridge = null; return; } if (pending) return;
   if (playing()) { GAME.ai(C.out); C.reply = 'ok'; C.bridge = GAME.bridge; return; }                          // stays in the page, whatever else is connected
-  if (WS.port) { wsSend(`A,${real(C.out.ail)},${real(C.out.ele)},${real(C.out.rud)}\n`); C.reply = 'radio'; return; }        // radio on Web Serial: never throttle
+  if (WS.port) { toRadio(C.out); C.reply = 'radio'; return; }        // radio on Web Serial: never throttle
   if (!SERVED) { C.reply = null; return; }
   pending = true;
-  fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: real(C.out.ail), rud: real(C.out.rud), ele: real(C.out.ele), thr: C.out.thr})})
+  fetch('/ai', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ail: real(C.out.ail), rud: real(C.out.rud), ele: real(C.out.ele), thr: simLink() ? C.out.thr : null, by: mode(), nobody: chasing() ? cleared() : undefined})})
     .then(r => r.json()).then(j => { C.reply = j.ok ? 'ok' : j.error; C.bridge = j.ok ? j.bridge : null; })
     .catch(() => { C.reply = 'no answer from live_telemetry.py'; }).finally(() => { pending = false; });
 }
 
 // ---- what stands between the AI and the quad: the first open point is the next thing to do
 function points(d) {
-  const br = C.bridge || (d && d.ai_bridge), rad = !!WS.port && !playing(), send = $('aisend').checked, vid = (playing() || $('vidcard').classList.contains('on') && $('vid').videoWidth > 0), sb = rad ? d && d.sticks && d.sticks.sb === 1 : br && (br.sb ?? br.active), blocked = br && br.blocked || [];
+  const br = C.bridge || (d && d.ai_bridge), rad = radio(), send = $('aisend').checked, vid = (playing() || $('vidcard').classList.contains('on') && $('vid').videoWidth > 0), sb = rad ? d && d.sticks && d.sticks.sb === 1 : br && (br.sb ?? br.active), blocked = br && br.blocked || [];
   const nm = {ail: 'roll', ele: 'pitch', rud: 'yaw', thr: 'throttle'};
-  const nosb = playing() && !GAME.hasSB;                        // keyboard or a gamepad: there is no SB, a button and key B do it
+  const no = send ? barred() : '', wait = no && !C.on && mode() !== 'policy', nosb = playing() && !GAME.hasSB;                        // keyboard or a gamepad: there is no SB, a button and key B do it
   return [
     ['Picture', vid && !C.frozen, C.frozen ? 'stands still: game paused or minimised' : vid ? (playing() ? 'built-in simulator' : `${$('vid').videoWidth} × ${$('vid').videoHeight}`) : 'play here, or show a game or camera', !vid && 'vgame', 'Play'],
     holding() ? ['Place', !C.on ? null : !HL.why && !!(C.last && C.last.found), C.on ? C.state : 'remembered when you press Start, and again when you hand over', false] :
-    ['Target', C.landing ? true : C.on ? !!(C.last && C.last.found) || C.phase === 'pass' : known() ? true : mode() === 'object' ? !!T.tpl : !!C.hsv, C.on ? C.state : known() ? 'the track is known' : C.hsv ? 'chosen' : mode() === 'object' ? 'draw a box around it' : 'let the page find the gate, or pick its colour', vid && !C.hsv && (mode() === 'object' ? 'aipick' : 'aifind'), mode() === 'object' ? 'Mark object' : 'Find gate'],
+    ['Target', C.landing ? true : C.on ? !!(C.last && C.last.found) || C.phase === 'pass' : known() ? true : mode() === 'object' ? !!T.tpl : !!C.hsv, C.on ? C.state : known() ? 'the track is known' : C.hsv ? 'chosen' : WHO.left && chasing() ? 'a person was in the box, so it stopped: it does not follow people. Choose again when nobody is near' : mode() === 'object' ? 'draw a box around it' : 'let the page find the gate, or pick its colour', vid && !C.hsv && (mode() === 'object' ? 'aipick' : 'aifind'), mode() === 'object' ? 'Mark object' : 'Find gate'],
     ['AI running', C.on, C.on ? `${C.fps.toFixed(0)} looks per second` : 'press Start', false],
-    ['Steering', send, send ? (rad ? 'through the radio' : $('aithr').checked && !(holding() && !showing()) ? 'all sticks, simulator' : 'throttle stays with you') : 'only showing what it would do', !send && 'aisend', 'Turn on'],
+    ['Steering', no ? (wait ? null : false) : send, no ? (wait ? 'first it looks whether a person is in the box' : no) : send ? (rad ? 'through the radio' : $('aithr').checked && !(holding() && !showing()) ? 'all sticks, simulator' : 'throttle stays with you') : 'only showing what it would do', !send && 'aisend', 'Turn on'],
     ['Connection', rad || !!(br && (br.ready ?? true)), rad ? 'radio on USB' : br ? (br.ready === false ? br.why || 'vJoy is not open: see the black window' : playing() ? 'built-in simulator' : 'vJoy bridge') : SERVED ? 'no bridge: start with --vjoy ("Liftoff AI" on the desktop)' : 'open the page from live_telemetry.py, or connect the radio', false],
     [playing() && ANG.state === 'acro' ? 'Acro mode' : 'Angle mode', playing() && ANG.state === 'acro' ? true : ANG.state === 'acro' ? false : ANG.state === 'angle' ? true : null, playing() && ANG.state === 'acro' ? 'the AI levels by itself' : ANG.state === 'acro' ? 'the quad stays tilted: switch it to Angle in the game (Liftoff: key A, LEVEL)' : ANG.state === 'angle' ? 'levels itself' : 'not checked yet: let go of the sticks for 3 s', false],
     [nosb ? 'AI may fly' : 'SB down', !!sb, sb ? (nosb ? 'yes; key B takes it back' : 'AI may steer') : nosb ? 'press B, or' : playing() ? 'flip SB down, or press B' : 'flip SB down to hand over', nosb && !sb && 'ghand', 'Hand over'],
@@ -3628,7 +3659,7 @@ function drawChain(d) {
     let r = rows[i]; if (!r) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), a = document.createElement('button'); li.append(b, s, a); chain.append(li); r = rows[i] = {li, b, s, a, k: ''}; a.onclick = () => { const e = $(r.act); if (e) e.click(); }; }
     const cls = ok === true ? 'yes' : ok === null ? 'open' : i === open ? 'now' : 'no', k = cls + name + text + act; if (r.k === k) return; r.k = k; r.b.textContent = name; r.li.title = text; r.li.className = cls; r.s.textContent = text; r.act = act; r.a.hidden = !act; r.a.textContent = label || '';
   });
-  const fly = open < 0 && C.on, head = fly ? (C.landed ? 'Landed' : C.landing ? 'Landing' : C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : holding() ? 'Holding the position' : $('aithr').checked && simLink() ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'AI may fly' ? 'hand over to the AI' : P[open][0] === 'Steering' ? 'turn on steering' : P[open][0] === 'Place' ? (HL.why ? 'SB back and on again' : 'show it more of the room') : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'choose a picture' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
+  const fly = open < 0 && C.on, head = fly ? (C.landed ? 'Landed' : C.landing ? 'Landing' : C.phase === 'search' ? 'Looking for the next gate' : C.phase === 'pass' ? 'Through the gate' : holding() ? 'Holding the position' : $('aithr').checked && simLink() ? 'The AI is flying' : 'The AI is steering') : !C.on && P[0][1] && P[1][1] ? 'Ready' : open < 0 ? 'Ready' : `Next: ${P[open][0] === 'AI running' ? 'press Start' : P[open][0] === 'SB down' ? 'flip SB down' : P[open][0] === 'AI may fly' ? 'hand over to the AI' : P[open][0] === 'Steering' ? ($('aisend').checked ? (mode() === 'policy' ? 'it only shows what it would do' : 'check for people') : 'turn on steering') : P[open][0] === 'Place' ? (HL.why ? 'SB back and on again' : 'show it more of the room') : P[open][0] === 'Target' ? (C.on ? 'get the target into view' : 'choose a target') : {Picture: P[open][3] ? 'choose a picture' : 'bring the picture back', Connection: 'connect to the quad', 'Angle mode': 'switch to Angle', Sticks: 'let go of the sticks'}[P[open][0]]}`;
   say('aihead', head); $('ailand').hidden = !(C.on && inSim()); say('ailand', C.landing ? 'Fly on' : 'Land'); $('aicard').classList.toggle('flying', fly);
 }
 
@@ -3704,11 +3735,11 @@ C.hud = (g, ox, oy, pw, ph, sc) => { if (!C.on || !C.last) return; overlay(g, ox
 let cmdDone = 0, lastStatus = 0;
 function applyCmd(c) {
   if (c.mode) { $('aimode').value = c.mode; $('aimode').onchange(); }
-  if (c.hue != null) { C.hsv = [((+c.hue % 360) + 360) % 360, 0.7, 0.85]; C.sk = 0.45; $('aion').disabled = false; }
+  if (c.hue != null) { C.hsv = [((+c.hue % 360) + 360) % 360, 0.7, 0.85]; C.sk = 0.45; WHO.ok = false; $('aion').disabled = false; }
   if (c.box) {
     const f = grab(160); if (!f) { C.state = 'LLM target: no picture'; return; }
     $('aimode').value = 'object'; $('aimode').onchange(); const [x0, y0, x1, y1] = c.box.map(Number);
-    trackStart(f, x0 * f.w, y0 * f.h, (x1 - x0) * f.w, (y1 - y0) * f.h); C.hsv = [0, 1, 1]; C.ref = (x1 - x0) * (y1 - y0); $('aion').disabled = false;
+    trackStart(f, x0 * f.w, y0 * f.h, (x1 - x0) * f.w, (y1 - y0) * f.h); C.hsv = [0, 1, 1]; C.ref = (x1 - x0) * (y1 - y0); $('aion').disabled = false; WHO.left = false; WHO.fresh([x0, y0, x1, y1]);
   }
   if (c.action === 'start') setOn(true); else if (c.action === 'stop') setOn(false);
   if (window.slog) slog(`AI: command from the API (${JSON.stringify(c)})`);

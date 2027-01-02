@@ -37,6 +37,7 @@ Every doc in menu order, from tools and regulations to the hangar. Scroll straig
 - [42 Liftoff: telemetry, picture and the AI](#liftoff-telemetry-picture-and-the-ai)
 - [40 DJI camera, object detection and video analysis](#dji-camera-object-detection-and-video-analysis)
 - [34 AI control: let the page fly](#ai-control-let-the-page-fly)
+- [44 Safety net](#safety-net)
 - [43 How the AI sees, remembers and learns](#how-the-ai-sees-remembers-and-learns)
 - [22 Why these parts](#why-these-parts)
 - [23 Signal flow](#signal-flow)
@@ -100,7 +101,7 @@ From the stick to the motor, back through the picture, and through the AI: what 
 | Names | cars, people and more, each with a number; for the pilot's eyes, the AI does not use it yet (on the poster: *Finds and counts*) | `gs-detect`, `gs-dji` | [object detection](40-object-detection.md) |
 | Remembers | where the gates stand and where it is itself, how the wind pushes; or the picture it has to hold | `gs-memory`, `gs-place`, `gs-hold` | [gate memory](43-ai-technology.md#gate-memory), [own place](43-ai-technology.md#own-place-from-the-picture), [hold position](34-ai-pilot.md#three-tests-before-the-first-real-flight) |
 | Decides | rules, a trained network or hold position; on the pipe tracks a line it knows; an LLM may give orders | `gs-copilot`, `gs-line`, [`mcp_server.py`](../tools/mcp_server.py) | [AI control](34-ai-pilot.md), [LLM](34-ai-pilot.md#an-llm-on-top) |
-| Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety rules](34-ai-pilot.md#safety-rules) |
+| Limits | 30 %, slow changes, lets go when the picture stands still or a stick moves | `gs-copilot`, [`ai_bridge.py`](../tools/ai_bridge.py) | [safety net](44-safety-net.md) |
 | Bridge | to vJoy for Liftoff, or as lines over USB to the script in the radio | [`ai_bridge.py`](../tools/ai_bridge.py), [`mnvr.lua`](../config/edgetx/SCRIPTS/TELEMETRY/mnvr.lua) | [Liftoff](42-liftoff.md#setup), [real quad](34-ai-pilot.md#on-a-real-quad) |
 
 ### Follow what it learns (grey)
@@ -418,8 +419,10 @@ flowchart LR
 
 ### 2. AI on the Meteor75
 
-Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety](34-ai-pilot.md#safety-rules)).
+Rules first: at most 30 %, throttle stays with the pilot, any stick takes over ([safety net](44-safety-net.md)).
 
+- [x] Three gaps in the safety net closed: foreign web pages, networks on a real quad, people in the box (2027-01-02, [what it is](44-safety-net.md))
+- [ ] **Does the detection see people in the whoop's own picture?** Somebody stands 2, 5 and 10 m in front of the whoop on the table, props off, draw a box around them with *Steer for real* on: it has to stop each time. Until then only toy cars, and nobody in the room
 - [ ] **Props off:** page with the Pocket and the Skydroid picture, **Steer for real** at 15 %, watch the Receiver tab: commands arrive only with SB on 2000, a stick stops them at once
 - [x] **Hold position** from the camera picture, in the simulator (2026-12-30): at most 39 cm away in 60 s with a light draught
 - [ ] Hold position, test 1: only watching with the Skydroid picture, arrow right 10 times out of 10 ([three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight)); a flight clip of 30 s in front of a shelf helps
@@ -3108,7 +3111,7 @@ VTX (R4, 5769 MHz) ──► Skydroid 1 ─ OTG ─► Meta Quest 2 (pilot, HDMI
 | Wi-Fi | not needed | needed (hotspot in the field) |
 | OSD and passthrough in the image | OSD only | everything the pilot sees |
 
-Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
+Detection runs on the raw feed and does not touch the pilot's view: `python tools/detect.py --device <n> --model visdrone --http 8090` on the laptop. With `--http`, the annotated feed (the address it prints, with the key) can also be opened in the **Quest browser** as a second window next to HDMI Link (≈ 100–200 ms more delay, for watching only): [guide](40-object-detection.md#on-the-meta-quest-or-a-phone).
 
 ### Later
 
@@ -4026,7 +4029,7 @@ python tools/detect.py --device 1 --record flight.mp4 --record-raw raw.mp4 --eve
 | `--model coco\|visdrone`, `--weights file.onnx` | which network |
 | `--conf 0.35`, `--classes person,car` | sure enough from; only these |
 | `--every 3`, `--threads 4` | look only at every third picture; processor threads |
-| `--http 8090`, `--http-quality 60` | picture with boxes for every browser in the network |
+| `--http 8090`, `--http-quality 60` | picture with boxes for browsers in the network, with a key: open the address it prints (your own key: `--key`) |
 | `--no-window`, `--count` | without a screen; only the table at the end |
 | `--record`, `--record-raw`, `--events`, `--events-mode all` | video with boxes, video without, list of events |
 | `--no-signal-check`, `--static-threshold 0.85` | the check for snow |
@@ -4097,8 +4100,10 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 - The AI only **adds** to the pilot's sticks, at most **30 %**, and only while **SB is down**. The page, the bridge to Liftoff and the script in the radio each cut it off there. Only inside the built-in simulator it may have more: 60 % if you [choose it](41-simulator.md#settings), full sticks on the pipe courses.
 - **Throttle is the pilot's** on a real quad. In a simulator the AI may fly it too; moving the throttle stick or SB up takes it back.
 - An axis you move more than 25 % is yours alone until it is back in the middle for 0.5 s. No command for 0.3 s = no steering.
-- Trained networks never steer a real quad.
+- Trained networks never steer a real quad, and the AI does not follow people: on a real picture it looks first, and all the time, whether a person is in the box.
 - Indoors with the 28 g whoop first; never with the 5" quads.
+
+Every lock, where it sits, how it is tested and what it does not catch: **[safety net](44-safety-net.md)**.
 
 ### Use it
 
@@ -4115,7 +4120,7 @@ The AI steers the quad itself: in the page's [built-in simulator](41-simulator.m
 |---|---|---|
 | **Fly through gates** | flies through the middle of the gate, straight on for a moment, then to the next one; in a simulator it looks around when it sees none | the camera picture, dark; magenta is everything that counts as the target colour |
 | **Follow a coloured marker** | turns towards it; **Hold this distance** also flies forward and back | the same |
-| **Follow an object** | follows the look of what you marked (an RC car) and keeps it as big as it was | the picture with the box |
+| **Follow an object** | follows the look of what you marked (an RC car) and keeps it as big as it was; stops when a person is in the box | the picture with the box |
 | **Trained network** | a [network](43-ai-technology.md#the-networks) that learned to fly; counts the gates to know which one is next | only the 64 × 48 points the network gets |
 | **Hold position** | keeps the quad where it is ([below](#hold-position)); the throttle stays with you | the spots it holds on to |
 | [RaceGOW tracks](41-simulator.md#racegow-tracks) | follows a line; does not look at the picture | its map from where the quad is |
@@ -4196,7 +4201,7 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 | Talking copilot | "battery drops faster than last flight", "wind from the left, you drift" | live data, voice |
 | After the flight | explains a session or a blackbox log in plain words | sessions, blackbox tab, `tuning_report.py` |
 
-**Control API** of `live_telemetry.py`. There is no call for the sticks, and *Steer for real* stays the pilot's tick box (and SB on the radio):
+**Control API** of `live_telemetry.py`. Programs and other devices have no call for the sticks (`/ai` answers only the page itself, on this PC), and *Steer for real* stays the pilot's tick box (and SB on the radio):
 
 | Call | What |
 |---|---|
@@ -4209,9 +4214,11 @@ A language model answers in seconds, flying needs milliseconds. So the LLM sits 
 
 ```bash
 pip install mcp
-python tools/live_telemetry.py --port COM5 --bind 0.0.0.0        # page + API, reachable in the LAN
-FPV_GS_URL=http://<pc>:8080 python tools/mcp_server.py --http 8765  # for Hermes Agent on the homelab
+python tools/live_telemetry.py --port COM5                      # page + API, this PC only
+python tools/mcp_server.py --http 8765 --host 0.0.0.0           # for Hermes Agent on the homelab, prints a key
 ```
+
+The agent connects to `http://<pc>:8765/mcp` with the header `Authorization: Bearer <key>`. Your own key that stays the same: `--key` or the variable `FPV_GS_KEY`, at least 8 characters. The MCP server on the homelab instead: start the ground station with `--bind 0.0.0.0`, then there `FPV_GS_URL=http://<pc>:8080 FPV_GS_KEY=<key> python tools/mcp_server.py`. An agent on the same PC needs neither ([who may do what](44-safety-net.md#who-may-give-commands)).
 
 Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, refused bad commands, the five MCP tools and none for the sticks, and an MCP `set_copilot(box=…, action='start')` that makes the page follow a toy car while steering for real stays off.
 
@@ -4228,6 +4235,109 @@ Tested ([`site-tools/api_test.py`](../site-tools/api_test.py)): state, session, 
 
 
 <sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](34-ai-pilot.md)</sub>
+
+---
+
+## Safety net
+
+Every lock of this project in one place: what it does, where it sits, which test tries to get past it, and what it does **not** catch. One rule stands above all of them: **the pilot can take over at any moment.** No lock here replaces the hand on the stick.
+
+**Nothing on this page has been tried in the air with the AI yet.** The tests run on stand-ins for the radio, the quad and the camera.
+
+### The locks
+
+#### When a person flies
+
+| Lock | Where | Checked by |
+|---|---|---|
+| Only switch **SA** arms. The script, the page and the LLM have no command for it | radio | nothing to switch off: it does not exist |
+| **Angle mode** is always on (Meteor75: Acro only in the middle of SB); flight mode, arming and every switch are spoken | radio, Betaflight | [`edgetx_models_test.py`](../site-tools/edgetx_models_test.py) |
+| **Taming dial** S1 limits the throttle | radio | by hand in the Receiver tab, [after every change](16-tuning-betaflight-vs-radio.md) |
+| **Failsafe:** link lost → 5" quads GPS Rescue, Meteor75 motors off after 1 s | Betaflight | by hand, [before flying](19-preflight-checklist.md) |
+| **"no telemetry"** = the battery warning cannot work, do not take off. "battery low" at 3.6 V, "please land" at 3.5 V per cell, "crash alarm", "signal low" | radio | [`mnvr_test.lua`](../site-tools/mnvr_test.lua), heard on the Meteor75 |
+
+#### When the AI or a manoeuvre steers
+
+| Lock | Where | Checked by |
+|---|---|---|
+| Only while **SB is down**. It is *added* to your sticks; any stick out of the middle switches it off | radio, in the mixer itself (L15), so also if the script hangs | [`edgetx_models_test.py`](../site-tools/edgetx_models_test.py), [`mnvr_test.lua`](../site-tools/mnvr_test.lua) |
+| **Throttle is yours.** The line to the radio has no field for it | page, Python, radio | [`safety_test.py`](../site-tools/safety_test.py) |
+| **30 % stick at most**, cut off three times. More exists only in the built-in simulator | page, Python, radio | [`page_test.py`](../site-tools/page_test.py), [`safety_test.py`](../site-tools/safety_test.py) |
+| No command for **0.3 s** = no steering. Picture stands still for 1 s (Hold position 0.3 s) = no steering | radio, page | [`mnvr_test.lua`](../site-tools/mnvr_test.lua), [`hold_test.py`](../site-tools/hold_test.py) |
+| **Hold position:** at most 6° of tilt, no yaw, lets go when it does not recognise the place | page | [`hold_test.py`](../site-tools/hold_test.py) |
+| **Trained networks steer in simulators only**, whatever file is loaded. With a real radio they only show what they would do | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+| **It does not follow people.** Before and while it follows an object or a marker, the [object detection](40-object-detection.md) looks whether a person is in or at the box. Yes: it stops, the object has to be marked again. No fresh answer for 2 s: nothing is steered | page, Python | [`safety_test.py`](../site-tools/safety_test.py) |
+
+#### Who may give commands
+
+A program on your PC is not private just because it runs on your PC: every web page that is open in the browser can send requests to `localhost`. Until 2027-01-02 the ground station accepted them, a foreign page could have set the target and, with SB down, started a manoeuvre. Now ([`access.py`](../tools/access.py), tried by [`safety_test.py`](../site-tools/safety_test.py)):
+
+| Who | May |
+|---|---|
+| The page of the ground station, on this PC | everything |
+| Another program on this PC ([MCP server](34-ai-pilot.md#an-llm-on-top), script) | read, choose the target, start and stop manoeuvres. **Not steer** |
+| Another device in the Wi-Fi | nothing. With `--bind 0.0.0.0` **and the key**: the same as a program on this PC |
+| Another web page, even with the key | nothing |
+| Any device in the Wi-Fi, [DJI stream](40-object-detection.md#the-camera-of-a-dji-drone) | send a picture. Watching it works on this PC only |
+
+An LLM can press Start. *Steer for real* and SB stay yours; while both are on, its next order acts at once.
+
+#### When settings change
+
+| Lock | Where | Checked by |
+|---|---|---|
+| **Update tab:** backup first, files checked before the first one is written, compared afterwards, one click back; a refused setting saves nothing | page | [`update_test.py`](../site-tools/update_test.py) |
+| **No firmware** is flashed from the browser, the gyro display never sends a setting | page | |
+| Logs without GPS positions, no raw logs, no address or serial number in this repo | repo | |
+
+### What it does not catch
+
+- **People next to the box.** The check covers what is followed, not the way there. Flying through gates looks for nobody at all.
+- **People the detection does not see:** far away, from above, in the dark, in a noisy analog picture, half hidden. Tried with one sharp photo (four people, four found), not with the whoop's camera. People inside a car are never seen: **follow toy cars, not traffic.**
+- **30 % is not harmless.** On the Meteor75 it is about 10° of tilt, after two seconds that is 3 to 4 m/s.
+- **The key is sent without encryption.** Fine in your own Wi-Fi, never on a public one and never through the internet. Whoever has it can read the position of the quad.
+- **A foreign picture.** While the DJI stream is on, another device in the Wi-Fi could send its own picture instead. The newest sender wins; the page shows its address.
+- **A program with a shell on this PC** can pretend to be the page. Let an LLM agent run on another machine or in a container.
+
+### What only the pilot can do
+
+1. Props off for everything on the bench. The [three tests](34-ai-pilot.md#three-tests-before-the-first-real-flight) before the AI steers for the first time.
+2. Look around: nobody in the way, height and room, the quad in sight.
+3. Hand on SB as long as the AI steers. In doubt SB up, then SA.
+4. Keep to the [rules](02-regulations.md): VTX at 25 mW, 5" quads far from people.
+
+### Left out on purpose
+
+Nothing here is forgotten or still to come.
+
+| Not built | Why |
+|---|---|
+| Following or approaching people, recognising faces | turns a toy into a tool against somebody |
+| Dropping, triggering, ramming, intercepting | the same |
+| Getting around DJI's limits, jamming, taking over other drones, watching foreign pictures | protects others, and mostly illegal |
+| A switch that takes SB or the sticks out of the loop | the one lock everything else rests on |
+| Arming by page, script or LLM | motors start only when the hand on the radio wants it |
+| Throttle or more than 30 % for the AI on a real quad | a wrong decision has to stay slow enough to be caught |
+| An LLM at the sticks | it answers in seconds, flying needs milliseconds |
+| Steering through the internet or out of sight | delay, dropouts, and nobody sees what is around the quad |
+| "Ignore failsafe", "ignore battery", "arm anyway" | each of them has a reason at the worst moment |
+| More than 25 mW of video power | the [limit here](02-regulations.md); better antennas help more |
+| Publishing places of flights | shows where somebody lives |
+
+### When it refuses
+
+| It says | Do |
+|---|---|
+| *looking whether a person is in the box* | wait, the first time it loads the model (10 MB) |
+| *no check for people: …* | the reason stands behind it: no internet, no model file, or a model that does not know people. Choose **COCO** under [detection](40-object-detection.md#detection-in-the-live-picture) |
+| *the check for people takes too long* | Chrome with the graphics card; close other programs |
+| *stopped: a person is in the box* | mark the object again when nobody is near it, draw the box tighter |
+| *trained networks steer in simulators only* | choose **Fly through gates** |
+| *refused: asked for "…", but this is localhost* | open `http://localhost:8080` |
+| *key needed* | it stands in the window of the ground station ([how to use it](34-ai-pilot.md#an-llm-on-top)) |
+
+
+<sub>[↑ back to the list](#the-whole-project-on-one-page) · [single page](44-safety-net.md)</sub>
 
 ---
 
