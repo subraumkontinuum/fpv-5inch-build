@@ -65,7 +65,9 @@ async def main(a):
         # 2: through the Python tool
         import pty, tty
         m, s = pty.openpty(); tty.setraw(s); port = 18080 + os.getpid() % 900
-        srv = subprocess.Popen([sys.executable, str(root / 'tools/live_telemetry.py'), '--port', os.ttyname(s), '--http', str(port)], cwd='/tmp', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); await asyncio.sleep(1.5); sent = []
+        srv = subprocess.Popen([sys.executable, str(root / 'tools/live_telemetry.py'), '--port', os.ttyname(s), '--http', str(port)], cwd='/tmp', stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True); await asyncio.sleep(1.5); sent = []
+        if srv.poll() is not None:
+            sys.exit('live_telemetry.py did not start: ' + srv.stderr.read()[-300:])
         threading.Thread(target=lambda: [os.read(m, 4096) for _ in iter(int, 1)], daemon=True).start()
         pg = await page('', f'http://localhost:{port}/', own=False); await pg.wait_for_timeout(500)
         for i, v in enumerate(VALUES):                            # as the radio does it: sticks 20 times a second, telemetry 5 times

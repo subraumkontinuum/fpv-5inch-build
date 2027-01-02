@@ -34,7 +34,7 @@ No picture comes without any delay. For a real flight take the left way.
 | grip | it stays with the head, like goggles; once more: it stands in the room |
 
 - **Change the picture on the PC** whenever you like, simulator to camera to DJI: the headset goes on without a new connection. Battery, link, mode, speed and height come with it (tick box).
-- **Delay, measured:** 20 to 32 ms from the picture on the PC to the picture in a second browser, half of it is waiting for the next screen refresh. That was one machine without Wi-Fi; your Wi-Fi comes on top. The dialog shows the value of your own line while it runs.
+- **Delay, measured:** 20 to 32 ms from the picture on the PC to the picture in a second browser, half of it is waiting for the next screen refresh. That was one machine without Wi-Fi; your Wi-Fi comes on top. A weak PC makes it worse: on GitHub's test machine without a graphics chip it was 210 ms. The dialog shows the value of your own line while it runs.
 - **Least delay:** PC on a network cable, Quest on 5 GHz or 6 GHz and close to the router, nothing else streaming.
 - **The page has to stay visible on the PC.** A browser stops drawing the simulator in a hidden tab; the game window and the camera go on.
 - **Who can watch:** only who has the address with its code, and only in your own network. Nothing else can be reached through it, no telemetry, no commands. **Switch off** closes it. It also works on a phone or a tablet.

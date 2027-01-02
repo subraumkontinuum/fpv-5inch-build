@@ -66,7 +66,7 @@ jobs:
         run: python site-tools/build_page.py --check
       - name: Install
         run: |
-          pip install playwright pillow numpy onnxruntime mcp
+          pip install playwright pillow numpy onnxruntime mcp pyserial
           python -m playwright install --with-deps chromium
           mkdir -p /tmp/npm && cd /tmp/npm
           npm pack leaflet@1.9.4 onnxruntime-web@1.31.1 iwer@2.10.0 >/dev/null
@@ -75,7 +75,7 @@ jobs:
         if: matrix.more
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-          pip install pyserial pyyaml opencv-python-headless
+          pip install pyyaml opencv-python-headless
           python tools/get_models.py
       - name: Test
         run: |
